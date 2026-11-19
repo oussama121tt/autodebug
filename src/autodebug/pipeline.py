@@ -38,7 +38,8 @@ CODE_EXCERPT_LINES = 40
 
 
 def classify_repro(output: str, returncode: int | None) -> tuple[bool, str]:
-    """(ok, raison). ok = le test échoue sur une AssertionError, sans erreur d'import/syntaxe."""
+    """Critère v1 (conservé pour la traçabilité des résultats antérieurs) :
+    ok = le test échoue sur une AssertionError, sans erreur d'import/syntaxe. Remplacé par v2."""
     if returncode == 0:
         return False, "le test passe sur le code bogué"
     for marker in BAD_REPRO_MARKERS:
@@ -53,6 +54,45 @@ def classify_repro(output: str, returncode: int | None) -> tuple[bool, str]:
     if not is_assertion:
         return False, "échec sans assertion"
     return True, "échec sur une assertion, sur le code bogué"
+
+
+TEST_ERROR_MARKERS = (
+    "ImportError",
+    "ModuleNotFoundError",
+    "SyntaxError",
+    "NameError",
+    "fixture '",
+    "collected 0 items",
+    "errors during collection",
+    "no tests ran",
+)
+
+
+def classify_repro_v2(
+    output: str, returncode: int | None, frames: list[tuple[str, int]]
+) -> tuple[bool, str]:
+    """Critère v2 (CRITERES.md, section v2) :
+    - valide si le test échoue sur une assertion (AssertionError ou « assert x == y » réécrit) ;
+    - valide si l'exception est levée dans du code NON-test (dernière trame hors tests/) ;
+    - invalide si l'erreur vient du test lui-même (import, syntaxe, nom, fixture, collecte).
+    """
+    from autodebug.indexer.symbols import is_test_path
+
+    if returncode == 0:
+        return False, "le test passe sur le code bogué"
+    for marker in TEST_ERROR_MARKERS:
+        if marker in output:
+            return False, f"erreur du test lui-même : {marker}"
+    is_assertion = (
+        "AssertionError" in output
+        or re.search(r"^E\s+assert ", output, re.MULTILINE) is not None
+        or re.search(r"^FAILED .* - assert ", output, re.MULTILINE) is not None
+    )
+    if is_assertion:
+        return True, "échec sur une assertion"
+    if frames and not is_test_path(frames[-1][0]):
+        return True, "exception levée dans le code non-test"
+    return False, "erreur levée par le test lui-même"
 
 
 class ReplayClient:
@@ -160,7 +200,10 @@ class RealSteps:
             with LocalSandbox(self.repo, timeout_s=self.timeout) as sbx:
                 sbx.write(test.file, test.code)
                 res = sbx.run(["-m", "pytest", "-q", "-rA", "--tb=short", test.file])
-            ok, reason = classify_repro(res.stdout + res.stderr, res.returncode)
+            from autodebug.localize import parse_frames
+
+            output = res.stdout + res.stderr
+            ok, reason = classify_repro_v2(output, res.returncode, parse_frames(output))
             if ok:
                 self.repro_file, self.repro_code = test.file, test.code
             self.events.append(f"reproduce: {reason}")

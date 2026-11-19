@@ -1,7 +1,7 @@
-"""K5 : évaluation honnête du pipeline sur les 3 dépôts jouets, selon tests/fixtures/toybugs/CRITERES.md.
+"""K5 : évaluation du pipeline sur les 3 dépôts jouets, selon tests/fixtures/toybugs/CRITERES.md.
 
-- Le pipeline ne voit que repo/ et issue.txt. oracle/reference.patch n'est utilisé QUE par ce harnais
-  pour vérifier la reproduction (le test doit passer après le patch de référence).
+- Le pipeline ne voit que repo/ et issue.txt. oracle/reference.patch n'est utilisé QUE par ce
+  harnais, pour vérifier la reproduction (le test doit passer après le patch de référence).
 - Critères écrits à l'avance (CRITERES.md) : reproduction, rang de la bonne fonction, explication.
 - Progression : « n/3 » et temps restant estimé d'après la durée moyenne réelle par cas.
 
@@ -11,6 +11,7 @@ Usage : uv run python -m eval.toybugs_eval
 from __future__ import annotations
 
 import json
+import re as _re
 import subprocess
 import sys
 import time
@@ -25,27 +26,57 @@ ROOT = Path(__file__).resolve().parents[1]
 TOYBUGS = ROOT / "tests" / "fixtures" / "toybugs"
 RESULTS = ROOT / "eval" / "results" / "toybugs_eval.json"
 
-# Critères écrits avant le run (CRITERES.md). Vérification : mot-clé présent (insensible à la casse).
+# Critères v2 (CRITERES.md, section v2) : mots-clés en mots entiers, d'au moins 4 caractères.
 CASES: dict[str, dict] = {
     "bug_pagination": {
         "symbol": "paginate",
         "file": "pkg/pagination.py",
-        "mecanisme": ["décalage", "off-by-one", "borne", "fin", "exclusif", "-1"],
-        "element": ["end", "slice", "tranche", "page_size", "items["],
+        "mecanisme": ["décalage", "off-by-one", "borne", "exclusif"],
+        "element": ["slice", "tranche", "page_size", "items"],
     },
     "bug_none_name": {
         "symbol": "normalize_name",
         "file": "pkg/users.py",
-        "mecanisme": ["None", "absent", "manquant", "get"],
-        "element": ["name", "strip", ".get("],
+        "mecanisme": ["None", "absent", "manquant"],
+        "element": ["name", "strip"],
     },
     "bug_units_kib": {
         "symbol": "to_bytes",
         "file": "pkg/sizes.py",
         "mecanisme": ["1000", "1024", "kibi", "unité", "conversion"],
+        "element": ["octets", "bytes", "1024", "kibi"],
+    },
+}
+
+
+# v1 (K5, conservée pour traçabilité) : sous-chaînes, dont des mots trop courts (fin, end, -1).
+CASES_V1_KEYWORDS = {
+    "bug_pagination": {
+        "mecanisme": ["décalage", "off-by-one", "borne", "fin", "exclusif", "-1"],
+        "element": ["end", "slice", "tranche", "page_size", "items["],
+    },
+    "bug_none_name": {
+        "mecanisme": ["None", "absent", "manquant", "get"],
+        "element": ["name", "strip", ".get("],
+    },
+    "bug_units_kib": {
+        "mecanisme": ["1000", "1024", "kibi", "unité", "conversion"],
         "element": ["KIB", "octets", "bytes", "1024"],
     },
 }
+# v2 (L0) : mots entiers (\b), mots-clés d'au moins 4 caractères.
+KEYWORD_MIN_LEN = 4
+
+
+def keyword_hits(text: str, keywords: list[str]) -> list[str]:
+    """Mots-clés présents en mots entiers (sans casse), d'au moins KEYWORD_MIN_LEN caractères."""
+    hits = []
+    for kw in keywords:
+        if len(kw) < KEYWORD_MIN_LEN:
+            continue
+        if _re.search(r"\b" + _re.escape(kw) + r"\b", text, _re.IGNORECASE):
+            hits.append(kw)
+    return hits
 
 
 def _symbol_matches(candidate_symbol: str, expected: str) -> bool:
@@ -87,8 +118,8 @@ def judge_explanation(spec: dict, cause: dict | None) -> dict:
     )
     symbol_ok = _symbol_matches(str(cause.get("symbol", "")), spec["symbol"])
     file_ok = str(cause.get("file", "")).replace("\\", "/") == spec["file"]
-    mech = [k for k in spec["mecanisme"] if k.lower() in text.lower()]
-    elem = [k for k in spec["element"] if k.lower() in text.lower()]
+    mech = keyword_hits(text, spec["mecanisme"])
+    elem = keyword_hits(text, spec["element"])
     correct = symbol_ok and file_ok and bool(mech) and bool(elem)
     return {
         "explication_correcte": correct,
