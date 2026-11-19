@@ -37,9 +37,24 @@ Sans `uv` : `py -3.12 -m venv .venv`, puis `.venv\Scripts\pip install -e .[dev]`
 
 ```powershell
 uv run autodebug --version
+uv run autodebug index  <chemin-du-depot>
+uv run autodebug search <chemin-du-depot> "<requete>" -k 10
 ```
 
-Les sous-commandes `index` et `search` arrivent avec la fonctionnalité 1 (J3).
+## Indexeur (J3)
+
+`src/autodebug/indexer/` : symboles Python par tree-sitter (`symbols.py`), découpage des
+identifiants snake/CamelCase (`tokens.py`), index `RepoIndex` (`repo_index.py`) avec recherche
+BM25 (bm25s), graphe d'appels (networkx), cache par SHA-256 du contenu du fichier
+(`data/cache/index/`). `dense.py` ne contient que l'interface : la recherche dense est reportée
+au Legion (`DenseUnavailable` échoue explicitement).
+
+Approximations connues : le graphe d'appels résout les noms par identifiant (même fichier en
+priorité, sinon au plus 5 cibles) ; pas d'analyse de types ; les symboles au niveau module ne
+sont pas indexés.
+
+Mesure de localisation (BM25 seul, fichier) : `uv run python -m eval.localize_bm25`
+(résultats dans `eval/results/localize_bm25_tuning.json`).
 
 ## Structure
 

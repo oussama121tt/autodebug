@@ -1,19 +1,68 @@
-"""Point d'entrée en ligne de commande. Les sous-commandes arrivent avec J3."""
+"""Point d'entrée en ligne de commande : autodebug index | search."""
 
 from __future__ import annotations
 
+import argparse
 import sys
+from pathlib import Path
 
 from autodebug import __version__
+from autodebug.config import index_cache_dir
+from autodebug.indexer import RepoIndex
+
+
+def _build(repo: Path) -> RepoIndex:
+    index = RepoIndex(repo, cache_dir=index_cache_dir())
+    stats = index.build()
+    print(
+        f"index : {stats.files} fichiers, {stats.symbols} symboles, "
+        f"{stats.seconds} s, cache {stats.cache_hits}/{stats.files}"
+    )
+    return index
+
+
+def cmd_index(args: argparse.Namespace) -> int:
+    _build(Path(args.path))
+    return 0
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    index = _build(Path(args.path))
+    results = index.search(args.query, k=args.k)
+    if not results:
+        print("aucun résultat")
+        return 0
+    for rank, (sym, score) in enumerate(results, start=1):
+        print(
+            f"{rank:2d}. {score:7.3f}  {sym.kind:8s} {sym.file}:{sym.start_line}  {sym.signature}"
+        )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="autodebug", description="Agent de débogage local")
+    parser.add_argument("-V", "--version", action="version", version=f"autodebug {__version__}")
+    sub = parser.add_subparsers(dest="command")
+
+    p_index = sub.add_parser("index", help="indexer un dépôt Python")
+    p_index.add_argument("path", help="chemin du dépôt")
+    p_index.set_defaults(func=cmd_index)
+
+    p_search = sub.add_parser("search", help="rechercher un symbole à partir d'une requête")
+    p_search.add_argument("path", help="chemin du dépôt")
+    p_search.add_argument("query", help="requête (texte libre ou identifiants)")
+    p_search.add_argument("-k", type=int, default=10, help="nombre de résultats")
+    p_search.set_defaults(func=cmd_search)
+    return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    if args and args[0] in {"-V", "--version"}:
-        print(f"autodebug {__version__}")
+    parser = build_parser()
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if not hasattr(args, "func"):
+        parser.print_help()
         return 0
-    print("autodebug : aucune sous-commande disponible pour l'instant (voir docs/avancement.md).")
-    return 0
+    return args.func(args)
 
 
 if __name__ == "__main__":

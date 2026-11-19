@@ -11,10 +11,12 @@ def test_package_version_is_set() -> None:
 
 
 def test_cli_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["--version"]) == 0
-    assert capsys.readouterr().out.strip() == "autodebug 0.1.0"
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert "autodebug 0.1.0" in capsys.readouterr().out
 
 
-def test_cli_without_args_returns_zero(capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_without_args_prints_help(capsys: pytest.CaptureFixture[str]) -> None:
     assert main([]) == 0
-    assert "aucune sous-commande" in capsys.readouterr().out
+    assert "usage: autodebug" in capsys.readouterr().out
