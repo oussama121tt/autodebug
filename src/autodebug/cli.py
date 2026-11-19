@@ -27,15 +27,18 @@ def cmd_index(args: argparse.Namespace) -> int:
 
 
 def cmd_search(args: argparse.Namespace) -> int:
+    query = Path(args.file).read_text(encoding="utf-8") if args.file else args.query
+    if not query:
+        print("requête vide : passer une requête ou --file")
+        return 2
     index = _build(Path(args.path))
-    results = index.search(args.query, k=args.k)
+    results = index.search(query, k=args.k)
     if not results:
         print("aucun résultat")
         return 0
     for rank, (sym, score) in enumerate(results, start=1):
-        print(
-            f"{rank:2d}. {score:7.3f}  {sym.kind:8s} {sym.file}:{sym.start_line}  {sym.signature}"
-        )
+        sig = sym.signature if len(sym.signature) <= 120 else sym.signature[:117] + "..."
+        print(f"{rank:2d}. {score:7.3f}  {sym.kind:8s} {sym.file}:{sym.start_line}  {sig}")
     return 0
 
 
@@ -50,7 +53,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_search = sub.add_parser("search", help="rechercher un symbole à partir d'une requête")
     p_search.add_argument("path", help="chemin du dépôt")
-    p_search.add_argument("query", help="requête (texte libre ou identifiants)")
+    p_search.add_argument("query", nargs="?", default="", help="requête (texte libre)")
+    p_search.add_argument("--file", help="lire la requête dans ce fichier (ex. texte d'une issue)")
     p_search.add_argument("-k", type=int, default=10, help="nombre de résultats")
     p_search.set_defaults(func=cmd_search)
     return parser
