@@ -3,6 +3,8 @@
 Tu écris un test pytest qui reproduit le bug décrit dans l'issue ci-dessous.
 
 ## Règles
+- Écris **un seul** test (une seule fonction `test_...`), court : **au plus 15 lignes de code**.
+  Pas de variantes, pas de liste de cas, pas de docstring longue. La réponse doit tenir en peu de tokens.
 - Le test doit **échouer** sur le code actuel pour la **bonne raison** : une assertion qui
   échoue sur le comportement décrit dans l'issue. Pas d'import cassé, pas de faute de syntaxe.
 - Un seul fichier, nommé `tests/test_repro_<court_nom>.py`.
