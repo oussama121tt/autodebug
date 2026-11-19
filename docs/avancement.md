@@ -1,0 +1,93 @@
+# Avancement — semaine 1 (J1 à J4)
+
+État au 19 novembre 2026, machine temporaire (Windows 11 Pro, Intel i3-1115G4, 4 cœurs, 11,8 Go de RAM, GPU Intel UHD, **pas de NVIDIA**, Podman absent). Les chiffres ci-dessous sont **mesurés** sur cette machine ; ce qui ne l'a pas été est écrit « non mesuré ».
+
+## 1. Ce qui marche
+
+| Étape | Statut | Preuve |
+|---|---|---|
+| J1 — squelette, ruff, pytest, `check_env.ps1` | terminé | commit `c2afd9b` |
+| J2 — inventaire et ensembles figés | terminé | commits `f78b453`, `7631fc1` |
+| J3 — indexeur (tree-sitter, BM25, graphe d'appels, cache) + CLI | terminé | commit `d0b6610` |
+| J3b — pseudo-symbole module (essai) | terminé, **régression mesurée** | commit `e2fe25c` |
+| J4 — démo hors ligne et note d'avancement | terminé | `scripts/demo.ps1`, ce document |
+
+Tests : **31 passés / 31** (`uv run pytest`). Lint et format propres (`ruff`).
+
+## 2. Ensembles de tâches (figés, graine 42, disjoints deux à deux)
+
+Source : SWE-rebench (`nebius/SWE-rebench`), SWE-bench-Live (`SWE-bench-Live/SWE-bench-Live`) et SWE-rebench-leaderboard (`nebius/SWE-rebench-leaderboard`, splits 2025_01 à 2026_03). Mêmes filtres pour toutes : patch qui modifie un `.py`, URL de PR connue, `FAIL_TO_PASS` non vide, champ `docker_image` présent (présence seulement : l'existence sur le registre n'est pas vérifiée). Dédoublonnage par URL de PR.
+
+Pool éligible : **8 788 tâches**.
+
+| Fichier | Taille | Fenêtre (`created_at`) | Disponibles après filtres | Pris | Hash SHA-256 |
+|---|---|---|---|---|---|
+| `tuning.txt` | 20 | < 2026-03-02 | 8 702 (pool < mars 2026, mois entiers) | 20 | `8f69332b84f3c36f0fc8c9de732aa0cbe3a61fd8bd5559b4734d88a71fef5dee` |
+| `final.txt` | 80 | ≥ 2026-03-02 | 85 | 80 | `69657ffcf923feec6b44ec469153377c424d72f3835d40f2b0670004e3c2b7d4` |
+| `compare.txt` | 20 | reste ≥ 2026-03-02 (5), complété par janvier–février 2026 (15) | 5 + 94 | 5 + 15 | `4f5b748ec7de83f73d25019d4f1f5df31bd40e8eeaf74ca9c472eddb3e43f948` |
+| `ablation.txt` | 60 | 2025-10-01 → 2026-03-01 inclus | 225 (après `final` et `compare`) | 60 | `5e42ac9286fbf175f1adfe7c7f28c68deb9aff0697752e80e676f0777406f9fb` |
+
+Ordre de tirage : `final` → `compare` → `ablation`. Le hash de `tuning.txt` est celui du J2, vérifié inchangé à chaque étape. Détail complet : `eval/sets/inventory_report.json`.
+
+**Justification de l'ablation.** L'ablation compare des variantes de l'agent avec le même modèle : une contamination éventuelle touche toutes les variantes de la même façon. Cet ensemble ne sert donc jamais à publier un chiffre absolu.
+
+**Interdit avant la semaine 6** : aucune exécution sur `final.txt`. Rien n'a été lancé dessus.
+
+### Changement de frontière (16 avril → 2 mars 2026)
+
+Le plan initial réservait `compare`, `ablation` et `final` aux tâches créées après le 16 avril 2026. Dans les sources, **aucune tâche** ne satisfait cette condition : la plus récente de SWE-rebench v1, SWE-bench-Live, SWE-rebench-V2.1, SWE-rebench-V2 et SWE-rebench-V2-PRs date d'octobre 2025 au plus tard, et le leaderboard s'arrête à mars 2026. La règle a été changée par décision du chef de projet : `final` part du 2 mars 2026 (85 tâches disponibles, seuil 80), la frontière de `tuning` reste à la date d'origine (< 2 mars 2026). `ablation` devient une fenêtre à part (2025-10-01 → 2026-03-01).
+
+### Recherche de tâches plus récentes (Harbor Hub)
+
+Recherche web (extraits seulement, pages non ouvertes) sur `swe-rebench/swe-rebench-leaderboard` : 860 tâches annoncées, soit le même effectif que le split Hugging Face du leaderboard. Aucune tâche postérieure à mars 2026 n'apparaît dans les extraits. Rien n'a été intégré.
+
+## 3. Localisation fichier, BM25 seul — avant / après
+
+Méthode : requête = texte complet de l'issue ; cible = fichiers `.py` non-test modifiés par le patch de référence ; dépôts clonés en mode léger (`blob:none`), un par un, supprimés après usage. Mesure sur `tuning.txt`.
+
+| Version | Acc@1 | Acc@5 | MRR | Tâches mesurées |
+|---|---|---|---|---|
+| v1 — avant (symboles seulement) | **0,5789** (11/19) | **0,7895** (15/19) | **0,6726** | 19 / 20 |
+| v2 — après (+ pseudo-symbole module) | 0,4737 (9/19) | 0,7368 (14/19) | 0,5874 | 19 / 20 |
+
+**Régression.** Le pseudo-symbole module fait baisser les trois métriques. Les tâches touchées : `urllib3-3527`, `lstmcpipe-399`, `favicon-17`, `datalad-next-134`, `borgbackup-6683`, `pypsa-964`, `conan-16870`, `conan-17387` ont vu la cible reculer ; une seule tâche (`haystack-7681`) s'est améliorée. Cause probable : le code de niveau module (imports, constantes) est très dense en identifiants, et BM25 fait monter des fichiers comme `setup.py` ou `examples.py`. Ce diagnostic n'a pas été vérifié par une expérience dédiée.
+
+**Non mesuré** : `NREL/hescore-hpxml` (1 tâche, `hescore-hpxml-190`). Le dépôt n'est pas accessible sur GitHub (« Repository not found »). Elle est exclue des deux mesures et consignée dans le champ `non_mesurees` des deux JSON. Acceptée à 19/20 par le chef de projet.
+
+Résultats bruts : `eval/results/localize_bm25_tuning_v1.json` et `localize_bm25_tuning_v2.json`.
+
+Temps (machine temporaire, i3) : indexation de 0,1 à 19,5 s par base de commit selon la taille du dépôt (conan : 8 à 20 s pour 981 fichiers ; urllib3 : 2,5 s pour 81 fichiers). Moyenne de 5,1 s par tâche en v1. Durée de la mesure v2 : 181 s, clones inclus.
+
+## 4. Démo (hors ligne)
+
+- Préparation, une seule fois, avec réseau : `uv run python -m scripts.prepare_demo`. Clone complet de `urllib3` (pack Git de 10 Mo, 4 216 commits) positionné sur le commit de base de `urllib3-3527`, texte de l'issue, provenance. Rangé dans `data/demo/` (ignoré par Git).
+- Rejeu, sans réseau : `powershell -ExecutionPolicy Bypass -File scripts\demo.ps1`.
+- Mesures réelles : **5,3 s** à froid (cache vide), **2,6 s** à chaud. Objectif « moins de 2 minutes » atteint.
+- Résultat de démo : l'issue `urllib3-3527` (« trying to close a response hangs… ») remonte en tête des symboles `module` de `util/wait.py` et `_fp_read` de `response.py` (rang 2). **Cela illustre la régression ci-dessus** : les pseudo-symboles module dominent le top 10.
+
+## 5. Ce qui est reporté au Legion
+
+Dépendant du GPU, du pilote CUDA ou de Podman, non réalisable sur la machine temporaire :
+
+- **T2** — serveur LLM `llama-server.ps1`, mesures de vitesse (9B GPU, 35B-A3B avec `--n-cpu-moe`), tableau 4k / 32k.
+- **T3 (intégration réelle)** — client LLM contre llama-server. La partie serveur simulé reste à faire (optionnelle, pas commencée).
+- **T4** — bac à sable Podman (`sandbox.py`) et vérification FAIL_TO_PASS sur une tâche.
+- **T6** — baseline mini-swe-agent sur `compare.txt` (20 × 2 modèles).
+- **T7** — test de fumée LoRA Qwen3.5-2B.
+- **Recherche dense** (embeddings Qwen3-Embedding-0.6B) — l'interface existe (`indexer/dense.py`), l'implémentation n'est pas faite.
+- **Images Docker** — existence réelle sur le registre non vérifiée ; à faire avant T4.
+- Re-mesure de la localisation avec le GPU et, si retenu, avec la version corrigée des pseudo-symboles module.
+
+## 6. Problèmes ouverts et décisions en suspens
+
+- **Régression du pseudo-symbole module** (v2 < v1) : à arbitrer. Options : retirer le pseudo-symbole ; ne garder que la docstring et les noms importés ; pondérer le score du module. Aucune n'a été testée.
+- **Données démo hors Git** : `data/demo/` n'est pas versionné. Sur le Legion, relancer `prepare_demo` une fois (réseau requis).
+- **Requête = texte complet** (décision du chef de projet) : les mots courants diluent BM25 sur les longues issues ; non testé.
+- **Graphe d'appels approximatif** : résolution par nom (même fichier, sinon au plus 5 cibles), pas d'analyse de types.
+- **Cache d'index** : toute modification de `symbols.py` doit vider `data/cache/index/` (pas de version de cache).
+- **Espace disque** : 11,28 Go libres en fin de J4. Budget J2+J3 de 5 Go respecté (≈ 1,3 Go consommés).
+- **Machine** : pas de NVIDIA, 11,8 Go de RAM, 4 cœurs. Le brief décrit une autre machine ; le Legion (demain 17 h) doit être vérifié avec `check_env.ps1` sans `-NoGpuExpected`.
+
+## 7. Dépendances (licences)
+
+`pyarrow` (Apache 2.0), `huggingface-hub` (Apache 2.0), `tree-sitter` (MIT), `tree-sitter-python` (MIT), `networkx` (BSD-3), `bm25s` (MIT), `numpy` (BSD-3). Outils de dev : `pytest` (MIT), `ruff` (MIT). Gestionnaire : `uv` (Apache 2.0 / MIT).

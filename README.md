@@ -4,7 +4,7 @@ Agent de débogage autonome : à partir d'une issue GitHub et d'un dépôt Pytho
 écrit un test qui reproduit le bug, localise le code fautif, explique la cause racine et propose
 un patch validé par le test de reproduction et les tests de non-régression.
 
-> État : **semaine 1, tâche J2 (inventaire)**. Voir `docs/avancement.md` quand il existera (J4).
+> État : **semaine 1, J4 (démo et avancement)**. Voir `docs/avancement.md`.
 
 ## Contraintes
 
@@ -53,8 +53,28 @@ Approximations connues : le graphe d'appels résout les noms par identifiant (m�
 priorité, sinon au plus 5 cibles) ; pas d'analyse de types ; les symboles au niveau module ne
 sont pas indexés.
 
-Mesure de localisation (BM25 seul, fichier) : `uv run python -m eval.localize_bm25`
-(résultats dans `eval/results/localize_bm25_tuning.json`).
+## Mesure de localisation (BM25 seul, niveau fichier)
+
+`uv run python -m eval.localize_bm25 --out v2` (résultats dans `eval/results/`).
+
+| Version | Acc@1 | Acc@5 | MRR | Tâches mesurées |
+|---|---|---|---|---|
+| v1 — symboles seulement | 0,5789 | 0,7895 | 0,6726 | 19 / 20 |
+| v2 — + pseudo-symbole module | 0,4737 | 0,7368 | 0,5874 | 19 / 20 |
+
+**Non mesurée : `NREL/hescore-hpxml` (1 tâche).** Le dépôt est introuvable sur GitHub
+(« Repository not found »). Elle est exclue des deux mesures, consignée dans le champ
+`non_mesurees` des JSON. Acceptée à 19/20 par le chef de projet. La v2 régresse : voir
+`docs/avancement.md`, section 3.
+
+## Démo hors ligne
+
+```powershell
+uv run python -m scripts.prepare_demo                      # une fois, avec réseau
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1  # hors ligne, moins de 2 minutes
+```
+
+Détails, ensembles et reports : `docs/avancement.md`.
 
 ## Structure
 
