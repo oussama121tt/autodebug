@@ -11,8 +11,13 @@ from autodebug.config import index_cache_dir
 from autodebug.indexer import RepoIndex
 
 
-def _build(repo: Path, module_fallback: bool = False) -> RepoIndex:
-    index = RepoIndex(repo, cache_dir=index_cache_dir(), module_fallback=module_fallback)
+def _build(repo: Path, module_fallback: bool = False, exclude_tests: bool = False) -> RepoIndex:
+    index = RepoIndex(
+        repo,
+        cache_dir=index_cache_dir(),
+        module_fallback=module_fallback,
+        exclude_tests=exclude_tests,
+    )
     stats = index.build()
     print(
         f"index : {stats.files} fichiers, {stats.symbols} symboles, "
@@ -22,7 +27,7 @@ def _build(repo: Path, module_fallback: bool = False) -> RepoIndex:
 
 
 def cmd_index(args: argparse.Namespace) -> int:
-    _build(Path(args.path), module_fallback=args.module_fallback)
+    _build(Path(args.path), module_fallback=args.module_fallback, exclude_tests=args.exclude_tests)
     return 0
 
 
@@ -31,7 +36,9 @@ def cmd_search(args: argparse.Namespace) -> int:
     if not query:
         print("requête vide : passer une requête ou --file")
         return 2
-    index = _build(Path(args.path), module_fallback=args.module_fallback)
+    index = _build(
+        Path(args.path), module_fallback=args.module_fallback, exclude_tests=args.exclude_tests
+    )
     results = index.search(query, k=args.k)
     if not results:
         print("aucun résultat")
@@ -54,6 +61,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="option v3 : pseudo-symbole module seulement pour les fichiers sans autre symbole",
     )
+    p_index.add_argument(
+        "--exclude-tests",
+        action="store_true",
+        help="option v4 (localisation) : exclut les symboles et fichiers de test",
+    )
     p_index.set_defaults(func=cmd_index)
 
     p_search = sub.add_parser("search", help="rechercher un symbole à partir d'une requête")
@@ -65,6 +77,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--module-fallback",
         action="store_true",
         help="option v3 : pseudo-symbole module seulement pour les fichiers sans autre symbole",
+    )
+    p_search.add_argument(
+        "--exclude-tests",
+        action="store_true",
+        help="option v4 (localisation) : exclut symboles et fichiers de test (sinon tests gardés)",
     )
     p_search.set_defaults(func=cmd_search)
     return parser

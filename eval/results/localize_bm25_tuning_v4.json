@@ -1,0 +1,846 @@
+{
+  "methode": "BM25 seul, niveau fichier ; requete = texte de l'issue ; cible = .py non-test du patch de reference",
+  "ensemble": "tuning.txt",
+  "agregat": {
+    "n": 19,
+    "acc1": 0.5789,
+    "acc5": 0.8421,
+    "mrr": 0.6788,
+    "echecs_par_raison": {
+      "cible sans symbole indexe": 1
+    }
+  },
+  "non_mesurees": [
+    {
+      "repo": "NREL/hescore-hpxml",
+      "instance_ids": [
+        "NREL__hescore-hpxml-190"
+      ],
+      "raison": "depot introuvable sur GitHub (« Repository not found »)"
+    }
+  ],
+  "depots": [
+    {
+      "repo": "urllib3/urllib3",
+      "taches": 1,
+      "clone_s": 2.25,
+      "symboles": 665,
+      "fichiers": 81,
+      "index_s": [
+        1.743
+      ]
+    },
+    {
+      "repo": "conan-io/conan",
+      "taches": 4,
+      "clone_s": 5.09,
+      "symboles": 2995,
+      "fichiers": 981,
+      "index_s": [
+        15.277,
+        17.662,
+        7.361,
+        17.255
+      ]
+    },
+    {
+      "repo": "googleapis/google-auth-library-python",
+      "taches": 1,
+      "clone_s": 1.6,
+      "symboles": 308,
+      "fichiers": 78,
+      "index_s": [
+        1.116
+      ]
+    },
+    {
+      "repo": "einsteinpy/einsteinpy",
+      "taches": 1,
+      "clone_s": 2.55,
+      "symboles": 356,
+      "fichiers": 103,
+      "index_s": [
+        1.134
+      ]
+    },
+    {
+      "repo": "cta-observatory/lstmcpipe",
+      "taches": 1,
+      "clone_s": 1.58,
+      "symboles": 236,
+      "fichiers": 66,
+      "index_s": [
+        0.679
+      ]
+    },
+    {
+      "repo": "NREL/hescore-hpxml",
+      "taches": 1,
+      "erreur": "Cloning into 'C:\\Users\\User\\Desktop\\Debugging-System\\data\\clones\\NREL__hescore-hpxml'...\nremote: Repository not found.\nfatal: repository 'https://github.com/NREL/hescore-hpxml.git/' not found"
+    },
+    {
+      "repo": "sooperset/mcp-atlassian",
+      "taches": 1,
+      "clone_s": 1.33,
+      "symboles": 384,
+      "fichiers": 128,
+      "index_s": [
+        2.081
+      ]
+    },
+    {
+      "repo": "PyPSA/PyPSA",
+      "taches": 1,
+      "clone_s": 2.55,
+      "symboles": 388,
+      "fichiers": 56,
+      "index_s": [
+        1.011
+      ]
+    },
+    {
+      "repo": "scottwernervt/favicon",
+      "taches": 1,
+      "clone_s": 1.2,
+      "symboles": 6,
+      "fichiers": 6,
+      "index_s": [
+        0.07
+      ]
+    },
+    {
+      "repo": "deepset-ai/haystack",
+      "taches": 1,
+      "clone_s": 6.89,
+      "symboles": 880,
+      "fichiers": 359,
+      "index_s": [
+        4.41
+      ]
+    },
+    {
+      "repo": "reata/sqllineage",
+      "taches": 1,
+      "clone_s": 1.64,
+      "symboles": 285,
+      "fichiers": 99,
+      "index_s": [
+        1.0
+      ]
+    },
+    {
+      "repo": "datalad/datalad-next",
+      "taches": 1,
+      "clone_s": 1.56,
+      "symboles": 544,
+      "fichiers": 94,
+      "index_s": [
+        1.5
+      ]
+    },
+    {
+      "repo": "borgbackup/borg",
+      "taches": 1,
+      "clone_s": 6.15,
+      "symboles": 2264,
+      "fichiers": 83,
+      "index_s": [
+        1.95
+      ]
+    },
+    {
+      "repo": "scikit-learn-contrib/imbalanced-learn",
+      "taches": 1,
+      "clone_s": 1.82,
+      "symboles": 417,
+      "fichiers": 143,
+      "index_s": [
+        1.758
+      ]
+    },
+    {
+      "repo": "construct/construct",
+      "taches": 1,
+      "clone_s": 1.44,
+      "symboles": 871,
+      "fichiers": 49,
+      "index_s": [
+        0.785
+      ]
+    },
+    {
+      "repo": "tefra/xsdata",
+      "taches": 1,
+      "clone_s": 4.74,
+      "symboles": 1336,
+      "fichiers": 306,
+      "index_s": [
+        3.307
+      ]
+    },
+    {
+      "repo": "googleapis/python-storage",
+      "taches": 1,
+      "clone_s": 2.77,
+      "symboles": 418,
+      "fichiers": 48,
+      "index_s": [
+        1.167
+      ]
+    }
+  ],
+  "exemples_requetes": [
+    {
+      "instance_id": "urllib3__urllib3-3527",
+      "requete": "trying to close a response hangs if a blocking read is happening on another thread\n### Subject\r\n\r\nThread A starts Thread B to read a chunked HTTP response. At s",
+      "top": [
+        {
+          "file": "src/urllib3/response.py",
+          "line": 801,
+          "signature": "def _fp_read( self, amt: int | None = None, *, read1: bool = False, ) -> bytes"
+        },
+        {
+          "file": "dummyserver/hypercornserver.py",
+          "line": 35,
+          "signature": "def _retry_create_urllib3_sockets(self, bind: str) -> list[socket.socket]: # When we request a socket with host localhost and port zero, Hypercorn # only binds to IPv4. But we want to bind to IPv6 too, otherwise we # waste about 2 second for each test on Windows since urllib3 tries # IPv6 first as it does not implement Happy Eyeballs. # We want to use the same port for IPv4 and IPv6, so we first get a # free port in IPv4 and request the same port in IPv6. But that port # could easily be taken with IPv6 already, especially on crowded CI # environments, which would fail the run. For this reason we retry # _create_urllib3_sockets up to 10 times, which completely eliminates # this failure mode."
+        },
+        {
+          "file": "src/urllib3/response.py",
+          "line": 858,
+          "signature": "def _raw_read( self, amt: int | None = None, *, read1: bool = False, ) -> bytes"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-16870",
+      "requete": "[bug] dependency cycle can't be avoided when bootstrapping a compiler\n### Describe the bug\r\n\r\nI'm not sure if this ought to be a bug report or a feature request",
+      "top": [
+        {
+          "file": "conans/client/graph/graph_error.py",
+          "line": 46,
+          "signature": "def __str__(self)"
+        },
+        {
+          "file": "conans/client/graph/graph_error.py",
+          "line": 39,
+          "signature": "class GraphLoopError(GraphError)"
+        },
+        {
+          "file": "conan/tools/intel/intel_cc.py",
+          "line": 102,
+          "signature": "def command(self)"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-18676",
+      "requete": "[question] Meson - Release build failure : \"Building without -Db_ndebug=false is not supported\"\n### What is your question?\n\nHello!\n\nI am working on updating to ",
+      "top": [
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 489,
+          "signature": "def _context(self)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 150,
+          "signature": "def __init__(self, conanfile, backend=None, native=False)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 20,
+          "signature": "class MesonToolchain"
+        }
+      ]
+    }
+  ],
+  "taches": [
+    {
+      "instance_id": "urllib3__urllib3-3527",
+      "repo": "urllib3/urllib3",
+      "temps_s": 1.748,
+      "gold": [
+        "src/urllib3/connection.py",
+        "src/urllib3/contrib/pyopenssl.py",
+        "src/urllib3/response.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/urllib3/response.py",
+          "line": 801,
+          "signature": "def _fp_read( self, amt: int | None = None, *, read1: bool = False, ) -> bytes"
+        },
+        {
+          "file": "dummyserver/hypercornserver.py",
+          "line": 35,
+          "signature": "def _retry_create_urllib3_sockets(self, bind: str) -> list[socket.socket]: # When we request a socket with host localhost and port zero, Hypercorn # only binds to IPv4. But we want to bind to IPv6 too, otherwise we # waste about 2 second for each test on Windows since urllib3 tries # IPv6 first as it does not implement Happy Eyeballs. # We want to use the same port for IPv4 and IPv6, so we first get a # free port in IPv4 and request the same port in IPv6. But that port # could easily be taken with IPv6 already, especially on crowded CI # environments, which would fail the run. For this reason we retry # _create_urllib3_sockets up to 10 times, which completely eliminates # this failure mode."
+        },
+        {
+          "file": "src/urllib3/response.py",
+          "line": 858,
+          "signature": "def _raw_read( self, amt: int | None = None, *, read1: bool = False, ) -> bytes"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-16870",
+      "repo": "conan-io/conan",
+      "temps_s": 15.285,
+      "gold": [
+        "conans/client/graph/graph.py"
+      ],
+      "best_rank": 21,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.047619047619047616,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "conans/client/graph/graph_error.py",
+          "line": 46,
+          "signature": "def __str__(self)"
+        },
+        {
+          "file": "conans/client/graph/graph_error.py",
+          "line": 39,
+          "signature": "class GraphLoopError(GraphError)"
+        },
+        {
+          "file": "conan/tools/intel/intel_cc.py",
+          "line": 102,
+          "signature": "def command(self)"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-18676",
+      "repo": "conan-io/conan",
+      "temps_s": 17.675,
+      "gold": [
+        "conan/tools/meson/toolchain.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 489,
+          "signature": "def _context(self)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 150,
+          "signature": "def __init__(self, conanfile, backend=None, native=False)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 20,
+          "signature": "class MesonToolchain"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-3012",
+      "repo": "conan-io/conan",
+      "temps_s": 7.372,
+      "gold": [
+        "conans/client/build/cmake.py"
+      ],
+      "best_rank": null,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.0,
+      "miss_reason": "cible sans symbole indexe",
+      "top_examples": [
+        {
+          "file": "conans/client/command.py",
+          "line": 515,
+          "signature": "def build(self, *args)"
+        },
+        {
+          "file": "conans/client/cmd/new_ci.py",
+          "line": 353,
+          "signature": "def ci_get_files(name, version, user, channel, visual_versions, linux_gcc_versions, linux_clang_versions, osx_clang_versions, shared, upload_url, gitlab_gcc_versions, gitlab_clang_versions, circleci_gcc_versions, circleci_clang_versions, circleci_osx_versions)"
+        },
+        {
+          "file": "conans/client/command.py",
+          "line": 379,
+          "signature": "def info(self, *args)"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-17387",
+      "repo": "conan-io/conan",
+      "temps_s": 17.262,
+      "gold": [
+        "conan/tools/build/flags.py",
+        "conan/tools/cmake/toolchain/blocks.py",
+        "conan/tools/gnu/autotoolstoolchain.py",
+        "conan/tools/gnu/gnutoolchain.py",
+        "conan/tools/microsoft/nmaketoolchain.py"
+      ],
+      "best_rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "conan/tools/microsoft/visual.py",
+          "line": 281,
+          "signature": "def _vcvars_versions(conanfile)"
+        },
+        {
+          "file": "conan/internal/api/detect/detect_api.py",
+          "line": 299,
+          "signature": "def default_cppstd(compiler, compiler_version)"
+        },
+        {
+          "file": "conan/internal/api/detect/detect_api.py",
+          "line": 279,
+          "signature": "def default_msvc_runtime(compiler)"
+        }
+      ]
+    },
+    {
+      "instance_id": "googleapis__google-auth-library-python-424",
+      "repo": "googleapis/google-auth-library-python",
+      "temps_s": 1.121,
+      "gold": [
+        "google/auth/jwt.py",
+        "google/auth/transport/requests.py",
+        "setup.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "google/auth/transport/requests.py",
+          "line": 242,
+          "signature": "def request(self, method, url, data=None, headers=None, timeout=None, **kwargs)"
+        },
+        {
+          "file": "google/auth/transport/requests.py",
+          "line": 177,
+          "signature": "class AuthorizedSession(requests.Session)"
+        },
+        {
+          "file": "google/auth/transport/requests.py",
+          "line": 211,
+          "signature": "def __init__( self, credentials, refresh_status_codes=transport.DEFAULT_REFRESH_STATUS_CODES, max_refresh_attempts=transport.DEFAULT_MAX_REFRESH_ATTEMPTS, refresh_timeout=None, auth_request=None, )"
+        }
+      ]
+    },
+    {
+      "instance_id": "einsteinpy__einsteinpy-490",
+      "repo": "einsteinpy/einsteinpy",
+      "temps_s": 1.136,
+      "gold": [
+        "src/einsteinpy/symbolic/tensor.py",
+        "src/einsteinpy/symbolic/weyl.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/einsteinpy/symbolic/tensor.py",
+          "line": 332,
+          "signature": "def tensor_lambdify(self, *args)"
+        },
+        {
+          "file": "src/einsteinpy/symbolic/tensor.py",
+          "line": 204,
+          "signature": "class BaseRelativityTensor(Tensor)"
+        },
+        {
+          "file": "src/einsteinpy/symbolic/metric.py",
+          "line": 7,
+          "signature": "class MetricTensor(BaseRelativityTensor)"
+        }
+      ]
+    },
+    {
+      "instance_id": "cta-observatory__lstmcpipe-399",
+      "repo": "cta-observatory/lstmcpipe",
+      "temps_s": 0.681,
+      "gold": [
+        "lstmcpipe/utils.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "lstmcpipe/utils.py",
+          "line": 181,
+          "signature": "def run_command(*args)"
+        },
+        {
+          "file": "lstmcpipe/config/paths_config.py",
+          "line": 485,
+          "signature": "def __init__(self, prod_id, dec)"
+        },
+        {
+          "file": "lstmcpipe/config/paths_config.py",
+          "line": 383,
+          "signature": "class PathConfigAllSkyBase(PathConfig)"
+        }
+      ]
+    },
+    {
+      "instance_id": "sooperset__mcp-atlassian-407",
+      "repo": "sooperset/mcp-atlassian",
+      "temps_s": 2.085,
+      "gold": [
+        "src/mcp_atlassian/servers/confluence.py",
+        "src/mcp_atlassian/servers/jira.py",
+        "src/mcp_atlassian/utils/__init__.py",
+        "src/mcp_atlassian/utils/decorators.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/mcp_atlassian/servers/confluence.py",
+          "line": 365,
+          "signature": "async def create_page( ctx: Context[Any, MainAppContext], space_key: Annotated[ str, Field( description=\"The key of the space to create the page in (usually a short uppercase code like 'DEV', 'TEAM', or 'DOC')\" ), ], title: Annotated[str, Field(description=\"The title of the page\")], content: Annotated[ str, Field( description=\"The content of the page in Markdown format. Supports headings, lists, tables, code blocks, and other Markdown syntax\" ), ], parent_id: Annotated[ str, # TODO: Revert type hint to once Cursor IDE handles optional parameters with Union types correctly. Field( description=\"Optional parent page ID. If provided, this page will be created as a child of the specified page\", default=\"\", ), ] = \"\", ) -> str"
+        },
+        {
+          "file": "src/mcp_atlassian/confluence/pages.py",
+          "line": 15,
+          "signature": "class PagesMixin(ConfluenceClient)"
+        },
+        {
+          "file": "src/mcp_atlassian/utils/oauth_setup.py",
+          "line": 195,
+          "signature": "def run_oauth_flow(args: OAuthSetupArgs) -> bool"
+        }
+      ]
+    },
+    {
+      "instance_id": "pypsa__pypsa-964",
+      "repo": "PyPSA/PyPSA",
+      "temps_s": 1.014,
+      "gold": [
+        "pypsa/components.py"
+      ],
+      "best_rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "pypsa/examples.py",
+          "line": 110,
+          "signature": "def scigrid_de(update=False, from_master=False)"
+        },
+        {
+          "file": "pypsa/examples.py",
+          "line": 32,
+          "signature": "def _repo_url(master=False)"
+        },
+        {
+          "file": "pypsa/io.py",
+          "line": 674,
+          "signature": "def export_to_netcdf( network, path=None, export_standard_types=False, compression=None, float32=False, )"
+        }
+      ]
+    },
+    {
+      "instance_id": "scottwernervt__favicon-17",
+      "repo": "scottwernervt/favicon",
+      "temps_s": 0.072,
+      "gold": [
+        "src/favicon/favicon.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/favicon/favicon.py",
+          "line": 94,
+          "signature": "def tags(url, html)"
+        },
+        {
+          "file": "src/favicon/favicon.py",
+          "line": 45,
+          "signature": "def get(url, headers=None)"
+        },
+        {
+          "file": "src/favicon/favicon.py",
+          "line": 166,
+          "signature": "def dimensions(tag)"
+        }
+      ]
+    },
+    {
+      "instance_id": "deepset-ai__haystack-7681",
+      "repo": "deepset-ai/haystack",
+      "temps_s": 4.412,
+      "gold": [
+        "haystack/components/fetchers/link_content.py",
+        "haystack/components/routers/file_type_router.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "haystack/components/routers/file_type_router.py",
+          "line": 18,
+          "signature": "class FileTypeRouter"
+        },
+        {
+          "file": "haystack/dataclasses/byte_stream.py",
+          "line": 30,
+          "signature": "def from_file_path( cls, filepath: Path, mime_type: Optional[str] = None, meta: Optional[Dict[str, Any]] = None ) -> \"ByteStream\""
+        },
+        {
+          "file": "haystack/components/routers/file_type_router.py",
+          "line": 137,
+          "signature": "def _get_custom_mime_mappings() -> Dict[str, str]"
+        }
+      ]
+    },
+    {
+      "instance_id": "reata__sqllineage-550",
+      "repo": "reata/sqllineage",
+      "temps_s": 1.004,
+      "gold": [
+        "sqllineage/core/models.py",
+        "sqllineage/core/parser/sqlfluff/extractors/base.py",
+        "sqllineage/core/parser/sqlparse/handlers/source.py"
+      ],
+      "best_rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "setup.py",
+          "line": 16,
+          "signature": "class EggInfoWithJS(egg_info)"
+        },
+        {
+          "file": "sqllineage/core/models.py",
+          "line": 203,
+          "signature": "def to_source_columns(self, alias_mapping: Dict[str, Union[Path, Table, SubQuery]])"
+        },
+        {
+          "file": "sqllineage/cli.py",
+          "line": 24,
+          "signature": "def main(args=None) -> None"
+        }
+      ]
+    },
+    {
+      "instance_id": "datalad__datalad-next-134",
+      "repo": "datalad/datalad-next",
+      "temps_s": 1.503,
+      "gold": [
+        "datalad_next/commands/__init__.py",
+        "datalad_next/patches/interface_utils.py",
+        "datalad_next/url_operations/any.py"
+      ],
+      "best_rank": 10,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.1,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "datalad_next/commands/download.py",
+          "line": 51,
+          "signature": "class Download(ValidatedInterface)"
+        },
+        {
+          "file": "datalad_next/patches/push_to_export_remote.py",
+          "line": 130,
+          "signature": "def _is_valid_treeish(repo: AnnexRepo, export_entry: Dict, ) -> bool: # Due to issue https://github.com/datalad/datalad-next/issues/39 # fast-forward validation has to be re-designed."
+        },
+        {
+          "file": "datalad_next/utils/requests_auth.py",
+          "line": 166,
+          "signature": "def handle_401(self, r, **kwargs)"
+        }
+      ]
+    },
+    {
+      "instance_id": "borgbackup__borg-6683",
+      "repo": "borgbackup/borg",
+      "temps_s": 1.955,
+      "gold": [
+        "src/borg/archive.py"
+      ],
+      "best_rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/borg/archiver.py",
+          "line": 276,
+          "signature": "def do_init(self, args, repository)"
+        },
+        {
+          "file": "src/borg/testsuite/archiver.py",
+          "line": 3527,
+          "signature": "def test_can_read_repo_even_if_nonce_is_deleted(self)"
+        },
+        {
+          "file": "src/borg/archive.py",
+          "line": 55,
+          "signature": "class Statistics"
+        }
+      ]
+    },
+    {
+      "instance_id": "scikit-learn-contrib__imbalanced-learn-1016",
+      "repo": "scikit-learn-contrib/imbalanced-learn",
+      "temps_s": 1.764,
+      "gold": [
+        "imblearn/over_sampling/_smote/filter.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "imblearn/over_sampling/_smote/filter.py",
+          "line": 281,
+          "signature": "class SVMSMOTE(BaseSMOTE)"
+        },
+        {
+          "file": "imblearn/over_sampling/_smote/filter.py",
+          "line": 458,
+          "signature": "def _fit_resample(self, X, y): # FIXME: to be removed in 0.12"
+        },
+        {
+          "file": "imblearn/combine/_smote_enn.py",
+          "line": 25,
+          "signature": "class SMOTEENN(BaseSampler)"
+        }
+      ]
+    },
+    {
+      "instance_id": "construct__construct-1040",
+      "repo": "construct/construct",
+      "temps_s": 0.788,
+      "gold": [
+        "construct/expr.py"
+      ],
+      "best_rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "construct/core.py",
+          "line": 4294,
+          "signature": "def AlignedStruct(modulus, *subcons, **subconskw)"
+        },
+        {
+          "file": "construct/core.py",
+          "line": 3962,
+          "signature": "class Switch(Construct)"
+        },
+        {
+          "file": "construct/lib/binary.py",
+          "line": 57,
+          "signature": "def bits2integer(data, signed=False)"
+        }
+      ]
+    },
+    {
+      "instance_id": "tefra__xsdata-902",
+      "repo": "tefra/xsdata",
+      "temps_s": 3.31,
+      "gold": [
+        "xsdata/formats/dataclass/serializers/xml.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "xsdata/formats/dataclass/serializers/xml.py",
+          "line": 47,
+          "signature": "def render(self, obj: Any, ns_map: Optional[Dict] = None) -> str"
+        },
+        {
+          "file": "xsdata/formats/dataclass/filters.py",
+          "line": 690,
+          "signature": "def choice_type(self, choice: Attr, parents: List[str]) -> str"
+        },
+        {
+          "file": "xsdata/formats/bindings.py",
+          "line": 11,
+          "signature": "def render(self, obj: object) -> object"
+        }
+      ]
+    },
+    {
+      "instance_id": "googleapis__python-storage-267",
+      "repo": "googleapis/python-storage",
+      "temps_s": 1.17,
+      "gold": [
+        "google/cloud/storage/blob.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "google/cloud/storage/blob.py",
+          "line": 1053,
+          "signature": "def download_to_filename( self, filename, client=None, start=None, end=None, raw_download=False, if_generation_match=None, if_generation_not_match=None, if_metageneration_match=None, if_metageneration_not_match=None, timeout=_DEFAULT_TIMEOUT, checksum=\"md5\", )"
+        },
+        {
+          "file": "google/cloud/storage/blob.py",
+          "line": 796,
+          "signature": "def _extract_headers_from_download(self, response)"
+        },
+        {
+          "file": "test_utils/scripts/get_target_packages.py",
+          "line": 55,
+          "signature": "def get_baseline()"
+        }
+      ]
+    }
+  ]
+}

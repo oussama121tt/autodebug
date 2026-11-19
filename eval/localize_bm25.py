@@ -152,7 +152,12 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def run(results_file: Path = RESULTS_FILE, *, module_fallback: bool = False) -> dict[str, Any]:
+def run(
+    results_file: Path = RESULTS_FILE,
+    *,
+    module_fallback: bool = False,
+    exclude_tests: bool = False,
+) -> dict[str, Any]:
     ids = [line.strip() for line in (SETS_DIR / "tuning.txt").read_text(encoding="utf-8").split()]
     tasks = load_tasks(ids)
     by_repo: dict[str, list[str]] = defaultdict(list)
@@ -174,7 +179,10 @@ def run(results_file: Path = RESULTS_FILE, *, module_fallback: bool = False) -> 
                 checkout(clone, task["base_commit"])
                 started = time.perf_counter()
                 index = RepoIndex(
-                    clone, cache_dir=index_cache_dir(), module_fallback=module_fallback
+                    clone,
+                    cache_dir=index_cache_dir(),
+                    module_fallback=module_fallback,
+                    exclude_tests=exclude_tests,
                 )
                 stats = index.build()
                 result = evaluate(index, task)
@@ -243,7 +251,16 @@ if __name__ == "__main__":
         action="store_true",
         help="variante v3 : pseudo-symbole module seulement pour les fichiers sans autre symbole",
     )
+    parser.add_argument(
+        "--keep-tests",
+        action="store_true",
+        help="ancien comportement (v1/v3) : tests gardés dans l'index. Défaut = v4 (tests exclus)",
+    )
     args = parser.parse_args()
     target = RESULTS_DIR / f"localize_bm25_tuning_{args.out}.json"
-    out = run(target, module_fallback=args.module_fallback)
+    out = run(
+        target,
+        module_fallback=args.module_fallback,
+        exclude_tests=not args.keep_tests,
+    )
     print(json.dumps(out["agregat"], indent=2, ensure_ascii=False))

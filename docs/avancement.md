@@ -10,7 +10,8 @@
 | J2 — inventaire et ensembles figés | terminé | commits `f78b453`, `7631fc1` |
 | J3 — indexeur (tree-sitter, BM25, graphe d'appels, cache) + CLI | terminé | commit `d0b6610` |
 | J3b — pseudo-symbole module (essai) | terminé, **régression mesurée** | commit `e2fe25c` |
-| J3c — défaut revenu à v1, variante v3 en option, démo vérifiée | terminé | commit indiqué dans le résumé |
+| J3c — défaut revenu à v1, variante v3 en option, démo vérifiée | terminé | commit `86c603d` |
+| J3d — exclusion des tests (v4) : défaut de la localisation, démo mise à jour | terminé | commit indiqué dans le résumé |
 | J4 — démo hors ligne et note d'avancement | terminé | `scripts/demo.ps1`, ce document |
 
 Tests : **31 passés / 31** (`uv run pytest`). Lint et format propres (`ruff`).
@@ -51,6 +52,13 @@ Méthode : requête = texte complet de l'issue ; cible = fichiers `.py` non-test
 | **v1** — symboles seulement | **0,5789** (11/19) | **0,7895** (15/19) | **0,6726** | 19 / 20 | **défaut** |
 | v2 — + pseudo-symbole module (tous fichiers) | 0,4737 (9/19) | 0,7368 (14/19) | 0,5874 | 19 / 20 | rejetée |
 | v3 — module seulement si fichier sans autre symbole (`--module-fallback`) | 0,5263 (10/19) | 0,7368 (14/19) | 0,6106 | 19 / 20 | option documentée |
+| **v4** — v1 + tests exclus du corpus BM25 (`--exclude-tests`) | **0,5789** (11/19) | **0,8421** (16/19) | **0,6788** | 19 / 20 | **défaut de la localisation** |
+
+**Résultat v4 (J3d).** Tableau v1 / v3 / v4 : v4 est ≥ v1 sur les trois métriques (Acc@1 égal, Acc@5 +0,05, MRR +0,006), donc elle devient le défaut de la localisation, selon la règle fixée. L'écart est **mince** : un seul passage de rang vers le top 5 (`conan-17387`, 6 → 4). Reculs : `conan-16870` (14 → 21), `sqllineage-550` (1 → 2), `datalad-next-134` (8 → 10), `construct-1040` (1 → 3). Améliorations : `haystack-7681` (2 → 1), `xsdata-902` (4 → 1), `conan-17387` (6 → 4). Sur 19 tâches, cela ne permet pas de conclure à une amélioration significative.
+
+**Méthode v4.** L'exclusion se fait *dans le corpus* BM25, pas après le classement. Un simple filtrage post-classement donnerait exactement v1, puisque v1 excluait déjà les tests du classement des fichiers : l'IDF et la normalisation de longueur changent avec le corpus. Le défaut de `search` (CLI) garde les tests, car l'agent en a besoin pour la reproduction ; le défaut de la mesure exclut les tests (`--keep-tests` pour revenir à v1/v3).
+
+**Limite de la règle « fichier de test ».** `dummyserver/hypercornserver.py` (serveur de test d'urllib3, hors dossier `tests/`) n'est pas exclu. La règle repose sur le chemin (`tests/`, `test`, `testing`, `test_*.py`, `*_test.py`, `conftest.py`).
 
 **Ce qu'on en retient.** Le pseudo-symbole module, sous quelque forme que ce soit, ne fait pas mieux que l'absence de symbole module. En v2 il fait baisser les trois métriques ; en v3, où il ne concurrence jamais les fonctions et classes, il reste sous v1 sur les trois métriques. Selon la règle fixée par le chef de projet (v3 devient défaut seulement si ≥ v1 sur les trois métriques), **v1 reste le défaut**. v3 reste accessible par `--module-fallback`. Les tâches les plus touchées par v2 : `urllib3-3527`, `lstmcpipe-399`, `favicon-17`, `datalad-next-134`, `borgbackup-6683`, `pypsa-964`, `conan-16870`, `conan-17387` (8 reculs), une seule amélioration (`haystack-7681`). Le diagnostic (le code de niveau module, dense en identifiants, fait monter des fichiers comme `setup.py` ou `examples.py`) n'a pas été vérifié par une expérience dédiée.
 
@@ -67,7 +75,8 @@ Temps (machine temporaire, i3) : indexation de 0,1 à 19,5 s par base de commit 
 - Préparation, une seule fois, avec réseau : `uv run python -m scripts.prepare_demo`. Clone complet de `urllib3` (pack Git de 10 Mo, 4 216 commits) positionné sur le commit de base de `urllib3-3527`, texte de l'issue, provenance. Rangé dans `data/demo/` (ignoré par Git).
 - Rejeu, sans réseau : `powershell -ExecutionPolicy Bypass -File scripts\demo.ps1`.
 - Mesures réelles : **5,3 s** à froid (cache vide), **2,6 s** à chaud (J4). Après J3c, comportement par défaut : **3,5 s** au total, 1 883 symboles (comme v1).
-- Résultat de démo (défaut v1) : l'issue `urllib3-3527` (« trying to close a response hangs… ») remonte `_fp_read` de `response.py` en tête (rang 1), suivi de `find_unused_port` et de tests. **Aucun symbole module dans le top 10.** Les tests y figurent (la recherche ne les filtre pas).
+- Démo J3d (`search --exclude-tests`, comportement par défaut de la localisation v4) : 665 symboles, **3,2 s** au total. Top 10 : `_fp_read` de `response.py` en tête (rang 1), puis des fonctions et méthodes de `src/` et `dummyserver/`. **Aucun symbole module et aucun fichier du dossier `test/`.** `dummyserver/` n'est pas exclu par la règle de chemin (voir ci-dessus).
+- Démo sans `--exclude-tests` : la recherche générale garde les tests (comportement voulu pour l'agent).
 - Le rapport de J4 (rang 1 = `util/wait.py:module`) concernait la variante v2 et n'est plus le comportement par défaut.
 
 ## 5. Ce qui est reporté au Legion
@@ -86,7 +95,9 @@ Dépendant du GPU, du pilote CUDA ou de Podman, non réalisable sur la machine t
 ## 6. Problèmes ouverts et décisions en suspens
 
 - **Pseudo-symbole module** : résolu par décision A. Le défaut est v1 (pas de symbole module dans le classement). La variante v3 (`--module-fallback`) est mesurée et sous v1 ; elle reste une option documentée. Pistes non testées : ne garder que la docstring et les noms importés ; pondérer le score du module.
-- **Démo** : le top 10 par défaut contient des fonctions et méthodes, y compris des tests (`test/...`). Le filtrage des fichiers de test dans la recherche n'est pas implémenté.
+- **Tests dans la recherche générale** : gardés par défaut (voulu pour l'agent) ; exclus seulement avec `--exclude-tests`.
+- **Règle de test par chemin** : ne couvre pas `dummyserver/` ni les fichiers de test sans convention de nommage.
+- **Écart de v4 sur 19 tâches** : un passage de rang vers le top 5 seulement ; à rejuger sur `compare.txt` (T6, Legion) avant de conclure.
 - **Données démo hors Git** : `data/demo/` n'est pas versionné. Sur le Legion, relancer `prepare_demo` une fois (réseau requis).
 - **Requête = texte complet** (décision du chef de projet) : les mots courants diluent BM25 sur les longues issues ; non testé.
 - **Graphe d'appels approximatif** : résolution par nom (même fichier, sinon au plus 5 cibles), pas d'analyse de types.
