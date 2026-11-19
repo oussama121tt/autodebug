@@ -74,7 +74,22 @@ pas sur la machine temporaire (`uv run pytest -m "not gpu"`).
 ## Inventaire des tâches (J2)
 
 Métadonnées seulement, aucune image Docker. Sources épinglées par révision :
-`nebius/SWE-rebench` (`89cdfbab…`) et `SWE-bench-Live/SWE-bench-Live` (`babb27e4…`).
+`nebius/SWE-rebench` (`89cdfbab…`), `SWE-bench-Live/SWE-bench-Live` (`babb27e4…`) et
+`nebius/SWE-rebench-leaderboard` (`34d5a588…`, splits mensuels 2025_01 à 2026_03, ajoutée en J2
+après coup ; le split `test` n'est pas utilisé).
+
+Fenêtres (sur `created_at`), ensembles disjoints, graine `42` :
+
+| Fichier | Taille | Fenêtre | Ordre de tirage |
+|---|---|---|---|
+| `tuning.txt` | 20 | < 2026-03-02 | figé en J2 (hash épinglé, inchangé) |
+| `final.txt` | 80 | >= 2026-03-02 | 1er |
+| `compare.txt` | 20 | reste >= 2026-03-02, complété par janvier–février 2026 | 2e |
+| `ablation.txt` | 60 | 2025-10-01 → 2026-03-01 inclus | 3e |
+
+**Justification de l'ablation (fenêtre 2025-10-01 → 2026-03-01).** L'ablation compare des
+variantes de l'agent avec le même modèle : une contamination éventuelle touche toutes les
+variantes de la même façon. Cet ensemble ne sert donc jamais à publier un chiffre absolu.
 
 ```powershell
 uv sync --extra eval
