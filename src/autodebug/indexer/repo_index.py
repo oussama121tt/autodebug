@@ -53,6 +53,16 @@ def _iter_py_files(root: Path) -> list[Path]:
     return sorted(found)
 
 
+def _select_for_index(file_syms: list[Symbol], module_fallback: bool) -> list[Symbol]:
+    """Symboles retenus pour un fichier. Le pseudo-symbole module n'est gardé que si
+    ``module_fallback`` est vrai ET que le fichier n'a aucun symbole non-module."""
+    modules = [s for s in file_syms if s.kind == "module"]
+    others = [s for s in file_syms if s.kind != "module"]
+    if module_fallback and not others:
+        return modules
+    return others
+
+
 def _span(sym: Symbol) -> int:
     return sym.end_line - sym.start_line
 
@@ -69,9 +79,16 @@ def _bm25_text(sym: Symbol) -> list[str]:
 class RepoIndex:
     """Index en mémoire d'un dépôt. Symboles relus du cache si le fichier est inchangé."""
 
-    def __init__(self, root: Path, cache_dir: Path | None = None) -> None:
+    def __init__(
+        self, root: Path, cache_dir: Path | None = None, *, module_fallback: bool = False
+    ) -> None:
+        """``module_fallback`` (désactivé par défaut) : un pseudo-symbole module n'est gardé
+        que pour les fichiers qui n'ont aucun autre symbole ; il ne concurrence jamais les
+        fonctions et classes. Par défaut, les pseudo-symboles module sont absents (comportement v1).
+        """
         self.root = Path(root)
         self.cache_dir = Path(cache_dir) if cache_dir is not None else None
+        self.module_fallback = module_fallback
         self.symbols: dict[str, Symbol] = {}
         self.graph: nx.DiGraph = nx.DiGraph()
         self._order: list[str] = []
@@ -91,7 +108,7 @@ class RepoIndex:
             data = path.read_bytes()
             file_syms, hit = self._symbols_for(rel, data)
             hits += int(hit)
-            for sym in file_syms:
+            for sym in _select_for_index(file_syms, self.module_fallback):
                 symbols[sym.id] = sym
         self.symbols = symbols
         self._order = sorted(symbols)

@@ -11,8 +11,8 @@ from autodebug.config import index_cache_dir
 from autodebug.indexer import RepoIndex
 
 
-def _build(repo: Path) -> RepoIndex:
-    index = RepoIndex(repo, cache_dir=index_cache_dir())
+def _build(repo: Path, module_fallback: bool = False) -> RepoIndex:
+    index = RepoIndex(repo, cache_dir=index_cache_dir(), module_fallback=module_fallback)
     stats = index.build()
     print(
         f"index : {stats.files} fichiers, {stats.symbols} symboles, "
@@ -22,7 +22,7 @@ def _build(repo: Path) -> RepoIndex:
 
 
 def cmd_index(args: argparse.Namespace) -> int:
-    _build(Path(args.path))
+    _build(Path(args.path), module_fallback=args.module_fallback)
     return 0
 
 
@@ -31,7 +31,7 @@ def cmd_search(args: argparse.Namespace) -> int:
     if not query:
         print("requête vide : passer une requête ou --file")
         return 2
-    index = _build(Path(args.path))
+    index = _build(Path(args.path), module_fallback=args.module_fallback)
     results = index.search(query, k=args.k)
     if not results:
         print("aucun résultat")
@@ -49,6 +49,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_index = sub.add_parser("index", help="indexer un dépôt Python")
     p_index.add_argument("path", help="chemin du dépôt")
+    p_index.add_argument(
+        "--module-fallback",
+        action="store_true",
+        help="option v3 : pseudo-symbole module seulement pour les fichiers sans autre symbole",
+    )
     p_index.set_defaults(func=cmd_index)
 
     p_search = sub.add_parser("search", help="rechercher un symbole à partir d'une requête")
@@ -56,6 +61,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("query", nargs="?", default="", help="requête (texte libre)")
     p_search.add_argument("--file", help="lire la requête dans ce fichier (ex. texte d'une issue)")
     p_search.add_argument("-k", type=int, default=10, help="nombre de résultats")
+    p_search.add_argument(
+        "--module-fallback",
+        action="store_true",
+        help="option v3 : pseudo-symbole module seulement pour les fichiers sans autre symbole",
+    )
     p_search.set_defaults(func=cmd_search)
     return parser
 
