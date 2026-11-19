@@ -49,6 +49,35 @@ def cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_e2e(args: argparse.Namespace) -> int:
+    from autodebug.config import DATA_DIR
+    from autodebug.llm import LLMClient, LLMConfig
+    from autodebug.pipeline import ReplayClient, render_markdown, run_case
+
+    case = Path(args.case)
+    if args.replay:
+        llm = ReplayClient(Path(args.replay))
+        print(f"mode rejeu : {args.replay} (aucun appel LLM)")
+    else:
+        journal = Path(args.journal) if args.journal else None
+        llm = LLMClient(
+            LLMConfig(base_url=args.url, model="qwen3.5-2b", max_tokens=1500, timeout_s=900),
+            log_path=journal,
+        )
+        print(f"mode direct : serveur {args.url}, journal {journal}")
+    final, steps = run_case(case, llm)
+    report = Path(args.out) if args.out else DATA_DIR / "reports" / f"{case.name}.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_bytes(render_markdown(case.name, final, steps).encode("utf-8"))
+    print(f"statut : {final.get('status')}")
+    for event in steps.events:
+        print(f"  - {event}")
+    for c in final.get("candidates", [])[:3]:
+        print(f"  candidat : {c['file']} :: {c['symbol']} ({c['score']:.4f})")
+    print(f"rapport : {report}")
+    return 0 if final.get("status") == "termine" else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="autodebug", description="Agent de débogage local")
     parser.add_argument("-V", "--version", action="version", version=f"autodebug {__version__}")
@@ -67,6 +96,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="option v4 (localisation) : exclut les symboles et fichiers de test",
     )
     p_index.set_defaults(func=cmd_index)
+
+    p_e2e = sub.add_parser("e2e", help="pipeline complet sur un cas jouet (LLM ou rejeu)")
+    p_e2e.add_argument("case", help="dossier du cas (contient repo/ et issue.txt)")
+    p_e2e.add_argument("--url", default="http://127.0.0.1:8080", help="serveur llama-server")
+    p_e2e.add_argument("--journal", help="journal JSONL des appels LLM (mode direct)")
+    p_e2e.add_argument("--replay", help="rejoue ce journal JSONL sans LLM")
+    p_e2e.add_argument("--out", help="fichier Markdown du rapport")
+    p_e2e.set_defaults(func=cmd_e2e)
 
     p_search = sub.add_parser("search", help="rechercher un symbole à partir d'une requête")
     p_search.add_argument("path", help="chemin du dépôt")

@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "coverage>=7.6",
     "pytest>=8.3",
     "ruff>=0.6",
 ]
@@ -40,6 +41,7 @@ pythonpath = ["."]
 addopts = "-ra --strict-markers"
 markers = [
     "gpu: nécessite un GPU CUDA et le serveur LLM (exécuté au Legion uniquement)",
+    "llm_real: appelle un llama-server réel sur 127.0.0.1:8080 (ignoré si absent)",
 ]
 
 [tool.ruff]
