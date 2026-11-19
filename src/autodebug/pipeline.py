@@ -7,6 +7,7 @@ et non sur ImportError / ModuleNotFoundError / SyntaxError / NameError / erreur 
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import time
@@ -133,11 +134,17 @@ class RealSteps:
     """Étapes réelles. État interne : index, test de reproduction retenu, dernière localisation."""
 
     def __init__(
-        self, repo: Path, llm: LLMClient | ReplayClient, *, sandbox_timeout: float = 180.0
+        self,
+        repo: Path,
+        llm: LLMClient | ReplayClient,
+        *,
+        sandbox_timeout: float = 180.0,
+        python: str | None = None,
     ):
         self.repo = Path(repo)
         self.llm = llm
         self.timeout = sandbox_timeout
+        self.python = python  # interpréteur des bacs à sable (venv du dépôt évalué)
         self.idx: RepoIndex | None = None
         self.repro_file: str | None = None
         self.repro_code: str | None = None
@@ -197,7 +204,7 @@ class RealSteps:
             except LLMError as exc:
                 self.events.append(f"reproduce: échec LLM ({str(exc)[:160]})")
                 return ReproResult(ok=False, detail="sortie LLM invalide")
-            with LocalSandbox(self.repo, timeout_s=self.timeout) as sbx:
+            with LocalSandbox(self.repo, python=self.python, timeout_s=self.timeout) as sbx:
                 sbx.write(test.file, test.code)
                 res = sbx.run(["-m", "pytest", "-q", "-rA", "--tb=short", test.file])
             from autodebug.localize import parse_frames
@@ -215,7 +222,7 @@ class RealSteps:
         def run() -> list[GCandidate]:
             assert self.idx is not None and self.repro_file is not None
             tests = [self.repro_file, *self._existing_tests()]
-            with LocalSandbox(self.repo, timeout_s=self.timeout) as sbx:
+            with LocalSandbox(self.repo, python=self.python, timeout_s=self.timeout) as sbx:
                 sbx.write(self.repro_file, self.repro_code or "")
                 # coverage 7.x : le contexte dynamique se règle par fichier de configuration.
                 sbx.write("cov.ini", "[run]\ndynamic_context = test_function\n")
@@ -334,6 +341,7 @@ class RealSteps:
                     self.repro_code or "",
                     self._existing_tests(),
                     timeout_s=self.timeout,
+                    sandbox_factory=functools.partial(LocalSandbox, python=self.python),
                 )
                 results.append(
                     Validation(
@@ -347,10 +355,18 @@ class RealSteps:
         return self._timed("validate", run)
 
 
-def run_case(case_dir: Path, llm: LLMClient | ReplayClient) -> tuple[dict[str, Any], RealSteps]:
-    repo = Path(case_dir) / "repo"
-    issue = (Path(case_dir) / "issue.txt").read_text(encoding="utf-8")
-    steps = RealSteps(repo, llm)
+def run_case(
+    case_dir: Path,
+    llm: LLMClient | ReplayClient,
+    *,
+    repo: Path | None = None,
+    issue_file: Path | None = None,
+    python: str | None = None,
+) -> tuple[dict[str, Any], RealSteps]:
+    """Lance le graphe. Par défaut : case_dir/repo et case_dir/issue.txt (cas toybugs)."""
+    repo = repo or Path(case_dir) / "repo"
+    issue = (issue_file or Path(case_dir) / "issue.txt").read_text(encoding="utf-8")
+    steps = RealSteps(repo, llm, python=python)
     graph = build_graph(steps)
     final = graph.invoke({"issue_text": issue, "repo_path": str(repo)}, {"recursion_limit": 80})
     final["candidates"] = [asdict(c) for c in final.get("candidates", [])]
