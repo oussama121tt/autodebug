@@ -1,0 +1,21 @@
+# Environnements et caches Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Réglages propres à une machine (jamais versionnés)
+.env.local
+
+# Données lourdes générées (dépôts clonés, index, modèles, journaux)
+data/
+models/
+runs/
+logs/
+*.gguf
+*.safetensors
+*.lora
