@@ -1,0 +1,178 @@
+"""K5 : évaluation honnête du pipeline sur les 3 dépôts jouets, selon tests/fixtures/toybugs/CRITERES.md.
+
+- Le pipeline ne voit que repo/ et issue.txt. oracle/reference.patch n'est utilisé QUE par ce harnais
+  pour vérifier la reproduction (le test doit passer après le patch de référence).
+- Critères écrits à l'avance (CRITERES.md) : reproduction, rang de la bonne fonction, explication.
+- Progression : « n/3 » et temps restant estimé d'après la durée moyenne réelle par cas.
+
+Usage : uv run python -m eval.toybugs_eval
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from autodebug.config import DATA_DIR
+from autodebug.llm import LLMClient, LLMConfig
+from autodebug.pipeline import classify_repro, render_markdown, run_case
+from autodebug.sandbox import LocalSandbox
+
+ROOT = Path(__file__).resolve().parents[1]
+TOYBUGS = ROOT / "tests" / "fixtures" / "toybugs"
+RESULTS = ROOT / "eval" / "results" / "toybugs_eval.json"
+
+# Critères écrits avant le run (CRITERES.md). Vérification : mot-clé présent (insensible à la casse).
+CASES: dict[str, dict] = {
+    "bug_pagination": {
+        "symbol": "paginate",
+        "file": "pkg/pagination.py",
+        "mecanisme": ["décalage", "off-by-one", "borne", "fin", "exclusif", "-1"],
+        "element": ["end", "slice", "tranche", "page_size", "items["],
+    },
+    "bug_none_name": {
+        "symbol": "normalize_name",
+        "file": "pkg/users.py",
+        "mecanisme": ["None", "absent", "manquant", "get"],
+        "element": ["name", "strip", ".get("],
+    },
+    "bug_units_kib": {
+        "symbol": "to_bytes",
+        "file": "pkg/sizes.py",
+        "mecanisme": ["1000", "1024", "kibi", "unité", "conversion"],
+        "element": ["KIB", "octets", "bytes", "1024"],
+    },
+}
+
+
+def _symbol_matches(candidate_symbol: str, expected: str) -> bool:
+    return candidate_symbol == expected or candidate_symbol.endswith("." + expected)
+
+
+def oracle_reproduction(case_dir: Path, repro_file: str | None, repro_code: str | None) -> dict:
+    """Oracle : échec sur le code bogué (assertion), succès après le patch de référence."""
+    if not repro_file or not repro_code:
+        return {
+            "reproduction_ok": False,
+            "raison": "aucun test de reproduction validé par le pipeline",
+        }
+    repo = case_dir / "repo"
+    patch = case_dir / "oracle" / "reference.patch"
+    with LocalSandbox(repo, timeout_s=180) as sbx:
+        sbx.write(repro_file, repro_code)
+        buggy = sbx.run(["-m", "pytest", "-q", "-rA", "--tb=short", repro_file])
+        fails_ok, why = classify_repro(buggy.stdout + buggy.stderr, buggy.returncode)
+        applied = subprocess.run(
+            ["git", "apply", str(patch)], cwd=sbx.root, capture_output=True, text=True
+        )
+        fixed = sbx.run(["-m", "pytest", "-q", repro_file])
+    passes_after = applied.returncode == 0 and fixed.ok
+    return {
+        "reproduction_ok": bool(fails_ok and passes_after),
+        "echoue_sur_bogue": fails_ok,
+        "raison_bogue": why,
+        "patch_de_reference_applique": applied.returncode == 0,
+        "passe_apres_patch_reference": passes_after,
+    }
+
+
+def judge_explanation(spec: dict, cause: dict | None) -> dict:
+    if not cause:
+        return {"explication_correcte": False, "raison": "pas d'explication"}
+    text = " ".join(
+        [str(cause.get("cause", ""))] + [str(e.get("note", "")) for e in cause.get("evidence", [])]
+    )
+    symbol_ok = _symbol_matches(str(cause.get("symbol", "")), spec["symbol"])
+    file_ok = str(cause.get("file", "")).replace("\\", "/") == spec["file"]
+    mech = [k for k in spec["mecanisme"] if k.lower() in text.lower()]
+    elem = [k for k in spec["element"] if k.lower() in text.lower()]
+    correct = symbol_ok and file_ok and bool(mech) and bool(elem)
+    return {
+        "explication_correcte": correct,
+        "symbole_correct": symbol_ok,
+        "fichier_correct": file_ok,
+        "mots_mecanisme": mech,
+        "mots_element": elem,
+    }
+
+
+def rank_of(candidates: list[dict], expected: str) -> int | None:
+    for pos, cand in enumerate(candidates, start=1):
+        if _symbol_matches(cand["symbol"], expected):
+            return pos
+    return None
+
+
+def main() -> int:
+    llm = LLMClient(
+        LLMConfig(
+            base_url="http://127.0.0.1:8080", model="qwen3.5-2b", max_tokens=1500, timeout_s=900
+        ),
+        log_path=DATA_DIR / "logs" / "eval_toybugs.jsonl",
+    )
+    if not llm.health():
+        print("serveur llama-server absent sur 127.0.0.1:8080", flush=True)
+        return 2
+    total = len(CASES)
+    durations: list[float] = []
+    rows: list[dict] = []
+    for n, (name, spec) in enumerate(CASES.items(), start=1):
+        t0 = time.perf_counter()
+        case_dir = TOYBUGS / name
+        final, steps = run_case(case_dir, llm)
+        dt = time.perf_counter() - t0
+        durations.append(dt)
+        reports = DATA_DIR / "reports"
+        reports.mkdir(parents=True, exist_ok=True)
+        (reports / f"{name}.md").write_bytes(render_markdown(name, final, steps).encode("utf-8"))
+        oracle = oracle_reproduction(case_dir, steps.repro_file, steps.repro_code)
+        cands = final.get("candidates", [])
+        row = {
+            "cas": name,
+            "statut_pipeline": final.get("status"),
+            "reproduction": oracle,
+            "rang_bonne_fonction": rank_of(cands, spec["symbol"]),
+            "candidats_top5": [f"{c['file']}::{c['symbol']}" for c in cands[:5]],
+            "explication": judge_explanation(spec, final.get("root_cause")),
+            "cause_renvoyee": final.get("root_cause"),
+            "patch_selectionne": final.get("selected"),
+            "validations": final.get("validations", []),
+            "temps_par_etape_s": steps.timings.per_step,
+            "appels_llm_par_etape": steps.timings.calls,
+            "duree_cas_s": round(dt, 1),
+            "journal_graphe": final.get("log", []),
+        }
+        rows.append(row)
+        avg = sum(durations) / len(durations)
+        remaining = (total - n) * avg
+        print(
+            f"[{n}/{total}] {name} : pipeline={row['statut_pipeline']} "
+            f"repro={oracle.get('reproduction_ok')} rang={row['rang_bonne_fonction']} "
+            f"expl={row['explication']['explication_correcte']} ({dt:.0f} s) "
+            f"— reste ~{remaining / 60:.1f} min",
+            flush=True,
+        )
+
+    summary = {
+        "cas": total,
+        "reproduction_ok": sum(1 for r in rows if r["reproduction"].get("reproduction_ok")),
+        "rang_1": sum(1 for r in rows if r["rang_bonne_fonction"] == 1),
+        "rang_top5": sum(1 for r in rows if r["rang_bonne_fonction"] is not None),
+        "explication_correcte": sum(1 for r in rows if r["explication"]["explication_correcte"]),
+        "patch_selectionne": sum(1 for r in rows if r["patch_selectionne"]),
+        "duree_totale_s": round(sum(durations), 1),
+    }
+    RESULTS.write_bytes(
+        (json.dumps({"resume": summary, "cas": rows}, indent=2, ensure_ascii=False) + "\n").encode(
+            "utf-8"
+        )
+    )
+    print(json.dumps(summary, indent=2, ensure_ascii=False), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
