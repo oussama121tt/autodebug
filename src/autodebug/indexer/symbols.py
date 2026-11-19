@@ -20,7 +20,7 @@ _TEST_DIRS = {"tests", "test", "testing"}
 @dataclass(frozen=True)
 class Symbol:
     id: str
-    kind: str  # "function" | "method" | "class"
+    kind: str  # "function" | "method" | "class" | "module" (pseudo-symbole par fichier)
     file: str  # chemin POSIX relatif à la racine du dépôt
     start_line: int
     end_line: int
@@ -143,9 +143,41 @@ def _walk(
             _walk(body, src, rel_path, qual, is_class, out)
 
 
+MAX_MODULE_CODE = 4000  # caractères : au-delà, le code de niveau module est tronqué
+_DEF_TYPES = ("function_definition", "class_definition", "decorated_definition")
+
+
+def _module_symbol(root: Node, src: bytes, rel_path: str, n_lines: int) -> Symbol:
+    """Pseudo-symbole kind="module" : docstring + code de niveau module (imports, constantes...)."""
+    parts: list[str] = []
+    for child in root.children:
+        if child.type in _DEF_TYPES:
+            continue  # le contenu des définitions appartient à leurs propres symboles
+        parts.append(_text(child, src))
+    code = "\n".join(p for p in parts if p.strip())
+    if len(code) > MAX_MODULE_CODE:
+        code = code[:MAX_MODULE_CODE] + "\n# [tronqué]"
+    return Symbol(
+        id=f"{rel_path}::<module>",
+        kind="module",
+        file=rel_path,
+        start_line=1,
+        end_line=max(1, n_lines),
+        signature=f"module {rel_path}",
+        docstring=_docstring(root, src),
+        code=code,
+        content_hash=hashlib.sha256(code.encode("utf-8")).hexdigest(),
+        parent=None,
+        calls=_calls(root, src),
+        is_test=is_test_path(rel_path),
+    )
+
+
 def parse_python_source(rel_path: str, source: bytes) -> list[Symbol]:
-    """Renvoie les symboles d'un fichier Python. Ne lève pas d'exception sur du code cassé."""
+    """Renvoie les symboles d'un fichier Python, module compris. Tolère le code cassé."""
     tree = _PARSER.parse(source)
     out: list[Symbol] = []
     _walk(tree.root_node, source, rel_path, None, False, out)
+    n_lines = source.count(b"\n") + 1
+    out.append(_module_symbol(tree.root_node, source, rel_path, n_lines))
     return out
