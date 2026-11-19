@@ -80,8 +80,18 @@ class RepoIndex:
     """Index en mémoire d'un dépôt. Symboles relus du cache si le fichier est inchangé."""
 
     def __init__(
-        self, root: Path, cache_dir: Path | None = None, *, module_fallback: bool = False
+        self,
+        root: Path,
+        cache_dir: Path | None = None,
+        *,
+        module_fallback: bool = False,
+        exclude_tests: bool = False,
     ) -> None:
+        """``exclude_tests`` : retire les symboles de test (fichiers tests/, test_*.py, *_test.py,
+        conftest.py) du corpus BM25 et du graphe. Défaut faux : la recherche générale garde les
+        tests, l'agent en a besoin pour la reproduction. Mode prévu pour la localisation seule.
+        """
+        self.exclude_tests = exclude_tests
         """``module_fallback`` (désactivé par défaut) : un pseudo-symbole module n'est gardé
         que pour les fichiers qui n'ont aucun autre symbole ; il ne concurrence jamais les
         fonctions et classes. Par défaut, les pseudo-symboles module sont absents (comportement v1).
@@ -109,6 +119,8 @@ class RepoIndex:
             file_syms, hit = self._symbols_for(rel, data)
             hits += int(hit)
             for sym in _select_for_index(file_syms, self.module_fallback):
+                if self.exclude_tests and sym.is_test:
+                    continue
                 symbols[sym.id] = sym
         self.symbols = symbols
         self._order = sorted(symbols)

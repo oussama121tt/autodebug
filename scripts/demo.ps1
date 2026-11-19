@@ -30,7 +30,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""
 Write-Host "== 2. Recherche a partir de l'issue : $($issue.Name)" -ForegroundColor Cyan
-& $uv run autodebug search $repo --file $issue.FullName -k 10
+& $uv run autodebug search $repo --file $issue.FullName -k 10 --exclude-tests
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""

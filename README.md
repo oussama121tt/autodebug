@@ -62,10 +62,13 @@ sont pas indexés.
 | **v1** — symboles seulement | 0,5789 | 0,7895 | 0,6726 | 19 / 20 | **défaut** |
 | v2 — + pseudo-symbole module (tous fichiers) | 0,4737 | 0,7368 | 0,5874 | 19 / 20 | rejetée |
 | v3 — module seulement si fichier sans autre symbole | 0,5263 | 0,7368 | 0,6106 | 19 / 20 | option `--module-fallback` |
+| **v4** — v1 + tests exclus du corpus BM25 | **0,5789** | **0,8421** | **0,6788** | 19 / 20 | **défaut de la localisation** (`--exclude-tests`) |
 
 **Ce qu'on en retient :** le pseudo-symbole module ne fait pas mieux que l'absence de symbole module,
-même limité aux fichiers sans autre symbole. v3 reste sous v1 sur les trois métriques, donc v1 reste le
-défaut ; v3 est documentée et accessible par `--module-fallback` (`autodebug index|search ... --module-fallback`).
+même limité aux fichiers sans autre symbole : v3 reste sous v1, donc v1 n'est pas remplacée par v3 ;
+v3 reste une option (`--module-fallback`). Exclure les tests du corpus BM25 (v4) est ≥ v1 sur les trois
+métriques : c'est le défaut de la localisation, mais l'écart est mince (un passage de rang vers le top 5 sur 19
+tâches). La recherche générale de la CLI garde les tests (`search` sans `--exclude-tests`), car l'agent en a besoin.
 
 **Non mesurée : `NREL/hescore-hpxml` (1 tâche).** Le dépôt est introuvable sur GitHub
 (« Repository not found »). Elle est exclue des deux mesures, consignée dans le champ
