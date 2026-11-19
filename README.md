@@ -4,7 +4,7 @@ Agent de débogage autonome : à partir d'une issue GitHub et d'un dépôt Pytho
 écrit un test qui reproduit le bug, localise le code fautif, explique la cause racine et propose
 un patch validé par le test de reproduction et les tests de non-régression.
 
-> État : **semaine 1, tâche J1 (squelette)**. Voir `docs/avancement.md` quand il existera (J4).
+> État : **semaine 1, tâche J2 (inventaire)**. Voir `docs/avancement.md` quand il existera (J4).
 
 ## Contraintes
 
@@ -43,14 +43,48 @@ Les sous-commandes `index` et `search` arrivent avec la fonctionnalité 1 (J3).
 
 ## Structure
 
+La racine du dépôt est le dossier `Debugging-System` lui-même.
+
 ```
-src/autodebug/   code du paquet (config, llm, sandbox, graph, report, cli, ...)
-scripts/         check_env.ps1 et scripts d'exploitation Windows
-tests/           tests pytest (marqueur `gpu` pour ce qui exige le GPU)
+Debugging-System/
+├── pyproject.toml   .gitattributes   .gitignore   README.md   .env.local.example
+├── scripts/
+│   ├── check_env.ps1          # vérifie la machine (Windows natif)
+│   └── llama-server.ps1       # (T2, plus tard) lance le LLM local
+├── docker/generic-python.Dockerfile   # (T4, plus tard)
+├── src/autodebug/
+│   ├── config.py  llm.py  sandbox.py  graph.py  report.py  cli.py     # (plus tard)
+│   ├── indexer/  repro/  localize/  explain/  repair/                   # (plus tard)
+│   └── baseline_explain.py                                              # (plus tard)
+├── prompts/                   # (T3) un fichier .md par nœud, versionné
+├── eval/
+│   ├── inventory.py           # inventaire SWE-rebench + SWE-bench-Live, ensembles figés  (J2)
+│   ├── localize_bm25.py       # (J3) Acc@1 / Acc@5 / MRR, BM25 seul
+│   ├── run_benchmark.py  metrics.py  stats.py  mine_pairs.py            # (plus tard)
+│   └── sets/                  # tuning.txt, compare.txt, ablation.txt, final.txt, inventory_report.json
+├── training/                  # (T7 / plus tard) build_repro_targets.py, train_retriever.py, train_lora_2b.py
+├── tests/                     # pytest (marqueur `gpu` pour ce qui exige le GPU)
+├── data/                      # ignoré par Git : métadonnées téléchargées (data/raw/)
+└── docs/avancement.md         # (J4) note d'avancement
 ```
 
 Marqueur `gpu` : les tests qui exigent le GPU et le serveur LLM sont marqués et ne tournent
 pas sur la machine temporaire (`uv run pytest -m "not gpu"`).
+
+## Inventaire des tâches (J2)
+
+Métadonnées seulement, aucune image Docker. Sources épinglées par révision :
+`nebius/SWE-rebench` (`89cdfbab…`) et `SWE-bench-Live/SWE-bench-Live` (`babb27e4…`).
+
+```powershell
+uv sync --extra eval
+uv run python -m eval.inventory      # télécharge data/raw/ (~125 Mo), écrit eval/sets/
+uv run pytest tests/test_inventory.py
+```
+
+Règles : tâche Python = patch modifiant un `.py` ; URL de PR connue ; `FAIL_TO_PASS` non vide ;
+champ `docker_image` renseigné (présence seulement, l'existence sur le registre n'est pas vérifiée) ;
+dédoublonnage par URL de PR ; tirage à graine `42`.
 
 ## Licence
 
