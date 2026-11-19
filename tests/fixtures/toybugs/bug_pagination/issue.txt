@@ -1,0 +1,11 @@
+Titre : La dernière ligne de chaque page disparaît
+
+Bonjour,
+
+Avec paginate(items, page_size, page), la page 1 d'une liste de 10 éléments pour page_size=5
+ne renvoie que 4 éléments : [0, 1, 2, 3]. L'élément 4 manque, et la page 2 commence bien à 5 mais
+ne contient pas son dernier élément non plus.
+
+Attendu : paginate(list(range(10)), 5, 1) doit renvoyer [0, 1, 2, 3, 4].
+
+Merci.

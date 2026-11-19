@@ -1,0 +1,115 @@
+{
+  "ensemble_sha256": "ceee797dbbc8e45562baeed4702cb216526c7a014a1e8fa9a33480fe0d3d4aba",
+  "tirees": 200,
+  "presentes_dans_progression": 200,
+  "retenues_par_regle_taille": 199,
+  "exclues_taille": {
+    "nombre": 1,
+    "seuil_py": 3000,
+    "ids": [
+      "Azure__azure-sdk-for-python-40613"
+    ]
+  },
+  "avec_les_exclues_ayant_des_chiffres": {
+    "n": 199,
+    "v1_acc1": {
+      "valeur": 0.4271,
+      "ic95": [
+        0.3618,
+        0.4975
+      ]
+    },
+    "v1_acc5": {
+      "valeur": 0.7337,
+      "ic95": [
+        0.6734,
+        0.794
+      ]
+    },
+    "v1_mrr": {
+      "valeur": 0.5686,
+      "ic95": [
+        0.5145,
+        0.6236
+      ]
+    },
+    "v4_acc1": {
+      "valeur": 0.4121,
+      "ic95": [
+        0.3417,
+        0.4824
+      ]
+    },
+    "v4_acc5": {
+      "valeur": 0.7437,
+      "ic95": [
+        0.6834,
+        0.804
+      ]
+    },
+    "v4_mrr": {
+      "valeur": 0.5627,
+      "ic95": [
+        0.5076,
+        0.6172
+      ]
+    },
+    "mcnemar_acc5": {
+      "v1_seul": 3,
+      "v4_seul": 5,
+      "p_bilateral": 0.7266,
+      "significatif": false
+    }
+  },
+  "sans_les_exclues": {
+    "n": 199,
+    "v1_acc1": {
+      "valeur": 0.4271,
+      "ic95": [
+        0.3618,
+        0.4975
+      ]
+    },
+    "v1_acc5": {
+      "valeur": 0.7337,
+      "ic95": [
+        0.6734,
+        0.794
+      ]
+    },
+    "v1_mrr": {
+      "valeur": 0.5686,
+      "ic95": [
+        0.5145,
+        0.6236
+      ]
+    },
+    "v4_acc1": {
+      "valeur": 0.4121,
+      "ic95": [
+        0.3417,
+        0.4824
+      ]
+    },
+    "v4_acc5": {
+      "valeur": 0.7437,
+      "ic95": [
+        0.6834,
+        0.804
+      ]
+    },
+    "v4_mrr": {
+      "valeur": 0.5627,
+      "ic95": [
+        0.5076,
+        0.6172
+      ]
+    },
+    "mcnemar_acc5": {
+      "v1_seul": 3,
+      "v4_seul": 5,
+      "p_bilateral": 0.7266,
+      "significatif": false
+    }
+  }
+}

@@ -1,0 +1,1432 @@
+{
+  "ensemble": "loc200.txt",
+  "ensemble_sha256": "ceee797dbbc8e45562baeed4702cb216526c7a014a1e8fa9a33480fe0d3d4aba",
+  "tirees": 200,
+  "retenues": 199,
+  "exclues": [
+    {
+      "instance_id": "Azure__azure-sdk-for-python-40613",
+      "raison": "exclue (taille)",
+      "py_files": 45045
+    }
+  ],
+  "variante": "symboles seuls",
+  "agregat": {
+    "acc1": {
+      "valeur": 0.4271,
+      "ic95": [
+        0.3618,
+        0.4975
+      ]
+    },
+    "acc5": {
+      "valeur": 0.7337,
+      "ic95": [
+        0.6734,
+        0.794
+      ]
+    },
+    "mrr": {
+      "valeur": 0.5686,
+      "ic95": [
+        0.5145,
+        0.6236
+      ]
+    }
+  },
+  "taches": [
+    {
+      "instance_id": "pylint-dev__pylint-10300",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "pylint-dev__pylint-10350",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "pylint-dev__pylint-9374",
+      "rank": 8,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.125
+    },
+    {
+      "instance_id": "streamlink__streamlink-6455",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "streamlink__streamlink-3768",
+      "rank": 23,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.043478260869565216
+    },
+    {
+      "instance_id": "streamlink__streamlink-2765",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "ethereum__eth-abi-211",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "couler-proj__couler-89",
+      "rank": 8,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.125
+    },
+    {
+      "instance_id": "borgbackup__borg-7474",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "wemake-services__wemake-python-styleguide-3129",
+      "rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666
+    },
+    {
+      "instance_id": "wemake-services__wemake-python-styleguide-3195",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "pdm-project__pdm-3237",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "pdm-project__pdm-3039",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "keras-team__keras-20765",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "keras-team__keras-19937",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "qiboteam__qibo-951",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "BerriAI__litellm-13675",
+      "rank": 5,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.2
+    },
+    {
+      "instance_id": "zarr-developers__zarr-python-2758",
+      "rank": 19,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.05263157894736842
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-29007",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-28504",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-27833",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-29401",
+      "rank": 5,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.2
+    },
+    {
+      "instance_id": "beeware__briefcase-955",
+      "rank": 15,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.06666666666666667
+    },
+    {
+      "instance_id": "beeware__briefcase-2085",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "cekit__cekit-516",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "cekit__cekit-636",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "xgi-org__xgi-481",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "terrapower__armi-2245",
+      "rank": 63,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.015873015873015872
+    },
+    {
+      "instance_id": "aio-libs__yarl-1118",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "aio-libs__yarl-1136",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "pytorch__ignite-985",
+      "rank": 8,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.125
+    },
+    {
+      "instance_id": "bids-standard__pybv-39",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "spacetelescope__jwst-8744",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "spacetelescope__jwst-7745",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "facelessuser__pymdown-extensions-1567",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "facelessuser__pymdown-extensions-2039",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "facelessuser__pymdown-extensions-2245",
+      "rank": 24,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.041666666666666664
+    },
+    {
+      "instance_id": "biopragmatics__bioregistry-1644",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "Justintime50__github-archive-33",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "r1chardj0n3s__parse-81",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "linkml__linkml-275",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "linkml__linkml-1772",
+      "rank": 19,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.05263157894736842
+    },
+    {
+      "instance_id": "facebookincubator__submitit-38",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "Fatal1ty__mashumaro-191",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "barrust__pyspellchecker-101",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "larq__zookeeper-114",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "oasis-open__cti-python-stix2-489",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "oasis-open__cti-python-stix2-74",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "oasis-open__cti-python-stix2-369",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "microsoft__graphrag-1944",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "mmaelicke__scikit-gstat-158",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "mahmoud__boltons-341",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "dwavesystems__dimod-174",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "dwavesystems__dimod-331",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "dwavesystems__dimod-377",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3931",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "reflex-dev__reflex-4688",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "nylas__nylas-python-78",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "jazzband__tablib-613",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "jazzband__tablib-596",
+      "rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666
+    },
+    {
+      "instance_id": "glotzerlab__rowan-10",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "movingpandas__movingpandas-428",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "XKNX__xknx-1227",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "fonttools__fonttools-3749",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "fonttools__fonttools-3520",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "beetbox__beets-5705",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "bvanelli__actualpy-55",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "genericclient__genericclient-requests-14",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "jlowin__fastmcp-336",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "patroni__patroni-3426",
+      "rank": 32,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.03125
+    },
+    {
+      "instance_id": "facebookresearch__hydra-609",
+      "rank": 12,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.08333333333333333
+    },
+    {
+      "instance_id": "facebookresearch__hydra-3005",
+      "rank": 15,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.06666666666666667
+    },
+    {
+      "instance_id": "sqlfluff__sqlfluff-4491",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "sqlfluff__sqlfluff-4753",
+      "rank": 52,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.019230769230769232
+    },
+    {
+      "instance_id": "narwhals-dev__narwhals-1079",
+      "rank": 8,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.125
+    },
+    {
+      "instance_id": "MatterMiners__tardis-220",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "nickw444__nessclient-29",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "mir-dataset-loaders__mirdata-170",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "asottile__yesqa-41",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "easy-as-python__django-webmention-24",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "geopandas__geopandas-3424",
+      "rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666
+    },
+    {
+      "instance_id": "geopandas__geopandas-3318",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "geopandas__geopandas-3237",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "PennLINC__xcp_d-1244",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "cosmicBboy__pandera-64",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "ModellingWebLab__cellmlmanip-20",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "tableau__server-client-python-109",
+      "rank": 40,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.025
+    },
+    {
+      "instance_id": "elcaminoreal__elcaminoreal-10",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "bids-standard__pybids-328",
+      "rank": 5,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.2
+    },
+    {
+      "instance_id": "bids-standard__pybids-838",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "jitsi__jiwer-77",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "conan-io__conan-17186",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "conan-io__conan-18012",
+      "rank": 25,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.04
+    },
+    {
+      "instance_id": "conan-io__conan-14185",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "conan-io__conan-18334",
+      "rank": 44,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.022727272727272728
+    },
+    {
+      "instance_id": "conan-io__conan-4594",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "conan-io__conan-16443",
+      "rank": 20,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.05
+    },
+    {
+      "instance_id": "canonical__charmcraft-1891",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "canonical__charmcraft-2084",
+      "rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666
+    },
+    {
+      "instance_id": "canonical__charmcraft-1823",
+      "rank": 8,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.125
+    },
+    {
+      "instance_id": "HypothesisWorks__hypothesis-4532",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "iterative__dvc-1262",
+      "rank": 43,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.023255813953488372
+    },
+    {
+      "instance_id": "pyccel__pyccel-775",
+      "rank": 23,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.043478260869565216
+    },
+    {
+      "instance_id": "ejulio__spider-feeder-18",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "django__asgiref-523",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "astropy__astroquery-3031",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "ipython__ipython-14108",
+      "rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666
+    },
+    {
+      "instance_id": "astropy__specutils-926",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "vivisect__vivisect-447",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "pre-commit__pre-commit-1497",
+      "rank": 12,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.08333333333333333
+    },
+    {
+      "instance_id": "AspenWeb__pando.py-586",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "cta-observatory__lstmcpipe-398",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "docker__docker-py-3191",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "reframe-hpc__reframe-2656",
+      "rank": 20,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.05
+    },
+    {
+      "instance_id": "probabl-ai__skore-914",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "probabl-ai__skore-1154",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "mozilla__bleach-429",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "betamaxpy__betamax-170",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "typeddjango__django-stubs-2748",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "zalando-stups__senza-349",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "twisted__towncrier-624",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "pydata__xarray-9682",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "pydata__xarray-9414",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "Duke-GCB__lando-169",
+      "rank": 9,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.1111111111111111
+    },
+    {
+      "instance_id": "LLNL__hatchet-279",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "qutech__qupulse-428",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "deepset-ai__haystack-9182",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "deepset-ai__haystack-9270",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "deepset-ai__haystack-6717",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "openradar__xradar-118",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "omni-us__jsonargparse-263",
+      "rank": 20,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.05
+    },
+    {
+      "instance_id": "tobgu__pyrsistent-107",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "dask__dask-1904",
+      "rank": 9,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.1111111111111111
+    },
+    {
+      "instance_id": "hgrecco__pint-pandas-287",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "pypa__twine-1066",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "e2nIEE__pandapower-1618",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "glotzerlab__signac-622",
+      "rank": 28,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.03571428571428571
+    },
+    {
+      "instance_id": "scieloorg__articles_meta-144",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "IAMconsortium__pyam-772",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "PyPSA__linopy-412",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "dpkp__kafka-python-2573",
+      "rank": 16,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.0625
+    },
+    {
+      "instance_id": "wearewhys__magnivore-14",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "PyFilesystem__pyfilesystem2-474",
+      "rank": 12,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.08333333333333333
+    },
+    {
+      "instance_id": "yt-dlp__yt-dlp-11751",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2190",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "googleapis__python-pubsub-662",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "nirum__tableprint-17",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "MaineKuehn__usim-85",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "BQSKit__bqskit-337",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "jendrikseipp__vulture-340",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "tox-dev__tox-2020",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "mrf345__flask_minify-33",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "hhursev__recipe-scrapers-1381",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "commitizen-tools__commitizen-539",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "tonybaloney__wily-209",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "run-llama__llama_deploy-397",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "sissbruecker__linkding-1051",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "tobymao__sqlglot-3284",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "tobymao__sqlglot-975",
+      "rank": 5,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.2
+    },
+    {
+      "instance_id": "tobymao__sqlglot-2432",
+      "rank": 14,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.07142857142857142
+    },
+    {
+      "instance_id": "tobymao__sqlglot-2499",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "NCAS-CMS__cfdm-300",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "radiasoft__pykern-404",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "astropy__photutils-1935",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "alerta__python-alerta-client-205",
+      "rank": 8,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.125
+    },
+    {
+      "instance_id": "ifosch__accloudtant-88",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "prjemian__spec2nexus-212",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "nipy__nipype-3658",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "scoutapp__scout_apm_python-226",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "sphinx-gallery__sphinx-gallery-573",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "qtile__qtile-4909",
+      "rank": 5,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.2
+    },
+    {
+      "instance_id": "cwacek__python-jsonschema-objects-216",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "bridgecrewio__checkov-1061",
+      "rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666
+    },
+    {
+      "instance_id": "levitsky__pyteomics-158",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "python-babel__babel-1163",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "canonical__operator-900",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "jupyter__nbgrader-873",
+      "rank": 35,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.02857142857142857
+    },
+    {
+      "instance_id": "zopefoundation__zope.schema-51",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "codalab__codalab-worksheets-1680",
+      "rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25
+    },
+    {
+      "instance_id": "aws__aws-cli-7612",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-12344",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "pypa__pip-12364",
+      "rank": 108,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.009259259259259259
+    },
+    {
+      "instance_id": "Toloka__crowd-kit-109",
+      "rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285
+    },
+    {
+      "instance_id": "mikedh__trimesh-2142",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "rm-hull__luma.core-219",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "mie-lab__trackintel-516",
+      "rank": 2,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.5
+    },
+    {
+      "instance_id": "radiocosmology__alpenhorn-256",
+      "rank": 9,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.1111111111111111
+    },
+    {
+      "instance_id": "python-adaptive__adaptive-151",
+      "rank": 8,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.125
+    },
+    {
+      "instance_id": "tianocore__edk2-pytool-library-430",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "networkx__networkx-8211",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "pydicom__pydicom-1562",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "lincc-frameworks__nested-pandas-135",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "daffidwilde__matching-160",
+      "rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333
+    },
+    {
+      "instance_id": "Viatorus__quom-30",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "TheFriendlyCoder__friendlypins-77",
+      "rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666
+    },
+    {
+      "instance_id": "0b01001001__spectree-64",
+      "rank": 9,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.1111111111111111
+    },
+    {
+      "instance_id": "SciCatProject__scitacean-204",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "tefra__xsdata-1010",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    },
+    {
+      "instance_id": "dapr__python-sdk-692",
+      "rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0
+    }
+  ]
+}
