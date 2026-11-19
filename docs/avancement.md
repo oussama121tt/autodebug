@@ -70,6 +70,18 @@ Résultats bruts : `eval/results/localize_bm25_tuning_v1.json`, `localize_bm25_t
 
 Temps (machine temporaire, i3) : indexation de 0,1 à 19,5 s par base de commit selon la taille du dépôt (conan : 8 à 20 s pour 981 fichiers ; urllib3 : 2,5 s pour 81 fichiers). Moyenne de 5,1 s par tâche en v1. Durée de la mesure v2 : 181 s, clones inclus.
 
+## 3bis. Comparaison tuning (19 tâches) vs loc200 (199 tâches), variante v1
+
+| Métrique | tuning, v1 (n = 19) | loc200, v1 (n = 199) | Écart | IC 95 % loc200 |
+|---|---|---|---|---|
+| Acc@1 | 0,5789 | 0,4271 | **−15,2 points** | [0,362 ; 0,498] |
+| Acc@5 | 0,7895 | 0,7337 | −5,6 points | [0,673 ; 0,794] |
+| MRR | 0,6726 | 0,5686 | −10,4 points | [0,515 ; 0,624] |
+
+Variante v4 sur loc200 (défaut conservé) : Acc@1 0,4121, Acc@5 0,7437, MRR 0,5627 (IC 95 % dans `eval/results/localize_bm25_loc200_v4.json`).
+
+**Conclusion.** Les chiffres sur 19 tâches étaient optimistes : l'écart atteint environ 15 points sur Acc@1, mais seulement 6 points sur Acc@5 et 10 sur MRR. Seuls les chiffres sur 199 tâches, avec intervalles de confiance, font foi. Les 19 tâches de `tuning.txt` ne servent qu'au réglage.
+
 ## 4. Démo (hors ligne)
 
 - Préparation, une seule fois, avec réseau : `uv run python -m scripts.prepare_demo`. Clone complet de `urllib3` (pack Git de 10 Mo, 4 216 commits) positionné sur le commit de base de `urllib3-3527`, texte de l'issue, provenance. Rangé dans `data/demo/` (ignoré par Git).

@@ -1,0 +1,9 @@
+--- a/pkg/sizes.py
++++ b/pkg/sizes.py
+@@ -1,5 +1,5 @@
+ """Conversions de tailles."""
+
+-KIB = 1000
++KIB = 1024
+
+

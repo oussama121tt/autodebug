@@ -1,0 +1,11 @@
+Titre : Les tailles en Kio sont fausses
+
+Bonjour,
+
+to_bytes(1) renvoie 1000 alors qu'un kibioctet fait 1024 octets. Toutes les tailles calculées
+à partir de Kio sont donc sous-estimées de 2,4 %, et l'écart grandit avec la taille : to_bytes(1024)
+renvoie 1024000 au lieu de 1048576.
+
+Attendu : to_bytes(1) == 1024.
+
+Merci.

@@ -276,6 +276,17 @@ def plan_sets(pool: list[Task], excluded: set[str]) -> dict[str, Any]:
     return plan
 
 
+def load_pool() -> tuple[list[Task], Counter, Counter]:
+    """Pool éligible dédoublonné, reconstruit à l'identique de J2 (sources épinglées)."""
+    sources = [
+        ("rebench", download(REBENCH_REPO, REBENCH_REV, REBENCH_FILES)),
+        ("live", download(LIVE_REPO, LIVE_REV, LIVE_FILES)),
+        ("leaderboard", download(LEADERBOARD_REPO, LEADERBOARD_REV, LEADERBOARD_FILES)),
+    ]
+    eligible, rejects, raw = collect(sources)
+    return dedupe_by_pr(eligible), rejects, raw
+
+
 def build(out_dir: Path = SETS_DIR, *, freeze: bool = True) -> dict[str, Any]:
     """Construit le pool, calcule les ensembles et écrit rapport + ensembles si ``freeze``."""
     sources = [

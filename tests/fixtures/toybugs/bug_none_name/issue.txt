@@ -1,0 +1,13 @@
+Titre : Crash quand un utilisateur n'a pas de nom
+
+Bonjour,
+
+Depuis la dernière version, l'import de fiches sans champ "name" plante avec :
+
+    AttributeError: 'NoneType' object has no attribute 'strip'
+
+Le plantage vient de normalize_name(user) appelée par display_label. Une fiche sans nom
+devrait simplement avoir un libellé sans nom, par exemple display_label({"email": "b@x"}) doit
+renvoyer " <b@x>" (sans planter).
+
+Merci.
