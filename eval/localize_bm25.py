@@ -152,7 +152,7 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def run() -> dict[str, Any]:
+def run(results_file: Path = RESULTS_FILE) -> dict[str, Any]:
     ids = [line.strip() for line in (SETS_DIR / "tuning.txt").read_text(encoding="utf-8").split()]
     tasks = load_tasks(ids)
     by_repo: dict[str, list[str]] = defaultdict(list)
@@ -161,6 +161,7 @@ def run() -> dict[str, Any]:
 
     rows: list[dict[str, Any]] = []
     repos: list[dict[str, Any]] = []
+    unmeasured: list[dict[str, Any]] = []
     for repo, tids in by_repo.items():
         clone = CLONES_DIR / repo.replace("/", "__")
         info: dict[str, Any] = {"repo": repo, "taches": len(tids)}
@@ -184,6 +185,13 @@ def run() -> dict[str, Any]:
         except subprocess.CalledProcessError as exc:
             info["erreur"] = (exc.stderr or str(exc)).strip()[-300:]
             print(f"ECHEC dépôt {repo} : {info['erreur']}", flush=True)
+            unmeasured.append(
+                {
+                    "repo": repo,
+                    "instance_ids": tids,
+                    "raison": _reason(info["erreur"]),
+                }
+            )
         finally:
             _rm_tree(clone)
         repos.append(info)
@@ -203,17 +211,30 @@ def run() -> dict[str, Any]:
         ),
         "ensemble": "tuning.txt",
         "agregat": aggregate(rows),
+        "non_mesurees": unmeasured,
         "depots": repos,
         "exemples_requetes": examples,
         "taches": rows,
     }
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    RESULTS_FILE.write_bytes(
+    results_file.parent.mkdir(parents=True, exist_ok=True)
+    results_file.write_bytes(
         (json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     return report
 
 
+def _reason(stderr: str) -> str:
+    if "Repository not found" in stderr:
+        return "depot introuvable sur GitHub (« Repository not found »)"
+    return "echec de clonage : " + stderr.splitlines()[-1] if stderr else "echec de clonage"
+
+
 if __name__ == "__main__":
-    out = run()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Mesure BM25 niveau fichier sur tuning.txt")
+    parser.add_argument("--out", default="v2", help="suffixe du fichier de résultats")
+    args = parser.parse_args()
+    target = RESULTS_DIR / f"localize_bm25_tuning_{args.out}.json"
+    out = run(target)
     print(json.dumps(out["agregat"], indent=2, ensure_ascii=False))

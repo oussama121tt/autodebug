@@ -58,7 +58,10 @@ def _span(sym: Symbol) -> int:
 
 
 def _bm25_text(sym: Symbol) -> list[str]:
-    name_tokens = split_identifiers(sym.id.split("::", 1)[-1].replace(".", " "))
+    if sym.kind == "module":
+        name_tokens = split_identifiers(sym.file.replace("/", " ").replace(".", " "))
+    else:
+        name_tokens = split_identifiers(sym.id.split("::", 1)[-1].replace(".", " "))
     rest = " ".join([sym.signature, sym.docstring, sym.code])
     return name_tokens + name_tokens + split_identifiers(rest)  # le nom compte double
 
@@ -211,7 +214,11 @@ class RepoIndex:
     def skeleton(self, rel_file: str) -> list[str]:
         """Signatures d'un fichier, dans l'ordre, avec numéro de ligne."""
         ids = sorted(self._by_file.get(rel_file, []), key=lambda i: self.symbols[i].start_line)
-        return [f"{self.symbols[i].start_line}: {self.symbols[i].signature}" for i in ids]
+        return [
+            f"{self.symbols[i].start_line}: {self.symbols[i].signature}"
+            for i in ids
+            if self.symbols[i].kind != "module"
+        ]
 
     def symbol_at(self, rel_file: str, line: int) -> Symbol | None:
         """Symbole le plus interne qui contient la ligne donnée."""

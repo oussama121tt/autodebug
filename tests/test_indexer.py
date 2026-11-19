@@ -54,6 +54,22 @@ def test_parse_extracts_classes_methods_calls_and_docstrings() -> None:
     assert syms["mod.py::f"].start_line == 7
 
 
+def test_module_pseudo_symbol_holds_module_level_code() -> None:
+    src = b'"""Doc du module."""\nimport os\nLIMIT = 42\n\ndef f():\n    return LIMIT\n'
+    syms = {s.id: s for s in parse_python_source("cfg/settings.py", src)}
+    mod = syms["cfg/settings.py::<module>"]
+    assert mod.kind == "module"
+    assert mod.docstring == "Doc du module."
+    assert "LIMIT = 42" in mod.code and "import os" in mod.code
+    assert "def f" not in mod.code  # le corps des définitions reste dans leurs symboles
+
+
+def test_module_code_is_truncated() -> None:
+    big = ("X = 1\n" * 2000).encode()
+    mod = next(s for s in parse_python_source("big.py", big) if s.kind == "module")
+    assert mod.code.endswith("[tronqué]")
+
+
 def test_parse_tolerates_broken_code() -> None:
     syms = parse_python_source("broken.py", b"def ok():\n    return 1\n\ndef (:\n")
     assert any(s.id == "broken.py::ok" for s in syms)
