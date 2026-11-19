@@ -1,0 +1,846 @@
+{
+  "methode": "BM25 seul, niveau fichier ; requete = texte de l'issue ; cible = .py non-test du patch de reference",
+  "ensemble": "tuning.txt",
+  "agregat": {
+    "n": 19,
+    "acc1": 0.5263,
+    "acc5": 0.7368,
+    "mrr": 0.6106,
+    "echecs_par_raison": {
+      "cible sans symbole indexe": 1
+    }
+  },
+  "non_mesurees": [
+    {
+      "repo": "NREL/hescore-hpxml",
+      "instance_ids": [
+        "NREL__hescore-hpxml-190"
+      ],
+      "raison": "depot introuvable sur GitHub (« Repository not found »)"
+    }
+  ],
+  "depots": [
+    {
+      "repo": "urllib3/urllib3",
+      "taches": 1,
+      "clone_s": 6.25,
+      "symboles": 1890,
+      "fichiers": 81,
+      "index_s": [
+        1.367
+      ]
+    },
+    {
+      "repo": "conan-io/conan",
+      "taches": 4,
+      "clone_s": 6.4,
+      "symboles": 7425,
+      "fichiers": 981,
+      "index_s": [
+        12.357,
+        14.409,
+        6.068,
+        14.267
+      ]
+    },
+    {
+      "repo": "googleapis/google-auth-library-python",
+      "taches": 1,
+      "clone_s": 2.2,
+      "symboles": 779,
+      "fichiers": 78,
+      "index_s": [
+        1.174
+      ]
+    },
+    {
+      "repo": "einsteinpy/einsteinpy",
+      "taches": 1,
+      "clone_s": 1.45,
+      "symboles": 596,
+      "fichiers": 103,
+      "index_s": [
+        1.218
+      ]
+    },
+    {
+      "repo": "cta-observatory/lstmcpipe",
+      "taches": 1,
+      "clone_s": 2.4,
+      "symboles": 285,
+      "fichiers": 66,
+      "index_s": [
+        0.642
+      ]
+    },
+    {
+      "repo": "NREL/hescore-hpxml",
+      "taches": 1,
+      "erreur": "Cloning into 'C:\\Users\\User\\Desktop\\Debugging-System\\data\\clones\\NREL__hescore-hpxml'...\nremote: Repository not found.\nfatal: repository 'https://github.com/NREL/hescore-hpxml.git/' not found"
+    },
+    {
+      "repo": "sooperset/mcp-atlassian",
+      "taches": 1,
+      "clone_s": 1.44,
+      "symboles": 1242,
+      "fichiers": 128,
+      "index_s": [
+        2.357
+      ]
+    },
+    {
+      "repo": "PyPSA/PyPSA",
+      "taches": 1,
+      "clone_s": 3.99,
+      "symboles": 587,
+      "fichiers": 56,
+      "index_s": [
+        0.967
+      ]
+    },
+    {
+      "repo": "scottwernervt/favicon",
+      "taches": 1,
+      "clone_s": 1.06,
+      "symboles": 15,
+      "fichiers": 6,
+      "index_s": [
+        0.079
+      ]
+    },
+    {
+      "repo": "deepset-ai/haystack",
+      "taches": 1,
+      "clone_s": 8.17,
+      "symboles": 2662,
+      "fichiers": 359,
+      "index_s": [
+        5.201
+      ]
+    },
+    {
+      "repo": "reata/sqllineage",
+      "taches": 1,
+      "clone_s": 1.54,
+      "symboles": 580,
+      "fichiers": 99,
+      "index_s": [
+        1.068
+      ]
+    },
+    {
+      "repo": "datalad/datalad-next",
+      "taches": 1,
+      "clone_s": 1.37,
+      "symboles": 777,
+      "fichiers": 94,
+      "index_s": [
+        1.378
+      ]
+    },
+    {
+      "repo": "borgbackup/borg",
+      "taches": 1,
+      "clone_s": 4.65,
+      "symboles": 2280,
+      "fichiers": 83,
+      "index_s": [
+        2.228
+      ]
+    },
+    {
+      "repo": "scikit-learn-contrib/imbalanced-learn",
+      "taches": 1,
+      "clone_s": 1.51,
+      "symboles": 944,
+      "fichiers": 143,
+      "index_s": [
+        1.775
+      ]
+    },
+    {
+      "repo": "construct/construct",
+      "taches": 1,
+      "clone_s": 1.52,
+      "symboles": 1402,
+      "fichiers": 49,
+      "index_s": [
+        0.909
+      ]
+    },
+    {
+      "repo": "tefra/xsdata",
+      "taches": 1,
+      "clone_s": 1.67,
+      "symboles": 2853,
+      "fichiers": 306,
+      "index_s": [
+        3.951
+      ]
+    },
+    {
+      "repo": "googleapis/python-storage",
+      "taches": 1,
+      "clone_s": 1.98,
+      "symboles": 1665,
+      "fichiers": 48,
+      "index_s": [
+        1.499
+      ]
+    }
+  ],
+  "exemples_requetes": [
+    {
+      "instance_id": "urllib3__urllib3-3527",
+      "requete": "trying to close a response hangs if a blocking read is happening on another thread\n### Subject\r\n\r\nThread A starts Thread B to read a chunked HTTP response. At s",
+      "top": [
+        {
+          "file": "src/urllib3/response.py",
+          "line": 801,
+          "signature": "def _fp_read( self, amt: int | None = None, *, read1: bool = False, ) -> bytes"
+        },
+        {
+          "file": "test/port_helpers.py",
+          "line": 14,
+          "signature": "def find_unused_port( family: socket.AddressFamily = socket.AF_INET, socktype: socket.SocketKind = socket.SOCK_STREAM, ) -> int"
+        },
+        {
+          "file": "test/with_dummyserver/test_socketlevel.py",
+          "line": 888,
+          "signature": "def test_release_conn_param_is_respected_after_timeout_retry(self) -> None"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-16870",
+      "requete": "[bug] dependency cycle can't be avoided when bootstrapping a compiler\n### Describe the bug\r\n\r\nI'm not sure if this ought to be a bug report or a feature request",
+      "top": [
+        {
+          "file": "conans/model/settings.py",
+          "line": 60,
+          "signature": "def copy_conaninfo_settings(self)"
+        },
+        {
+          "file": "conans/client/graph/graph_error.py",
+          "line": 46,
+          "signature": "def __str__(self)"
+        },
+        {
+          "file": "test/integration/toolchains/meson/test_mesontoolchain.py",
+          "line": 382,
+          "signature": "def test_toolchain_and_compilers_build_context()"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-18676",
+      "requete": "[question] Meson - Release build failure : \"Building without -Db_ndebug=false is not supported\"\n### What is your question?\n\nHello!\n\nI am working on updating to ",
+      "top": [
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 489,
+          "signature": "def _context(self)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 150,
+          "signature": "def __init__(self, conanfile, backend=None, native=False)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 20,
+          "signature": "class MesonToolchain"
+        }
+      ]
+    }
+  ],
+  "taches": [
+    {
+      "instance_id": "urllib3__urllib3-3527",
+      "repo": "urllib3/urllib3",
+      "temps_s": 1.372,
+      "gold": [
+        "src/urllib3/connection.py",
+        "src/urllib3/contrib/pyopenssl.py",
+        "src/urllib3/response.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/urllib3/response.py",
+          "line": 801,
+          "signature": "def _fp_read( self, amt: int | None = None, *, read1: bool = False, ) -> bytes"
+        },
+        {
+          "file": "test/port_helpers.py",
+          "line": 14,
+          "signature": "def find_unused_port( family: socket.AddressFamily = socket.AF_INET, socktype: socket.SocketKind = socket.SOCK_STREAM, ) -> int"
+        },
+        {
+          "file": "test/with_dummyserver/test_socketlevel.py",
+          "line": 888,
+          "signature": "def test_release_conn_param_is_respected_after_timeout_retry(self) -> None"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-16870",
+      "repo": "conan-io/conan",
+      "temps_s": 12.368,
+      "gold": [
+        "conans/client/graph/graph.py"
+      ],
+      "best_rank": 13,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.07692307692307693,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "conans/model/settings.py",
+          "line": 60,
+          "signature": "def copy_conaninfo_settings(self)"
+        },
+        {
+          "file": "conans/client/graph/graph_error.py",
+          "line": 46,
+          "signature": "def __str__(self)"
+        },
+        {
+          "file": "test/integration/toolchains/meson/test_mesontoolchain.py",
+          "line": 382,
+          "signature": "def test_toolchain_and_compilers_build_context()"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-18676",
+      "repo": "conan-io/conan",
+      "temps_s": 14.438,
+      "gold": [
+        "conan/tools/meson/toolchain.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 489,
+          "signature": "def _context(self)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 150,
+          "signature": "def __init__(self, conanfile, backend=None, native=False)"
+        },
+        {
+          "file": "conan/tools/meson/toolchain.py",
+          "line": 20,
+          "signature": "class MesonToolchain"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-3012",
+      "repo": "conan-io/conan",
+      "temps_s": 6.089,
+      "gold": [
+        "conans/client/build/cmake.py"
+      ],
+      "best_rank": null,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.0,
+      "miss_reason": "cible sans symbole indexe",
+      "top_examples": [
+        {
+          "file": "conans/client/command.py",
+          "line": 515,
+          "signature": "def build(self, *args)"
+        },
+        {
+          "file": "conans/test/integration/cmake_flags_test.py",
+          "line": 240,
+          "signature": "def cmake_test_needed_settings(self)"
+        },
+        {
+          "file": "conans/client/cmd/new_ci.py",
+          "line": 353,
+          "signature": "def ci_get_files(name, version, user, channel, visual_versions, linux_gcc_versions, linux_clang_versions, osx_clang_versions, shared, upload_url, gitlab_gcc_versions, gitlab_clang_versions, circleci_gcc_versions, circleci_clang_versions, circleci_osx_versions)"
+        }
+      ]
+    },
+    {
+      "instance_id": "conan-io__conan-17387",
+      "repo": "conan-io/conan",
+      "temps_s": 14.303,
+      "gold": [
+        "conan/tools/build/flags.py",
+        "conan/tools/cmake/toolchain/blocks.py",
+        "conan/tools/gnu/autotoolstoolchain.py",
+        "conan/tools/gnu/gnutoolchain.py",
+        "conan/tools/microsoft/nmaketoolchain.py"
+      ],
+      "best_rank": 7,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.14285714285714285,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "test/unittests/model/settings_test.py",
+          "line": 424,
+          "signature": "def test_possible_values()"
+        },
+        {
+          "file": "conan/tools/qbs/common.py",
+          "line": 1,
+          "signature": "module conan/tools/qbs/common.py"
+        },
+        {
+          "file": "conan/tools/microsoft/visual.py",
+          "line": 281,
+          "signature": "def _vcvars_versions(conanfile)"
+        }
+      ]
+    },
+    {
+      "instance_id": "googleapis__google-auth-library-python-424",
+      "repo": "googleapis/google-auth-library-python",
+      "temps_s": 1.19,
+      "gold": [
+        "google/auth/jwt.py",
+        "google/auth/transport/requests.py",
+        "setup.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "google/auth/transport/requests.py",
+          "line": 242,
+          "signature": "def request(self, method, url, data=None, headers=None, timeout=None, **kwargs)"
+        },
+        {
+          "file": "google/auth/transport/requests.py",
+          "line": 177,
+          "signature": "class AuthorizedSession(requests.Session)"
+        },
+        {
+          "file": "google/auth/transport/requests.py",
+          "line": 211,
+          "signature": "def __init__( self, credentials, refresh_status_codes=transport.DEFAULT_REFRESH_STATUS_CODES, max_refresh_attempts=transport.DEFAULT_MAX_REFRESH_ATTEMPTS, refresh_timeout=None, auth_request=None, )"
+        }
+      ]
+    },
+    {
+      "instance_id": "einsteinpy__einsteinpy-490",
+      "repo": "einsteinpy/einsteinpy",
+      "temps_s": 1.221,
+      "gold": [
+        "src/einsteinpy/symbolic/tensor.py",
+        "src/einsteinpy/symbolic/weyl.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/einsteinpy/symbolic/tensor.py",
+          "line": 332,
+          "signature": "def tensor_lambdify(self, *args)"
+        },
+        {
+          "file": "src/einsteinpy/symbolic/tensor.py",
+          "line": 204,
+          "signature": "class BaseRelativityTensor(Tensor)"
+        },
+        {
+          "file": "src/einsteinpy/symbolic/metric.py",
+          "line": 7,
+          "signature": "class MetricTensor(BaseRelativityTensor)"
+        }
+      ]
+    },
+    {
+      "instance_id": "cta-observatory__lstmcpipe-399",
+      "repo": "cta-observatory/lstmcpipe",
+      "temps_s": 0.644,
+      "gold": [
+        "lstmcpipe/utils.py"
+      ],
+      "best_rank": 6,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.16666666666666666,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "lstmcpipe/version.py",
+          "line": 1,
+          "signature": "module lstmcpipe/version.py"
+        },
+        {
+          "file": "production_configs/20220511_v0.9.6_allsky_std/generate.py",
+          "line": 1,
+          "signature": "module production_configs/20220511_v0.9.6_allsky_std/generate.py"
+        },
+        {
+          "file": "lstmcpipe/config/paths_config.py",
+          "line": 485,
+          "signature": "def __init__(self, prod_id, dec)"
+        }
+      ]
+    },
+    {
+      "instance_id": "sooperset__mcp-atlassian-407",
+      "repo": "sooperset/mcp-atlassian",
+      "temps_s": 2.362,
+      "gold": [
+        "src/mcp_atlassian/servers/confluence.py",
+        "src/mcp_atlassian/servers/jira.py",
+        "src/mcp_atlassian/utils/__init__.py",
+        "src/mcp_atlassian/utils/decorators.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/mcp_atlassian/servers/confluence.py",
+          "line": 365,
+          "signature": "async def create_page( ctx: Context[Any, MainAppContext], space_key: Annotated[ str, Field( description=\"The key of the space to create the page in (usually a short uppercase code like 'DEV', 'TEAM', or 'DOC')\" ), ], title: Annotated[str, Field(description=\"The title of the page\")], content: Annotated[ str, Field( description=\"The content of the page in Markdown format. Supports headings, lists, tables, code blocks, and other Markdown syntax\" ), ], parent_id: Annotated[ str, # TODO: Revert type hint to once Cursor IDE handles optional parameters with Union types correctly. Field( description=\"Optional parent page ID. If provided, this page will be created as a child of the specified page\", default=\"\", ), ] = \"\", ) -> str"
+        },
+        {
+          "file": "tests/unit/confluence/test_pages.py",
+          "line": 11,
+          "signature": "class TestPagesMixin"
+        },
+        {
+          "file": "src/mcp_atlassian/utils/oauth_setup.py",
+          "line": 195,
+          "signature": "def run_oauth_flow(args: OAuthSetupArgs) -> bool"
+        }
+      ]
+    },
+    {
+      "instance_id": "pypsa__pypsa-964",
+      "repo": "PyPSA/PyPSA",
+      "temps_s": 0.97,
+      "gold": [
+        "pypsa/components.py"
+      ],
+      "best_rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "pypsa/examples.py",
+          "line": 32,
+          "signature": "def _repo_url(master=False)"
+        },
+        {
+          "file": "pypsa/examples.py",
+          "line": 110,
+          "signature": "def scigrid_de(update=False, from_master=False)"
+        },
+        {
+          "file": "pypsa/io.py",
+          "line": 674,
+          "signature": "def export_to_netcdf( network, path=None, export_standard_types=False, compression=None, float32=False, )"
+        }
+      ]
+    },
+    {
+      "instance_id": "scottwernervt__favicon-17",
+      "repo": "scottwernervt/favicon",
+      "temps_s": 0.081,
+      "gold": [
+        "src/favicon/favicon.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/favicon/favicon.py",
+          "line": 94,
+          "signature": "def tags(url, html)"
+        },
+        {
+          "file": "src/favicon/favicon.py",
+          "line": 45,
+          "signature": "def get(url, headers=None)"
+        },
+        {
+          "file": "tests/test_favicon.py",
+          "line": 111,
+          "signature": "def test_meta_content_attribute(m, meta_tag)"
+        }
+      ]
+    },
+    {
+      "instance_id": "deepset-ai__haystack-7681",
+      "repo": "deepset-ai/haystack",
+      "temps_s": 5.205,
+      "gold": [
+        "haystack/components/fetchers/link_content.py",
+        "haystack/components/routers/file_type_router.py"
+      ],
+      "best_rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "haystack/dataclasses/byte_stream.py",
+          "line": 30,
+          "signature": "def from_file_path( cls, filepath: Path, mime_type: Optional[str] = None, meta: Optional[Dict[str, Any]] = None ) -> \"ByteStream\""
+        },
+        {
+          "file": "haystack/dataclasses/byte_stream.py",
+          "line": 44,
+          "signature": "def from_string( cls, text: str, encoding: str = \"utf-8\", mime_type: Optional[str] = None, meta: Optional[Dict[str, Any]] = None ) -> \"ByteStream\""
+        },
+        {
+          "file": "haystack/components/routers/__init__.py",
+          "line": 1,
+          "signature": "module haystack/components/routers/__init__.py"
+        }
+      ]
+    },
+    {
+      "instance_id": "reata__sqllineage-550",
+      "repo": "reata/sqllineage",
+      "temps_s": 1.073,
+      "gold": [
+        "sqllineage/core/models.py",
+        "sqllineage/core/parser/sqlfluff/extractors/base.py",
+        "sqllineage/core/parser/sqlparse/handlers/source.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "sqllineage/core/models.py",
+          "line": 203,
+          "signature": "def to_source_columns(self, alias_mapping: Dict[str, Union[Path, Table, SubQuery]])"
+        },
+        {
+          "file": "setup.py",
+          "line": 16,
+          "signature": "class EggInfoWithJS(egg_info)"
+        },
+        {
+          "file": "sqllineage/core/parser/sqlparse/utils.py",
+          "line": 67,
+          "signature": "def get_innermost_parenthesis(token: Parenthesis) -> Parenthesis: # in case of subquery in nested parenthesis, find the innermost one first"
+        }
+      ]
+    },
+    {
+      "instance_id": "datalad__datalad-next-134",
+      "repo": "datalad/datalad-next",
+      "temps_s": 1.38,
+      "gold": [
+        "datalad_next/commands/__init__.py",
+        "datalad_next/patches/interface_utils.py",
+        "datalad_next/url_operations/any.py"
+      ],
+      "best_rank": 21,
+      "acc1": false,
+      "acc5": false,
+      "rr": 0.047619047619047616,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "datalad_next/constraints/tests/test_cmdarg_validation.py",
+          "line": 62,
+          "signature": "def test_cmd_with_validation()"
+        },
+        {
+          "file": "datalad_next/commands/tests/__init__.py",
+          "line": 1,
+          "signature": "module dummyserver/__init__.py"
+        },
+        {
+          "file": "datalad_next/__init__.py",
+          "line": 1,
+          "signature": "module datalad_next/__init__.py"
+        }
+      ]
+    },
+    {
+      "instance_id": "borgbackup__borg-6683",
+      "repo": "borgbackup/borg",
+      "temps_s": 2.234,
+      "gold": [
+        "src/borg/archive.py"
+      ],
+      "best_rank": 3,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.3333333333333333,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "src/borg/archiver.py",
+          "line": 276,
+          "signature": "def do_init(self, args, repository)"
+        },
+        {
+          "file": "src/borg/testsuite/archiver.py",
+          "line": 3527,
+          "signature": "def test_can_read_repo_even_if_nonce_is_deleted(self)"
+        },
+        {
+          "file": "src/borg/archive.py",
+          "line": 55,
+          "signature": "class Statistics"
+        }
+      ]
+    },
+    {
+      "instance_id": "scikit-learn-contrib__imbalanced-learn-1016",
+      "repo": "scikit-learn-contrib/imbalanced-learn",
+      "temps_s": 1.783,
+      "gold": [
+        "imblearn/over_sampling/_smote/filter.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "imblearn/over_sampling/_smote/filter.py",
+          "line": 458,
+          "signature": "def _fit_resample(self, X, y): # FIXME: to be removed in 0.12"
+        },
+        {
+          "file": "imblearn/over_sampling/_smote/base.py",
+          "line": 175,
+          "signature": "def _in_danger_noise(self, nn_estimator, samples, target_class, y, kind=\"danger\")"
+        },
+        {
+          "file": "imblearn/over_sampling/_smote/filter.py",
+          "line": 281,
+          "signature": "class SVMSMOTE(BaseSMOTE)"
+        }
+      ]
+    },
+    {
+      "instance_id": "construct__construct-1040",
+      "repo": "construct/construct",
+      "temps_s": 0.911,
+      "gold": [
+        "construct/expr.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "tests/test_core.py",
+          "line": 937,
+          "signature": "def test_alignedstruct()"
+        },
+        {
+          "file": "tests/test_core.py",
+          "line": 430,
+          "signature": "def test_struct()"
+        },
+        {
+          "file": "tests/test_core.py",
+          "line": 475,
+          "signature": "def test_sequence()"
+        }
+      ]
+    },
+    {
+      "instance_id": "tefra__xsdata-902",
+      "repo": "tefra/xsdata",
+      "temps_s": 3.954,
+      "gold": [
+        "xsdata/formats/dataclass/serializers/xml.py"
+      ],
+      "best_rank": 4,
+      "acc1": false,
+      "acc5": true,
+      "rr": 0.25,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "xsdata/formats/dataclass/filters.py",
+          "line": 690,
+          "signature": "def choice_type(self, choice: Attr, parents: List[str]) -> str"
+        },
+        {
+          "file": "xsdata/codegen/handlers/flatten_class_extensions.py",
+          "line": 175,
+          "signature": "def should_remove_extension( cls, source: Class, target: Class, ext: Extension ) -> bool"
+        },
+        {
+          "file": "xsdata/codegen/handlers/flatten_class_extensions.py",
+          "line": 223,
+          "signature": "def have_unordered_sequences( cls, source: Class, target: Class, ext: Extension ) -> bool"
+        }
+      ]
+    },
+    {
+      "instance_id": "googleapis__python-storage-267",
+      "repo": "googleapis/python-storage",
+      "temps_s": 1.505,
+      "gold": [
+        "google/cloud/storage/blob.py"
+      ],
+      "best_rank": 1,
+      "acc1": true,
+      "acc5": true,
+      "rr": 1.0,
+      "miss_reason": null,
+      "top_examples": [
+        {
+          "file": "tests/system/test_system.py",
+          "line": 1025,
+          "signature": "def test_blob_crc32_md5_hash(self)"
+        },
+        {
+          "file": "google/cloud/storage/blob.py",
+          "line": 1053,
+          "signature": "def download_to_filename( self, filename, client=None, start=None, end=None, raw_download=False, if_generation_match=None, if_generation_not_match=None, if_metageneration_match=None, if_metageneration_not_match=None, timeout=_DEFAULT_TIMEOUT, checksum=\"md5\", )"
+        },
+        {
+          "file": "tests/system/test_system.py",
+          "line": 644,
+          "signature": "def test_small_file_write_from_filename_with_checksum(self)"
+        }
+      ]
+    }
+  ]
+}

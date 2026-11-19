@@ -152,7 +152,7 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def run(results_file: Path = RESULTS_FILE) -> dict[str, Any]:
+def run(results_file: Path = RESULTS_FILE, *, module_fallback: bool = False) -> dict[str, Any]:
     ids = [line.strip() for line in (SETS_DIR / "tuning.txt").read_text(encoding="utf-8").split()]
     tasks = load_tasks(ids)
     by_repo: dict[str, list[str]] = defaultdict(list)
@@ -173,7 +173,9 @@ def run(results_file: Path = RESULTS_FILE) -> dict[str, Any]:
                 task = tasks[tid]
                 checkout(clone, task["base_commit"])
                 started = time.perf_counter()
-                index = RepoIndex(clone, cache_dir=index_cache_dir())
+                index = RepoIndex(
+                    clone, cache_dir=index_cache_dir(), module_fallback=module_fallback
+                )
                 stats = index.build()
                 result = evaluate(index, task)
                 elapsed = round(time.perf_counter() - started, 3)
@@ -233,8 +235,15 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Mesure BM25 niveau fichier sur tuning.txt")
-    parser.add_argument("--out", default="v2", help="suffixe du fichier de résultats")
+    parser.add_argument(
+        "--out", required=True, help="suffixe du fichier de résultats (ex. v3) ; obligatoire"
+    )
+    parser.add_argument(
+        "--module-fallback",
+        action="store_true",
+        help="variante v3 : pseudo-symbole module seulement pour les fichiers sans autre symbole",
+    )
     args = parser.parse_args()
     target = RESULTS_DIR / f"localize_bm25_tuning_{args.out}.json"
-    out = run(target)
+    out = run(target, module_fallback=args.module_fallback)
     print(json.dumps(out["agregat"], indent=2, ensure_ascii=False))

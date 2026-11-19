@@ -57,10 +57,15 @@ sont pas indexés.
 
 `uv run python -m eval.localize_bm25 --out v2` (résultats dans `eval/results/`).
 
-| Version | Acc@1 | Acc@5 | MRR | Tâches mesurées |
-|---|---|---|---|---|
-| v1 — symboles seulement | 0,5789 | 0,7895 | 0,6726 | 19 / 20 |
-| v2 — + pseudo-symbole module | 0,4737 | 0,7368 | 0,5874 | 19 / 20 |
+| Version | Acc@1 | Acc@5 | MRR | Tâches mesurées | Statut |
+|---|---|---|---|---|---|
+| **v1** — symboles seulement | 0,5789 | 0,7895 | 0,6726 | 19 / 20 | **défaut** |
+| v2 — + pseudo-symbole module (tous fichiers) | 0,4737 | 0,7368 | 0,5874 | 19 / 20 | rejetée |
+| v3 — module seulement si fichier sans autre symbole | 0,5263 | 0,7368 | 0,6106 | 19 / 20 | option `--module-fallback` |
+
+**Ce qu'on en retient :** le pseudo-symbole module ne fait pas mieux que l'absence de symbole module,
+même limité aux fichiers sans autre symbole. v3 reste sous v1 sur les trois métriques, donc v1 reste le
+défaut ; v3 est documentée et accessible par `--module-fallback` (`autodebug index|search ... --module-fallback`).
 
 **Non mesurée : `NREL/hescore-hpxml` (1 tâche).** Le dépôt est introuvable sur GitHub
 (« Repository not found »). Elle est exclue des deux mesures, consignée dans le champ

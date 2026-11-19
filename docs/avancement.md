@@ -10,6 +10,7 @@
 | J2 — inventaire et ensembles figés | terminé | commits `f78b453`, `7631fc1` |
 | J3 — indexeur (tree-sitter, BM25, graphe d'appels, cache) + CLI | terminé | commit `d0b6610` |
 | J3b — pseudo-symbole module (essai) | terminé, **régression mesurée** | commit `e2fe25c` |
+| J3c — défaut revenu à v1, variante v3 en option, démo vérifiée | terminé | commit indiqué dans le résumé |
 | J4 — démo hors ligne et note d'avancement | terminé | `scripts/demo.ps1`, ce document |
 
 Tests : **31 passés / 31** (`uv run pytest`). Lint et format propres (`ruff`).
@@ -45,16 +46,19 @@ Recherche web (extraits seulement, pages non ouvertes) sur `swe-rebench/swe-rebe
 
 Méthode : requête = texte complet de l'issue ; cible = fichiers `.py` non-test modifiés par le patch de référence ; dépôts clonés en mode léger (`blob:none`), un par un, supprimés après usage. Mesure sur `tuning.txt`.
 
-| Version | Acc@1 | Acc@5 | MRR | Tâches mesurées |
-|---|---|---|---|---|
-| v1 — avant (symboles seulement) | **0,5789** (11/19) | **0,7895** (15/19) | **0,6726** | 19 / 20 |
-| v2 — après (+ pseudo-symbole module) | 0,4737 (9/19) | 0,7368 (14/19) | 0,5874 | 19 / 20 |
+| Version | Acc@1 | Acc@5 | MRR | Tâches mesurées | Statut |
+|---|---|---|---|---|---|
+| **v1** — symboles seulement | **0,5789** (11/19) | **0,7895** (15/19) | **0,6726** | 19 / 20 | **défaut** |
+| v2 — + pseudo-symbole module (tous fichiers) | 0,4737 (9/19) | 0,7368 (14/19) | 0,5874 | 19 / 20 | rejetée |
+| v3 — module seulement si fichier sans autre symbole (`--module-fallback`) | 0,5263 (10/19) | 0,7368 (14/19) | 0,6106 | 19 / 20 | option documentée |
 
-**Régression.** Le pseudo-symbole module fait baisser les trois métriques. Les tâches touchées : `urllib3-3527`, `lstmcpipe-399`, `favicon-17`, `datalad-next-134`, `borgbackup-6683`, `pypsa-964`, `conan-16870`, `conan-17387` ont vu la cible reculer ; une seule tâche (`haystack-7681`) s'est améliorée. Cause probable : le code de niveau module (imports, constantes) est très dense en identifiants, et BM25 fait monter des fichiers comme `setup.py` ou `examples.py`. Ce diagnostic n'a pas été vérifié par une expérience dédiée.
+**Ce qu'on en retient.** Le pseudo-symbole module, sous quelque forme que ce soit, ne fait pas mieux que l'absence de symbole module. En v2 il fait baisser les trois métriques ; en v3, où il ne concurrence jamais les fonctions et classes, il reste sous v1 sur les trois métriques. Selon la règle fixée par le chef de projet (v3 devient défaut seulement si ≥ v1 sur les trois métriques), **v1 reste le défaut**. v3 reste accessible par `--module-fallback`. Les tâches les plus touchées par v2 : `urllib3-3527`, `lstmcpipe-399`, `favicon-17`, `datalad-next-134`, `borgbackup-6683`, `pypsa-964`, `conan-16870`, `conan-17387` (8 reculs), une seule amélioration (`haystack-7681`). Le diagnostic (le code de niveau module, dense en identifiants, fait monter des fichiers comme `setup.py` ou `examples.py`) n'a pas été vérifié par une expérience dédiée.
+
+Contrôle de reproductibilité : le défaut du code, relancé après J3c, donne les mêmes rangs que v1 sur les 19 tâches (comparaison tâche par tâche).
 
 **Non mesuré** : `NREL/hescore-hpxml` (1 tâche, `hescore-hpxml-190`). Le dépôt n'est pas accessible sur GitHub (« Repository not found »). Elle est exclue des deux mesures et consignée dans le champ `non_mesurees` des deux JSON. Acceptée à 19/20 par le chef de projet.
 
-Résultats bruts : `eval/results/localize_bm25_tuning_v1.json` et `localize_bm25_tuning_v2.json`.
+Résultats bruts : `eval/results/localize_bm25_tuning_v1.json`, `localize_bm25_tuning_v2.json` et `localize_bm25_tuning_v3.json`. Reproduire : `uv run python -m eval.localize_bm25 --out <nom>` (v1 et défaut), `... --out v3 --module-fallback` (v3).
 
 Temps (machine temporaire, i3) : indexation de 0,1 à 19,5 s par base de commit selon la taille du dépôt (conan : 8 à 20 s pour 981 fichiers ; urllib3 : 2,5 s pour 81 fichiers). Moyenne de 5,1 s par tâche en v1. Durée de la mesure v2 : 181 s, clones inclus.
 
@@ -62,8 +66,9 @@ Temps (machine temporaire, i3) : indexation de 0,1 à 19,5 s par base de commit 
 
 - Préparation, une seule fois, avec réseau : `uv run python -m scripts.prepare_demo`. Clone complet de `urllib3` (pack Git de 10 Mo, 4 216 commits) positionné sur le commit de base de `urllib3-3527`, texte de l'issue, provenance. Rangé dans `data/demo/` (ignoré par Git).
 - Rejeu, sans réseau : `powershell -ExecutionPolicy Bypass -File scripts\demo.ps1`.
-- Mesures réelles : **5,3 s** à froid (cache vide), **2,6 s** à chaud. Objectif « moins de 2 minutes » atteint.
-- Résultat de démo : l'issue `urllib3-3527` (« trying to close a response hangs… ») remonte en tête des symboles `module` de `util/wait.py` et `_fp_read` de `response.py` (rang 2). **Cela illustre la régression ci-dessus** : les pseudo-symboles module dominent le top 10.
+- Mesures réelles : **5,3 s** à froid (cache vide), **2,6 s** à chaud (J4). Après J3c, comportement par défaut : **3,5 s** au total, 1 883 symboles (comme v1).
+- Résultat de démo (défaut v1) : l'issue `urllib3-3527` (« trying to close a response hangs… ») remonte `_fp_read` de `response.py` en tête (rang 1), suivi de `find_unused_port` et de tests. **Aucun symbole module dans le top 10.** Les tests y figurent (la recherche ne les filtre pas).
+- Le rapport de J4 (rang 1 = `util/wait.py:module`) concernait la variante v2 et n'est plus le comportement par défaut.
 
 ## 5. Ce qui est reporté au Legion
 
@@ -80,7 +85,8 @@ Dépendant du GPU, du pilote CUDA ou de Podman, non réalisable sur la machine t
 
 ## 6. Problèmes ouverts et décisions en suspens
 
-- **Régression du pseudo-symbole module** (v2 < v1) : à arbitrer. Options : retirer le pseudo-symbole ; ne garder que la docstring et les noms importés ; pondérer le score du module. Aucune n'a été testée.
+- **Pseudo-symbole module** : résolu par décision A. Le défaut est v1 (pas de symbole module dans le classement). La variante v3 (`--module-fallback`) est mesurée et sous v1 ; elle reste une option documentée. Pistes non testées : ne garder que la docstring et les noms importés ; pondérer le score du module.
+- **Démo** : le top 10 par défaut contient des fonctions et méthodes, y compris des tests (`test/...`). Le filtrage des fichiers de test dans la recherche n'est pas implémenté.
 - **Données démo hors Git** : `data/demo/` n'est pas versionné. Sur le Legion, relancer `prepare_demo` une fois (réseau requis).
 - **Requête = texte complet** (décision du chef de projet) : les mots courants diluent BM25 sur les longues issues ; non testé.
 - **Graphe d'appels approximatif** : résolution par nom (même fichier, sinon au plus 5 cibles), pas d'analyse de types.
