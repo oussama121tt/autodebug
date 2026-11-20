@@ -1,0 +1,16 @@
+{
+ "case": "boltons-015",
+ "library": "boltons",
+ "operator": "constante",
+ "function": "ThresholdCounter.__getitem__",
+ "file": "boltons/cacheutils.py",
+ "status": "ok",
+ "graph_status": "abandonne",
+ "reproduit": false,
+ "rang_pipeline": null,
+ "rang_bm25": null,
+ "patch_selectionne": null,
+ "correction": false,
+ "detail_correction": "aucun patch sélectionné",
+ "secondes": 19.4
+}

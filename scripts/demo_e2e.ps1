@@ -38,7 +38,7 @@ if ($Replay) {
     try { $health = Invoke-RestMethod "http://127.0.0.1:8080/health" -TimeoutSec 3 } catch { }
     if (-not $health) {
         Write-Host "Serveur LLM absent sur 127.0.0.1:8080. Le lancer dans une autre fenêtre :" -ForegroundColor Yellow
-        Write-Host "  data\tools\llama-cpp\llama-server.exe -m data\llm\Qwen3.5-2B-Q4_K_M.gguf -c 4096 -t 4 --port 8080"
+        Write-Host "  data\tools\llama-cpp\llama-server.exe -m data\llm\Qwen3.5-2B-Q4_K_M.gguf -c 8192 -t 4 --port 8080"
         Write-Host "Ou rejouer sans LLM : scripts\demo_e2e.ps1 -Case $Case -Replay"
         exit 1
     }

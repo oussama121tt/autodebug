@@ -1,0 +1,16 @@
+{
+ "case": "boltons-010",
+ "library": "boltons",
+ "operator": "bool",
+ "function": "FunctionBuilder.get_invocation_str",
+ "file": "boltons/funcutils.py",
+ "status": "ok",
+ "graph_status": "abandonne",
+ "reproduit": true,
+ "rang_pipeline": 4,
+ "rang_bm25": null,
+ "patch_selectionne": null,
+ "correction": false,
+ "detail_correction": "aucun patch sélectionné",
+ "secondes": 136.6
+}

@@ -1,16 +1,24 @@
-"""L2 (pilote) : construit 60 mutants répartis entre les 4 dépôts et les 6 opérateurs.
+"""L2 : construit jusqu'à 60 mutants (sélection guidée par la couverture) répartis entre les dépôts.
 
 - Quotas : 15 mutants par dépôt, 10 par opérateur (plafond souple).
-- Checkpoint : eval/synth/build_log.jsonl (une ligne par site évalué). Relance : sites déjà
-  évalués sautés ; cas déjà écrits réutilisés.
-- Progression : « n/60 » et temps restant estimé d'après le temps réel par mutant accepté.
-- Fige eval/sets/synth60.txt (ids des cas, graine 42) et son SHA-256 une fois 60 cas obtenus.
+- Round-robin : les dépôts sont traités à tour de rôle, un site par dépôt et par tour.
+- Sélection : sites dont la ligne est exécutée par un test (carte coverage.py,
+  data/synth/cov/<dépôt>.json). Filtre rapide : seules les FONCTIONS de test qui couvrent la ligne
+  (identifiants pytest), puis critères (a), (b), (c) inchangés sur la suite complète.
+- Checkpoint : eval/synth/build_log.jsonl (une ligne par site évalué, avec motif et filtre).
+  Relance : sites déjà évalués sautés ; cas déjà écrits réutilisés.
+- Arrêt : 60 cas, ou 02:00 heure locale (date limite fixe), selon ce qui arrive en premier.
+  Gèle alors eval/sets/synth60.txt avec N cas (même si N < 60), graine 42, SHA-256.
+- Mémoire : refuse de démarrer sous 3 Go de RAM libre ; erreur mémoire = arrêt sans gel, reprise
+  possible depuis le journal.
 
 Usage : uv run python -m eval.synth.build_synth60
 """
 
 from __future__ import annotations
 
+import ctypes
+import datetime as dt
 import hashlib
 import json
 import random
@@ -20,22 +28,58 @@ from collections import Counter
 from pathlib import Path
 
 from eval.inventory import SEED, SETS_DIR
-from eval.synth.mutate import (
-    evaluate_site,
-    sample_sites,
-    write_case,
-)
+from eval.synth.guided import covering_tests, evaluate_guided, load_coverage_map
+from eval.synth.mutate import sample_sites, write_case
 
 ROOT = Path(__file__).resolve().parents[2]
 REPOS_JSON = ROOT / "eval" / "synth" / "repos.json"
 CLONES = ROOT / "data" / "synth" / "repos"
 VENVS = ROOT / "data" / "synth"
+COVMAPS = ROOT / "data" / "synth" / "cov"
 CASES = ROOT / "eval" / "synth" / "cases"
 LOG = ROOT / "eval" / "synth" / "build_log.jsonl"
 SET_FILE = SETS_DIR / "synth60.txt"
 TARGET = 60
 PER_LIBRARY = 15
 PER_OPERATOR = 10
+DEADLINE = dt.datetime(2026, 11, 20, 2, 0)  # 02:00 heure locale : arrêt ferme
+MIN_FREE_RAM_GB = 3.0
+MIN_CASES_WARN = 30
+REJECT_NOT_COVERED = "ligne_non_couverte"
+FILTER = "fonctions"
+# (dépôt, motif) à réévaluer : « aucun échec » rejetés à tort (pytest n'exécutait aucun test,
+# identifiants de mixin ; doctests hors filtre). Corrigé par classify_run, refine_map, complet.
+REEVALUATE = {
+    ("cachetools", "aucun_echec"),
+    ("more-itertools", "aucun_echec"),
+    ("python-tabulate", "aucun_echec"),
+    # échecs de sous-tests (SUBFAILED) lus à tort comme erreur d'outillage avant correction
+    ("more-itertools", "erreur_outillage"),
+    ("python-tabulate", "erreur_outillage"),
+    ("cachetools", "erreur_outillage"),
+}
+
+
+def free_ram_gb() -> float:
+    """RAM physique libre (Windows, sans dépendance externe)."""
+
+    class MEMORYSTATUSEX(ctypes.Structure):
+        _fields_ = [
+            ("dwLength", ctypes.c_ulong),
+            ("dwMemoryLoad", ctypes.c_ulong),
+            ("ullTotalPhys", ctypes.c_ulonglong),
+            ("ullAvailPhys", ctypes.c_ulonglong),
+            ("ullTotalPageFile", ctypes.c_ulonglong),
+            ("ullAvailPageFile", ctypes.c_ulonglong),
+            ("ullTotalVirtual", ctypes.c_ulonglong),
+            ("ullAvailVirtual", ctypes.c_ulonglong),
+            ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+        ]
+
+    stat = MEMORYSTATUSEX()
+    stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
+    return stat.ullAvailPhys / 1024**3
 
 
 def _load_repos() -> list[dict]:
@@ -59,39 +103,103 @@ def _append(row: dict) -> None:
         fh.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def _freeze(accepted: list[dict]) -> None:
+    ids = sorted(r["case"] for r in accepted if r.get("accepted") and r.get("case"))
+    body = ("\n".join(ids) + "\n").encode("utf-8")
+    SET_FILE.parent.mkdir(parents=True, exist_ok=True)
+    SET_FILE.write_bytes(body)
+    digest = hashlib.sha256(body).hexdigest()
+    print(f"figé : {SET_FILE} sha256={digest} N={len(ids)} cas", flush=True)
+    if len(ids) < MIN_CASES_WARN:
+        print(f"ATTENTION : N={len(ids)} < {MIN_CASES_WARN} cas", flush=True)
+
+
+def _covered(cmap: dict):
+    """Filtre de sélection : seulement les sites dont l'instruction est exécutée par un test."""
+    return lambda site: covering_tests(cmap, site) is not None
+
+
+def _eligible(site, lib_count, op_count, name) -> bool:
+    return lib_count[name] < PER_LIBRARY and op_count[site.op] < PER_OPERATOR
+
+
 def main() -> int:
-    rng_seed = SEED
+    if free_ram_gb() < MIN_FREE_RAM_GB:
+        print(f"arrêt : moins de {MIN_FREE_RAM_GB} Go de RAM libre", flush=True)
+        return 3
     repos = _load_repos()
     done_keys, rows = _read_log()
+    # réévaluation ciblée : sites rejetés à tort (erreur d'outillage avant correction) ;
+    # les anciennes lignes restent dans le journal, les nouvelles portent « reevaluation ».
+    reeval_keys = {r["key"] for r in rows if (r["library"], r.get("motif")) in REEVALUATE}
+    done_keys -= reeval_keys
     accepted = [r for r in rows if r.get("accepted")]
     lib_count = Counter(r["library"] for r in accepted)
     op_count = Counter(r["operator"] for r in accepted)
     case_index = Counter(r["library"] for r in accepted)
-    durations: list[float] = []
-    print(f"[reprise] {len(accepted)}/{TARGET} cas déjà acceptés", flush=True)
+    reasons = Counter(r.get("motif", "non_journalise") for r in rows if not r.get("accepted"))
+    print(
+        f"[reprise] {len(accepted)}/{TARGET} cas déjà acceptés ; fin à {DEADLINE:%H:%M}", flush=True
+    )
 
+    # une file de candidats par dépôt, en ordre déterministe (graine 42)
+    queues: list[dict] = []
     for dep in repos:
-        if len(accepted) >= TARGET:
-            break
         name = dep["nom"]
-        clean = CLONES / name
-        venv_python = VENVS / f"venv-{name}" / "Scripts" / "python.exe"
-        rng = random.Random(f"{rng_seed}-{name}")
-        candidates = sample_sites(clean, rng)
-        for rel, source, site in candidates:
-            if lib_count[name] >= PER_LIBRARY:
+        cmap_path = COVMAPS / f"{name}.json"
+        if not cmap_path.exists():
+            print(f"[{name}] carte de couverture absente, dépôt ignoré", flush=True)
+            continue
+        rng = random.Random(f"{SEED}-{name}")
+        cmap = load_coverage_map(cmap_path)
+        queues.append(
+            {
+                "name": name,
+                "commit": dep["commit"],
+                "clean": CLONES / name,
+                "venv": VENVS / f"venv-{name}" / "Scripts" / "python.exe",
+                "cmap": cmap,
+                "cands": iter(sample_sites(CLONES / name, rng, keep=_covered(cmap))),
+            }
+        )
+
+    durations: list[float] = []
+    stopped = ""
+    active = list(queues)
+    while active and not stopped and len(accepted) < TARGET:
+        for q in list(active):  # round-robin : un site par dépôt et par tour
+            name = q["name"]
+            pick = None
+            for rel, source, site in q["cands"]:
+                key = _site_key(name, site)
+                if key in done_keys or not _eligible(site, lib_count, op_count, name):
+                    continue
+                pick = (rel, source, site, key)
                 break
-            if len(accepted) >= TARGET:
+            if pick is None:
+                active.remove(q)
+                continue
+            if dt.datetime.now() >= DEADLINE:
+                stopped = "date limite 02:00"
                 break
-            if op_count[site.op] >= PER_OPERATOR:
-                continue
-            key = _site_key(name, site)
-            if key in done_keys:
-                continue
+            if free_ram_gb() < MIN_FREE_RAM_GB:
+                stopped = f"RAM libre sous {MIN_FREE_RAM_GB} Go"
+                break
+            rel, source, site, key = pick
+            cover = covering_tests(q["cmap"], site)
             started = time.perf_counter()
-            mutant = evaluate_site(clean, name, dep["commit"], venv_python, site, source)
-            dt = time.perf_counter() - started
-            durations.append(dt)
+            try:
+                if cover is None:
+                    mutant, motif = None, REJECT_NOT_COVERED
+                else:
+                    mutant, motif = evaluate_guided(
+                        q["clean"], name, q["commit"], q["venv"], site, source, cover
+                    )
+            except MemoryError:
+                stopped = "erreur mémoire"
+                break
+            seconds = time.perf_counter() - started
+            durations.append(seconds)
             row = {
                 "key": key,
                 "library": name,
@@ -101,12 +209,16 @@ def main() -> int:
                 "lineno": site.lineno,
                 "detail": site.detail,
                 "accepted": mutant is not None,
-                "seconds": round(dt, 2),
+                "motif": motif,
+                "filtre": FILTER if cover is not None else "-",
+                "identifiants_filtre": len(cover) if cover else 0,
+                "seconds": round(seconds, 2),
+                "reevaluation": key in reeval_keys,
             }
             if mutant is not None:
                 case_index[name] += 1
                 originals = {
-                    rel2: (clean / rel2).read_text(encoding="utf-8")
+                    rel2: (q["clean"] / rel2).read_text(encoding="utf-8")
                     for rel2 in {f["fichier"] for f in mutant.failing}
                 }
                 case = write_case(CASES, mutant, originals, case_index[name])
@@ -114,33 +226,34 @@ def main() -> int:
                 accepted.append(row)
                 lib_count[name] += 1
                 op_count[site.op] += 1
+            else:
+                reasons[motif] += 1
             _append(row)
             done_keys.add(key)
             rows.append(row)
             avg = sum(durations) / len(durations)
             remaining = TARGET - len(accepted)
-            # estimation : temps moyen par site évalué, rapporté au taux d'acceptation observé
             rate = sum(1 for r in rows if r.get("accepted")) / max(1, len(rows))
             eta_min = (remaining / max(rate, 1e-3)) * avg / 60
             print(
                 f"[{len(accepted)}/{TARGET}] {name} {site.op} {site.function} : "
-                f"{'ACCEPTÉ' if mutant else 'rejeté'} ({dt:.1f} s) ; reste ~{eta_min:.0f} min",
+                f"{'ACCEPTÉ' if mutant else 'rejeté (' + motif + ')'} ({seconds:.1f} s) ; "
+                f"moy. {avg:.1f} s/site ; reste ~{eta_min:.0f} min",
                 flush=True,
             )
+            if len(accepted) >= TARGET:
+                break
 
-    if len(accepted) < TARGET:
-        print(
-            f"INCOMPLET : {len(accepted)}/{TARGET}. Quotas : {dict(lib_count)} {dict(op_count)}",
-            flush=True,
-        )
-        return 1
-    ids = sorted(r["case"] for r in accepted if r.get("accepted"))[:TARGET]
-    body = ("\n".join(ids) + "\n").encode("utf-8")
-    SET_FILE.write_bytes(body)
+    print(f"motifs de rejet : {dict(reasons)}", flush=True)
+    if len(accepted) >= TARGET or stopped == "date limite 02:00":
+        _freeze(accepted)
+        return 0
+    # arrêt mémoire : checkpoint déjà écrit ligne à ligne, pas de gel, reprise possible
     print(
-        f"figé : {SET_FILE} sha256={hashlib.sha256(body).hexdigest()} ({len(ids)} cas)", flush=True
+        f"arrêt sans gel : {stopped or 'fin des candidats'} ; {len(accepted)}/{TARGET} cas",
+        flush=True,
     )
-    return 0
+    return 3
 
 
 if __name__ == "__main__":

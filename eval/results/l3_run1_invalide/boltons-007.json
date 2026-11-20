@@ -1,0 +1,1 @@
+{"case": "boltons-007", "status": "erreur", "detail": "LLMError('serveur LLM injoignable (http://127.0.0.1:8080) : HTTP Error 400: Bad Request')"}

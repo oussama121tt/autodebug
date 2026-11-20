@@ -120,3 +120,14 @@ Dépendant du GPU, du pilote CUDA ou de Podman, non réalisable sur la machine t
 ## 7. Dépendances (licences)
 
 `pyarrow` (Apache 2.0), `huggingface-hub` (Apache 2.0), `tree-sitter` (MIT), `tree-sitter-python` (MIT), `networkx` (BSD-3), `bm25s` (MIT), `numpy` (BSD-3). Outils de dev : `pytest` (MIT), `ruff` (MIT). Gestionnaire : `uv` (Apache 2.0 / MIT).
+
+## 8. Pilote synthétique (L0 à L4) et démo (K7)
+
+Détail complet dans [docs/synthetique.md](synthetique.md). Résumé :
+
+- Gel : **N = 15 cas, tous boltons** (au lieu de 60 : le constructeur n'a pas accepté plus de mutants dans la fenêtre horaire). SHA-256 de `eval/sets/synth60.txt` : `bd55ec0b69966a783b5406e7c7ad6513c0e4fbe2af7032823ae62617d6cc231e`.
+- Vérification : 15/15 cas valides avec le classement final.
+- L3 (passe retenue, contexte 8192) : 8 terminés, 7 timeouts (240 s), 0 erreur. Reproduction 4/8 [IC95 12 % ; 88 %]. Aucun patch validé, donc pas de taux de correction.
+- L4 : Acc@5 pipeline 2/4, BM25 1/4 ; McNemar p = 1,0. Échantillon trop petit pour conclure.
+- K7 : rejeu hors ligne vérifié (42 s, sans LLM). Démo en direct non rejouée.
+- Limites : N = 15 sur un seul dépôt, intervalles très larges, timeouts CPU, pas de patch validé.
