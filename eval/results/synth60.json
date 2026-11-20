@@ -1,0 +1,339 @@
+{
+ "perimetre": {
+  "cas_geles": 15,
+  "par_depot": {
+   "boltons": 15
+  },
+  "statuts": {
+   "ok": 8,
+   "timeout": 7,
+   "erreur": 0,
+   "non_lance": 0
+  },
+  "limite": "pilote de N cas, majoritairement un seul dépôt : intervalles larges"
+ },
+ "reproduction": {
+  "n": 8,
+  "k": 4,
+  "taux": 0.5,
+  "ic95": [
+   0.125,
+   0.875
+  ]
+ },
+ "localisation_cas_reproduits": {
+  "n": 4,
+  "acc1_pipeline": {
+   "n": 4,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  },
+  "acc1_bm25": {
+   "n": 4,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  },
+  "acc5_pipeline": {
+   "n": 4,
+   "k": 2,
+   "taux": 0.5,
+   "ic95": [
+    0.0,
+    1.0
+   ]
+  },
+  "acc5_bm25": {
+   "n": 4,
+   "k": 1,
+   "taux": 0.25,
+   "ic95": [
+    0.0,
+    0.75
+   ]
+  },
+  "mcnemar_acc5_p": 1.0,
+  "discordants": {
+   "pipeline_seul": 1,
+   "bm25_seul": 0
+  }
+ },
+ "patch": {
+  "patch_selectionne": {
+   "n": 8,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  },
+  "correction_parmi_cas_avec_patch": {
+   "n": 0
+  },
+  "correction_sur_tous_les_cas": {
+   "n": 15,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "duree_secondes": {
+  "mediane": 66.7,
+  "moyenne": 73.0
+ },
+ "ventilation_operateur": {
+  "?": {
+   "cas": 0,
+   "reproduit": 0,
+   "correction": 0
+  },
+  "bool": {
+   "cas": 1,
+   "reproduit": 1,
+   "correction": 0
+  },
+  "borne": {
+   "cas": 1,
+   "reproduit": 0,
+   "correction": 0
+  },
+  "comparaison": {
+   "cas": 3,
+   "reproduit": 2,
+   "correction": 0
+  },
+  "constante": {
+   "cas": 2,
+   "reproduit": 1,
+   "correction": 0
+  },
+  "return_anticipe": {
+   "cas": 1,
+   "reproduit": 0,
+   "correction": 0
+  }
+ },
+ "cas": [
+  {
+   "case": "boltons-001",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": 19,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "comparaison",
+   "function": "LRI.update",
+   "secondes": 129.8,
+   "detail": null
+  },
+  {
+   "case": "boltons-002",
+   "status": "timeout",
+   "graph_status": null,
+   "reproduit": null,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": null,
+   "operator": null,
+   "function": null,
+   "secondes": null,
+   "detail": null
+  },
+  {
+   "case": "boltons-003",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "comparaison",
+   "function": "ThresholdCounter.update",
+   "secondes": 18.7,
+   "detail": null
+  },
+  {
+   "case": "boltons-004",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": 2,
+   "rang_bm25": 4,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "comparaison",
+   "function": "FilePerms._FilePermProperty.__get__",
+   "secondes": 127.9,
+   "detail": null
+  },
+  {
+   "case": "boltons-005",
+   "status": "timeout",
+   "graph_status": null,
+   "reproduit": null,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": null,
+   "operator": null,
+   "function": null,
+   "secondes": null,
+   "detail": null
+  },
+  {
+   "case": "boltons-006",
+   "status": "timeout",
+   "graph_status": null,
+   "reproduit": null,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": null,
+   "operator": null,
+   "function": null,
+   "secondes": null,
+   "detail": null
+  },
+  {
+   "case": "boltons-007",
+   "status": "timeout",
+   "graph_status": null,
+   "reproduit": null,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": null,
+   "operator": null,
+   "function": null,
+   "secondes": null,
+   "detail": null
+  },
+  {
+   "case": "boltons-008",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "constante",
+   "function": "Stats._calc_mode",
+   "secondes": 113.4,
+   "detail": null
+  },
+  {
+   "case": "boltons-009",
+   "status": "timeout",
+   "graph_status": null,
+   "reproduit": null,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": null,
+   "operator": null,
+   "function": null,
+   "secondes": null,
+   "detail": null
+  },
+  {
+   "case": "boltons-010",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": 4,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "bool",
+   "function": "FunctionBuilder.get_invocation_str",
+   "secondes": 136.6,
+   "detail": null
+  },
+  {
+   "case": "boltons-011",
+   "status": "timeout",
+   "graph_status": null,
+   "reproduit": null,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": null,
+   "operator": null,
+   "function": null,
+   "secondes": null,
+   "detail": null
+  },
+  {
+   "case": "boltons-012",
+   "status": "timeout",
+   "graph_status": null,
+   "reproduit": null,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": null,
+   "operator": null,
+   "function": null,
+   "secondes": null,
+   "detail": null
+  },
+  {
+   "case": "boltons-013",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "borne",
+   "function": "IndexedSet._cull",
+   "secondes": 19.7,
+   "detail": null
+  },
+  {
+   "case": "boltons-014",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "return_anticipe",
+   "function": "OrderedMultiDict.addlist",
+   "secondes": 17.6,
+   "detail": null
+  },
+  {
+   "case": "boltons-015",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "correction": false,
+   "operator": "constante",
+   "function": "ThresholdCounter.__getitem__",
+   "secondes": 19.9,
+   "detail": null
+  }
+ ]
+}

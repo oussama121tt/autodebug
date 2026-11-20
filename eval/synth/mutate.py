@@ -19,6 +19,7 @@ import random
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -63,6 +64,9 @@ class Site:
     col: int
     end_col: int
     detail: str  # ex. "Lt->LtE", "1->2", "if->pass"
+    # étendue de l'instruction englobante (lignes) : une ligne exécutée suffit à dire qu'elle l'est
+    span_lo: int = 0
+    span_hi: int = 0
 
 
 def _is_test_file(rel: str) -> bool:
@@ -97,10 +101,37 @@ def _enclosing_functions(tree: ast.AST) -> dict[int, str]:
     return owner
 
 
+def _stmt_header_span(stmt: ast.stmt) -> tuple[int, int]:
+    """Lignes de l'en-tête d'une instruction (le corps est une autre instruction)."""
+    if isinstance(stmt, ast.If | ast.While):
+        return stmt.lineno, stmt.test.end_lineno or stmt.lineno
+    if isinstance(stmt, ast.For | ast.AsyncFor):
+        return stmt.lineno, stmt.iter.end_lineno or stmt.lineno
+    if isinstance(stmt, ast.With | ast.AsyncWith):
+        return stmt.lineno, stmt.items[-1].context_expr.end_lineno or stmt.lineno
+    if isinstance(stmt, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Try):
+        return stmt.lineno, stmt.lineno
+    return stmt.lineno, stmt.end_lineno or stmt.lineno
+
+
+def _innermost_span(tree: ast.AST) -> dict[int, tuple[int, int]]:
+    """id(nœud) -> étendue de l'instruction la plus interne qui le contient."""
+    owner: dict[int, tuple[int, int]] = {}
+    for stmt in ast.walk(tree):  # BFS : les instructions internes écrasent les externes
+        if not isinstance(stmt, ast.stmt):
+            continue
+        span = _stmt_header_span(stmt)
+        for node in ast.walk(stmt):
+            if not isinstance(node, ast.stmt):
+                owner[id(node)] = span
+    return owner
+
+
 def enumerate_sites(rel: str, source: str) -> list[Site]:
     """Tous les sites mutables d'un fichier non-test, avec leur fonction englobante."""
     tree = ast.parse(source)
     owner = _enclosing_functions(tree)
+    spans = _innermost_span(tree)
     sites: list[Site] = []
     # constantes déjà couvertes par « borne » (dans Compare/Slice) : exclues de « constante »
     protected = {
@@ -115,7 +146,20 @@ def enumerate_sites(rel: str, source: str) -> list[Site]:
         single_line = node.lineno == getattr(node, "end_lineno", node.lineno)
         if func is None or (not multiline and not single_line):
             return
-        sites.append(Site(op, rel, func, node.lineno, node.col_offset, node.end_col_offset, detail))
+        lo, hi = spans.get(id(node), (node.lineno, node.lineno))
+        sites.append(
+            Site(
+                op,
+                rel,
+                func,
+                node.lineno,
+                node.col_offset,
+                node.end_col_offset,
+                detail,
+                lo,
+                hi,
+            )
+        )
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Compare) and len(node.ops) == 1:
@@ -203,7 +247,10 @@ def unified(rel: str, before: str, after: str) -> str:
     return "".join(diff)
 
 
-_FAILED = re.compile(r"^FAILED (?P<path>[^:\s]+)::(?P<name>[^\s\[]+)", re.MULTILINE)
+# FAILED (test) et SUBFAILED(args=…) (sous-test, pytest-subtests : utilisé par more-itertools)
+_FAILED = re.compile(
+    r"^(?:FAILED|SUBFAILED\(.*?\)) (?P<path>[^:\s]+)::(?P<name>[^\s\[]+)", re.MULTILINE
+)
 _ASSERT = re.compile(r"^E\s+assert (?P<left>.+?) == (?P<right>.+)$", re.MULTILINE)
 _WHERE = re.compile(
     r"^E\s+\+\s+where (?P<obs>.+?) = (?P<call>[A-Za-z_][\w.]*\(.*\))\s*$", re.MULTILINE
@@ -278,13 +325,55 @@ def evaluate_site(
     timeout_s: float = 90.0,
 ) -> Mutant | None:
     """Teste un site. Garde le mutant si les critères (a), (b), (c) et l'issue sont satisfaits."""
+    mutant, _reason = evaluate_site_reason(
+        repo, library, commit, venv_python, site, original, timeout_s
+    )
+    return mutant
+
+
+# Motifs de rejet (journalisés par le constructeur).
+REJECT_NO_CHANGE = "mutation_vide"
+REJECT_SYNTAX = "syntaxe"
+REJECT_TIMEOUT = "timeout"
+REJECT_NO_FAILURE = "aucun_echec"
+REJECT_TOO_MANY = "plus_de_5_echecs"
+REJECT_ISSUE = "issue_rejetee"
+REJECT_TOOL = "erreur_outillage"  # pytest n'a pas exécuté de test : ce n'est PAS « aucun échec »
+
+
+def classify_run(returncode: int | None, output: str) -> tuple[list[tuple[str, str]], str | None]:
+    """(échecs, erreur). Code 0 ou 1 avec un résumé « N passed/failed » : tests réellement exécutés.
+
+    Code 2 à 5 (interruption, erreur interne, usage, « no tests collected »), absence de résumé,
+    ou code 1 sans échec lisible : erreur d'outillage, jamais un verdict « aucun échec ».
+    """
+    if returncode not in (0, 1) or "no tests ran" in output:
+        return [], REJECT_TOOL
+    if not re.search(r"\b\d+ (passed|failed|error)", output):
+        return [], REJECT_TOOL
+    failing = failing_tests(output)
+    if returncode == 1 and not failing:
+        return [], REJECT_TOOL
+    return failing, None
+
+
+def evaluate_site_reason(
+    repo: Path,
+    library: str,
+    commit: str,
+    venv_python: Path,
+    site: Site,
+    original: str,
+    timeout_s: float = 90.0,
+) -> tuple[Mutant | None, str]:
+    """Comme evaluate_site, mais renvoie aussi le motif de rejet (ou « accepte »)."""
     mutated = apply_site(original, site)
     if mutated == original:
-        return None
+        return None, REJECT_NO_CHANGE
     try:
         ast.parse(mutated)
     except SyntaxError:
-        return None
+        return None, REJECT_SYNTAX
     with LocalSandbox(repo, python=str(venv_python), timeout_s=timeout_s) as sbx:
         sbx.write(site.file, mutated)
         res = sbx.run(
@@ -292,15 +381,19 @@ def evaluate_site(
             timeout_s=timeout_s,
         )
     if res.timed_out:
-        return None
+        return None, REJECT_TIMEOUT
     output = res.stdout + res.stderr
-    failing = failing_tests(output)
-    if not (1 <= len(failing) <= MAX_FAILING):
-        return None
+    failing, err = classify_run(res.returncode, output)
+    if err:
+        return None, err
+    if not failing:
+        return None, REJECT_NO_FAILURE
+    if len(failing) > MAX_FAILING:
+        return None, REJECT_TOO_MANY
     issue = issue_from_output(output, site.function.split(".")[-1], site.file)
     if issue is None:
-        return None
-    return Mutant(
+        return None, REJECT_ISSUE
+    mutant = Mutant(
         case_id="",
         library=library,
         commit=commit,
@@ -314,6 +407,7 @@ def evaluate_site(
         buggy_patch=unified(site.file, original, mutated),
         reference_patch=unified(site.file, mutated, original),
     )
+    return mutant, "accepte"
 
 
 def write_case(root: Path, mutant: Mutant, original_tests: dict[str, str], index: int) -> Path:
@@ -368,8 +462,14 @@ def hidden_tests_for(case: Path) -> dict[str, str]:
     }
 
 
-def sample_sites(repo: Path, rng: random.Random) -> list[tuple[str, str, Site]]:
-    """(fichier, source, site) : un site par fonction, tiré au hasard (une mutation par fonction)."""  # noqa: E501
+def sample_sites(
+    repo: Path, rng: random.Random, keep: Callable[[Site], bool] | None = None
+) -> list[tuple[str, str, Site]]:
+    """(fichier, source, site) : un site par fonction, tiré au hasard (une mutation par fonction).
+
+    `keep` filtre les sites AVANT le tirage (ex. sites couverts par un test) : un site écarté
+    après le tirage ferait perdre la fonction entière.
+    """
     out: list[tuple[str, str, Site]] = []
     for path in sorted(repo.rglob("*.py")):
         rel = path.relative_to(repo).as_posix()
@@ -382,7 +482,8 @@ def sample_sites(repo: Path, rng: random.Random) -> list[tuple[str, str, Site]]:
             continue
         by_func: dict[str, list[Site]] = {}
         for s in sites:
-            by_func.setdefault(s.function, []).append(s)
+            if keep is None or keep(s):
+                by_func.setdefault(s.function, []).append(s)
         for items in by_func.values():
             out.append((rel, source, rng.choice(items)))
     rng.shuffle(out)

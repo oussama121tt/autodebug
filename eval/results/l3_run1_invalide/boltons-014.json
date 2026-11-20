@@ -1,0 +1,16 @@
+{
+ "case": "boltons-014",
+ "library": "boltons",
+ "operator": "return_anticipe",
+ "function": "OrderedMultiDict.addlist",
+ "file": "boltons/dictutils.py",
+ "status": "ok",
+ "graph_status": "abandonne",
+ "reproduit": false,
+ "rang_pipeline": null,
+ "rang_bm25": null,
+ "patch_selectionne": null,
+ "correction": false,
+ "detail_correction": "aucun patch sélectionné",
+ "secondes": 17.4
+}
