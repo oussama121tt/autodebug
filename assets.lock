@@ -1,0 +1,75 @@
+{
+  "_commentaire": "Actifs externes épinglés (version, SHA-256, taille). Lu par scripts/fetch_assets.py. Chaque téléchargement est vérifié contre ce fichier. Les SHA-256 viennent des métadonnées des hébergeurs (digest GitHub, oid LFS Hugging Face), relevés le 2026-11-21 ; le téléchargement les recalcule.",
+  "actifs": [
+    {
+      "nom": "llama-cpp-cuda13.5-bin",
+      "groupe": "n1",
+      "description": "llama.cpp b12599, Windows x64, CUDA 13.5 (compatible RTX 50 ; exige un pilote NVIDIA 580 ou plus)",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/download/b12599/llama-b12599-bin-win-cuda-13.5-x64.zip",
+      "fichier": "llama-b12599-bin-win-cuda-13.5-x64.zip",
+      "taille": 225600284,
+      "sha256": "b4f879535ec009d83e6cc9885929fcac9b2a04065a081dff1c5a93e54de417c4",
+      "destination": "data/tools/llama-cpp",
+      "extraire": true
+    },
+    {
+      "nom": "cudart-cuda13.5",
+      "groupe": "n1",
+      "description": "Bibliothèques runtime CUDA 13.5 pour le binaire ci-dessus, même build b12599",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/download/b12599/cudart-llama-bin-win-cuda-13.5-x64.zip",
+      "fichier": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+      "taille": 426314199,
+      "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
+      "destination": "data/tools/llama-cpp",
+      "extraire": true
+    },
+    {
+      "nom": "qwen3.5-2b-q4_k_m",
+      "groupe": "n1",
+      "description": "Qwen3.5-2B, quantification Q4_K_M (Unsloth)",
+      "depot": "unsloth/Qwen3.5-2B-GGUF",
+      "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+      "fichier": "Qwen3.5-2B-Q4_K_M.gguf",
+      "taille": 1280835840,
+      "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+      "destination": "data/llm",
+      "extraire": false
+    },
+    {
+      "nom": "qwen3.5-9b-q4_k_m",
+      "groupe": "n2",
+      "description": "Qwen3.5-9B, quantification Q4_K_M (Unsloth)",
+      "depot": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "fichier": "Qwen3.5-9B-Q4_K_M.gguf",
+      "taille": 5680522464,
+      "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+      "destination": "data/llm",
+      "extraire": false
+    },
+    {
+      "nom": "qwen3.6-35b-a3b-ud-iq3_xxs",
+      "groupe": "n2",
+      "description": "Qwen3.6-35B-A3B (MoE), quantification UD-IQ3_XXS (Unsloth), le plus petit IQ3 UD",
+      "depot": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+      "fichier": "Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf",
+      "taille": 13211155424,
+      "sha256": "9c964e657212fea1f24905dd7b0a89b82fd807d19fab0b41da14251b07b88fbe",
+      "destination": "data/llm",
+      "extraire": false
+    },
+    {
+      "nom": "qwen3-embedding-0.6b-q8_0",
+      "groupe": "embed",
+      "description": "Qwen3-Embedding-0.6B, Q8_0 (dépôt officiel Qwen) ; recherche dense, plus tard",
+      "depot": "Qwen/Qwen3-Embedding-0.6B-GGUF",
+      "revision": "370f27d7550e0def9b39c1f16d3fbaa13aa67728",
+      "fichier": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+      "taille": 639150592,
+      "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "destination": "data/llm",
+      "extraire": false
+    }
+  ]
+}

@@ -160,12 +160,31 @@ def sha256_file(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
 
 
-def write_ids(path: Path, tasks: list[Task]) -> str:
+class FrozenSetError(RuntimeError):
+    """Un ensemble figé existe avec un hash différent : refus d'écrasement sans --force."""
+
+
+def guard_frozen(path: Path, data: bytes, force: bool = False) -> str:
+    """Renvoie le SHA-256 de ``data`` ; lève FrozenSetError si ``path`` existe avec un autre hash.
+
+    Un fichier identique (même hash) peut toujours être réécrit. ``force`` autorise l'écrasement.
+    """
+    digest = sha256_bytes(data)
+    if path.exists() and not force and sha256_file(path) != digest:
+        raise FrozenSetError(
+            f"{path} existe avec un SHA-256 différent ; refus d'écraser un ensemble figé "
+            "(relancer avec --force pour l'écraser explicitement)"
+        )
+    return digest
+
+
+def write_ids(path: Path, tasks: list[Task], force: bool = False) -> str:
     """Écrit un ensemble (une tâche par ligne, LF explicite) et renvoie son SHA-256."""
     data = ("\n".join(t.instance_id for t in tasks) + "\n").encode("utf-8")
+    digest = guard_frozen(path, data, force)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
-    return sha256_bytes(data)
+    return digest
 
 
 def summarize(tasks: list[Task]) -> dict[str, Any]:
@@ -287,7 +306,7 @@ def load_pool() -> tuple[list[Task], Counter, Counter]:
     return dedupe_by_pr(eligible), rejects, raw
 
 
-def build(out_dir: Path = SETS_DIR, *, freeze: bool = True) -> dict[str, Any]:
+def build(out_dir: Path = SETS_DIR, *, freeze: bool = True, force: bool = False) -> dict[str, Any]:
     """Construit le pool, calcule les ensembles et écrit rapport + ensembles si ``freeze``."""
     sources = [
         ("rebench", download(REBENCH_REPO, REBENCH_REV, REBENCH_FILES)),
@@ -330,7 +349,7 @@ def build(out_dir: Path = SETS_DIR, *, freeze: bool = True) -> dict[str, Any]:
         report["frozen"] = freeze
         report["ensembles"] = _describe(plan)
         if freeze:
-            _write_all(out_dir, plan, report["ensembles"])
+            _write_all(out_dir, plan, report["ensembles"], force=force)
     out_dir.mkdir(parents=True, exist_ok=True)
     body = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
     (out_dir / "inventory_report.json").write_bytes(body.encode("utf-8"))
@@ -348,10 +367,16 @@ def _describe(plan: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _write_all(out_dir: Path, plan: dict[str, Any], described: dict[str, Any]) -> None:
-    for name in ("final.txt", "compare.txt", "ablation.txt"):
-        digest = write_ids(out_dir / name, plan[name])
-        described[name]["sha256"] = digest
+def _write_all(
+    out_dir: Path, plan: dict[str, Any], described: dict[str, Any], *, force: bool = False
+) -> None:
+    names = ("final.txt", "compare.txt", "ablation.txt")
+    # tout ou rien : tous les hash sont vérifiés avant la première écriture
+    for name in names:
+        data = ("\n".join(t.instance_id for t in plan[name]) + "\n").encode("utf-8")
+        guard_frozen(out_dir / name, data, force)
+    for name in names:
+        described[name]["sha256"] = write_ids(out_dir / name, plan[name], force)
 
 
 def verify_tuning(path: Path) -> bool:
@@ -359,4 +384,13 @@ def verify_tuning(path: Path) -> bool:
 
 
 if __name__ == "__main__":
-    print(json.dumps(build(), indent=2, ensure_ascii=False))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="écraser un ensemble figé dont le SHA-256 diffère (refusé sinon)",
+    )
+    args = parser.parse_args()
+    print(json.dumps(build(force=args.force), indent=2, ensure_ascii=False))
