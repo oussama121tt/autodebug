@@ -33,12 +33,14 @@ from eval.inventory import SEED, SETS_DIR, FrozenSetError, guard_frozen
 from eval.synth.guided import covering_tests, evaluate_guided, load_coverage_map
 from eval.synth.mutate import sample_sites, write_case
 
+from autodebug.config import DATA_DIR
+
 ROOT = Path(__file__).resolve().parents[2]
 REPOS_JSON = ROOT / "eval" / "synth" / "repos.json"
-CLONES = ROOT / "data" / "synth" / "repos"
-VENVS = ROOT / "data" / "synth"
-COVMAPS = ROOT / "data" / "synth" / "cov"
-CASES = ROOT / "eval" / "synth" / "cases"
+CLONES = DATA_DIR / "synth" / "repos"
+VENVS = DATA_DIR / "synth"
+COVMAPS = DATA_DIR / "synth" / "cov"
+CASES = DATA_DIR / "synth" / "cases"
 LOG = ROOT / "eval" / "synth" / "build_log.jsonl"
 SET_FILE = SETS_DIR / "synth60.txt"
 TARGET = 60

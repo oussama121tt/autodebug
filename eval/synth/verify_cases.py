@@ -17,11 +17,13 @@ from pathlib import Path
 
 from eval.synth.mutate import classify_run, materialize
 
+from autodebug.config import DATA_DIR
+
 ROOT = Path(__file__).resolve().parents[2]
-CASES = ROOT / "eval" / "synth" / "cases"
-CLONES = ROOT / "data" / "synth" / "repos"
-VENVS = ROOT / "data" / "synth"
-WORK = ROOT / "data" / "synth" / "work"
+CASES = DATA_DIR / "synth" / "cases"
+CLONES = DATA_DIR / "synth" / "repos"
+VENVS = DATA_DIR / "synth"
+WORK = DATA_DIR / "synth" / "work"
 JOURNAL = ROOT / "eval" / "synth" / "build_log.jsonl"
 
 
