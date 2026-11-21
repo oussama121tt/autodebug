@@ -76,8 +76,21 @@ lignes « — » n'ont pas de référence avant : ces dépôts n'ont été mesur
 ### Ce qui n'est pas dans le dépôt
 
 `eval/synth/cases/` (copies de tests et patchs générés) n'est pas commité, comme prévu. Le journal
-`eval/synth/build_log.jsonl` et le gel `eval/sets/synth60.txt` le sont. Les 15 cas ne sont donc pas
-reconstruisibles depuis Git seul : il faut relancer `materialize` sur les clones figés.
+`eval/synth/build_log.jsonl` et le gel `eval/sets/synth60.txt` le sont. Les 15 cas se reconstruisent
+depuis Git et les clones figés : `uv run python -m eval.synth.materialize boltons`.
+
+**Régénération (N1, 21 novembre 2026).** `eval/synth/materialize.py` re-évalue chaque site accepté
+du journal sur un clone propre, réécrit `cases/`, vérifie la liste contre `synth60.txt` (SHA-256
+`bd55ec0b…231e`) et chaque cas contre son `meta.json`. Résultat : **15/15 cas valides**.
+
+**Fins de ligne (réglage figé).** Le clone doit être en `core.autocrlf=true`, comme sur le poste
+de la sélection. Ce réglage est dans `eval/synth/repos.json` (champ `checkout.autocrlf`), appliqué
+au clone par `materialize.py` et indépendant de la configuration globale de la machine. Sans lui :
+la ligne de base de boltons a 1 échec (`test_jsonutils::test_reverse_iter_lines`, fins de ligne
+LF attendues en CRLF), et `boltons-001` produit 9 échecs au lieu de 5, donc il est rejeté. Mesures
+faites le 21 novembre 2026 sur le même clone de boltons (`d31d821`) : LF, ligne de base 1 échec,
+`boltons-001` 9 échecs ; CRLF (`autocrlf=true`), ligne de base 620 réussis / 0 échec, `boltons-001`
+5 échecs (accepté).
 
 ## L3 — exécution de l'agent sur les 15 cas
 
