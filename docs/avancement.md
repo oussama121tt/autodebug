@@ -153,3 +153,59 @@ Détail complet dans [docs/synthetique.md](synthetique.md). Résumé :
 - L4 : Acc@5 pipeline 2/4, BM25 1/4 ; McNemar p = 1,0. Échantillon trop petit pour conclure.
 - K7 : rejeu hors ligne vérifié (42 s, sans LLM). Démo en direct non rejouée.
 - Limites : N = 15 sur un seul dépôt, intervalles très larges, timeouts CPU, pas de patch validé.
+
+## 9. N2 et N3 : mesures GPU (21 novembre 2026)
+
+Machine : RTX 5050 Laptop 8 Go, 16 Go de RAM, llama.cpp b12599 CUDA 13.5. Réglages communs : `--flash-attn on`, cache KV q8_0 (K et V), tout sur le GPU (`-ngl 99`) sauf réglage `-ncmoe` du 35B. Mesures `llama-bench` (1 répétition pour le balayage du 35B, 2 pour le 9B). La RAM libre minimale est relevée en parallèle, à 2 s d'intervalle.
+
+**Téléchargements (`fetch_assets --groupe n2`, SHA-256 vérifiés)** : Qwen3.5-9B Q4_K_M (5,7 Go) et Qwen3.6-35B-A3B UD-IQ3_XXS (13,2 Go). Débit observé d'environ 3 Mo/s : 1 h 25 au total.
+
+**Qwen3.5-9B Q4_K_M, entièrement sur le GPU**
+
+| Contexte | Lecture (pp512) t/s | Génération (tg64) t/s | VRAM pic | RAM libre min |
+|---|---|---|---|---|
+| 4k (d4096) | 2 043,7 ± 26,0 | 55,7 ± 0,4 | 5 737 Mio | 3 684 Mo |
+| 32k (d32768) | 1 599,3 ± 3,4 | 46,2 ± 1,7 | 6 241 Mio | 2 525 Mo |
+
+**Qwen3.6-35B-A3B UD-IQ3_XXS, balayage de `-ncmoe`** (1 répétition)
+
+| `-ncmoe` | Contexte | Lecture t/s | Génération t/s | VRAM pic | RAM libre min |
+|---|---|---|---|---|---|
+| 40 | 4k | 325,1 | 34,1 | 2 578 Mio | 540 Mo |
+| 30 | 4k | 392,5 | 42,0 | 5 284 Mio | 351 Mo |
+| 24 | 4k | 320,1 | 45,7 | 6 856 Mio | 471 Mo |
+| 16 | 4k | 57,5 | 5,7 | 7 830 Mio | 379 Mo (run de 117 s, contre 30 s à 36 s) |
+| 30 | 32k | 414,8 | 36,4 | 5 590 Mio | 399 Mo |
+| 24 | 32k | 450,5 | 39,6 | 7 160 Mio | 331 Mo |
+
+**Réglage retenu pour le 35B : `-ncmoe 24`** : meilleure génération aux deux contextes et meilleure lecture à 32k. Le 35B fait tourner la RAM à la limite (RAM libre de 330 à 540 Mo sur tous les essais) : c'est un résultat, pas un échec. Avec `-ncmoe 16`, la génération tombe à 5,7 t/s et la passe prend 4 fois plus de temps ; c'est cohérent avec du swap, mais le swap n'est pas prouvé (aucun compteur de défauts de page mesuré). Le 35B reste un candidat, pas le modèle de l'agent : le 9B est plus rapide et tient en mémoire. Réglages dans `scripts/llama-server.ps1`.
+
+**N3 : validation GPU avec le 9B**
+
+- `tests/test_llm_integration.py` contre llama-server GPU (9B) : **réussi**. La suite complète donne 125 réussis.
+- Toybugs, critères v2 (`eval/toybugs_eval.py`, sortie `eval/results/toybugs_eval_9b_gpu_v2.json`). La v1 du 2B CPU est conservée dans `toybugs_eval_2b_cpu_v1.json` ; son rejugement en v2 (sans LLM) est dans `toybugs_eval_2b_cpu_v2_rejuge.json`.
+
+| Cas | 2B CPU, v1 | 2B CPU, v2 (rejugé) | 9B GPU, v2 |
+|---|---|---|---|
+| Reproduction | 2/3 | 2/3 | 2/3 |
+| Rang 1 | 2/3 | 2/3 | 2/3 |
+| Explication correcte | 2/3 | 1/3 | 3/3 |
+| Patch retenu | 2/3 | 2/3 | 3/3 |
+| Durée totale | 147 s | non rejugé | 44,5 s |
+| « corrige vraiment (test caché) » | non mesuré | non mesuré | non mesuré |
+
+Le banc toybugs ne contient **pas de test caché** (seulement `repo/` et `oracle/reference.patch`) : la mesure « corrige vraiment » n'est pas faite ici. Elle est prévue pour synth60, qui a des tests cachés. Le cas `bug_none_name` n'est pas reproduit par le 9B : le test échoue « sans assertion », ce que le critère v2 refuse. Le pipeline retient quand même un patch, qui n'est pas validé par la reproduction.
+
+- Démo en direct `demo_e2e.ps1 -Case bug_units_kib` avec le 9B : statut `termine`, **24,6 s**, rapport écrit dans `C:\dev\autodebug-data\reports\bug_units_kib.md`.
+- Pilote synth60 (15 cas) avec le 9B : **non réalisé**, bloqué (voir ci-dessous).
+
+**Blocage : pilote synth60 et régénération**
+
+Le dossier `C:\dev\autodebug-data\synth` porte une ACL héritée `Tout le monde : DENY (DC)` (suppression d'enfants interdite), posée hors du dépôt. Cela empêche de supprimer les anciens cas et les répertoires de travail sous `synth`. Conséquences :
+
+- `eval.synth.materialize boltons` a échoué pendant la suppression de `boltons-001`. Ce cas a **perdu son fichier de test caché** (`oracle/hidden` est vide). Il doit être régénéré.
+- `eval.synth.verify_cases boltons` ne peut pas démarrer : la suppression du répertoire de travail échoue.
+- La venv `venv-boltons` a été recréée par materialize (avant l'échec).
+- Le dossier `llm/` a le même DENY, mais la création de fichiers reste permise : le téléchargement a fonctionné.
+
+Je n'ai pas retiré cette ACL : elle n'a pas été posée par le dépôt et elle protège peut-être les cas cachés. Il faut une décision avant de continuer.

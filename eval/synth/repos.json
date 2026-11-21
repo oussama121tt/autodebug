@@ -1,5 +1,5 @@
 {
-  "description": "L1 : 4 bibliothèques Python pures, licence permissive, suite pytest < 60 s, installables dans un venv local (un venv par dépôt). Clones dans data/synth/repos (ignorés par Git).",
+  "description": "L1 : 4 bibliothèques Python pures, licence permissive, suite pytest < 60 s, installables dans un venv local (un venv par dépôt). Clones dans <AUTODEBUG_DATA_DIR>/synth/repos (hors Git, hors OneDrive ; défaut <dépôt>/data/synth/repos). Venvs : <AUTODEBUG_DATA_DIR>/synth/venv-<dépôt>.",
   "criteres": [
     "licence MIT ou BSD",
     "pur Python, aucune dépendance compilée",
@@ -16,7 +16,6 @@
       "source": "https://github.com/mahmoud/boltons",
       "commit": "d31d821d56c8f7756af9c30a864077f2e5855321",
       "licence": "BSD-3-Clause",
-      "venv": "data/synth/venv-boltons",
       "suite": "620 passed, 1 skipped (3,1 s)"
     },
     {
@@ -24,7 +23,6 @@
       "source": "https://github.com/more-itertools/more-itertools",
       "commit": "e3f79f4fde5f7c107f70a20730b17240a05ba99b",
       "licence": "MIT",
-      "venv": "data/synth/venv-more-itertools",
       "suite": "772 passed, 21203 subtests (24 s)"
     },
     {
@@ -32,7 +30,6 @@
       "source": "https://github.com/astanin/python-tabulate",
       "commit": "268615a5c27dc40e5c22454c07b44d5c50410da0",
       "licence": "MIT",
-      "venv": "data/synth/venv-python-tabulate",
       "suite": "323 passed, 60 skipped (3,5 s) ; 332 passed, 51 skipped dans le venv projet (dépendances optionnelles)"
     },
     {
@@ -40,7 +37,6 @@
       "source": "https://github.com/tkem/cachetools",
       "commit": "c5de5137153b301933922e47bc70b598970e0627",
       "licence": "MIT",
-      "venv": "data/synth/venv-cachetools",
       "suite": "476 passed, 24 subtests (1,0 s)"
     }
   ],
