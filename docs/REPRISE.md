@@ -124,3 +124,29 @@ Commit + push + résumé.
 **Configuration Git globale** : `core.autocrlf=false` et `core.longpaths=true` ont été écrits dans `~/.gitconfig` pendant la reprise (commande `git config --global`). Valeur précédente inconnue. À vérifier, car l'ancien PC avait `autocrlf=true` en global.
 
 **Données locales (non versionnées, `data/` ignoré)** : `data/synth/repos/boltons` (clone à `d31d821`, LF), `data/synth/venv-boltons`, `data/tools/llama-cpp/`, `data/llm/`, `data/demo/urllib3/`.
+
+## 9. Étape R (21 novembre 2026, après redémarrage)
+
+| Point | État |
+|---|---|
+| 1. Dépôt : `reprise-n1` fusionné dans `main` (fast-forward) et poussé | Fait : `main` = `8f542c7`. Six SHA-256 des ensembles figés vérifiés, tous identiques |
+| 2. Hors OneDrive | Fait. `AUTODEBUG_DATA_DIR=C:\dev\autodebug-data` (lu par `src/autodebug/config.py` depuis `.env.local`). Données déplacées : `tools/`, `llm/`, `raw/`, `demo/`, `synth/` (repos, cas synthétiques, `work/`). Les trois actifs n1 restent valides (`fetch_assets --dry-run` : hash OK). Venv : `UV_PROJECT_ENVIRONMENT=C:\dev\autodebug-venv` (variable utilisateur). `.venv` de OneDrive supprimé. `uv sync --extra dev --extra eval` : OK. ruff : OK. pytest : 124 réussis, 1 ignoré (intégration sans serveur) |
+| 3. GPU | `nvidia-smi` : pilote 621.24. `llama-server --list-devices` : CUDA0, RTX 5050 (8123 MiB). 2B, `-ngl 99` : pp512 7 686 ± 642 t/s, tg128 147,9 ± 2,0 t/s |
+| 4. Podman | Machine initialisée (image ~0,9 Go annoncée) et démarrée. `podman run --rm quay.io/podman/hello` : OK |
+| 5. `check_env.ps1` | Seuil fixe remplacé : pilote minimal déduit du binaire épinglé dans `assets.lock` (CUDA 13.x → 580 ; 12.8 → 570 ; autre → AVERT). Avertissement de stockage ajouté (dépôt dans OneDrive et données ou venv aussi). Lancé sans `-NoGpuExpected` : 0 échec, 0 avertissement |
+| 6. Documentation | README (mise en place), `.env.local.example`, `docs/avancement.md` (section Machine). Ce bilan |
+
+**Changements de code (étape R)**
+
+- `config.py` : `load_env_local()` lit `.env.local` sans écraser l'environnement ; `DATA_DIR` = `AUTODEBUG_DATA_DIR` ou `<dépôt>/data`.
+- Chemins en dur remplacés par `DATA_DIR` : `llm.py` (journal), `eval/inventory.py` (`raw/`), `eval/synth/build_synth60.py`, `run_l3.py`, `verify_cases.py` (clones, venvs, `synth/cases`, `work`).
+- `assets.lock` : destinations relatives à la racine des données (`tools/llama-cpp`, `llm`). `fetch_assets.py` résout par défaut dans `DATA_DIR`. Test mis à jour.
+- `demo_e2e.ps1` : lit le dossier via `autodebug.config`, repli sur `python -m uv` (pas de binaire `uv` dans le PATH sur ce poste).
+- `eval/synth/cases/` (non versionné) : déplacé vers `C:\dev\autodebug-data\synth\cases`. `materialize.py` le régénère à cet endroit.
+
+**Points restants (à traiter avant ou pendant N3)**
+
+- La venv de synthèse `venv-boltons` (copiée, pointait vers OneDrive, sans `boltons`) a été supprimée. `materialize.py` la recrée au besoin : cela demande du réseau (pip). Non mesuré depuis le déplacement : le rejeu des 15 cas (`verify_cases`).
+- `eval/synth/repos.json` : la description cite encore `data/synth/repos` et le champ `venv` n'est lu par aucun code. Non modifié (fichier épinglé par commits).
+- `UV_LINK_MODE=copy` est nécessaire pour `uv sync` vers `C:\dev` (erreur de liens physiques, os error 396). Documenté dans le README.
+- Sur ce poste, `uv` s'appelle par `python -m uv` (aucun `uv.exe` dans le PATH).

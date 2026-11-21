@@ -24,8 +24,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from autodebug.config import DATA_DIR
+
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "assets.lock"
+# Les destinations du lock sont relatives à AUTODEBUG_DATA_DIR (hors OneDrive).
 GROUPES = ("n1", "n2", "embed")
 CHUNK = 1024 * 1024
 
@@ -68,11 +71,11 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def cible(actif: dict[str, Any], root: Path = ROOT) -> Path:
+def cible(actif: dict[str, Any], root: Path = DATA_DIR) -> Path:
     return root / actif["destination"] / actif["fichier"]
 
 
-def etat(actif: dict[str, Any], root: Path = ROOT) -> str:
+def etat(actif: dict[str, Any], root: Path = DATA_DIR) -> str:
     path = cible(actif, root)
     if not path.exists():
         return "à télécharger"
@@ -81,7 +84,7 @@ def etat(actif: dict[str, Any], root: Path = ROOT) -> str:
     return "présent, hash OK" if sha256_file(path) == actif["sha256"] else "présent, HASH DIFFÉRENT"
 
 
-def annonce(actifs: list[dict[str, Any]], root: Path = ROOT) -> int:
+def annonce(actifs: list[dict[str, Any]], root: Path = DATA_DIR) -> int:
     """Affiche le plan et renvoie la taille restant à télécharger (octets)."""
     total = 0
     print(f"{'nom':<32} {'groupe':<6} {'taille':>10}  {'état':<22} destination")
@@ -95,7 +98,7 @@ def annonce(actifs: list[dict[str, Any]], root: Path = ROOT) -> int:
     return total
 
 
-def telecharge(actif: dict[str, Any], root: Path = ROOT) -> None:
+def telecharge(actif: dict[str, Any], root: Path = DATA_DIR) -> None:
     """curl.exe avec reprise ; vérifie la taille puis le SHA-256 ; rien n'est gardé si ça échoue."""
     path = cible(actif, root)
     path.parent.mkdir(parents=True, exist_ok=True)

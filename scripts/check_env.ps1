@@ -10,7 +10,25 @@ param(
 $ErrorActionPreference = "Continue"
 $script:Fails = 0
 $script:Warns = 0
-$RequiredDriverMajor = 580
+# Pilote minimal deduit du binaire llama.cpp epingle dans assets.lock (nom : llama-cpp-cuda<M>.<m>-bin).
+# CUDA 13.x exige un pilote >= 580 ; CUDA 12.8 exige >= 570. Autre version ou lock illisible : 0 = inconnu (AVERT).
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$RequiredDriverMajor = 0
+$RequiredCuda = "inconnu"
+$lockPath = Join-Path $RepoRoot "assets.lock"
+try {
+    $lock = Get-Content -Raw -Encoding UTF8 -Path $lockPath | ConvertFrom-Json
+    $bin = $lock.actifs | Where-Object { $_.nom -like "llama-cpp-cuda*" } | Select-Object -First 1
+    if ($bin -and $bin.nom -match 'cuda(\d+)\.(\d+)') {
+        $cudaMajor = [int]$Matches[1]
+        $cudaMinor = [int]$Matches[2]
+        $RequiredCuda = "$cudaMajor.$cudaMinor"
+        if ($cudaMajor -ge 13) { $RequiredDriverMajor = 580 }
+        elseif ($cudaMajor -eq 12 -and $cudaMinor -ge 8) { $RequiredDriverMajor = 570 }
+    }
+} catch {
+    $RequiredCuda = "assets.lock illisible"
+}
 $MinFreeGbFail = 5
 $MinFreeGbWarn = 30
 
@@ -46,7 +64,7 @@ if (-not $smi) {
         Write-Check "AVERT" "nvidia-smi" "absent : attendu sur la machine temporaire (pas de GPU NVIDIA)"
     } else {
         Write-Check "ECHEC" "nvidia-smi" "absent : pilote NVIDIA non installe ou GPU absent"
-        Write-Fix "Installer le pilote NVIDIA >= $RequiredDriverMajor (Game Ready ou Studio) depuis nvidia.com/Download, redemarrer, relancer ce script."
+        Write-Fix "Installer le pilote NVIDIA >= $RequiredDriverMajor pour CUDA $RequiredCuda (Game Ready ou Studio) depuis nvidia.com/Download, redemarrer, relancer ce script."
     }
 } else {
     $line = (& nvidia-smi --query-gpu=driver_version,name,memory.total --format=csv,noheader 2>$null | Select-Object -First 1)
@@ -57,10 +75,12 @@ if (-not $smi) {
         $parts = $line.Split(",") | ForEach-Object { $_.Trim() }
         $driver = $parts[0]
         $major = [int]($driver.Split(".")[0])
-        if ($major -ge $RequiredDriverMajor) {
-            Write-Check "OK" "pilote NVIDIA" ("version {0} ({1}, {2})" -f $driver, $parts[1], $parts[2])
+        if ($RequiredDriverMajor -eq 0) {
+            Write-Check "AVERT" "pilote NVIDIA" ("version {0} ; pilote requis inconnu ({1})" -f $driver, $RequiredCuda)
+        } elseif ($major -ge $RequiredDriverMajor) {
+            Write-Check "OK" "pilote NVIDIA" ("version {0} ({1}, {2}) ; CUDA {3} exige >= {4}" -f $driver, $parts[1], $parts[2], $RequiredCuda, $RequiredDriverMajor)
         } else {
-            Write-Check "ECHEC" "pilote NVIDIA" ("version {0} < {1} requis pour RTX 50 (Blackwell)" -f $driver, $RequiredDriverMajor)
+            Write-Check "ECHEC" "pilote NVIDIA" ("version {0} < {1} requis pour CUDA {2} (binaire epingle dans assets.lock)" -f $driver, $RequiredDriverMajor, $RequiredCuda)
             Write-Fix "Mettre a jour le pilote NVIDIA (ADMINISTRATEUR requis) : nvidia.com/Download ou GeForce Experience."
         }
     }
@@ -154,6 +174,31 @@ if ($drive) {
     }
 } else {
     Write-Check "AVERT" "espace libre" "lecteur non detecte"
+}
+
+# ---------- 8. Stockage hors OneDrive ----------
+Write-Host "== Stockage ==" -ForegroundColor Cyan
+$dataDir = [Environment]::GetEnvironmentVariable("AUTODEBUG_DATA_DIR", "Process")
+if (-not $dataDir) {
+    $envLocal = Join-Path $RepoRoot ".env.local"
+    if (Test-Path $envLocal) {
+        $m = Select-String -Path $envLocal -Pattern '^\s*AUTODEBUG_DATA_DIR\s*=\s*(.+?)\s*$' | Select-Object -First 1
+        if ($m) { $dataDir = $m.Matches[0].Groups[1].Value.Trim('"', "'") }
+    }
+}
+if (-not $dataDir) { $dataDir = Join-Path $RepoRoot "data" }
+$venvDir = [Environment]::GetEnvironmentVariable("UV_PROJECT_ENVIRONMENT", "Process")
+if (-not $venvDir) { $venvDir = [Environment]::GetEnvironmentVariable("UV_PROJECT_ENVIRONMENT", "User") }
+if (-not $venvDir) { $venvDir = Join-Path $RepoRoot ".venv" }
+Write-Host ("Donnees : {0}" -f $dataDir)
+Write-Host ("Venv    : {0}" -f $venvDir)
+if ($RepoRoot -match '(?i)onedrive') {
+    if (($dataDir -match '(?i)onedrive') -or ($venvDir -match '(?i)onedrive')) {
+        Write-Check "AVERT" "stockage" "depot dans OneDrive, et donnees ou venv aussi (modeles et venv synchronises par OneDrive)"
+        Write-Fix "Regler AUTODEBUG_DATA_DIR (.env.local) et UV_PROJECT_ENVIRONMENT hors de OneDrive, par ex. C:\dev\autodebug-data et C:\dev\autodebug-venv."
+    } else {
+        Write-Check "OK" "stockage" "depot dans OneDrive ; donnees et venv hors de OneDrive"
+    }
 }
 
 # ---------- Resume ----------

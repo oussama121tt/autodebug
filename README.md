@@ -18,12 +18,21 @@ un patch validé par le test de reproduction et les tests de non-régression.
 
 Prérequis : Git, Python 3.12 (ou `uv`), et, pour les tests de conteneur plus tard, Podman.
 
+Le dépôt est dans OneDrive, donc les données lourdes et la venv sont rangées **hors de OneDrive** :
+
+- `.env.local` (copie de `.env.local.example`) : `AUTODEBUG_DATA_DIR=C:\dev\autodebug-data`
+  (modèles, binaires llama.cpp, clones, caches, cas synthétiques, journaux).
+- Venv : variable utilisateur `UV_PROJECT_ENVIRONMENT=C:\dev\autodebug-venv`, à régler une fois
+  (`[Environment]::SetEnvironmentVariable("UV_PROJECT_ENVIRONMENT", "C:\dev\autodebug-venv", "User")`).
+  Sur ce poste, `uv` est lancé par `python -m uv` ; `UV_LINK_MODE=copy` évite une erreur de liens
+  physiques entre le cache uv et `C:\dev`.
+
 ```powershell
 # 1. Vérifier la machine (ajouter -NoGpuExpected sur une machine sans GPU NVIDIA)
 powershell -ExecutionPolicy Bypass -File scripts\check_env.ps1 -NoGpuExpected
 
-# 2. Créer l'environnement virtuel et installer le projet avec ses outils de dev
-uv sync --extra dev
+# 2. Créer l'environnement virtuel (hors OneDrive) et installer le projet avec ses outils de dev
+uv sync --extra dev --extra eval
 
 # 3. Vérifier le code et les tests
 uv run ruff check .
@@ -31,7 +40,8 @@ uv run ruff format --check .
 uv run pytest
 ```
 
-Sans `uv` : `py -3.12 -m venv .venv`, puis `.venv\Scripts\pip install -e .[dev]`.
+Sans `uv` : `py -3.12 -m venv .venv`, puis `.venv\Scripts\pip install -e .[dev]`
+(dans ce cas, `AUTODEBUG_DATA_DIR` reste utile pour sortir les données de OneDrive).
 
 ## Commandes
 
@@ -107,7 +117,7 @@ Debugging-System/
 │   └── sets/                  # tuning.txt, compare.txt, ablation.txt, final.txt, inventory_report.json
 ├── training/                  # (T7 / plus tard) build_repro_targets.py, train_retriever.py, train_lora_2b.py
 ├── tests/                     # pytest (marqueur `gpu` pour ce qui exige le GPU)
-├── data/                      # ignoré par Git : métadonnées téléchargées (data/raw/)
+├── data/                      # ignoré par Git ; remplacé par AUTODEBUG_DATA_DIR si réglé (.env.local)
 └── docs/avancement.md         # (J4) note d'avancement
 ```
 

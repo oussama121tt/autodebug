@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Actifs externes épinglés (version, SHA-256, taille). Lu par scripts/fetch_assets.py. Chaque téléchargement est vérifié contre ce fichier. Les SHA-256 viennent des métadonnées des hébergeurs (digest GitHub, oid LFS Hugging Face), relevés le 2026-11-21 ; le téléchargement les recalcule.",
+  "_commentaire": "Actifs externes épinglés (version, SHA-256, taille). Lu par scripts/fetch_assets.py. Chaque téléchargement est vérifié contre ce fichier. Les SHA-256 viennent des métadonnées des hébergeurs (digest GitHub, oid LFS Hugging Face), relevés le 2026-11-21 ; le téléchargement les recalcule. Les destinations sont relatives à AUTODEBUG_DATA_DIR (défaut : data/ du dépôt).",
   "actifs": [
     {
       "nom": "llama-cpp-cuda13.5-bin",
@@ -9,7 +9,7 @@
       "fichier": "llama-b12599-bin-win-cuda-13.5-x64.zip",
       "taille": 225600284,
       "sha256": "b4f879535ec009d83e6cc9885929fcac9b2a04065a081dff1c5a93e54de417c4",
-      "destination": "data/tools/llama-cpp",
+      "destination": "tools/llama-cpp",
       "extraire": true
     },
     {
@@ -20,7 +20,7 @@
       "fichier": "cudart-llama-bin-win-cuda-13.5-x64.zip",
       "taille": 426314199,
       "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
-      "destination": "data/tools/llama-cpp",
+      "destination": "tools/llama-cpp",
       "extraire": true
     },
     {
@@ -32,7 +32,7 @@
       "fichier": "Qwen3.5-2B-Q4_K_M.gguf",
       "taille": 1280835840,
       "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
-      "destination": "data/llm",
+      "destination": "llm",
       "extraire": false
     },
     {
@@ -44,7 +44,7 @@
       "fichier": "Qwen3.5-9B-Q4_K_M.gguf",
       "taille": 5680522464,
       "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
-      "destination": "data/llm",
+      "destination": "llm",
       "extraire": false
     },
     {
@@ -56,7 +56,7 @@
       "fichier": "Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf",
       "taille": 13211155424,
       "sha256": "9c964e657212fea1f24905dd7b0a89b82fd807d19fab0b41da14251b07b88fbe",
-      "destination": "data/llm",
+      "destination": "llm",
       "extraire": false
     },
     {
@@ -68,7 +68,7 @@
       "fichier": "Qwen3-Embedding-0.6B-Q8_0.gguf",
       "taille": 639150592,
       "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
-      "destination": "data/llm",
+      "destination": "llm",
       "extraire": false
     }
   ]

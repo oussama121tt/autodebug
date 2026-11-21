@@ -23,13 +23,13 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from autodebug.config import REPO_ROOT
+from autodebug.config import DATA_DIR, REPO_ROOT
 
 T = TypeVar("T", bound=BaseModel)
 
 PROMPTS_DIR = REPO_ROOT / "prompts"
 DEFAULT_URL = "http://127.0.0.1:8080"
-DEFAULT_LOG = REPO_ROOT / "data" / "logs" / "llm.jsonl"
+DEFAULT_LOG = DATA_DIR / "logs" / "llm.jsonl"
 
 
 class LLMError(RuntimeError):

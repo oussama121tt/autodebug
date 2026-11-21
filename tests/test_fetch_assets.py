@@ -17,7 +17,7 @@ def _actif(nom: str, groupe: str, **extra) -> dict:
         "fichier": f"{nom}.gguf",
         "taille": 3,
         "sha256": "a" * 64,
-        "destination": "data/llm",
+        "destination": "llm",
     }
     base.update(extra)
     return base

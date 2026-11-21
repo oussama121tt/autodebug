@@ -28,12 +28,14 @@ from src.autodebug.llm import LLMClient, LLMConfig
 from src.autodebug.localize import bm25_ranking
 from src.autodebug.pipeline import run_case
 
+from autodebug.config import DATA_DIR
+
 ROOT = Path(__file__).resolve().parents[2]
 SET_FILE = ROOT / "eval" / "sets" / "synth60.txt"
-CASES = ROOT / "eval" / "synth" / "cases"
-CLONES = ROOT / "data" / "synth" / "repos"
-VENVS = ROOT / "data" / "synth"
-WORK = ROOT / "data" / "synth" / "work"
+CASES = DATA_DIR / "synth" / "cases"
+CLONES = DATA_DIR / "synth" / "repos"
+VENVS = DATA_DIR / "synth"
+WORK = DATA_DIR / "synth" / "work"
 RESULTS = ROOT / "eval" / "results" / "l3"
 CASE_TIMEOUT_S = 240
 STOP_AT = dt.datetime(2026, 11, 20, 5, 0)  # arrêt ferme L3 : 05:00 heure locale
