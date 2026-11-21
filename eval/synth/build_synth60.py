@@ -7,8 +7,10 @@
   (identifiants pytest), puis critères (a), (b), (c) inchangés sur la suite complète.
 - Checkpoint : eval/synth/build_log.jsonl (une ligne par site évalué, avec motif et filtre).
   Relance : sites déjà évalués sautés ; cas déjà écrits réutilisés.
-- Arrêt : 60 cas, ou 02:00 heure locale (date limite fixe), selon ce qui arrive en premier.
-  Gèle alors eval/sets/synth60.txt avec N cas (même si N < 60), graine 42, SHA-256.
+- Arrêt : 60 cas, ou la date limite passée en paramètre (``--deadline AAAA-MM-JJ HH:MM``, aucune
+  par défaut), selon ce qui arrive en premier. Gèle alors eval/sets/synth60.txt avec N cas (même si
+  N < 60), graine 42, SHA-256. Un gel refuse d'écraser un fichier existant de hash différent,
+  sauf ``--force``.
 - Mémoire : refuse de démarrer sous 3 Go de RAM libre ; erreur mémoire = arrêt sans gel, reprise
   possible depuis le journal.
 
@@ -17,9 +19,9 @@ Usage : uv run python -m eval.synth.build_synth60
 
 from __future__ import annotations
 
+import argparse
 import ctypes
 import datetime as dt
-import hashlib
 import json
 import random
 import sys
@@ -27,7 +29,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from eval.inventory import SEED, SETS_DIR
+from eval.inventory import SEED, SETS_DIR, FrozenSetError, guard_frozen
 from eval.synth.guided import covering_tests, evaluate_guided, load_coverage_map
 from eval.synth.mutate import sample_sites, write_case
 
@@ -42,7 +44,6 @@ SET_FILE = SETS_DIR / "synth60.txt"
 TARGET = 60
 PER_LIBRARY = 15
 PER_OPERATOR = 10
-DEADLINE = dt.datetime(2026, 11, 20, 2, 0)  # 02:00 heure locale : arrêt ferme
 MIN_FREE_RAM_GB = 3.0
 MIN_CASES_WARN = 30
 REJECT_NOT_COVERED = "ligne_non_couverte"
@@ -103,12 +104,12 @@ def _append(row: dict) -> None:
         fh.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def _freeze(accepted: list[dict]) -> None:
+def _freeze(accepted: list[dict], force: bool = False) -> None:
     ids = sorted(r["case"] for r in accepted if r.get("accepted") and r.get("case"))
     body = ("\n".join(ids) + "\n").encode("utf-8")
+    digest = guard_frozen(SET_FILE, body, force)  # lève FrozenSetError si hash différent
     SET_FILE.parent.mkdir(parents=True, exist_ok=True)
     SET_FILE.write_bytes(body)
-    digest = hashlib.sha256(body).hexdigest()
     print(f"figé : {SET_FILE} sha256={digest} N={len(ids)} cas", flush=True)
     if len(ids) < MIN_CASES_WARN:
         print(f"ATTENTION : N={len(ids)} < {MIN_CASES_WARN} cas", flush=True)
@@ -123,7 +124,7 @@ def _eligible(site, lib_count, op_count, name) -> bool:
     return lib_count[name] < PER_LIBRARY and op_count[site.op] < PER_OPERATOR
 
 
-def main() -> int:
+def main(deadline: dt.datetime | None = None, force: bool = False) -> int:
     if free_ram_gb() < MIN_FREE_RAM_GB:
         print(f"arrêt : moins de {MIN_FREE_RAM_GB} Go de RAM libre", flush=True)
         return 3
@@ -138,9 +139,8 @@ def main() -> int:
     op_count = Counter(r["operator"] for r in accepted)
     case_index = Counter(r["library"] for r in accepted)
     reasons = Counter(r.get("motif", "non_journalise") for r in rows if not r.get("accepted"))
-    print(
-        f"[reprise] {len(accepted)}/{TARGET} cas déjà acceptés ; fin à {DEADLINE:%H:%M}", flush=True
-    )
+    fin = f"{deadline:%Y-%m-%d %H:%M}" if deadline else "sans date limite"
+    print(f"[reprise] {len(accepted)}/{TARGET} cas déjà acceptés ; fin : {fin}", flush=True)
 
     # une file de candidats par dépôt, en ordre déterministe (graine 42)
     queues: list[dict] = []
@@ -179,8 +179,8 @@ def main() -> int:
             if pick is None:
                 active.remove(q)
                 continue
-            if dt.datetime.now() >= DEADLINE:
-                stopped = "date limite 02:00"
+            if deadline is not None and dt.datetime.now() >= deadline:
+                stopped = "date limite"
                 break
             if free_ram_gb() < MIN_FREE_RAM_GB:
                 stopped = f"RAM libre sous {MIN_FREE_RAM_GB} Go"
@@ -245,8 +245,8 @@ def main() -> int:
                 break
 
     print(f"motifs de rejet : {dict(reasons)}", flush=True)
-    if len(accepted) >= TARGET or stopped == "date limite 02:00":
-        _freeze(accepted)
+    if len(accepted) >= TARGET or stopped == "date limite":
+        _freeze(accepted, force)
         return 0
     # arrêt mémoire : checkpoint déjà écrit ligne à ligne, pas de gel, reprise possible
     print(
@@ -256,5 +256,31 @@ def main() -> int:
     return 3
 
 
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="L2 : construction de synth60 (voir docstring).")
+    parser.add_argument(
+        "--deadline",
+        type=_parse_deadline,
+        default=None,
+        help="date limite d'arrêt, « AAAA-MM-JJ HH:MM » (heure locale) ; absente par défaut",
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="écraser synth60.txt si son hash diffère"
+    )
+    return parser.parse_args(argv)
+
+
+def _parse_deadline(text: str) -> dt.datetime:
+    try:
+        return dt.datetime.strptime(text, "%Y-%m-%d %H:%M")
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"date attendue « AAAA-MM-JJ HH:MM » : {text}") from exc
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    args = _parse_args()
+    try:
+        sys.exit(main(deadline=args.deadline, force=args.force))
+    except FrozenSetError as exc:
+        print(f"arrêt : {exc}", flush=True)
+        sys.exit(4)

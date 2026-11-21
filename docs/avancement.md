@@ -1,5 +1,24 @@
 # Avancement — semaine 1 (J1 à J4)
 
+## 0. Machine (Legion) — état au 21 novembre 2026
+
+Mesures faites sur cette machine après le redémarrage de reprise. Le dépôt est dans `C:\Users\toumi\OneDrive\Bureau\autodebug` (choix du chef de projet).
+
+| Élément | Valeur mesurée | Statut |
+|---|---|---|
+| Système | Windows 11 Famille (build 26100) | — |
+| CPU | Intel Core i7-13650HX, 20 cœurs logiques | — |
+| RAM | 15,7 Go | — |
+| GPU | NVIDIA GeForce RTX 5050 Laptop ; Intel UHD | — |
+| Pilote NVIDIA | 573.24 (`nvidia-smi`) | **insuffisant** : 580 requis pour RTX 50. Mise à jour par le chef de projet, puis redémarrage (N2 attend ce redémarrage) |
+| Python | 3.12.10 (`.venv` reconstruit avec `uv sync --extra dev --extra eval`) | OK |
+| Git | 2.56.1 ; `core.longpaths=true`, `core.autocrlf=false` | OK |
+| Chemins longs Windows | actifs | OK |
+| Podman | 6.1.4, provider WSL | `machine init` lancée (image `quay.io/podman/machine-os` 6.1, environ 0,89 Go) ; démarrage et test `quay.io/podman/hello` à valider |
+| Disque C: | 388,5 Go libres (mesure du 21 novembre) | OK |
+
+Le contrôle `scripts\check_env.ps1` (sans `-NoGpuExpected`) échouait sur le pilote et sur la machine Podman avant ces opérations. Les résultats des sections 1 à 8 ci-dessous n'ont pas été modifiés.
+
 État au 19 novembre 2026, machine temporaire (Windows 11 Pro, Intel i3-1115G4, 4 cœurs, 11,8 Go de RAM, GPU Intel UHD, **pas de NVIDIA**, Podman absent). Les chiffres ci-dessous sont **mesurés** sur cette machine ; ce qui ne l'a pas été est écrit « non mesuré ».
 
 ## 1. Ce qui marche
