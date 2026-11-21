@@ -28,6 +28,9 @@ eval = [
     "huggingface-hub>=0.30",
     "pyarrow>=18",
 ]
+sandbox = [
+    "docker>=7.1",
+]
 
 [project.scripts]
 autodebug = "autodebug.cli:main"

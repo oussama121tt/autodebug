@@ -33,7 +33,8 @@ TMP = Path(tempfile.gettempdir()) / "diag_synth60"
 
 
 def load_journal() -> list[dict]:
-    return [json.loads(line) for line in JOURNAL.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = JOURNAL.read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()]
 
 
 def assign_rows(rows: list[dict], issues: dict[str, str]) -> dict[str, list[dict]]:
@@ -74,13 +75,14 @@ def function_span(source: str, qualname: str) -> tuple[int, int] | None:
 
     def walk(nodes, depth):
         for node in nodes:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                if node.name == parts[depth]:
-                    if depth == len(parts) - 1:
-                        return node.lineno, node.end_lineno
-                    found = walk(node.body, depth + 1)
-                    if found:
-                        return found
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and (
+                node.name == parts[depth]
+            ):
+                if depth == len(parts) - 1:
+                    return node.lineno, node.end_lineno
+                found = walk(node.body, depth + 1)
+                if found:
+                    return found
         return None
 
     return walk(tree.body, 0)
@@ -106,7 +108,9 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     TMP.mkdir(parents=True, exist_ok=True)
     ids = [x for x in SET.read_text(encoding="utf-8").split() if x]
-    metas = {cid: json.loads((CASES / cid / "meta.json").read_text(encoding="utf-8")) for cid in ids}
+    metas = {
+        cid: json.loads((CASES / cid / "meta.json").read_text(encoding="utf-8")) for cid in ids
+    }
     issues = {cid: metas[cid]["issue"].strip() for cid in ids}
     by_case = assign_rows(load_journal(), issues)
     results = []
@@ -140,7 +144,7 @@ def main() -> int:
             mut = copy_repo(WORK / cid, TMP / f"mut-{cid}")
             (mut / rel).parent.mkdir(parents=True, exist_ok=True)
             (mut / rel).write_text(test["code"], encoding="utf-8", newline="\n")
-            rc_mut, out_mut = run_test(mut, rel)
+            rc_mut, _ = run_test(mut, rel)
             entry["test_reproduction"] = {
                 "fichier": rel,
                 "rc_sur_origine": rc_orig,
@@ -187,12 +191,24 @@ def main() -> int:
                 )
         entry["patchs"] = patches
         entry["patch_touche_fonction"] = any(p.get("touche_fonction_mutee") for p in patches)
-        entry["patch_inverse"] = any(p.get("inverse_de_la_mutation") and p.get("touche_fonction_mutee") for p in patches)
+        entry["patch_inverse"] = any(
+            p.get("inverse_de_la_mutation") and p.get("touche_fonction_mutee") for p in patches
+        )
         results.append(entry)
-        print(cid, "reproduit", entry["reproduit"], "rang", entry["rang_pipeline"],
-              "test_orig_ok", (entry["test_reproduction"] or {}).get("passe_sur_origine"),
-              "patch_fonction", entry["patch_touche_fonction"], flush=True)
-    (OUT / "diag_synth60.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+        print(
+            cid,
+            "reproduit",
+            entry["reproduit"],
+            "rang",
+            entry["rang_pipeline"],
+            "test_orig_ok",
+            (entry["test_reproduction"] or {}).get("passe_sur_origine"),
+            "patch_fonction",
+            entry["patch_touche_fonction"],
+            flush=True,
+        )
+    payload = json.dumps(results, ensure_ascii=False, indent=1)
+    (OUT / "diag_synth60.json").write_text(payload, encoding="utf-8", newline="\n")
     return 0
 
 
