@@ -6,6 +6,10 @@
     "suite pytest < 60 s sur cette machine (mesure dans le venv local)",
     "installable dans un venv local (pip install -e)"
   ],
+  "checkout": {
+    "autocrlf": true,
+    "raison": "Les fichiers sont en CRLF dans le working tree, comme sur le poste de la sélection (core.autocrlf=true). Sans cela, boltons ne passe pas sa propre suite (test_jsonutils::test_reverse_iter_lines) et les mutants acceptés ne se reproduisent pas. Réglage local au clone, indépendant de la configuration globale de la machine."
+  },
   "depots": [
     {
       "nom": "boltons",

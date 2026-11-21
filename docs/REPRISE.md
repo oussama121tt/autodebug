@@ -113,7 +113,7 @@ Commit + push + résumé.
 |---|---|
 | 1. Protection des ensembles figés (`--force`, date limite en paramètre) | Fait. Tests : `tests/test_frozen_guard.py` |
 | 2. `scripts/fetch_assets.py` + `assets.lock` | Fait. Groupe n1 téléchargé et vérifié (SHA-256) : `data/tools/llama-cpp/` (b12599 CUDA 13.5 + cudart), `data/llm/Qwen3.5-2B-Q4_K_M.gguf`. Groupes n2 (9B, 35B) et embed non téléchargés |
-| 3. `eval/synth/materialize.py` | **En cours.** Premier essai : `boltons-001` rejeté à la régénération (9 échecs au lieu de moins de 5). Pistes : fins de ligne (le clone est en LF, `core.autocrlf=false`), venv, version Python. Non committé tant que non résolu |
+| 3. `eval/synth/materialize.py` | **Fait.** Cause : fins de ligne. Le clone de boltons doit être en `core.autocrlf=true` (LF : ligne de base 1 échec, `boltons-001` 9 échecs ; CRLF : 620 réussis, `boltons-001` 5 échecs). Réglage figé dans `eval/synth/repos.json` (`checkout.autocrlf`), appliqué par `materialize.py`. Régénération : **15/15 cas valides**, liste = `synth60.txt`. `eval/synth/cases/` reste non commité (décision de `docs/synthetique.md`) |
 | 4. `scripts.prepare_demo` | Fait : `data/demo/urllib3` au commit de base `e94224931feddf9e12bb25452bf0d0c21da8a7e0` |
 | 5. `docs/avancement.md`, section Machine | Fait |
 
