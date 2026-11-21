@@ -137,12 +137,36 @@ def rank_of(candidates: list[dict], expected: str) -> int | None:
     return None
 
 
-def main() -> int:
+def rescore(src: Path, dst: Path) -> int:
+    """Rejuge les explications d'un résultat existant avec les critères v2 (sans LLM ni relance)."""
+    data = json.loads(src.read_text(encoding="utf-8"))
+    for row in data["cas"]:
+        row["explication"] = judge_explanation(CASES[row["cas"]], row["cause_renvoyee"])
+        row["rejuge_v2_depuis"] = src.name
+    data["resume"]["explication_correcte"] = sum(
+        1 for r in data["cas"] if r["explication"]["explication_correcte"]
+    )
+    dst.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(data["resume"], indent=2, ensure_ascii=False), flush=True)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Évaluation des toybugs (critères v2).")
+    ap.add_argument("--model", default="qwen3.5-2b", help="nom du modèle envoyé à llama-server")
+    ap.add_argument("--tag", default="2b_cpu_v1", help="suffixe du fichier de résultats")
+    ap.add_argument("--rescore", type=Path, help="rejuge un résultat existant avec les critères v2")
+    args = ap.parse_args(argv)
+    out = ROOT / "eval" / "results" / f"toybugs_eval_{args.tag}.json"
+    if args.rescore:
+        return rescore(args.rescore, out)
     llm = LLMClient(
         LLMConfig(
-            base_url="http://127.0.0.1:8080", model="qwen3.5-2b", max_tokens=1500, timeout_s=900
+            base_url="http://127.0.0.1:8080", model=args.model, max_tokens=1500, timeout_s=900
         ),
-        log_path=DATA_DIR / "logs" / "eval_toybugs.jsonl",
+        log_path=DATA_DIR / "logs" / f"eval_toybugs_{args.tag}.jsonl",
     )
     if not llm.health():
         print("serveur llama-server absent sur 127.0.0.1:8080", flush=True)
@@ -196,7 +220,7 @@ def main() -> int:
         "patch_selectionne": sum(1 for r in rows if r["patch_selectionne"]),
         "duree_totale_s": round(sum(durations), 1),
     }
-    RESULTS.write_bytes(
+    out.write_bytes(
         (json.dumps({"resume": summary, "cas": rows}, indent=2, ensure_ascii=False) + "\n").encode(
             "utf-8"
         )

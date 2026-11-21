@@ -1,0 +1,271 @@
+{
+  "resume": {
+    "cas": 3,
+    "reproduction_ok": 2,
+    "rang_1": 2,
+    "rang_top5": 3,
+    "explication_correcte": 3,
+    "patch_selectionne": 3,
+    "duree_totale_s": 44.5
+  },
+  "cas": [
+    {
+      "cas": "bug_pagination",
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion, sur le code bogué",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "pkg/pagination.py::paginate",
+        "pkg/pagination.py::page_count"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [
+          "borne"
+        ],
+        "mots_element": [
+          "tranche",
+          "page_size",
+          "items"
+        ]
+      },
+      "cause_renvoyee": {
+        "cause": "La borne supérieure de la tranche est calculée en soustrayant 1 à la valeur finale (end = page * page_size - 1), ce qui rend la borne exclusive incorrecte pour la dernière page d'un ensemble de taille multiple de page_size, excluant ainsi le dernier élément.",
+        "file": "pkg/pagination.py",
+        "symbol": "paginate",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "pkg/pagination.py",
+            "line": 8,
+            "note": "Le calcul 'end = page * page_size - 1' réduit la borne supérieure d'une unité, ce qui fait perdre le dernier élément de la tranche."
+          },
+          {
+            "file": "pkg/pagination.py",
+            "line": 10,
+            "note": "L'utilisation de 'items[start:end]' avec cette 'end' incorrecte entraîne la suppression du dernier élément attendu."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.02,
+        "reproduce": 2.603,
+        "localize": 3.319,
+        "explain": 4.515,
+        "generate_patches": 2.047,
+        "validate": 3.127
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 15.6,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_none_name",
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": false,
+        "echoue_sur_bogue": false,
+        "raison_bogue": "échec sans assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "pkg/users.py::display_label",
+        "pkg/users.py::normalize_name"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [
+          "None"
+        ],
+        "mots_element": [
+          "name",
+          "strip"
+        ]
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `normalize_name` récupère la valeur de la clé 'name' qui est `None` si l'utilisateur n'a pas de nom, puis tente d'appeler la méthode `.strip()` sur cette valeur `None`, ce qui provoque une erreur `AttributeError` car `None` n'a pas de méthode `strip`.",
+        "file": "pkg/users.py",
+        "symbol": "normalize_name",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "pkg/users.py",
+            "line": 5,
+            "note": "La ligne `name = user.get('name')` assigne `None` à la variable `name` lorsque la clé 'name' est absente du dictionnaire."
+          },
+          {
+            "file": "pkg/users.py",
+            "line": 7,
+            "note": "La ligne `return name.strip().title()` tente d'appeler `.strip()` sur `None`, ce qui déclenche le crash."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.009,
+        "reproduce": 2.434,
+        "localize": 2.289,
+        "explain": 4.903,
+        "generate_patches": 3.169,
+        "validate": 3.04
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 15.9,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_units_kib",
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion, sur le code bogué",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "pkg/sizes.py::to_bytes",
+        "pkg/sizes.py::human_readable"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [
+          "1000",
+          "1024",
+          "conversion"
+        ],
+        "mots_element": [
+          "1024"
+        ]
+      },
+      "cause_renvoyee": {
+        "cause": "La constante KIB utilisée pour la conversion est égale à 1000 au lieu de 1024, ce qui entraîne une sous-estimation systématique des tailles exprimées en kibioctets.",
+        "file": "pkg/sizes.py",
+        "symbol": "to_bytes",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "pkg/sizes.py",
+            "line": 8,
+            "note": "La ligne de retour multiplie la taille par la constante KIB, qui est définie incorrectement comme 1000 (au lieu de 1024) ailleurs dans le fichier, causant l'erreur de conversion."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.008,
+        "reproduce": 2.142,
+        "localize": 2.403,
+        "explain": 3.584,
+        "generate_patches": 1.945,
+        "validate": 2.953
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 13.0,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    }
+  ]
+}
