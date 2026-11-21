@@ -193,3 +193,11 @@ timeouts (7/15). Détails et intervalles : `docs/avancement.md`, section 10.
 - Le DENY `Tout le monde (DC)` posé sur le dossier parent `C:\Users\toumi\OneDrive` (hérité par `data\`) n'a pas
   été retiré : il est en dehors du projet. Les créations et suppressions dans `data\` fonctionnent malgré lui.
 - `C:\dev` vide : à supprimer à la main.
+
+## 11. Diagnostic synth60 et bac à sable Podman (21 novembre 2026)
+
+- Fusion de `rapatriement` dans `main` (fast-forward, `d1988f7`), note sur l'origine de l'ACL ajoutée à
+  `docs/incident_acl.md`. `C:\dev` : supprimé par le chef de projet.
+- D : `docs/diagnostic_synth60.md` (sans appel LLM ; branche `diagnostic-synth60`).
+- T4 : `docs/t4_podman.md`, `src/autodebug/sandbox_podman.py`, `eval/t4_podman_check.py`. Critère atteint sur 2
+  tâches. Machine Podman passée en rootful (réversible avec `podman machine set --rootless`).

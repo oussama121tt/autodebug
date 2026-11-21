@@ -276,3 +276,13 @@ couvre. Aucun cas du pilote ne déclenche le chemin « NON VÉRIFIÉ » (aucun p
 actifs vérifiés après déplacement : llama.cpp, cudart, 2B, 9B, 35B présents et conformes ; embedding non
 téléchargé (non requis). `data/` et `.venv/` ignorés par Git. `check_env.ps1` : 0 échec, 0 avertissement.
 Ruff propre, 128 tests passent.
+
+## 11. Diagnostic synth60 et bac à sable Podman (T4)
+
+- **Diagnostic du 0/15** (sans appel LLM) : `docs/diagnostic_synth60.md`. Première cause : test de
+  reproduction faux pour 10 cas, test qui ne détecte pas la mutation pour 4, localisation ratée pour 1.
+  Aucun cas n'atteint l'évaluation du patch. Trois hypothèses de correction, non implémentées.
+- **Bac à sable Podman** (`src/autodebug/sandbox_podman.py`, extra `sandbox`, SDK docker 7.2) : critère atteint
+  sur construct-1040 et favicon-17 (échec avant patch, succès après, reset propre). Détails, temps de pull
+  (trois séries), temps de conteneur et RAM hôte avec le 9B : `docs/t4_podman.md`.
+- **Réglage Podman** : la machine est passée en rootful (`mem_limit` refusé en rootless). Réversible.
