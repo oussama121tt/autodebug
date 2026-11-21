@@ -88,6 +88,21 @@
    ]
   }
  },
+ "patch_detail": {
+  "avec_patch": 0,
+  "verifie_par_reproduction": {
+   "n": 0
+  },
+  "NON_VERIFIE_par_reproduction": {
+   "n": 0
+  },
+  "correction_si_verifie": {
+   "n": 0
+  },
+  "correction_si_NON_VERIFIE": {
+   "n": 0
+  }
+ },
  "duree_secondes": {
   "mediane": 66.7,
   "moyenne": 73.0
@@ -133,6 +148,7 @@
    "rang_pipeline": null,
    "rang_bm25": 19,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "comparaison",
    "function": "LRI.update",
@@ -147,6 +163,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": null,
    "operator": null,
    "function": null,
@@ -161,6 +178,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "comparaison",
    "function": "ThresholdCounter.update",
@@ -175,6 +193,7 @@
    "rang_pipeline": 2,
    "rang_bm25": 4,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "comparaison",
    "function": "FilePerms._FilePermProperty.__get__",
@@ -189,6 +208,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": null,
    "operator": null,
    "function": null,
@@ -203,6 +223,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": null,
    "operator": null,
    "function": null,
@@ -217,6 +238,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": null,
    "operator": null,
    "function": null,
@@ -231,6 +253,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "constante",
    "function": "Stats._calc_mode",
@@ -245,6 +268,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": null,
    "operator": null,
    "function": null,
@@ -259,6 +283,7 @@
    "rang_pipeline": 4,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "bool",
    "function": "FunctionBuilder.get_invocation_str",
@@ -273,6 +298,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": null,
    "operator": null,
    "function": null,
@@ -287,6 +313,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": null,
    "operator": null,
    "function": null,
@@ -301,6 +328,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "borne",
    "function": "IndexedSet._cull",
@@ -315,6 +343,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "return_anticipe",
    "function": "OrderedMultiDict.addlist",
@@ -329,6 +358,7 @@
    "rang_pipeline": null,
    "rang_bm25": null,
    "patch_selectionne": null,
+   "statut_patch": null,
    "correction": false,
    "operator": "constante",
    "function": "ThresholdCounter.__getitem__",

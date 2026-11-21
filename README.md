@@ -18,20 +18,20 @@ un patch validé par le test de reproduction et les tests de non-régression.
 
 Prérequis : Git, Python 3.12 (ou `uv`), et, pour les tests de conteneur plus tard, Podman.
 
-Le dépôt est dans OneDrive, donc les données lourdes et la venv sont rangées **hors de OneDrive** :
+Tout est dans le dossier du projet :
 
-- `.env.local` (copie de `.env.local.example`) : `AUTODEBUG_DATA_DIR=C:\dev\autodebug-data`
-  (modèles, binaires llama.cpp, clones, caches, cas synthétiques, journaux).
-- Venv : variable utilisateur `UV_PROJECT_ENVIRONMENT=C:\dev\autodebug-venv`, à régler une fois
-  (`[Environment]::SetEnvironmentVariable("UV_PROJECT_ENVIRONMENT", "C:\dev\autodebug-venv", "User")`).
-  Sur ce poste, `uv` est lancé par `python -m uv` ; `UV_LINK_MODE=copy` évite une erreur de liens
-  physiques entre le cache uv et `C:\dev`.
+- Données lourdes (modèles, binaires llama.cpp, clones, caches, cas synthétiques, journaux, rapports) :
+  `data\`, ignoré par Git. `AUTODEBUG_DATA_DIR` (`.env.local`) permet de les déplacer ailleurs ; vide ou absent = `data\`.
+- Venv : `.venv\`, ignoré par Git. Ne pas la déplacer : un venv contient des chemins absolus.
+- `.env.local` (copie de `.env.local.example`, ignoré par Git) : réglages propres à la machine.
+- `UV_LINK_MODE=copy` (variable utilisateur) : à régler si `uv sync` signale une erreur de liens physiques.
+  Sur ce poste, `uv` est lancé par `python -m uv`, car aucun binaire `uv` n'est dans le PATH.
 
 ```powershell
 # 1. Vérifier la machine (ajouter -NoGpuExpected sur une machine sans GPU NVIDIA)
 powershell -ExecutionPolicy Bypass -File scripts\check_env.ps1 -NoGpuExpected
 
-# 2. Créer l'environnement virtuel (hors OneDrive) et installer le projet avec ses outils de dev
+# 2. Créer l'environnement virtuel (.venv) et installer le projet avec ses outils de dev
 uv sync --extra dev --extra eval
 
 # 3. Vérifier le code et les tests
@@ -40,8 +40,7 @@ uv run ruff format --check .
 uv run pytest
 ```
 
-Sans `uv` : `py -3.12 -m venv .venv`, puis `.venv\Scripts\pip install -e .[dev]`
-(dans ce cas, `AUTODEBUG_DATA_DIR` reste utile pour sortir les données de OneDrive).
+Sans `uv` : `py -3.12 -m venv .venv`, puis `.venv\Scripts\pip install -e .[dev]`.
 
 ## Commandes
 

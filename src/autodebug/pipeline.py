@@ -355,6 +355,16 @@ class RealSteps:
         return self._timed("validate", run)
 
 
+STATUT_NON_VERIFIE = "NON VÉRIFIÉ par reproduction"
+
+
+def statut_patch(selected: str | None, repro_valide: bool) -> str:
+    """Statut explicite du patch retenu. Sans reproduction valide, jamais « vérifié »."""
+    if not selected:
+        return "aucun patch"
+    return "vérifié par reproduction" if repro_valide else STATUT_NON_VERIFIE
+
+
 def run_case(
     case_dir: Path,
     llm: LLMClient | ReplayClient,
@@ -374,11 +384,14 @@ def run_case(
     final["patches"] = [
         {"name": p.name, "edits": [list(e) for e in p.edits]} for p in final.get("patches", [])
     ]
+    final["statut_patch"] = statut_patch(final.get("selected"), bool(final.get("repro_ok")))
     return final, steps
 
 
 def render_markdown(case_name: str, final: dict[str, Any], steps: RealSteps) -> str:
     lines = [f"# Rapport — {case_name}", "", f"**Statut** : {final.get('status')}", ""]
+    if final.get("selected"):
+        lines += [f"**Patch retenu** : {final.get('selected')} — {final.get('statut_patch')}", ""]
     lines += ["## Journal du graphe", *[f"- {entry}" for entry in final.get("log", [])], ""]
     lines += [
         "## Candidats de localisation",

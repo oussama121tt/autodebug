@@ -1,0 +1,364 @@
+{
+ "perimetre": {
+  "cas_geles": 15,
+  "par_depot": {
+   "boltons": 15
+  },
+  "statuts": {
+   "ok": 15,
+   "timeout": 0,
+   "erreur": 0,
+   "non_lance": 0
+  },
+  "limite": "pilote de N cas, majoritairement un seul dépôt : intervalles larges"
+ },
+ "reproduction": {
+  "n": 15,
+  "k": 7,
+  "taux": 0.467,
+  "ic95": [
+   0.2,
+   0.733
+  ]
+ },
+ "localisation_cas_reproduits": {
+  "n": 7,
+  "acc1_pipeline": {
+   "n": 7,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  },
+  "acc1_bm25": {
+   "n": 7,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  },
+  "acc5_pipeline": {
+   "n": 7,
+   "k": 1,
+   "taux": 0.143,
+   "ic95": [
+    0.0,
+    0.429
+   ]
+  },
+  "acc5_bm25": {
+   "n": 7,
+   "k": 1,
+   "taux": 0.143,
+   "ic95": [
+    0.0,
+    0.429
+   ]
+  },
+  "mcnemar_acc5_p": 1.0,
+  "discordants": {
+   "pipeline_seul": 0,
+   "bm25_seul": 0
+  }
+ },
+ "patch": {
+  "patch_selectionne": {
+   "n": 15,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  },
+  "correction_parmi_cas_avec_patch": {
+   "n": 0
+  },
+  "correction_sur_tous_les_cas": {
+   "n": 15,
+   "k": 0,
+   "taux": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "patch_detail": {
+  "avec_patch": 0,
+  "verifie_par_reproduction": {
+   "n": 0
+  },
+  "NON_VERIFIE_par_reproduction": {
+   "n": 0
+  },
+  "correction_si_verifie": {
+   "n": 0
+  },
+  "correction_si_NON_VERIFIE": {
+   "n": 0
+  }
+ },
+ "duree_secondes": {
+  "mediane": 9.8,
+  "moyenne": 25.5
+ },
+ "ventilation_operateur": {
+  "bool": {
+   "cas": 1,
+   "reproduit": 0,
+   "correction": 0
+  },
+  "borne": {
+   "cas": 1,
+   "reproduit": 1,
+   "correction": 0
+  },
+  "comparaison": {
+   "cas": 7,
+   "reproduit": 4,
+   "correction": 0
+  },
+  "constante": {
+   "cas": 5,
+   "reproduit": 2,
+   "correction": 0
+  },
+  "return_anticipe": {
+   "cas": 1,
+   "reproduit": 0,
+   "correction": 0
+  }
+ },
+ "cas": [
+  {
+   "case": "boltons-001",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": 19,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "comparaison",
+   "function": "LRI.update",
+   "secondes": 36.1,
+   "detail": null
+  },
+  {
+   "case": "boltons-002",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "constante",
+   "function": "Stats._calc_variance",
+   "secondes": 9.8,
+   "detail": null
+  },
+  {
+   "case": "boltons-003",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "comparaison",
+   "function": "ThresholdCounter.update",
+   "secondes": 37.4,
+   "detail": null
+  },
+  {
+   "case": "boltons-004",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": 4,
+   "rang_bm25": 4,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "comparaison",
+   "function": "FilePerms._FilePermProperty.__get__",
+   "secondes": 75.8,
+   "detail": null
+  },
+  {
+   "case": "boltons-005",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "comparaison",
+   "function": "Stats._calc_kurtosis",
+   "secondes": 6.4,
+   "detail": null
+  },
+  {
+   "case": "boltons-006",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": 6,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "constante",
+   "function": "Stats._calc_pearson_type",
+   "secondes": 37.0,
+   "detail": null
+  },
+  {
+   "case": "boltons-007",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": 17,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "constante",
+   "function": "Stats.__init__",
+   "secondes": 44.2,
+   "detail": null
+  },
+  {
+   "case": "boltons-008",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "constante",
+   "function": "Stats._calc_mode",
+   "secondes": 6.8,
+   "detail": null
+  },
+  {
+   "case": "boltons-009",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "comparaison",
+   "function": "_all_types",
+   "secondes": 6.2,
+   "detail": null
+  },
+  {
+   "case": "boltons-010",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "bool",
+   "function": "FunctionBuilder.get_invocation_str",
+   "secondes": 9.8,
+   "detail": null
+  },
+  {
+   "case": "boltons-011",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "comparaison",
+   "function": "floor",
+   "secondes": 9.4,
+   "detail": null
+  },
+  {
+   "case": "boltons-012",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": 11,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "comparaison",
+   "function": "FilePerms._FilePermProperty.__set__",
+   "secondes": 51.2,
+   "detail": null
+  },
+  {
+   "case": "boltons-013",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": true,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "borne",
+   "function": "IndexedSet._cull",
+   "secondes": 39.1,
+   "detail": null
+  },
+  {
+   "case": "boltons-014",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "return_anticipe",
+   "function": "OrderedMultiDict.addlist",
+   "secondes": 6.2,
+   "detail": null
+  },
+  {
+   "case": "boltons-015",
+   "status": "ok",
+   "graph_status": "abandonne",
+   "reproduit": false,
+   "rang_pipeline": null,
+   "rang_bm25": null,
+   "patch_selectionne": null,
+   "statut_patch": "aucun patch",
+   "correction": false,
+   "operator": "constante",
+   "function": "ThresholdCounter.__getitem__",
+   "secondes": 6.5,
+   "detail": null
+  }
+ ]
+}

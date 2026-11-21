@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -36,9 +37,14 @@ CASES = DATA_DIR / "synth" / "cases"
 CLONES = DATA_DIR / "synth" / "repos"
 VENVS = DATA_DIR / "synth"
 WORK = DATA_DIR / "synth" / "work"
-RESULTS = ROOT / "eval" / "results" / "l3"
+# Dossier de résultats (eval/results/<dossier>) : « l3 » pour la passe 2B, autre nom ensuite.
+L3_DIR = os.environ.get("AUTODEBUG_L3_DIR", "l3")
+RESULTS = ROOT / "eval" / "results" / L3_DIR
 CASE_TIMEOUT_S = 240
-STOP_AT = dt.datetime(2026, 11, 20, 5, 0)  # arrêt ferme L3 : 05:00 heure locale
+# Arrêt ferme : « AAAA-MM-JJ HH:MM » (heure locale). Défaut : 20 novembre 2026, 05:00 (passe 2B).
+STOP_AT = dt.datetime.strptime(
+    os.environ.get("AUTODEBUG_L3_STOP_AT", "2026-11-20 05:00"), "%Y-%m-%d %H:%M"
+)
 
 
 def _python(library: str) -> Path:
@@ -125,6 +131,7 @@ def child(case_name: str) -> int:
         "rang_pipeline": _rank(cands, meta["function"], meta["file"]),
         "rang_bm25": _rank(bm25, meta["function"], meta["file"]),
         "patch_selectionne": selected,
+        "statut_patch": final.get("statut_patch"),
         "correction": correct,
         "detail_correction": detail,
         "secondes": round(seconds, 1),
