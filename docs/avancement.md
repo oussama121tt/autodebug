@@ -180,6 +180,8 @@ Machine : RTX 5050 Laptop 8 Go, 16 Go de RAM, llama.cpp b12599 CUDA 13.5. Régla
 
 **Réglage retenu pour le 35B : `-ncmoe 24`** : meilleure génération aux deux contextes et meilleure lecture à 32k. Le 35B fait tourner la RAM à la limite (RAM libre de 330 à 540 Mo sur tous les essais) : c'est un résultat, pas un échec. Avec `-ncmoe 16`, la génération tombe à 5,7 t/s et la passe prend 4 fois plus de temps ; c'est cohérent avec du swap, mais le swap n'est pas prouvé (aucun compteur de défauts de page mesuré). Le 35B reste un candidat, pas le modèle de l'agent : le 9B est plus rapide et tient en mémoire. Réglages dans `scripts/llama-server.ps1`.
 
+**ERRATUM (voir section 10)** : les tableaux toybugs ci-dessous utilisaient un oracle v1 ; ils sont remplacés par ceux de la section 10 (oracle v2). Le pilote synth60 de cette section reste valable.
+
 **N3 : validation GPU avec le 9B**
 
 - `tests/test_llm_integration.py` contre llama-server GPU (9B) : **réussi**. La suite complète donne 125 réussis.
@@ -209,3 +211,68 @@ Le dossier `C:\dev\autodebug-data\synth` porte une ACL héritée `Tout le monde 
 - Le dossier `llm/` a le même DENY, mais la création de fichiers reste permise : le téléchargement a fonctionné.
 
 Je n'ai pas retiré cette ACL : elle n'a pas été posée par le dépôt et elle protège peut-être les cas cachés. Il faut une décision avant de continuer.
+
+## 10. Décision modèle, rapatriement, pilote synth60 (21 novembre 2026)
+
+**Décision** : Qwen3.5-9B Q4_K_M est le modèle de l'agent. Le 35B-A3B est écarté sur cette machine : RAM
+libre de 0,3 à 0,5 Go pendant les mesures, incompatible avec les conteneurs Podman, et lecture 5 fois plus
+lente que le 9B (320 à 450 t/s, contre 1 600 à 2 000 t/s). À réévaluer seulement si la RAM passe à 32 Go.
+Tableau N2 (section 9) : le 35B est gardé comme mesure, sans réglage pour l'agent.
+
+**Correction de mon banc (toybugs)** : l'oracle de `eval/toybugs_eval.py` utilisait le critère v1
+(`classify_repro`, « échec sur une AssertionError »), alors que le pipeline utilise le critère v2
+(`classify_repro_v2`). Le « non reproduit » de `bug_none_name` (9B) venait de ce désaccord, pas du pipeline.
+L'oracle utilise désormais le critère v2. Les toybugs ont été rejoués, 2B CPU et 9B GPU. Les anciens
+tableaux de la section 9 sont remplacés par celui-ci.
+
+**Toybugs, critères v2, oracle v2** (3 cas, `eval/results/toybugs_eval_2b_cpu_v2.json` et
+`toybugs_eval_9b_gpu_v2.json`) :
+
+| Mesure | 2B CPU | 9B GPU |
+|---|---|---|
+| Reproduction | 2/3 | 3/3 |
+| Rang 1 | 2/3 | 2/3 |
+| Explication correcte | 2/3 | 3/3 |
+| Patch retenu, vérifié par reproduction | 2/3 | 3/3 |
+| Patch NON VÉRIFIÉ | 0 | 0 |
+| Durée totale | 863 s (dont 785 s pour `bug_none_name`, abandonné) | 75 s |
+| « Corrige vraiment » (test caché) | non mesuré : pas de test caché dans les toybugs | idem |
+
+Le run 2B archivé (`toybugs_eval_2b_cpu_v1.json`, oracle v1) donnait 2/3 de reproductions et une
+explication correcte sur 2 cas. Il n'est plus la référence.
+
+**Pilote synth60, 15 cas, mêmes réglages d'agent** (`max_tokens` 1500, température 0, timeout 600 s ;
+seul le serveur change). Données : `eval/results/l3/` (2B CPU) et `eval/results/l3_9b_gpu/` (9B GPU).
+Dénominateur : 15 cas. Un timeout compte comme non reproduit et sans patch.
+
+| Mesure | 2B CPU | 9B GPU |
+|---|---|---|
+| Statuts | 8 ok, 7 timeout (240 s) | 15 ok |
+| Reproduction | 4/15 = 27 % [IC95 7 ; 47 %] | 7/15 = 47 % [IC95 20 ; 73 %] |
+| Acc@5 pipeline (cas reproduits) | 2/4 = 50 % [0 ; 100 %] | 1/7 = 14 % [0 ; 43 %] |
+| Acc@5 BM25 (mêmes cas) | 1/4 = 25 % [0 ; 75 %] | 1/7 = 14 % [0 ; 43 %] |
+| Patch retenu | 0/15 = 0 % [Wilson 0 ; 20 %] | 0/15 = 0 % [Wilson 0 ; 20 %] |
+| Patch vérifié / NON VÉRIFIÉ | 0 / 0 | 0 / 0 |
+| Correction réelle (tests cachés) | 0/15 [Wilson 0 ; 20 %] | 0/15 [Wilson 0 ; 20 %] |
+| Durée médiane (cas ok) | 66,7 s | 9,8 s |
+
+Lecture : aucune passe ne produit de patch qui passe la reproduction et la régression sur ces 15 mutants. Les
+intervalles bootstrap sont dégénérés pour les zéros ; les intervalles Wilson sont donnés à la place. Les Acc@5
+portent sur 4 et 7 cas : intervalles très larges.
+
+Pour le 9B, le journal (`llm_journal.jsonl`) montre des sorties LLM bien formées (28 appels `generate_patches`,
+tous valides au format). Le blocage est à la validation : sur `boltons-001`, les deux patchs de chaque tour
+passent la régression mais échouent la reproduction (rejeu diagnostic, graphe : `generate_patches` ×2,
+`validate` ×2, `abandon`). Le 9B abandonne donc plus vite (médiane 9,8 s) : c'est la boucle de validation qui
+s'arrête, pas un plantage. Le 2B produit surtout des timeouts.
+
+**Correctif de rapport** : `pipeline.statut_patch` marque tout patch retenu sans reproduction valide comme
+« NON VÉRIFIÉ par reproduction ». Le champ `statut_patch` est dans le JSON de chaque cas, le rapport Markdown
+l'affiche, et `report_l4` compte ces patchs à part (`patch_detail`). Le test `tests/test_statut_patch.py` le
+couvre. Aucun cas du pilote ne déclenche le chemin « NON VÉRIFIÉ » (aucun patch retenu) : le compteur est à 0.
+
+**Rapatriement** : données dans `autodebug\data\` (SAUF `synth`, supprimé puis régénéré : 15/15). Venv dans
+`.venv\`, recréée. Variable `UV_PROJECT_ENVIRONMENT` supprimée. `C:\dev\autodebug-venv` supprimé. Hash des
+actifs vérifiés après déplacement : llama.cpp, cudart, 2B, 9B, 35B présents et conformes ; embedding non
+téléchargé (non requis). `data/` et `.venv/` ignorés par Git. `check_env.ps1` : 0 échec, 0 avertissement.
+Ruff propre, 128 tests passent.

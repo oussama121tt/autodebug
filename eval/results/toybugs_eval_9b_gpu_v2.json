@@ -1,12 +1,14 @@
 {
   "resume": {
     "cas": 3,
-    "reproduction_ok": 2,
+    "reproduction_ok": 3,
     "rang_1": 2,
     "rang_top5": 3,
     "explication_correcte": 3,
     "patch_selectionne": 3,
-    "duree_totale_s": 44.5
+    "patch_verifie_par_reproduction": 3,
+    "patch_NON_VERIFIE_par_reproduction": 0,
+    "duree_totale_s": 74.9
   },
   "cas": [
     {
@@ -15,7 +17,7 @@
       "reproduction": {
         "reproduction_ok": true,
         "echoue_sur_bogue": true,
-        "raison_bogue": "échec sur une assertion, sur le code bogué",
+        "raison_bogue": "échec sur une assertion",
         "patch_de_reference_applique": true,
         "passe_apres_patch_reference": true
       },
@@ -56,6 +58,7 @@
         ]
       },
       "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
       "validations": [
         {
           "patch": "greedy-t0",
@@ -69,12 +72,12 @@
         }
       ],
       "temps_par_etape_s": {
-        "index": 0.02,
-        "reproduce": 2.603,
-        "localize": 3.319,
-        "explain": 4.515,
-        "generate_patches": 2.047,
-        "validate": 3.127
+        "index": 0.011,
+        "reproduce": 4.264,
+        "localize": 4.343,
+        "explain": 5.581,
+        "generate_patches": 2.627,
+        "validate": 7.946
       },
       "appels_llm_par_etape": {
         "index": 1,
@@ -84,7 +87,7 @@
         "generate_patches": 1,
         "validate": 1
       },
-      "duree_cas_s": 15.6,
+      "duree_cas_s": 24.8,
       "journal_graphe": [
         "ingest_issue",
         "index_repo",
@@ -101,9 +104,9 @@
       "cas": "bug_none_name",
       "statut_pipeline": "termine",
       "reproduction": {
-        "reproduction_ok": false,
-        "echoue_sur_bogue": false,
-        "raison_bogue": "échec sans assertion",
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
         "patch_de_reference_applique": true,
         "passe_apres_patch_reference": true
       },
@@ -143,6 +146,7 @@
         ]
       },
       "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
       "validations": [
         {
           "patch": "greedy-t0",
@@ -156,12 +160,12 @@
         }
       ],
       "temps_par_etape_s": {
-        "index": 0.009,
-        "reproduce": 2.434,
-        "localize": 2.289,
-        "explain": 4.903,
-        "generate_patches": 3.169,
-        "validate": 3.04
+        "index": 0.005,
+        "reproduce": 4.14,
+        "localize": 4.402,
+        "explain": 6.291,
+        "generate_patches": 3.791,
+        "validate": 7.941
       },
       "appels_llm_par_etape": {
         "index": 1,
@@ -171,7 +175,7 @@
         "generate_patches": 1,
         "validate": 1
       },
-      "duree_cas_s": 15.9,
+      "duree_cas_s": 26.6,
       "journal_graphe": [
         "ingest_issue",
         "index_repo",
@@ -190,7 +194,7 @@
       "reproduction": {
         "reproduction_ok": true,
         "echoue_sur_bogue": true,
-        "raison_bogue": "échec sur une assertion, sur le code bogué",
+        "raison_bogue": "échec sur une assertion",
         "patch_de_reference_applique": true,
         "passe_apres_patch_reference": true
       },
@@ -226,6 +230,7 @@
         ]
       },
       "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
       "validations": [
         {
           "patch": "greedy-t0",
@@ -239,12 +244,12 @@
         }
       ],
       "temps_par_etape_s": {
-        "index": 0.008,
-        "reproduce": 2.142,
-        "localize": 2.403,
-        "explain": 3.584,
-        "generate_patches": 1.945,
-        "validate": 2.953
+        "index": 0.003,
+        "reproduce": 3.746,
+        "localize": 4.292,
+        "explain": 4.576,
+        "generate_patches": 2.532,
+        "validate": 8.337
       },
       "appels_llm_par_etape": {
         "index": 1,
@@ -254,7 +259,7 @@
         "generate_patches": 1,
         "validate": 1
       },
-      "duree_cas_s": 13.0,
+      "duree_cas_s": 23.5,
       "journal_graphe": [
         "ingest_issue",
         "index_repo",

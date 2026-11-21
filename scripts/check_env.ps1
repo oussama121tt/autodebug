@@ -192,12 +192,18 @@ if (-not $venvDir) { $venvDir = [Environment]::GetEnvironmentVariable("UV_PROJEC
 if (-not $venvDir) { $venvDir = Join-Path $RepoRoot ".venv" }
 Write-Host ("Donnees : {0}" -f $dataDir)
 Write-Host ("Venv    : {0}" -f $venvDir)
+# Avertissement seulement si le depot est dans OneDrive ET que le processus OneDrive tourne vraiment
+# (un dossier OneDrive sans synchronisation active ne synchronise rien).
 if ($RepoRoot -match '(?i)onedrive') {
-    if (($dataDir -match '(?i)onedrive') -or ($venvDir -match '(?i)onedrive')) {
-        Write-Check "AVERT" "stockage" "depot dans OneDrive, et donnees ou venv aussi (modeles et venv synchronises par OneDrive)"
-        Write-Fix "Regler AUTODEBUG_DATA_DIR (.env.local) et UV_PROJECT_ENVIRONMENT hors de OneDrive, par ex. C:\dev\autodebug-data et C:\dev\autodebug-venv."
+    $odRunning = [bool](Get-Process -Name OneDrive -ErrorAction SilentlyContinue)
+    if (-not $odRunning) {
+        Write-Check "OK" "stockage" "depot dans OneDrive, mais le processus OneDrive ne tourne pas (pas de synchronisation)"
+    } elseif (($dataDir -match '(?i)onedrive') -or ($venvDir -match '(?i)onedrive')) {
+        Write-Check "AVERT" "stockage" "OneDrive tourne et synchronise le depot ; donnees ou venv aussi (modeles et venv synchronises)"
+        Write-Fix "Desactiver la synchronisation du dossier, ou regler AUTODEBUG_DATA_DIR et UV_PROJECT_ENVIRONMENT hors de OneDrive."
     } else {
-        Write-Check "OK" "stockage" "depot dans OneDrive ; donnees et venv hors de OneDrive"
+        Write-Check "AVERT" "stockage" "OneDrive tourne et synchronise le depot (donnees et venv hors de OneDrive)"
+        Write-Fix "Desactiver la synchronisation du dossier pour eviter les conflits sur les fichiers Git."
     }
 }
 

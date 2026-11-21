@@ -150,3 +150,46 @@ Commit + push + résumé.
 - `eval/synth/repos.json` : la description cite encore `data/synth/repos` et le champ `venv` n'est lu par aucun code. Non modifié (fichier épinglé par commits).
 - `UV_LINK_MODE=copy` est nécessaire pour `uv sync` vers `C:\dev` (erreur de liens physiques, os error 396). Documenté dans le README.
 - Sur ce poste, `uv` s'appelle par `python -m uv` (aucun `uv.exe` dans le PATH).
+
+## 10. Rapatriement, pilote synth60 et correctif de rapport (21 novembre 2026)
+
+| Point | État |
+|---|---|
+| Serveur 9B arrêté avant les opérations | Fait |
+| ACL DENY sur `synth` et `cases` : diagnostic consigné, retrait | Fait : `docs/incident_acl.md` |
+| `synth\` supprimé et régénéré (materialize boltons) | Fait : 15/15, liste conforme à `synth60.txt`, `verify_cases` 15/15 |
+| `C:\dev\autodebug-data` déplacé vers `data\` du projet | Fait (renommage). `icacls data /reset /T` appliqué |
+| Hash des actifs après déplacement | Fait : llama.cpp, cudart, 2B, 9B, 35B conformes. Embedding non téléchargé (non requis) |
+| `.env.local` : `AUTODEBUG_DATA_DIR` vide | Fait : données dans `<dépôt>\data` |
+| Venv : suppression de `UV_PROJECT_ENVIRONMENT` et de `C:\dev\autodebug-venv`, recréation de `.venv\` | Fait : `uv sync --extra dev --extra eval` OK |
+| `data/` et `.venv/` ignorés par Git | Fait (`git check-ignore`) |
+| `C:\dev` supprimé | **Non fait** : suppression bloquée par une protection de l'environnement (« chemin système protégé »). Dossier vide, à supprimer à la main |
+| `check_env.ps1` : avertissement OneDrive seulement si le processus tourne | Fait. Résultat : 0 échec, 0 avertissement |
+| Ruff, pytest, check_env | Ruff propre ; 128 tests passent (125 + 3 du statut de patch) ; check_env 0/0 |
+| README, `.env.local.example`, `docs/REPRISE.md` | Fait |
+| Oracle toybugs : critère v2 (au lieu de v1), toybugs rejoués 2B CPU et 9B GPU | Fait (section 10 de `docs/avancement.md`) |
+| Pilote synth60, 9B GPU, mêmes réglages que le 2B | Fait : `eval/results/l3_9b_gpu/`, rapport `synth60_l3_9b_gpu.md` |
+| Rapport : « NON VÉRIFIÉ par reproduction » (JSON, Markdown, comptage à part) | Fait, testé unitairement. Aucun cas du pilote ne le déclenche |
+| Décision : 9B = modèle de l'agent, 35B écarté | Consigné dans `docs/avancement.md`, section 10 |
+
+**Résultat clé du pilote** : aucune passe ne retient de patch vérifié sur les 15 cas. Le 9B se heurte à la
+validation : ses patchs passent la régression mais échouent la reproduction. Le 2B produit surtout des
+timeouts (7/15). Détails et intervalles : `docs/avancement.md`, section 10.
+
+**Changements de code (étape rapatriement)**
+
+- `src/autodebug/pipeline.py` : `statut_patch`, `STATUT_NON_VERIFIE`, champ `statut_patch` dans `run_case`,
+  ligne « Patch retenu » dans le rapport Markdown.
+- `eval/toybugs_eval.py` : oracle v2 (au lieu de v1), statut du patch, compteurs séparés, options `--model`,
+  `--tag`, `--rescore`.
+- `eval/synth/run_l3.py` : `AUTODEBUG_L3_DIR` (dossier de résultats), `AUTODEBUG_L3_STOP_AT` (échéance réglable),
+  champ `statut_patch` par cas.
+- `eval/synth/report_l4.py` : dossier configurable, `patch_detail` (vérifié / NON VÉRIFIÉ, corrections séparées).
+- `scripts/check_env.ps1` : avertissement OneDrive seulement si le processus OneDrive tourne.
+- `scripts/llama-server.ps1` : nouveau (N2).
+
+**Points à décider**
+
+- Le DENY `Tout le monde (DC)` posé sur le dossier parent `C:\Users\toumi\OneDrive` (hérité par `data\`) n'a pas
+  été retiré : il est en dehors du projet. Les créations et suppressions dans `data\` fonctionnent malgré lui.
+- `C:\dev` vide : à supprimer à la main.

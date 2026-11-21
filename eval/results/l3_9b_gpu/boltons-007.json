@@ -1,0 +1,17 @@
+{
+ "case": "boltons-007",
+ "library": "boltons",
+ "operator": "constante",
+ "function": "Stats.__init__",
+ "file": "boltons/statsutils.py",
+ "status": "ok",
+ "graph_status": "abandonne",
+ "reproduit": true,
+ "rang_pipeline": null,
+ "rang_bm25": 17,
+ "patch_selectionne": null,
+ "statut_patch": "aucun patch",
+ "correction": false,
+ "detail_correction": "aucun patch sélectionné",
+ "secondes": 44.2
+}

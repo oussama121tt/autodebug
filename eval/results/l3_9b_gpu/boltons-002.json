@@ -1,0 +1,17 @@
+{
+ "case": "boltons-002",
+ "library": "boltons",
+ "operator": "constante",
+ "function": "Stats._calc_variance",
+ "file": "boltons/statsutils.py",
+ "status": "ok",
+ "graph_status": "abandonne",
+ "reproduit": false,
+ "rang_pipeline": null,
+ "rang_bm25": null,
+ "patch_selectionne": null,
+ "statut_patch": "aucun patch",
+ "correction": false,
+ "detail_correction": "aucun patch sélectionné",
+ "secondes": 9.8
+}

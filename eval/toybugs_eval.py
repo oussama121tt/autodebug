@@ -19,7 +19,14 @@ from pathlib import Path
 
 from autodebug.config import DATA_DIR
 from autodebug.llm import LLMClient, LLMConfig
-from autodebug.pipeline import classify_repro, render_markdown, run_case
+from autodebug.localize import parse_frames
+from autodebug.pipeline import (
+    STATUT_NON_VERIFIE,
+    classify_repro_v2,
+    render_markdown,
+    run_case,
+    statut_patch,
+)
 from autodebug.sandbox import LocalSandbox
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,7 +102,9 @@ def oracle_reproduction(case_dir: Path, repro_file: str | None, repro_code: str 
     with LocalSandbox(repo, timeout_s=180) as sbx:
         sbx.write(repro_file, repro_code)
         buggy = sbx.run(["-m", "pytest", "-q", "-rA", "--tb=short", repro_file])
-        fails_ok, why = classify_repro(buggy.stdout + buggy.stderr, buggy.returncode)
+        out = buggy.stdout + buggy.stderr
+        # Critère v2, le même que le pipeline (graph.reproduce), sinon banc et pipeline divergent.
+        fails_ok, why = classify_repro_v2(out, buggy.returncode, parse_frames(out))
         applied = subprocess.run(
             ["git", "apply", str(patch)], cwd=sbx.root, capture_output=True, text=True
         )
@@ -180,10 +189,14 @@ def main(argv: list[str] | None = None) -> int:
         final, steps = run_case(case_dir, llm)
         dt = time.perf_counter() - t0
         durations.append(dt)
+        oracle = oracle_reproduction(case_dir, steps.repro_file, steps.repro_code)
+        # Statut du patch selon l'oracle v2 (le pipeline n'est pas la référence de vérification).
+        final["statut_patch"] = statut_patch(
+            final.get("selected"), bool(oracle.get("reproduction_ok"))
+        )
         reports = DATA_DIR / "reports"
         reports.mkdir(parents=True, exist_ok=True)
         (reports / f"{name}.md").write_bytes(render_markdown(name, final, steps).encode("utf-8"))
-        oracle = oracle_reproduction(case_dir, steps.repro_file, steps.repro_code)
         cands = final.get("candidates", [])
         row = {
             "cas": name,
@@ -194,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
             "explication": judge_explanation(spec, final.get("root_cause")),
             "cause_renvoyee": final.get("root_cause"),
             "patch_selectionne": final.get("selected"),
+            "statut_patch": statut_patch(
+                final.get("selected"), bool(oracle.get("reproduction_ok"))
+            ),
             "validations": final.get("validations", []),
             "temps_par_etape_s": steps.timings.per_step,
             "appels_llm_par_etape": steps.timings.calls,
@@ -218,6 +234,12 @@ def main(argv: list[str] | None = None) -> int:
         "rang_top5": sum(1 for r in rows if r["rang_bonne_fonction"] is not None),
         "explication_correcte": sum(1 for r in rows if r["explication"]["explication_correcte"]),
         "patch_selectionne": sum(1 for r in rows if r["patch_selectionne"]),
+        "patch_verifie_par_reproduction": sum(
+            1 for r in rows if r["statut_patch"] == "vérifié par reproduction"
+        ),
+        "patch_NON_VERIFIE_par_reproduction": sum(
+            1 for r in rows if r["statut_patch"] == STATUT_NON_VERIFIE
+        ),
         "duree_totale_s": round(sum(durations), 1),
     }
     out.write_bytes(

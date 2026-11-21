@@ -13,17 +13,32 @@ Usage : uv run python -m eval.synth.report_l4
 from __future__ import annotations
 
 import json
+import os
 import statistics
 from pathlib import Path
 
 from eval.localize_loc200 import bootstrap_ci, mcnemar_exact
 
+from autodebug.pipeline import STATUT_NON_VERIFIE
+
 ROOT = Path(__file__).resolve().parents[2]
 SET_FILE = ROOT / "eval" / "sets" / "synth60.txt"
 RESULTS = ROOT / "eval" / "results"
-L3 = RESULTS / "l3"
-OUT_JSON = RESULTS / "synth60.json"
-OUT_MD = RESULTS / "synth60.md"
+L3_DIR = os.environ.get("AUTODEBUG_L3_DIR", "l3")
+L3 = RESULTS / L3_DIR
+# Passe 2B (« l3 ») : noms historiques synth60.json/.md ; autre passe : suffixe du dossier.
+_SUFFIX = "" if L3_DIR == "l3" else "_" + L3_DIR
+OUT_JSON = RESULTS / f"synth60{_SUFFIX}.json"
+OUT_MD = RESULTS / f"synth60{_SUFFIX}.md"
+
+
+def _statut(r: dict) -> str:
+    """Statut du patch. Sans champ (anciens résultats) : vérifié si la reproduction est valide."""
+    if not r.get("patch_selectionne"):
+        return "aucun patch"
+    if r.get("statut_patch"):
+        return r["statut_patch"]
+    return "vérifié par reproduction" if r.get("reproduit") else STATUT_NON_VERIFIE
 
 
 def _load() -> list[dict]:
@@ -115,6 +130,26 @@ def main() -> int:
             ),
             "correction_sur_tous_les_cas": _ci([bool(r.get("correction")) for r in rows]),
         },
+        # Patchs retenus, comptés à part selon la vérification par reproduction.
+        "patch_detail": {
+            "avec_patch": len([r for r in ran if r.get("patch_selectionne")]),
+            "verifie_par_reproduction": _ci(
+                [
+                    _statut(r) == "vérifié par reproduction"
+                    for r in ran
+                    if r.get("patch_selectionne")
+                ]
+            ),
+            "NON_VERIFIE_par_reproduction": _ci(
+                [_statut(r) == STATUT_NON_VERIFIE for r in ran if r.get("patch_selectionne")]
+            ),
+            "correction_si_verifie": _ci(
+                [bool(r.get("correction")) for r in ran if _statut(r) == "vérifié par reproduction"]
+            ),
+            "correction_si_NON_VERIFIE": _ci(
+                [bool(r.get("correction")) for r in ran if _statut(r) == STATUT_NON_VERIFIE]
+            ),
+        },
         "duree_secondes": {
             "mediane": round(statistics.median(secs), 1) if secs else None,
             "moyenne": round(statistics.mean(secs), 1) if secs else None,
@@ -131,6 +166,7 @@ def main() -> int:
                     "rang_pipeline",
                     "rang_bm25",
                     "patch_selectionne",
+                    "statut_patch",
                     "correction",
                     "operator",
                     "function",
@@ -164,15 +200,23 @@ def main() -> int:
         f"- Patch sélectionné : {pct(result['patch']['patch_selectionne'])}",
         "- Correction parmi les cas avec patch : "
         f"{pct(result['patch']['correction_parmi_cas_avec_patch'])}",
+        f"- Patchs retenus : {result['patch_detail']['avec_patch']} ; vérifiés par reproduction : "
+        f"{pct(result['patch_detail']['verifie_par_reproduction'])}",
+        f"- Patchs NON VÉRIFIÉS par reproduction (comptés à part) : "
+        f"{pct(result['patch_detail']['NON_VERIFIE_par_reproduction'])}",
+        f"- Correction si vérifié : {pct(result['patch_detail']['correction_si_verifie'])} ; "
+        f"si NON VÉRIFIÉ : {pct(result['patch_detail']['correction_si_NON_VERIFIE'])}",
         f"- Durée médiane par cas : {result['duree_secondes']['mediane']} s",
         "",
-        "| cas | statut | reproduit | rang pipeline | rang BM25 | patch | correction | opérateur |",
-        "|---|---|---|---|---|---|---|---|",
+        "| cas | statut | reproduit | rang pipeline | rang BM25 | patch | statut du patch "
+        "| correction | opérateur |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in result["cas"]:
         md.append(
             f"| {r['case']} | {r['status']} | {r['reproduit']} | {r['rang_pipeline']} | "
-            f"{r['rang_bm25']} | {r['patch_selectionne']} | {r['correction']} | {r['operator']} |"
+            f"{r['rang_bm25']} | {r['patch_selectionne']} | {_statut(r)} | "
+            f"{r['correction']} | {r['operator']} |"
         )
     md += ["", "Limite : " + result["perimetre"]["limite"] + "."]
     OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")

@@ -1,0 +1,17 @@
+{
+ "case": "boltons-004",
+ "library": "boltons",
+ "operator": "comparaison",
+ "function": "FilePerms._FilePermProperty.__get__",
+ "file": "boltons/fileutils.py",
+ "status": "ok",
+ "graph_status": "abandonne",
+ "reproduit": true,
+ "rang_pipeline": 4,
+ "rang_bm25": 4,
+ "patch_selectionne": null,
+ "statut_patch": "aucun patch",
+ "correction": false,
+ "detail_correction": "aucun patch sélectionné",
+ "secondes": 75.8
+}
