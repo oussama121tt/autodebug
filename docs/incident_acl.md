@@ -67,3 +67,14 @@ relever avec `icacls` et l'inscrire ici avant toute modification.
   posé en dehors du projet ; son retrait relève de l'utilisateur.
 - **Non supprimé** : `C:\dev`, vide, mais la suppression est bloquée par une protection de l'environnement
   (« chemin système protégé »). À supprimer à la main si besoin.
+
+## Origine probable (ajout, 21 novembre 2026)
+
+La protection « deny delete » est très probablement celle que OneDrive pose sur sa racine
+(`C:\Users\toumi\OneDrive`, entrée `Tout le monde : Deny DC`, héritée par tous les sous-dossiers).
+Le dossier `data\synth` a été créé sous le dépôt, lui-même sous OneDrive ; le déplacement par renommage
+(`mv`) conserve l'ACL, donc l'entrée héritée a suivi les données vers `C:\dev\autodebug-data`, puis
+vers `autodebug\data`. Ce DENY n'a pas été posé par le dépôt ni par ce travail.
+
+Décision du chef de projet : le DENY sur `C:\Users\toumi\OneDrive` est la protection normale de
+OneDrive, il n'est pas touché. Le dossier `C:\dev` est supprimé par le chef de projet.
