@@ -1,5 +1,11 @@
 # Diagnostic du pilote synth60 (9B GPU) : pourquoi 0/15 ?
 
+> **Décisions (21 novembre 2026).**
+> - synth60 est classé « pilote défectueux » : 7 issues sur 15 sont incohérentes (générateur d'issues). On n'investit plus dessus.
+> - **Hypothèse 1 refusée** : valider le test de reproduction sur le code d'origine revient à utiliser la solution
+>   (le code d'origine contient le correctif), ce qui est impossible sur un vrai bug. Ne pas l'implémenter.
+>   Les hypothèses 2 et 3 restent possibles, à évaluer sur tuning.txt.
+
 Date : 21 novembre 2026. Source : artefacts du run 9B (`eval/results/l3_9b_gpu/`, journal LLM, répertoires
 de travail). **Aucun nouvel appel LLM, aucune correction implémentée.** synth60 sert à évaluer, pas à régler.
 

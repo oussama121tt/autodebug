@@ -1,5 +1,9 @@
 # Pilote synthétique (étapes L0 à L4) et démo (K7)
 
+> **Statut : pilote défectueux (décision du chef de projet, 21 novembre 2026).** 7 issues sur 15 sont
+> incohérentes avec le code d'origine (générateur d'issues du benchmark synthétique). synth60 ne sert plus
+> à régler l'agent et on n'y investit plus. Voir `docs/diagnostic_synth60.md`.
+
 Ce document reprend, sans les embellir, les résultats et les limites du pilote synthétique.
 Il complète `docs/avancement.md` (section 8).
 
