@@ -1,0 +1,151 @@
+{
+ "resume": {
+  "reference_resolus": "3/3",
+  "vide_resolus": "0/3"
+ },
+ "taches": {
+  "construct__construct-1040": {
+   "image": "swerebench/sweb.eval.x86_64.construct_1776_construct-1040:latest",
+   "pull_s": null,
+   "vue_agent": [
+    "base_commit",
+    "docker_image",
+    "instance_id",
+    "problem_statement",
+    "repo"
+   ],
+   "install_rc": 0,
+   "install_tail": "",
+   "install_s": 23.6,
+   "reference": {
+    "instance_id": "construct__construct-1040",
+    "patch_agent_rc": 0,
+    "test_patch_rc": 0,
+    "test_rc": 1,
+    "timed_out": false,
+    "resolu": true,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 169,
+    "p2p_total": 169,
+    "f2p_detail": {
+     "tests/test_core.py::test_compile_binexpr_bitwise_and_issue_1039": "PASSED"
+    },
+    "p2p_echecs": []
+   },
+   "reference_s": 13.6,
+   "vide": {
+    "instance_id": "construct__construct-1040",
+    "patch_agent_rc": null,
+    "test_patch_rc": 0,
+    "test_rc": 1,
+    "timed_out": false,
+    "resolu": false,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 169,
+    "p2p_total": 169,
+    "f2p_detail": {
+     "tests/test_core.py::test_compile_binexpr_bitwise_and_issue_1039": "FAILED"
+    },
+    "p2p_echecs": []
+   }
+  },
+  "datalad__datalad-next-134": {
+   "image": "swerebench/sweb.eval.x86_64.datalad_1776_datalad-next-134:latest",
+   "pull_s": null,
+   "vue_agent": [
+    "base_commit",
+    "docker_image",
+    "instance_id",
+    "problem_statement",
+    "repo"
+   ],
+   "install_rc": 0,
+   "install_tail": "",
+   "install_s": 21.2,
+   "reference": {
+    "instance_id": "datalad__datalad-next-134",
+    "patch_agent_rc": 0,
+    "test_patch_rc": 0,
+    "test_rc": 0,
+    "timed_out": false,
+    "resolu": true,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 1,
+    "p2p_total": 1,
+    "f2p_detail": {
+     "datalad_next/url_operations/tests/test_any.py::test_get_best_url_handler": "PASSED"
+    },
+    "p2p_echecs": []
+   },
+   "reference_s": 11.1,
+   "vide": {
+    "instance_id": "datalad__datalad-next-134",
+    "patch_agent_rc": null,
+    "test_patch_rc": 0,
+    "test_rc": 1,
+    "timed_out": false,
+    "resolu": false,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 1,
+    "p2p_total": 1,
+    "f2p_detail": {
+     "datalad_next/url_operations/tests/test_any.py::test_get_best_url_handler": "FAILED"
+    },
+    "p2p_echecs": []
+   }
+  },
+  "reata__sqllineage-550": {
+   "image": "swerebench/sweb.eval.x86_64.reata_1776_sqllineage-550:latest",
+   "pull_s": null,
+   "vue_agent": [
+    "base_commit",
+    "docker_image",
+    "instance_id",
+    "problem_statement",
+    "repo"
+   ],
+   "install_rc": 0,
+   "install_tail": "",
+   "install_s": 48.6,
+   "reference": {
+    "instance_id": "reata__sqllineage-550",
+    "patch_agent_rc": 0,
+    "test_patch_rc": 0,
+    "test_rc": 0,
+    "timed_out": false,
+    "resolu": true,
+    "f2p_passent": 2,
+    "f2p_total": 2,
+    "p2p_passent": 25,
+    "p2p_total": 25,
+    "f2p_detail": {
+     "tests/sql/column/test_column_select_column.py::test_select_column_with_table_qualifier_case_insensitive": "PASSED",
+     "tests/sql/column/test_column_select_from_cte.py::test_select_column_from_cte_case_insensitive": "PASSED"
+    },
+    "p2p_echecs": []
+   },
+   "reference_s": 16.3,
+   "vide": {
+    "instance_id": "reata__sqllineage-550",
+    "patch_agent_rc": null,
+    "test_patch_rc": 0,
+    "test_rc": 1,
+    "timed_out": false,
+    "resolu": false,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 25,
+    "p2p_total": 25,
+    "f2p_detail": {
+     "tests/sql/column/test_column_select_column.py::test_select_column_with_table_qualifier_case_insensitive": "FAILED",
+     "tests/sql/column/test_column_select_from_cte.py::test_select_column_from_cte_case_insensitive": "FAILED"
+    },
+    "p2p_echecs": []
+   }
+  }
+ }
+}
