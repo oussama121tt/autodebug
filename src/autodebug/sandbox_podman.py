@@ -67,7 +67,12 @@ def pull_image(repo: str, *, attempts: int = 3) -> float:
     raise RuntimeError(f"podman pull échoué après {attempts} essais ({repo}) : {last}")
 
 
-ENV_PREFIX = "source /opt/miniconda3/bin/activate && conda activate testbed && cd {wd} && "
+# Images SWE-rebench : environnement conda « testbed ». Images SWE-bench-Live : Python système,
+# sans conda. Le préfixe n'active conda que s'il existe.
+ENV_PREFIX = (
+    "if [ -f /opt/miniconda3/bin/activate ]; then "
+    "source /opt/miniconda3/bin/activate && conda activate testbed; fi; cd {wd} && "
+)
 
 
 @dataclass

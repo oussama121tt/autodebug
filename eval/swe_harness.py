@@ -29,13 +29,43 @@ PARQUET = ROOT / "data" / "raw" / "nebius__SWE-rebench" / "data" / "filtered-000
 STATUS_RE = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\s+(\S.*?)\s*$")
 
 
+LIVE_PARQUETS = sorted(
+    (ROOT / "data" / "raw" / "SWE-bench-Live__SWE-bench-Live" / "data").glob("*.parquet")
+)
+LIVE_TIMEOUT_S = 3600  # suite complète (jusqu'à plusieurs milliers de tests)
+
+
+def live_to_task(row: dict) -> dict:
+    """Ligne SWE-bench-Live -> format commun du harnais.
+
+    Image préinstallée (``rebuild_cmds`` vide pour les tâches de tuning) : aucune installation.
+    Test : ``test_cmds[0]`` sur la suite complète, comme l'évaluation officielle ; les commandes
+    suivantes servent de repli si la première ne produit aucun statut.
+    """
+    cmds = list(row.get("test_cmds") or [])
+    row["install_config"] = {
+        "install": " && ".join(row.get("rebuild_cmds") or []),
+        "test_cmd": cmds[0] if cmds else "pytest -rA",
+        "test_cmds": cmds,
+        "suite_complete": True,
+        "timeout_s": LIVE_TIMEOUT_S,
+        "source": "SWE-bench-Live",
+    }
+    row["requirements"] = None
+    return row
+
+
 def load_task(instance_id: str) -> dict:
-    """Ligne complète de la tâche, avec ``install_config`` décodé."""
+    """Ligne complète de la tâche (SWE-rebench, sinon SWE-bench-Live), format commun."""
     for row in pq.read_table(PARQUET).to_pylist():
         if row["instance_id"] == instance_id:
             ic = row["install_config"]
             row["install_config"] = ic if isinstance(ic, dict) else json.loads(ic)
             return row
+    for path in LIVE_PARQUETS:
+        for row in pq.read_table(path).to_pylist():
+            if row["instance_id"] == instance_id:
+                return live_to_task(row)
     raise KeyError(f"tâche absente du jeu de données : {instance_id}")
 
 
@@ -88,7 +118,7 @@ class SpecHarness:
         self.sb = sandbox
         self.task = task
         self.spec = task["install_config"]
-        self.timeout_s = timeout_s
+        self.timeout_s = float(self.spec.get("timeout_s") or timeout_s)
         self.install_rc: int | None = None
 
     def setup(self) -> int:
@@ -107,7 +137,12 @@ class SpecHarness:
                 -1500:
             ]
             self.install_tail += f"\n[stdout script] {res.stdout[-300:]}"
-        self.network_cut = self.sb.cut_network() if hasattr(self.sb, "cut_network") else True
+        if self.spec.get("suite_complete"):
+            # SWE-bench-Live : l'évaluation officielle tourne avec le réseau (des tests lisent des
+            # URL). Conteneur du harnais seulement ; ceux des agents restent coupés.
+            self.network_cut = False
+        else:
+            self.network_cut = self.sb.cut_network() if hasattr(self.sb, "cut_network") else True
         return self.install_rc
 
     def evaluate(self, agent_diff: str | None = None, agent_edits: list | None = None) -> dict:
@@ -141,12 +176,19 @@ class SpecHarness:
         if r.returncode != 0:
             out.update(resolu=False, raison="test_patch non applicable")
             return out
-        files = test_files(task["test_patch"])
-        cmd = f"{self.spec['test_cmd']} {' '.join(files)}"
-        res = sb.shell(cmd, timeout_s=self.timeout_s)
+        if self.spec.get("suite_complete"):
+            cmds = list(self.spec.get("test_cmds") or [self.spec["test_cmd"]])
+        else:
+            files = test_files(task["test_patch"])
+            cmds = [f"{self.spec['test_cmd']} {' '.join(files)}"]
+        status: dict[str, str] = {}
+        for cmd in cmds:  # repli : commande suivante si aucun statut lu
+            res = sb.shell(cmd, timeout_s=self.timeout_s)
+            status = parse_log_pytest(res.stdout)
+            if status:
+                break
         out["test_rc"] = res.returncode
         out["timed_out"] = res.timed_out
-        status = parse_log_pytest(res.stdout)
         if not status:
             # Aucun statut lu : la suite n'a pas tourné (collecte ou import cassés par
             # l'environnement).

@@ -47,8 +47,13 @@ def pull_with_retry(client, repo: str, attempts: int = 3) -> float:
 def main() -> int:
     client = docker.DockerClient(base_url=PIPE, timeout=3600)
     tasks = [a for a in sys.argv[1:] if not a.startswith("--")] or TASKS
+    out_path = OUT
+    for a in sys.argv[1:]:
+        if a.startswith("--sortie="):
+            out_path = ROOT / a.split("=", 1)[1]
     results = {}
-    if OUT.exists():  # fusion : les tâches déjà validées sont gardées, celles relancées remplacées
+    # Fusion : les tâches déjà validées sont gardées, celles relancées remplacées.
+    if out_path == OUT and OUT.exists():
         results = {
             k: v
             for k, v in json.loads(OUT.read_text(encoding="utf-8"))["taches"].items()
@@ -100,8 +105,8 @@ def main() -> int:
         "vide_resolus": f"{n_vide}/{len(results)}",
     }
     print(summary, flush=True)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
         json.dumps(
             {"resume": summary, "taches": results}, ensure_ascii=False, indent=1, default=str
         ),
