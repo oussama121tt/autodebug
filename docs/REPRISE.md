@@ -1,6 +1,9 @@
 # REPRISE — à lire en premier (état au 22 novembre 2026, 11:30)
 
-> Ce document se suffit à lui-même. Branche à jour : voir § 9 (Git).
+> Ce document se suffit à lui-même.
+> **Git : branche à jour = `main` (= `e-programme`), en LOCAL seulement. Le push a été refusé par la règle
+> `deny: git push` de `.claude/settings.json` (ajoutée le 22/11, pas par cette session). À pousser à la main :
+> `git push origin main e-programme`.** Détails : § 9.
 
 ## 1. Le projet en 10 lignes
 
@@ -128,7 +131,8 @@ python -m uv run python -m eval.e4_night --stop-at "2030-01-01 00:00"
 - Travail E1 à E4 : branche `e-programme`, fusionnée en avance rapide dans `main` le 22/11/2026.
   (Les commits de la nuit après `eeaca6b` avaient atterri sur une branche `essai-agents` créée vers 01:47
   par l'outillage « équipe d'agents » ; elle ne contient que ce travail, au même commit que `main`.)
-- Push vers origin : voir la ligne suivante.
+- Push vers origin : **non fait** (refusé par `.claude/settings.json`). `origin/main` est resté à `ba6160d`,
+  `origin/e-programme` à `eeaca6b`. Commande : `git push origin main e-programme`.
 
 ---
 
