@@ -91,3 +91,10 @@ def test_dossier_de_reqs_path_cree_avant_ecriture() -> None:
     assert script.index('mkdir -p "$(dirname requirements/base.txt)"') < script.index(
         "cat > requirements/base.txt"
     )
+
+
+def test_entree_pip_packages_groupee_est_decoupee() -> None:
+    from autodebug.task_spec import install_commands
+
+    cmds = install_commands({"pip_packages": ["pytest pytest-xdist", "pytest"]})
+    assert cmds == ["python -m pip install pytest pytest-xdist pytest"]

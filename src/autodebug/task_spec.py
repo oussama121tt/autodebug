@@ -41,7 +41,8 @@ def install_commands(spec: dict[str, Any]) -> list[str]:
         cmds.append(f"python -m pip install -r {shlex.quote(reqs)}")
     elif packages:
         cmds.append("python -m pip install " + " ".join(shlex.quote(p) for p in packages.split()))
-    pip_packages = spec.get("pip_packages") or []
+    # Une entrée peut grouper plusieurs paquets (« pytest pytest-xdist ») : découpe sur les espaces.
+    pip_packages = [p for entry in (spec.get("pip_packages") or []) for p in str(entry).split()]
     if pip_packages:
         cmds.append("python -m pip install " + " ".join(shlex.quote(p) for p in pip_packages))
     if spec.get("install"):
