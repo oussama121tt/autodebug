@@ -1,0 +1,59 @@
+{
+ "resume": {
+  "reference_resolus": "0/1",
+  "vide_resolus": "0/1"
+ },
+ "taches": {
+  "pypsa__pypsa-964": {
+   "image": "starryzhang/sweb.eval.x86_64.pypsa_1776_pypsa-964:latest",
+   "pull_s": null,
+   "vue_agent": [
+    "base_commit",
+    "docker_image",
+    "instance_id",
+    "problem_statement",
+    "repo"
+   ],
+   "install_rc": 0,
+   "install_tail": "",
+   "install_s": 5.6,
+   "reference": {
+    "instance_id": "pypsa__pypsa-964",
+    "patch_agent_rc": 0,
+    "test_patch_rc": 0,
+    "test_rc": 1,
+    "timed_out": false,
+    "resolu": false,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 176,
+    "p2p_total": 177,
+    "f2p_detail": {
+     "test/test_components.py::test_copy_default_behavior": "PASSED"
+    },
+    "p2p_echecs": [
+     "test/test_io.py::test_netcdf_from_url"
+    ]
+   },
+   "reference_s": 340.1,
+   "vide": {
+    "instance_id": "pypsa__pypsa-964",
+    "patch_agent_rc": null,
+    "test_patch_rc": 0,
+    "test_rc": 1,
+    "timed_out": false,
+    "resolu": false,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 176,
+    "p2p_total": 177,
+    "f2p_detail": {
+     "test/test_components.py::test_copy_default_behavior": "FAILED"
+    },
+    "p2p_echecs": [
+     "test/test_io.py::test_netcdf_from_url"
+    ]
+   }
+  }
+ }
+}
