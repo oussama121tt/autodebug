@@ -428,6 +428,8 @@ def first_cause_a1(rec: dict) -> str:
         return "installation échouée"
     if rec.get("eval_a1", {}).get("resolu"):
         return "résolu"
+    if rec.get("eval_a1", {}).get("resolu_ajuste"):
+        return "résolu (règle ajustée seulement)"
     if a1.get("arrete"):
         return f"arrêt : {a1['arrete']}"
     if a1.get("erreur"):
@@ -478,7 +480,7 @@ def has_image(cl, image: str) -> bool:
 
 
 def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, nxt: str | None):
-    from eval.swe_harness import SpecHarness, load_task
+    from eval.swe_harness import SpecHarness, load_task, resolu_ajuste
 
     from autodebug.sandbox import Edit
     from autodebug.sandbox_podman import PodmanSandbox, pull_image
@@ -507,15 +509,29 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
         rec["harnais_install_s"] = round(time.perf_counter() - t1, 1)
         ref = h.evaluate(task["patch"])
         vide = h.evaluate("")
+        exclus = list(ref.get("p2p_echecs_tous") or [])
+        ref_f2p_ok = (
+            bool(ref.get("f2p_total"))
+            and ref.get("f2p_passent") == ref.get("f2p_total")
+            and not ref.get("timed_out")
+        )
         rec["controle"] = {
             "reference_resolu": bool(ref.get("resolu")),
             "vide_resolu": bool(vide.get("resolu")),
+            "vide_resolu_ajuste": resolu_ajuste(vide, exclus),
+            "p2p_exclus": exclus[:50],
+            "n_p2p_exclus": len(exclus),
             "reference_detail": {
                 k: ref.get(k)
                 for k in ("raison", "f2p_passent", "f2p_total", "p2p_passent", "p2p_total")
             },
         }
-        rec["env_invalide"] = not ref.get("resolu") or bool(vide.get("resolu"))
+        # Règle stricte : la référence passe tout. Règle ajustée : la référence passe tous les
+        # F2P (P2P en échec avec la référence exclus). Dans les deux cas, le vide ne résout pas.
+        rec["env_strict_valide"] = bool(ref.get("resolu")) and not vide.get("resolu")
+        rec["env_invalide"] = (
+            not ref_f2p_ok or bool(vide.get("resolu")) or rec["controle"]["vide_resolu_ajuste"]
+        )
         if rec["env_invalide"]:
             log(
                 f"{iid} : environnement invalide (référence {ref.get('resolu')}, "
@@ -550,7 +566,9 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
             else:
                 rec["eval_a1"] = {"resolu": False, "raison": "aucun patch retenu"}
             for k in ("eval_a0", "eval_a1"):  # le détail des tests reste dans le harnais
+                rec[k]["resolu_ajuste"] = resolu_ajuste(rec[k], exclus)
                 rec[k].pop("f2p_detail", None)
+                rec[k].pop("p2p_echecs_tous", None)
             try:
                 rec["localisation"] = loc_metrics(iid, task, rec["a1"])
             except Exception as exc:

@@ -108,7 +108,18 @@ def evaluate_outcome(status: dict[str, str], f2p: list[str], p2p: list[str]) -> 
         "p2p_total": len(p2p),
         "f2p_detail": f2p_st,
         "p2p_echecs": [t for t, s in p2p_st.items() if s != "PASSED"][:20],
+        "p2p_echecs_tous": [t for t, s in p2p_st.items() if s != "PASSED"],
     }
+
+
+def resolu_ajuste(outcome: dict, p2p_exclus: list[str]) -> bool:
+    """Règle ajustée : tous les FAIL_TO_PASS, et les PASS_TO_PASS qui passent avec le patch de
+    référence dans cet environnement (``p2p_exclus`` = P2P en échec avec la référence)."""
+    if not outcome.get("f2p_total") or outcome.get("timed_out"):
+        return False
+    if outcome.get("f2p_passent") != outcome.get("f2p_total"):
+        return False
+    return set(outcome.get("p2p_echecs_tous") or []) <= set(p2p_exclus)
 
 
 class SpecHarness:
