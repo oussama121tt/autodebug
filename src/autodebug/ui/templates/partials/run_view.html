@@ -1,0 +1,212 @@
+{# Vue d'une analyse, recalculée à partir du journal d'événements (runs.fold).
+   Re-rendue à chaque événement (SSE -> GET /analyse/<id>/vue) ; analyse.js garde les cartes
+   ouvertes ou fermées par l'utilisateur. #}
+{% from "macros.html" import icon, badge, timeline, code, diff, sigbar %}
+{%- set S = st.steps -%}
+{%- set live = st.status == "en_cours" -%}
+{%- set accepted = (st.repro_attempts | selectattr("ok") | list | last) if st.repro_attempts | selectattr("ok") | list else none -%}
+{%- macro step_badge(s) -%}
+{%- if s.state == "done" %}{{ badge("ok", "Terminée") }}{% elif s.state == "fail" %}{{ badge("fail", "Échec") }}{% elif s.state == "run" %}{{ badge("run") }}{% else %}{{ badge("wait", "Non atteinte" if st.status != "en_cours" else "En attente") }}{% endif -%}
+{%- endmacro -%}
+{%- macro dur(s) -%}{% if s.runs and s.state != "run" %}{{ s.seconds|fr(1) }} s{% endif %}{%- endmacro -%}
+{%- macro is_open(key) -%}{% if (st.status == "en_cours" and st.current == key) or (st.status != "en_cours" and key in ("reproduire", "localiser", "expliquer", "generer", "choisir")) %}open{% endif %}{%- endmacro -%}
+
+<div id="run-view" class="stack">
+  <header class="page-head run-head">
+    <div>
+      <h1>Analyse : {{ st.meta.case or run_id }}</h1>
+      <p class="run-meta">
+        Bug jouet · modèle <span class="mono">{{ st.meta.model or "inconnu" }}</span> ·
+        début {{ st.started|date }}{% if st.ended %} · fin {{ st.ended|date }}{% endif %}
+      </p>
+    </div>
+    <div class="page-actions">
+      {% if live %}
+        {{ badge("run", "Analyse en cours") }}
+        <button type="button" class="btn btn-danger" id="btn-stop-run"
+                hx-post="/analyse/{{ run_id }}/arreter" hx-target="#stop-result" hx-swap="innerHTML"
+                hx-confirm="Arrêter l'analyse ? Elle s'arrêtera à la fin de l'opération en cours.">
+          {{ icon("stop", 16) }} Arrêter l'analyse</button>
+      {% else %}
+        {% if st.status == "termine" %}{{ badge("ok", status_labels[st.status]) }}{% else %}{{ badge("fail", status_labels.get(st.status, st.status)) }}{% endif %}
+        <a class="btn btn-primary" href="/analyse/{{ run_id }}/rapport">{{ icon("info", 16) }} Rapport final</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if st.error %}<div class="alert alert-fail">{{ icon("alert") }}<div><strong>Erreur :</strong> {{ st.error }}</div></div>{% endif %}
+
+  {%- set items = [] -%}
+  {%- for key, label in steps -%}
+    {%- set s = S[key] -%}
+    {%- if key == "reproduire" and st.repro_attempts -%}
+      {%- set meta = "essai " ~ (st.repro_attempts|last).attempt ~ "/3" ~ (" · " ~ s.seconds|fr(1) ~ " s" if s.state != "run" else "") -%}
+    {%- elif s.state == "run" -%}{%- set meta = "en cours" -%}
+    {%- elif s.runs -%}{%- set meta = s.seconds|fr(1) ~ " s" -%}
+    {%- elif not live -%}{%- set meta = "non atteinte" -%}
+    {%- else -%}{%- set meta = none -%}
+    {%- endif -%}
+    {%- set _ = items.append((key, label, s.state, meta)) -%}
+  {%- endfor -%}
+  {{ timeline(items, "Étapes de l'analyse") }}
+
+  {# ---------- Lire ---------- #}
+  <details class="card step-card" data-card="lire" {{ is_open("lire") }}>
+    <summary>{{ step_badge(S.lire) }}<strong>Lire l'issue</strong><span class="summary-note">{{ dur(S.lire) }}</span><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body"><pre class="issue-text">{{ st.issue }}</pre></div>
+  </details>
+
+  {# ---------- Indexer ---------- #}
+  <details class="card step-card" data-card="indexer" {{ is_open("indexer") }}>
+    <summary>{{ step_badge(S.indexer) }}<strong>Indexer le dépôt</strong><span class="summary-note">{{ dur(S.indexer) }}</span><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body">
+      {% if st.index_summary %}<p class="mono">{{ st.index_summary }}</p>{% else %}<p class="muted">Pas encore indexé.</p>{% endif %}
+      <p class="card-note">Symboles Python extraits par tree-sitter, recherche BM25 (tests exclus du corpus).</p>
+    </div>
+  </details>
+
+  {# ---------- Reproduire ---------- #}
+  <details class="card step-card" data-card="reproduire" {{ is_open("reproduire") }}>
+    <summary>{{ step_badge(S.reproduire) }}<strong>Reproduire le bug</strong>
+      <span class="summary-note">{% if st.repro_ok %}échoue pour la bonne raison{% elif st.repro_ok == false %}aucun test valide{% endif %}{% if S.reproduire.runs and S.reproduire.state != 'run' %} · {{ dur(S.reproduire) }}{% endif %}</span>
+      <span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body stack">
+      {% if not st.repro_attempts %}<p class="muted">Aucun essai pour l'instant.</p>{% endif %}
+      {% if accepted %}
+      <div class="alert alert-ok">{{ icon("check") }}<div><strong>Échoue pour la bonne raison</strong> (essai {{ accepted.attempt }}/3) : {{ accepted.raison }}.
+        {% if accepted.juge %}<br><span class="muted">Juge : {{ accepted.juge }}</span>{% endif %}</div></div>
+      {% endif %}
+      <ol class="attempts">
+      {% for a in st.repro_attempts %}
+        <li class="attempt">
+          <div class="attempt-head">
+            {{ badge("ok", "Essai " ~ a.attempt ~ "/3 retenu") if a.ok else badge("fail", "Essai " ~ a.attempt ~ "/3 rejeté") }}
+            <span>{{ {"api_privee": "API privée", "echec_non_valide": "échec non valide", "juge": "rejeté par le juge", "llm": "sortie LLM invalide"}.get(a.rejet, "") }}{% if a.rejet %} : {% endif %}{{ a.raison }}</span>
+          </div>
+          {% if a.code %}
+          <details class="disclosure" {% if a.ok %}open{% endif %}>
+            <summary>{{ icon("chevron", 14, "chevron") }} Test <span class="mono">{{ a.file }}</span>{% if a.output %} et sortie de pytest{% endif %}</summary>
+            <div class="stack stack-tight">
+              {{ code(a.code, "python", "Code du test " ~ a.file) }}
+              {% if a.output %}<pre class="code code-output" aria-label="Sortie de pytest">{{ a.output }}</pre>{% endif %}
+            </div>
+          </details>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ol>
+    </div>
+  </details>
+
+  {# ---------- Localiser ---------- #}
+  <details class="card step-card" data-card="localiser" {{ is_open("localiser") }}>
+    <summary>{{ step_badge(S.localiser) }}<strong>Localiser le code fautif</strong>
+      <span class="summary-note">{% if st.candidates %}{{ st.candidates|length }} candidats{% endif %}{% if S.localiser.runs and S.localiser.state != 'run' %} · {{ dur(S.localiser) }}{% endif %}</span>
+      <span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body">
+      {% if st.candidates %}
+      <p class="card-note top">Fusion RRF de trois signaux : BM25 sur l'issue, pile d'appels du test qui échoue, SBFL (Ochiai,
+         couverture par test){% if not st.localize.sbfl %} — couverture indisponible, SBFL absente{% endif %}.
+         Barre = contribution du signal au score (rang 1 = barre pleine).</p>
+      <div class="table-wrap">
+        <table class="table loc-table">
+          <thead><tr><th scope="col" class="num">Rang</th><th scope="col">Emplacement</th><th scope="col">Signaux</th><th scope="col" class="num">Score fusionné</th></tr></thead>
+          <tbody>
+          {% for c in st.candidates %}
+            <tr>
+              <td class="num">{{ loop.index }}</td>
+              <td><span class="mono">{{ c.file }}</span><br><span class="mono strong">{{ c.symbol }}</span> <span class="muted">ligne {{ c.line }}</span></td>
+              <td class="signals">{{ sigbar("BM25", c.signals.bm25) }}{{ sigbar("Pile", c.signals.pile) }}{{ sigbar("SBFL", c.signals.sbfl) }}</td>
+              <td class="num">{{ c.score|fr(4) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<p class="muted">Pas encore de classement.</p>{% endif %}
+    </div>
+  </details>
+
+  {# ---------- Expliquer ---------- #}
+  <details class="card step-card" data-card="expliquer" {{ is_open("expliquer") }}>
+    <summary>{{ step_badge(S.expliquer) }}<strong>Expliquer la cause</strong><span class="summary-note">{{ dur(S.expliquer) }}</span><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body">
+      {% if st.cause %}
+      <dl class="kv">
+        <dt>Cause</dt><dd>{{ st.cause.cause }}</dd>
+        <dt>Emplacement</dt><dd><span class="mono">{{ st.cause.file }}:{{ st.cause.line }}</span> ({{ st.cause.symbol }})</dd>
+        <dt>Preuves</dt>
+        <dd>{% if st.cause.evidence %}<ul class="evidence">{% for e in st.cause.evidence %}<li><span class="mono">{{ e.file }}:{{ e.line }}</span> — {{ e.note }}</li>{% endfor %}</ul>{% else %}<span class="muted">aucune preuve citée</span>{% endif %}</dd>
+      </dl>
+      {% elif st.explain_error %}<p>Échec de l'explication : {{ st.explain_error }}</p>
+      {% else %}<p class="muted">Pas encore d'explication.</p>{% endif %}
+    </div>
+  </details>
+
+  {# ---------- Générer + valider ---------- #}
+  <details class="card step-card" data-card="generer" {{ is_open("generer") }}>
+    <summary>{{ step_badge(S.generer) }}<strong>Générer les patchs</strong>
+      <span class="summary-note">{% if st.patches %}{{ st.patches|length }} patch(s){% endif %}{% if S.generer.runs and S.generer.state != 'run' %} · {{ dur(S.generer) }}{% endif %}</span>
+      <span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body stack">
+      {% if not st.patches %}<p class="muted">Pas encore de patch.</p>{% endif %}
+      {% for p in st.patches %}
+      {%- set v = p.validation -%}
+      <article class="patch{{ ' is-selected' if p.selected }}" aria-label="Patch {{ p.name }}">
+        <header class="patch-head">
+          <strong class="mono">{{ p.name }}</strong>
+          <span class="muted">tour {{ p.round }} · {{ "glouton (température 0)" if p.name.startswith("greedy") else "échantillonné (température 0,7)" }}</span>
+          <span class="patch-badges">
+            {% if v %}
+              {{ badge("ok", "Reproduction ✓") if v.passes_repro else badge("fail", "Reproduction ✕") }}
+              {{ badge("ok", "Non-régression ✓") if v.passes_regression else badge("fail", "Non-régression ✕") }}
+            {% else %}{{ badge("wait", "Pas encore validé") }}{% endif %}
+            {% if p.selected %}<span class="badge badge-selected">{{ icon("check", 14) }} Retenu</span>{% endif %}
+          </span>
+        </header>
+        {% if p.selected and st.select_reason %}<p class="patch-reason">Choisi : {{ st.select_reason }}.</p>{% endif %}
+        {% for e in p.edits %}{{ diff(e.diff) }}{% endfor %}
+        {% if v and v.detail %}<p class="card-note">Détail : {{ v.detail }}{% if not v.applied %} (patch non applicable){% endif %}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </details>
+
+  <details class="card step-card" data-card="valider" {{ is_open("valider") }}>
+    <summary>{{ step_badge(S.valider) }}<strong>Valider les patchs</strong><span class="summary-note">{{ dur(S.valider) }}</span><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body">
+      {%- set validated = st.patches | selectattr("validation") | list -%}
+      {% if validated %}
+      <p class="card-note top">Chaque patch est appliqué dans une copie du dépôt : le test de reproduction doit passer, puis les tests
+         existants (non-régression).</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Patch</th><th scope="col">Appliqué</th><th scope="col">Reproduction</th><th scope="col">Non-régression</th><th scope="col">Tests de non-régression</th></tr></thead>
+          <tbody>
+          {% for p in validated %}{% set v = p.validation %}
+            <tr{% if p.selected %} class="is-selected"{% endif %}>
+              <td class="mono">{{ p.name }}</td>
+              <td>{{ badge("ok", "Oui") if v.applied else badge("fail", "Non") }}</td>
+              <td>{{ badge("ok", "Passe") if v.passes_repro else badge("fail", "Échoue") }}</td>
+              <td>{{ badge("ok", "Passe") if v.passes_regression else badge("fail", "Échoue") }}</td>
+              <td class="mono small">{{ (v.tests or [])|join(", ") or "aucun" }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<p class="muted">Pas encore de validation.</p>{% endif %}
+    </div>
+  </details>
+
+  <details class="card step-card" data-card="choisir" {{ is_open("choisir") }}>
+    <summary>{{ step_badge(S.choisir) }}<strong>Choisir le patch</strong><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body">
+      {% if st.selected %}
+      <p><strong>Patch retenu : <span class="mono">{{ st.selected }}</span></strong> — {{ st.select_reason }}.</p>
+      <p>Statut : {{ badge("ok", "VÉRIFIÉ") if st.verdict == "VÉRIFIÉ" else badge("fail", st.verdict) }} <span class="muted">({{ st.statut_patch }})</span></p>
+      {% elif S.choisir.runs %}<p>Aucun patch retenu : {{ st.select_reason }}.</p>
+      {% else %}<p class="muted">{{ "Pas encore de choix." if live else "Étape non atteinte." }}</p>{% endif %}
+    </div>
+  </details>
+</div>

@@ -24,18 +24,21 @@ python -m uv run autodebug ui --dev       # mode développement : guide de style
 |---|---|---|
 | U1 | Charte (jetons CSS, deux thèmes, composants), squelette FastAPI, écran Système, guide de style | **fait** |
 | U1b | Corrections de design après relecture des captures (voir « Corrections U1b ») | **fait** |
-| U2 | Analyse en direct + rapport final (bugs jouets) | à faire (feu vert attendu) |
+| U2 | Nouvelle analyse (bugs jouets), Analyse en direct, Rapport final ; émetteur d'événements | **fait** |
 | U3 | Historique + relecture | à faire |
 | U4 | Résultats d'évaluation | à faire |
 | U5 | Nouvelle analyse sur tâche de tuning (Podman), finitions, accessibilité | à faire |
 
-## Écrans (U1)
+## Écrans (U1, U2)
 
 | Écran | Route | Rôle |
 |---|---|---|
 | Système | `/systeme` | llama-server (état, modèle, contexte, vitesse), GPU (VRAM, utilisation, température, pilote), machine Podman, espace disque ; démarrer / arrêter llama-server. Actualisation toutes les 15 s |
 | Guide de style | `/guide` | **Mode `--dev` seulement** (404 sinon, absent du menu) : tous les composants, et le tableau des contrastes WCAG calculé en direct |
-| Autres | `/`, `/analyse`, `/historique`, `/resultats` | Grisés dans le menu avec un badge « bientôt » ; page « Bientôt disponible » |
+| Nouvelle analyse | `/` | Source (bug jouet ; dépôt local et tâche de tuning.txt : « bientôt », U5), choix du bug, issue pré-remplie et modifiable, état du LLM et de Podman, « Lancer l'analyse » (désactivé avec sa raison si le LLM est absent ou si une analyse tourne) |
+| Analyse en direct | `/analyse`, `/analyse/<id>` | Frise des 8 étapes (état, durée, numéro d'essai), une carte dépliable par étape, journal repliable avec défilement automatique désactivable, « Arrêter l'analyse » |
+| Rapport final | `/analyse/<id>/rapport` | Verdict VÉRIFIÉ / NON VÉRIFIÉ / AUCUN PATCH, bug prouvé, emplacement, cause, patch retenu (diff), test, durées ; téléchargement Markdown et JSON |
+| Autres | `/historique`, `/resultats` | Grisés dans le menu avec un badge « bientôt » ; page « Bientôt disponible » |
 
 Sondes de l'écran Système (`autodebug/ui/system.py`), toutes avec un délai court, lancées en parallèle :
 
@@ -72,11 +75,74 @@ Chrome déjà installé : aucun Chromium téléchargé). Format 1366×768, plein
 | Système, serveur arrêté (boutons désactivés) | ![](ui/systeme-arrete-sombre.png) | ![](ui/systeme-arrete-clair.png) |
 | Guide de style | ![](ui/guide-sombre.png) | ![](ui/guide-clair.png) |
 | Écran en attente | ![](ui/en-attente-sombre.png) | ![](ui/en-attente-clair.png) |
+| Nouvelle analyse | ![](ui/nouvelle-sombre.png) | ![](ui/nouvelle-clair.png) |
+| Analyse en direct (pendant la génération des patchs) | ![](ui/analyse-direct-sombre.png) | ![](ui/analyse-direct-clair.png) |
+| Analyse terminée | ![](ui/analyse-sombre.png) | ![](ui/analyse-clair.png) |
+| Rapport final | ![](ui/rapport-sombre.png) | ![](ui/rapport-clair.png) |
 
 Les valeurs de l'écran Système sont réelles : captures U1b du 22/11/2026 vers 12:45, 9B relancé par
 l'interface pour l'occasion puis arrêté par elle (seul son PID). Le script lance deux instances, normale
 et `--dev` (guide). Un sous-ensemble : `--ecrans systeme systeme-arret` (serveur lancé) ou
 `--ecrans systeme-arrete` (serveur arrêté).
+
+## U2 : Analyse en direct et rapport
+
+### Émetteur d'événements (seul ajout au pipeline)
+
+- `src/autodebug/events.py` : `EventEmitter` écrit chaque événement en JSONL (`seq`, `ts`, `kind`, données),
+  même format d'écriture que le journal LLM, dans un fichier séparé (`events.jsonl`) car `ReplayClient` exige
+  le champ `node` sur chaque ligne du journal LLM. Le journal LLM de l'analyse (`llm.jsonl`) est gardé tel quel
+  et reste rejouable.
+- `pipeline.py` : `RealSteps` et `run_case` prennent un `emitter` facultatif. Sans lui (cas de toutes les
+  évaluations), chaque appel est vide : **aucune logique ne change** (testé : mêmes statut, patch retenu,
+  candidats et validations avec et sans émetteur). Points d'émission : début / fin d'étape dans `_timed` (qui
+  chronométrait déjà chaque étape), chaque essai de reproduction (test, sortie pytest, verdict, raison),
+  classement de localisation, cause, patchs (avec diff), validations, choix. `steps.events` devient une
+  liste qui émet chaque ajout (« log ») : le journal en direct est celui que le pipeline tenait déjà.
+- Détail par signal de la localisation : `_signal_breakdown` recalcule les trois classements (BM25, pile,
+  SBFL) avec les mêmes fonctions et entrées que `fuse_candidates` ; la contribution RRF de chaque signal est
+  `1/(60 + rang)`, et leur somme est exactement le score fusionné (testé). Rien n'est estimé.
+- Arrêt : coopératif. Chaque émission vérifie un drapeau ; l'analyse s'arrête au prochain événement (un
+  appel LLM ou une exécution pytest en cours se termine d'abord), et l'événement de fin est toujours émis.
+- Anti-fuite : `sanitize` retire avant écriture toute clé de `task_spec.FORBIDDEN_FOR_AGENT` (patch de
+  référence, patch de tests, listes de tests attendus), à toute profondeur. Le garde-fou existant
+  (`test_pipeline_ne_lit_jamais_les_champs_caches`) a imposé que `events.py` réutilise cette liste au lieu
+  de nommer les champs. Pour les bugs jouets, l'interface ne lit que `issue.txt` et `repo/` : un test espionne
+  toute ouverture de fichier pendant le rendu des pages et vérifie que `oracle/` n'est jamais ouvert.
+
+### Interface
+
+- `ui/runs.py` : une analyse à la fois (le GPU ne sert qu'un modèle), dans un fil d'exécution ; dossier
+  `data/ui_runs/<id>/` (`meta.json`, `issue.txt`, `events.jsonl`, `llm.jsonl`, `rapport.md`, `rapport.json`).
+  L'état affiché est **toujours** recalculé à partir de `events.jsonl` (`fold`) : direct, rapport et, en U3,
+  relecture lisent la même source. Bac à sable local : copie temporaire du dépôt jouet, jamais modifié.
+- Direct : `GET /analyse/<id>/flux` (Server-Sent Events, reprise par `Last-Event-ID` ou `?depuis=`) ;
+  `static/js/analyse.js` (écrit à la main, `EventSource` natif) ajoute les lignes de journal et redemande la
+  vue recalculée par le serveur (`/analyse/<id>/vue`) au plus toutes les 400 ms. Les cartes ouvertes ou
+  fermées par l'utilisateur le restent ; annonces ARIA « Étape … en cours / terminée ». Vérifié dans Edge
+  (Playwright) : frise et journal mis à jour par le flux, carte gardée ouverte, aucune erreur JavaScript.
+- Cartes : Reproduire (verdict « échoue pour la bonne raison », numéro d'essai 1 à 3, test coloré,
+  sortie pytest) ; Localiser (classement fichier / fonction / ligne, une barre par signal = contribution
+  rapportée au rang 1, rang écrit en clair, score fusionné) ; Expliquer (cause, emplacement, preuves) ;
+  Générer (chaque patch en diff, résultats reproduction / non-régression, patch retenu encadré avec la
+  raison du choix) ; Valider (tableau, tests exécutés) ; Choisir (patch, statut).
+- Raison du choix affichée : la règle réellement appliquée par le nœud `select` du graphe (« premier patch,
+  dans l'ordre de génération, qui passe à la fois … ») — constante `SELECT_RULE` à côté du pipeline.
+- Diff rendu côté serveur (pas de diff2html : inutile ici) : symbole + / − en marge et texte caché
+  « ajouté : / retiré : », fond teinté en plus. Code coloré par highlight.js (copie locale) avec un thème
+  maison sur variables CSS ; ligatures de JetBrains Mono désactivées dans le code (`==` reste `==`).
+
+### Essai réel (22/11/2026, 13:05)
+
+9B lancé par l'écran Système, analyse de `bug_pagination` lancée par l'écran Nouvelle analyse (issue
+d'origine). Analyse `20261122-130537-bug_pagination`, 23 s de bout en bout (13:05:37 → 13:06:00), 5 appels
+LLM : reproduction valide au 1er essai (échec sur une assertion, juge cohérent) ; `paginate` classée 1re
+(BM25 rang 1, SBFL rang 1, pile absente : l'assertion échoue dans le test, sans trame dans `paginate`) ;
+cause `pkg/pagination.py:8` ; 2 patchs, les deux passent reproduction et non-régression ; `greedy-t0`
+retenu ; **VÉRIFIÉ**. Durées : reproduire 6,6 s, localiser 2,8 s, expliquer 4,4 s, générer 2,6 s,
+valider 5,5 s. Une seule analyse, sur le cas le plus simple : c'est une démonstration de l'interface, pas
+une mesure. Le 9B a ensuite été arrêté par l'interface (seul son PID). Les fichiers de l'analyse sont dans
+`data/ui_runs/` (non versionné).
 
 ## Corrections U1b (après relecture des captures)
 
@@ -186,6 +252,7 @@ Ressources embarquées (`src/autodebug/ui/static/`, licences copiées à côté)
 | Fichier | Origine | Licence |
 |---|---|---|
 | `vendor/htmx.min.js` | htmx.org 2.0.4 (npm) | 0BSD (Zero-Clause BSD, famille BSD) |
+| `vendor/highlight.min.js` | @highlightjs/cdn-assets 11.9.0 (npm), langages courants dont Python | BSD-3-Clause |
 | `fonts/inter-latin-wght-normal.woff2` | @fontsource-variable/inter 5.1.0 | OFL 1.1 |
 | `fonts/jetbrains-mono-latin-wght-normal.woff2` | @fontsource-variable/jetbrains-mono 5.1.0 | OFL 1.1 |
 
@@ -193,6 +260,7 @@ SHA-256 complets :
 
 ```
 e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447  vendor/htmx.min.js
+837a6fa5b0c736b52bbde2b2b6190f305da3fc9ed41681db5321507057b5c846  vendor/highlight.min.js
 f052ee44c3728dfd23aba8a4567150bc314d23903026fbb6ad089422c2df56af  fonts/inter-latin-wght-normal.woff2
 d8188600846f4100acc72730c0576d8abca97ae837c2dbf188362df2fa785d82  fonts/jetbrains-mono-latin-wght-normal.woff2
 ```
@@ -200,9 +268,10 @@ d8188600846f4100acc72730c0576d8abca97ae837c2dbf188362df2fa785d82  fonts/jetbrain
 Polices : sous-ensemble « latin » (couvre le français, y compris œ, « », espaces fines), axe de graisse
 variable. Icônes : SVG dessinés à la main dans `templates/macros.html` (aucune bibliothèque).
 
-Non retenus : l'extension SSE d'htmx (`htmx-ext-sse`) — son paquet npm ne déclare aucune licence et aucun
-fichier de licence n'a été trouvé ; le direct (U2) utilisera `EventSource`, natif du navigateur.
-highlight.js (BSD-3), diff2html (MIT) et uPlot (MIT) seront ajoutés en U2 / U4, quand ils servent.
+Non retenus : l'extension SSE d'htmx (`htmx-ext-sse`) — son paquet npm ne déclare aucune licence ; le direct
+utilise `EventSource`, natif du navigateur (`static/js/analyse.js`). diff2html : non nécessaire, le diff est
+rendu côté serveur. uPlot (MIT) viendra en U4 pour les graphiques. highlight.js contient des URL de sa
+documentation dans des messages d'erreur : ce sont des textes, jamais chargés (CSP `default-src 'self'`).
 
 ## Tests
 
@@ -214,4 +283,12 @@ le PID a changé ou n'est pas llama-server.exe, panneau « lancé / pas lancé p
 (y compris par la CLI), refus d'un `Host` ou d'une `Origin` non locale, absence de toute ressource distante
 dans les gabarits, le CSS et les pages rendues, présence des ressources locales, contrastes AA dans les deux
 thèmes, couleurs imposées par la charte, lecture de la vitesse dans le journal, « non mesuré » quand une
-sonde ne donne rien. Le test d'anti-fuite de l'écran d'analyse arrive avec cet écran (U2).
+sonde ne donne rien.
+
+`tests/test_ui_analyse.py` (16 tests) : pipeline de bout en bout sur `bug_pagination` avec un LLM scripté et
+le vrai bac à sable (événements de toutes les étapes, numérotation continue, **résultat identique avec et
+sans émetteur**, contributions des signaux = score fusionné), état replié, pages d'analyse, rapport et
+téléchargements, flux SSE (rejeu puis fin), Nouvelle analyse, **anti-fuite** (aucune ouverture de `oracle/`
+pendant le rendu ; champs du harnais retirés du journal et jamais affichés), arrêt (coopératif, fin toujours
+émise), lancement (une seule analyse, même en parallèle ; refus sans LLM ou pour un cas inconnu), identifiants
+d'analyse sans chemin.

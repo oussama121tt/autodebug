@@ -25,8 +25,14 @@
   `--label-col`, chemins raccourcis avec copie, format de date unique `fmt.py`, jauges « utilisé N % »
   avec alerte à 85 %, boutons Démarrer / Arrêter selon l'état, confirmation avec Annuler focalisé et
   Échap, détails repliés). Captures Système (lancé, confirmation, arrêté) et guide régénérées.
-- Tests : 202 réussis (153 + 49 de l'interface), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
-- **Branche `ui` non poussée** (consigne). U2 attend le feu vert après la critique des captures.
+- **U2 faite** (22/11) : émetteur d'événements (`src/autodebug/events.py`, `emitter` facultatif de
+  `RealSteps` / `run_case`, sans effet quand il est absent : résultat identique testé), écrans Nouvelle
+  analyse (bugs jouets), Analyse en direct (SSE, `static/js/analyse.js`) et Rapport (Markdown / JSON).
+  Essai réel 9B sur `bug_pagination` : VÉRIFIÉ en 23 s (`docs/ui.md`, « Essai réel »). Captures dans
+  `docs/ui/`. Analyses de l'interface : `data/ui_runs/<id>/` (non versionné).
+- Tests : 218 réussis (153 + 65 de l'interface), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
+- **Suite : U3 (Historique + relecture) attend le feu vert du chef de projet.**
+- Branche `ui` poussée sur origin après N et U1b, puis après U2 (consigne du 22/11).
 - **Étape N (nettoyage, 22/11)** : lot de 01:47 archivé (`..\sauvegarde_fichiers_0147.zip`) et supprimé ;
   GGUF 35B supprimé (13,2 Go ; entrée gardée dans `assets.lock`, champ `statut`, re-téléchargeable par
   `fetch_assets --groupe n2`) ; 2B et 9B gardés (hash du 9B vérifié) ; caches `__pycache__`,

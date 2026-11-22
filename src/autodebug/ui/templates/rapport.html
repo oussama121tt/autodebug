@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, badge, code, diff %}
+{% block title %}Rapport {{ st.meta.case or run_id }}{% endblock %}
+{% block content %}
+{%- set accepted = (st.repro_attempts | selectattr("ok") | list | last) if st.repro_attempts | selectattr("ok") | list else none -%}
+{%- set chosen = (st.patches | selectattr("selected") | list | first) if st.patches | selectattr("selected") | list else none -%}
+<header class="page-head">
+  <div>
+    <h1>Rapport : {{ st.meta.case or run_id }}</h1>
+    <p class="run-meta">Bug jouet · modèle <span class="mono">{{ st.meta.model or "inconnu" }}</span> ·
+       {{ st.started|date }}{% if st.ended %} → {{ st.ended|date }}{% endif %} ·
+       analyse {{ status_labels.get(st.status, st.status)|lower }}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn" href="/analyse/{{ run_id }}">{{ icon("activity", 16) }} Détail des étapes</a>
+    <a class="btn" href="/analyse/{{ run_id }}/rapport.md" download>{{ icon("download", 16) }} Markdown</a>
+    <a class="btn" href="/analyse/{{ run_id }}/rapport.json" download>{{ icon("download", 16) }} JSON</a>
+  </div>
+</header>
+
+{% if st.status == "en_cours" %}
+<div class="alert">{{ icon("info") }}<div>L'analyse est encore en cours : ce rapport est provisoire.</div></div>
+{% endif %}
+
+<section class="card verdict verdict-{{ 'ok' if st.verdict == 'VÉRIFIÉ' else 'fail' }}" aria-labelledby="verdict-title">
+  <div class="verdict-icon" aria-hidden="true">{{ icon("check" if st.verdict == "VÉRIFIÉ" else "alert", 28) }}</div>
+  <div>
+    <h2 id="verdict-title">{{ st.verdict }}</h2>
+    <p>
+      {% if st.verdict == "VÉRIFIÉ" %}Le patch retenu fait passer le test qui reproduisait le bug, sans casser les tests existants.
+      {% elif st.verdict == "NON VÉRIFIÉ" %}Un patch a été retenu, mais sans test de reproduction valide : rien ne prouve qu'il corrige le bug.
+      {% else %}Aucun patch ne passe à la fois la reproduction et la non-régression.{% endif %}
+    </p>
+  </div>
+</section>
+
+<div class="grid grid-2 report-grid">
+  <section class="card" aria-labelledby="r-bug">
+    <div class="card-head"><h2 id="r-bug" class="card-title">{{ icon("bug") }} Bug prouvé</h2>
+      {{ badge("ok", "Oui") if st.repro_ok else badge("fail", "Non") }}</div>
+    {% if accepted %}
+    <p>Le test <span class="mono">{{ accepted.file }}</span> échoue sur le code d'origine : {{ accepted.raison }}
+       (essai {{ accepted.attempt }}/3).</p>
+    {% else %}
+    <p>Aucun test de reproduction valide après {{ st.repro_attempts|length }} essai(s).</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="r-cause">
+    <div class="card-head"><h2 id="r-cause" class="card-title">{{ icon("brain") }} Emplacement et cause</h2></div>
+    {% if st.cause %}
+    <dl class="kv">
+      <dt>Emplacement</dt><dd><span class="mono">{{ st.cause.file }}:{{ st.cause.line }}</span> ({{ st.cause.symbol }})</dd>
+      <dt>Cause</dt><dd>{{ st.cause.cause }}</dd>
+    </dl>
+    {% else %}<p class="muted">Non déterminée.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card" aria-labelledby="r-patch">
+  <div class="card-head"><h2 id="r-patch" class="card-title">{{ icon("check") }} Patch</h2>
+    {% if chosen %}<span class="badge badge-selected">{{ icon("check", 14) }} {{ chosen.name }}</span>{% endif %}</div>
+  {% if chosen %}
+    <p>Retenu parmi {{ st.patches|length }} candidat(s) : {{ st.select_reason }}.</p>
+    {% for e in chosen.edits %}{{ diff(e.diff) }}{% endfor %}
+  {% else %}
+    <p class="muted">Aucun patch retenu ({{ st.patches|length }} candidat(s) générés).</p>
+  {% endif %}
+</section>
+
+{% if accepted %}
+<section class="card" aria-labelledby="r-test">
+  <div class="card-head"><h2 id="r-test" class="card-title">{{ icon("bug") }} Test de reproduction</h2></div>
+  {{ code(accepted.code, "python", "Code du test " ~ accepted.file) }}
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="r-steps">
+  <div class="card-head"><h2 id="r-steps" class="card-title">{{ icon("clock") }} Durée des étapes</h2></div>
+  <dl class="kv">
+    {% for key, label in steps %}{% set s = st.steps[key] %}
+    <dt>{{ label }}</dt><dd class="num">{% if s.runs %}{{ s.seconds|fr(1) }} s{% else %}<span class="muted">non atteinte</span>{% endif %}</dd>
+    {% endfor %}
+  </dl>
+</section>
+<script src="/static/vendor/highlight.min.js" defer></script>
+<script src="/static/js/analyse.js" defer></script>
+{% endblock %}
