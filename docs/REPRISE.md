@@ -1,7 +1,22 @@
-# REPRISE — à lire en premier (état au 22 novembre 2026, 11:30)
+# REPRISE — à lire en premier (état au 22 novembre 2026, après U1 de l'interface)
 
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
+
+## 0. Interface graphique (branche `ui`, en cours)
+
+- Mission : interface locale (FastAPI + Jinja2 + HTMX, ressources embarquées), en 5 phases U1 à U5.
+  Détails, captures, choix de design et licences : **`docs/ui.md`**.
+- **U1 faite** (22/11/2026) : charte (jetons CSS, thèmes sombre et clair, composants), squelette FastAPI,
+  écran Système, guide de style (`/guide`), 29 tests (`tests/test_ui.py`), captures `docs/ui/`.
+  Lancement : `python -m uv run autodebug ui` → http://127.0.0.1:8765 (127.0.0.1 seulement).
+  Captures : `python -m uv run --extra uishots python -m scripts.ui_screenshots`.
+- **U2 en attente du feu vert du chef de projet** (analyse en direct + rapport, bugs jouets ; émetteur
+  d'événements branché sur le pipeline sans en changer la logique ; test d'anti-fuite de l'écran).
+- Dépendances ajoutées : `fastapi`, `uvicorn`, `jinja2` (principales) ; `playwright` (extra `uishots`).
+  Installation : `python -m uv sync --extra dev --extra eval --extra sandbox --extra baseline --extra uishots`.
+- Tests après U1 : 182 réussis (153 + 29), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
+- E4 (§ 4–5) n'a pas bougé pendant ce travail.
 
 ## 1. Le projet en 10 lignes
 
