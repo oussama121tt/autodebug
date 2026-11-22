@@ -36,6 +36,8 @@ BAD_REPRO_MARKERS = (
     "no tests ran",
 )
 CODE_EXCERPT_LINES = 40
+SBFL_TOP_FILES = 5  # conteneur : fichiers BM25 dont on prend les tests pour la SBFL
+SBFL_MAX_TEST_FILES = 6
 REPRO_TRIES = 3  # essais de reproduction (génération + contrôles), avec retour d'échec au LLM
 
 
@@ -188,6 +190,9 @@ class RealSteps:
         # Absente : bac à sable local (comportement d'origine).
         self.sandbox_factory = sandbox_factory
         self.repro_tries: list[dict[str, Any]] = []
+        self.issue_text: str = ""
+        self._sbfl_tests: list[str] | None = None
+        self._all_tests: list[str] | None = None
         self.regression_tests: list[str] = []
         self.idx: RepoIndex | None = None
         self.repro_file: str | None = None
@@ -200,10 +205,52 @@ class RealSteps:
     # ---- utilitaires ----
 
     def _existing_tests(self) -> list[str]:
+        """Tests exécutés pour la SBFL (et repris par le régime R).
+
+        Bac à sable local (cas jouets) : tous les ``tests/test_*.py``. Conteneur (vrais dépôts,
+        suites souvent énormes et hors de ``tests/``) : les fichiers de tests associés aux
+        ``SBFL_TOP_FILES`` premiers fichiers BM25 de l'issue, au plus ``SBFL_MAX_TEST_FILES``.
+        """
+        if self.sandbox_factory is not None and self.idx is not None and self.issue_text:
+            if self._sbfl_tests is None:
+                self._sbfl_tests = self._tests_near_bm25(self.issue_text)
+            return [t for t in self._sbfl_tests if t != self.repro_file]
         tests = sorted(
             p.relative_to(self.repo).as_posix() for p in (self.repo / "tests").glob("test_*.py")
         )
         return [t for t in tests if t != self.repro_file]
+
+    def _test_files(self) -> list[str]:
+        """Fichiers de tests du dépôt (``test_*.py`` ou ``*_test.py``), chemins relatifs."""
+        if self._all_tests is None:
+            found = []
+            for p in self.repo.rglob("*.py"):
+                rel = p.relative_to(self.repo).as_posix()
+                if "/.git/" in f"/{rel}" or ".egg-info" in rel:
+                    continue
+                if p.name.startswith("test_") or p.name.endswith("_test.py"):
+                    found.append(rel)
+            self._all_tests = sorted(found)
+        return self._all_tests
+
+    def _tests_for_stem(self, stem: str) -> list[str]:
+        names = {f"test_{stem}.py", f"{stem}_test.py"}
+        return [t for t in self._test_files() if t.rsplit("/", 1)[-1] in names]
+
+    def _tests_near_bm25(self, issue: str) -> list[str]:
+        assert self.idx is not None
+        files: list[str] = []
+        for sym, _ in self.idx.search(issue, k=200):
+            if sym.file not in files:
+                files.append(sym.file)
+            if len(files) >= SBFL_TOP_FILES:
+                break
+        tests: list[str] = []
+        for f in files:
+            for t in self._tests_for_stem(Path(f).stem):
+                if t not in tests:
+                    tests.append(t)
+        return tests[:SBFL_MAX_TEST_FILES]
 
     def _regression_tests(self, cand) -> list[str]:
         """Régime R : tests exécutés pour la SBFL + tests des fichiers modifiés."""
@@ -213,6 +260,8 @@ class RealSteps:
             rel = f"tests/test_{stem}.py"
             if rel not in tests and (self.repo / rel).is_file() and rel != self.repro_file:
                 tests.append(rel)
+            if self.sandbox_factory is not None:
+                tests += [t for t in self._tests_for_stem(stem) if t != self.repro_file]
         return sorted(set(tests))
 
     def _validate_factory(self, source, timeout_s: float | None = None):
@@ -261,6 +310,7 @@ class RealSteps:
         def run() -> ReproResult:
             from autodebug.localize import parse_frames
 
+            self.issue_text = state["issue_text"]
             feedback = ""
             for attempt in range(1, REPRO_TRIES + 1):
                 try:

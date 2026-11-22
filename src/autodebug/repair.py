@@ -105,16 +105,16 @@ def validate_patch(
         except EditError as exc:
             return Validation(candidate.name, False, False, False, str(exc))
         repro = sbx.run(["-m", "pytest", "-q", repro_file])
-        regress = sbx.run(["-m", "pytest", "-q", *existing_tests])
+        if existing_tests:
+            regress_ok = sbx.run(["-m", "pytest", "-q", *existing_tests]).ok
+            regress_txt = "ok" if regress_ok else "échec"
+        else:
+            # Aucun test de régression connu : sans arguments, pytest lancerait toute la suite.
+            regress_ok, regress_txt = True, "non exécutée (aucun test associé)"
         return Validation(
             name=candidate.name,
             applied=True,
             passes_repro=repro.ok,
-            passes_regression=regress.ok,
-            detail=(
-                "repro: "
-                + ("ok" if repro.ok else "échec")
-                + ", régression: "
-                + ("ok" if regress.ok else "échec")
-            ),
+            passes_regression=regress_ok,
+            detail="repro: " + ("ok" if repro.ok else "échec") + ", régression: " + regress_txt,
         )

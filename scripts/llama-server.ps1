@@ -11,7 +11,8 @@
 
 param(
     [Parameter(Mandatory = $true)][ValidateSet("2b", "9b", "35b")][string]$Model,
-    [int]$Port = 8080
+    [int]$Port = 8080,
+    [int]$Ctx = 0
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,6 +29,7 @@ $files = @{
     "35b" = "llm\Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf"
 }
 $ctx = @{ "2b" = 8192; "9b" = 32768; "35b" = 32768 }
+if ($Ctx -gt 0) { $ctx[$Model] = $Ctx }
 $gguf = Join-Path $dataDir $files[$Model]
 if (-not (Test-Path $bin)) { Write-Host "llama-server absent : $bin (lancer fetch_assets)" -ForegroundColor Red; exit 2 }
 if (-not (Test-Path $gguf)) { Write-Host "Modele absent : $gguf (lancer fetch_assets --groupe n2)" -ForegroundColor Red; exit 2 }

@@ -201,3 +201,32 @@ timeouts (7/15). Détails et intervalles : `docs/avancement.md`, section 10.
 - D : `docs/diagnostic_synth60.md` (sans appel LLM ; branche `diagnostic-synth60`).
 - T4 : `docs/t4_podman.md`, `src/autodebug/sandbox_podman.py`, `eval/t4_podman_check.py`. Critère atteint sur 2
   tâches. Machine Podman passée en rootful (réversible avec `podman machine set --rootless`).
+
+## 12. Programme E (nuit du 21 au 22 novembre 2026) — EN COURS
+
+Branche `e-programme` (poussée). Reprise après coupure de session à 01:00.
+
+**État des lieux à la reprise (01:10)** : t4-podman et diagnostic-synth60 déjà fusionnés dans main. Travail E1–E3
+non commité (commité dans `e-programme`, `7d94a14`). E4 pas commencé. Podman bloqué (socket périmé
+`%LOCALAPPDATA%\Temp\podman\podman-machine-default-api.sock` : le pont API Docker ne démarrait pas) :
+réparé en supprimant ce fichier puis `podman machine start`. tuning.txt compte **20** tâches (pas 19).
+
+| Lot | État | Fichiers |
+|---|---|---|
+| E1 harnais | validation en cours : construct-1040 et datalad-next-134 OK (référence résolue, vide non) ; 3e tâche lstmcpipe-399 (favicon-17 exclue : pytest épinglé casse pytest-asyncio de l'image) | `eval/swe_harness.py`, `eval/e1_validate.py`, `src/autodebug/task_spec.py` |
+| E2 A1 Podman | code + tests unitaires ; test réel sur construct-1040 en cours | `src/autodebug/podman_task.py`, `pipeline.py`, `prompts/judge_repro.md`, `tests/test_a1_guards.py` |
+| E3 A0 | code ; test réel sur construct-1040 en cours | `eval/a0_minisweagent.py` (mini-swe-agent 2.4.6) |
+| E4 | orchestrateur écrit | `eval/e4_night.py`, `eval/e4_report.py`, `tests/test_e4.py` |
+
+**Choix faits cette nuit**
+
+- SBFL en conteneur : tests associés aux 5 premiers fichiers BM25 (`test_<nom>.py` / `<nom>_test.py`, tout le
+  dépôt), 6 fichiers au plus. Régime R = ces tests + tests des fichiers modifiés. Liste vide : régression « non
+  exécutée » (sinon pytest lancerait toute la suite).
+- E4 : le harnais passe d'abord (référence résolue, vide non résolu). Sinon « environnement invalide », agents
+  non lancés (pas de verdict possible). Image suivante préchargée en arrière-plan. Images de E1 gardées pour E4.
+- A1 : `coverage` installé dans le conteneur d'A1 pendant la phase réseau (pas dans celui du harnais).
+
+**Reprendre E4** : llama-server 9B (`scripts\llama-server.ps1 -Model 9b`), puis
+`python -m uv run python -m eval.e4_night` (saute les tâches de `eval/results/tuning_a0_a1/`). Rapport seul :
+`python -m uv run python -m eval.e4_report`. Journal : `data/e4/e4.log`.

@@ -1,0 +1,56 @@
+"""E4 : mesures du rapport et lecture du patch de référence (sans conteneur)."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from eval.e4_night import changed_old_lines, first_cause_a1, gold_symbols
+from eval.e4_report import mcnemar_exact, wilson
+
+PATCH = """diff --git a/pkg/m.py b/pkg/m.py
+--- a/pkg/m.py
++++ b/pkg/m.py
+@@ -3,4 +3,4 @@ def f():
+ def g():
+-    return 0
++    return 1
+     # fin
+"""
+
+
+def test_lignes_modifiees_cote_ancien() -> None:
+    assert changed_old_lines(PATCH) == {"pkg/m.py": {4}}
+
+
+def test_fonction_or_la_plus_interne() -> None:
+    syms = {
+        "a": SimpleNamespace(
+            id="pkg/m.py::C", kind="class", file="pkg/m.py", start_line=1, end_line=9
+        ),
+        "b": SimpleNamespace(
+            id="pkg/m.py::g", kind="function", file="pkg/m.py", start_line=3, end_line=5
+        ),
+        "c": SimpleNamespace(
+            id="pkg/m.py::h", kind="function", file="pkg/m.py", start_line=6, end_line=8
+        ),
+    }
+    assert gold_symbols(SimpleNamespace(symbols=syms), PATCH) == {"pkg/m.py::g"}
+
+
+def test_wilson_et_mcnemar() -> None:
+    lo, hi = wilson(0, 10)
+    assert lo == 0.0 and 0.27 < hi < 0.29
+    assert mcnemar_exact(0, 0) == 1.0
+    assert abs(mcnemar_exact(0, 6) - 0.03125) < 1e-9
+
+
+def test_premiere_cause() -> None:
+    assert first_cause_a1({"env_invalide": True}).startswith("environnement invalide")
+    rec = {"a1": {"install_rc": 0, "reproduit": False}, "eval_a1": {"resolu": False}}
+    assert first_cause_a1(rec).startswith("reproduction échouée")
+    rec = {
+        "a1": {"install_rc": 0, "reproduit": True, "patch_selectionne": None},
+        "localisation": {"a1_candidats_disponibles": True, "a1_acc5_fichier": False},
+        "eval_a1": {"resolu": False},
+    }
+    assert first_cause_a1(rec).startswith("localisation ratée")
