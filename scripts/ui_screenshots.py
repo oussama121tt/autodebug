@@ -13,33 +13,40 @@ import argparse
 import threading
 import time
 import urllib.request
+from pathlib import Path
 
 import uvicorn
 from playwright.sync_api import Error as PWError
 from playwright.sync_api import sync_playwright
 
 from autodebug.config import REPO_ROOT
+from autodebug.ui import runs
 from autodebug.ui.app import create_app
 
 OUT = REPO_ROOT / "docs" / "ui"
 # (nom, chemin, action, mode dev, capturé par défaut). L'action prépare l'état à capturer et ne
 # modifie rien. « systeme » et « systeme-arret » supposent llama-server lancé ; « systeme-arrete »
-# le suppose arrêté : on le demande explicitement (--ecrans systeme-arrete).
+# le suppose arrêté : on le demande explicitement (--ecrans systeme-arrete). Les écrans d'une
+# analyse ({run}) demandent --analyse <id> ; « analyse-direct » se capture pendant l'analyse.
 SCREENS = [
     ("systeme", "/systeme", None, False, True),
     ("systeme-arret", "/systeme", "confirmer-arret", False, True),
     ("systeme-arrete", "/systeme", None, False, False),
     ("guide", "/guide", None, True, True),
     ("en-attente", "/historique", None, False, True),
+    ("nouvelle", "/", None, False, True),
+    ("analyse-direct", "/analyse/{run}", None, False, False),
+    ("analyse", "/analyse/{run}", None, False, False),
+    ("rapport", "/analyse/{run}/rapport", None, False, False),
 ]
 THEMES = ("dark", "light")
 VIEWPORT = {"width": 1366, "height": 768}
 
 
-def _serve(port: int, dev: bool) -> uvicorn.Server:
-    server = uvicorn.Server(
-        uvicorn.Config(create_app(dev=dev), host="127.0.0.1", port=port, log_level="warning")
-    )
+def _serve(port: int, dev: bool, runs_dir: Path | None) -> uvicorn.Server:
+    manager = runs.RunManager(root=runs_dir) if runs_dir else None
+    app = create_app(dev=dev, manager=manager)
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
     for _ in range(100):
         try:
@@ -65,11 +72,20 @@ def main() -> int:
     ap.add_argument(
         "--ecrans", nargs="*", help="noms d'écrans à capturer (défaut : tous), ex. systeme"
     )
+    ap.add_argument("--analyse", help="identifiant d'analyse pour les écrans analyse / rapport")
+    ap.add_argument("--runs-dir", type=Path, help="dossier des analyses (défaut : data/ui_runs)")
+    ap.add_argument("--sortie", type=Path, default=OUT, help="dossier des captures (docs/ui)")
     args = ap.parse_args()
     screens = [s for s in SCREENS if (s[0] in args.ecrans if args.ecrans else s[4])]
-    OUT.mkdir(parents=True, exist_ok=True)
+    if any("{run}" in s[1] for s in screens) and not args.analyse:
+        ap.error("--analyse est requis pour les écrans d'une analyse")
+    out = args.sortie
+    out.mkdir(parents=True, exist_ok=True)
     # Deux instances : normale (écrans) et --dev (guide de style seulement).
-    servers = {False: _serve(args.port, dev=False), True: _serve(args.port + 1, dev=True)}
+    servers = {
+        False: _serve(args.port, dev=False, runs_dir=args.runs_dir),
+        True: _serve(args.port + 1, dev=True, runs_dir=args.runs_dir),
+    }
     bases = {False: f"http://127.0.0.1:{args.port}", True: f"http://127.0.0.1:{args.port + 1}"}
     try:
         with sync_playwright() as p:
@@ -79,15 +95,20 @@ def main() -> int:
                 ctx.add_init_script(f"localStorage.setItem('autodebug.theme', '{theme}')")
                 page = ctx.new_page()
                 for name, path, action, dev, _default in screens:
-                    page.goto(bases[dev] + path, wait_until="networkidle")
+                    url = bases[dev] + path.replace("{run}", args.analyse or "")
+                    # Une analyse en direct garde un flux SSE ouvert : jamais « networkidle ».
+                    live = name == "analyse-direct"
+                    page.goto(url, wait_until="load" if live else "networkidle")
+                    if live:
+                        page.wait_for_timeout(1500)
                     if action == "confirmer-arret":  # ouvre le panneau, n'arrête rien
                         page.get_by_role("button", name="Arrêter", exact=True).click()
                         page.wait_for_selector("#llama-action .alert")
                     page.evaluate("document.fonts.ready")
                     page.evaluate("window.scrollTo(0, 0)")  # barre latérale collante : haut de page
-                    target = OUT / f"{name}-{'sombre' if theme == 'dark' else 'clair'}.png"
+                    target = out / f"{name}-{'sombre' if theme == 'dark' else 'clair'}.png"
                     page.screenshot(path=str(target), full_page=True)
-                    print(f"capture : {target.relative_to(REPO_ROOT)}")
+                    print(f"capture : {target}")
                 ctx.close()
             browser.close()
     finally:

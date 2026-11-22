@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, badge, disabled_button %}
+{% block title %}Nouvelle analyse{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Nouvelle analyse</h1>
+    <p>Choisissez un bug, relisez l'issue, puis lancez l'agent : il écrit un test qui reproduit le bug,
+       localise le code fautif, explique la cause et propose des patchs validés par les tests.</p>
+  </div>
+</header>
+
+<div class="grid grid-main">
+  <form class="card stack" id="new-run" hx-post="/analyse" hx-target="#launch-result" hx-swap="innerHTML">
+    <fieldset class="field fieldset">
+      <legend>Source</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="source" value="toy" checked> Bug jouet</label>
+        <span class="choice is-soon" aria-disabled="true"><input type="radio" disabled> Dépôt local <span class="soon">bientôt</span></span>
+        <span class="choice is-soon" aria-disabled="true"><input type="radio" disabled> Tâche de tuning.txt <span class="soon">bientôt</span></span>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="case">Bug jouet</label>
+      <select id="case" name="case" class="select" data-issue-target="#issue">
+        {% for c in cases %}<option value="{{ c.name }}" data-issue="{{ c.issue }}">{{ c.name }} — {{ c.title }}</option>{% endfor %}
+      </select>
+      <span class="hint">Petit dépôt Python avec un bug connu ; l'agent ne voit que le dépôt et l'issue.</span>
+    </div>
+
+    <div class="field">
+      <label for="issue">Issue</label>
+      <textarea id="issue" name="issue" class="textarea textarea-tall" spellcheck="false">{{ cases[0].issue if cases else "" }}</textarea>
+      <span class="hint">Pré-remplie avec l'issue du bug choisi ; vous pouvez la modifier avant de lancer.</span>
+    </div>
+
+    <div class="row">
+      {% if active %}
+        {{ disabled_button("Lancer l'analyse", "play", "Une analyse est déjà en cours.", "btn btn-primary", "btn-launch") }}
+        <a class="btn" href="/analyse/{{ active.id }}">{{ icon("activity", 16) }} Suivre l'analyse en cours</a>
+      {% elif not llm.ok %}
+        {{ disabled_button("Lancer l'analyse", "play", "Le LLM ne répond pas : démarrez llama-server depuis l'écran Système.", "btn btn-primary", "btn-launch") }}
+        <a class="btn" href="/systeme">{{ icon("cpu", 16) }} Aller à Système</a>
+      {% else %}
+        <button type="submit" class="btn btn-primary" id="btn-launch">{{ icon("play", 16) }} Lancer l'analyse</button>
+      {% endif %}
+    </div>
+    <div id="launch-result" class="action-region" aria-live="polite"></div>
+  </form>
+
+  <aside class="stack" aria-label="État des ressources">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon("brain") }} LLM</h2>
+        {{ badge("ok", "Prêt") if llm.ok else badge("fail", "Hors ligne") }}
+      </div>
+      {% if llm.ok %}
+      <dl class="kv kv-compact">
+        <dt>Modèle</dt><dd class="mono">{{ llm.data.model }}</dd>
+        <dt>Nom envoyé</dt><dd class="mono">{{ model }}</dd>
+      </dl>
+      {% else %}
+      <p class="card-note">llama-server ne répond pas sur 127.0.0.1:8080. <a href="/systeme">Le démarrer</a>.</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon("box") }} Podman</h2>
+        {{ badge("ok", "Démarrée") if podman.ok else badge("wait", "Arrêtée" if podman.data else "Indisponible") }}
+      </div>
+      <p class="card-note">Les bugs jouets tournent dans un bac à sable local (copie temporaire du dépôt) :
+         Podman n'est nécessaire que pour les tâches SWE.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

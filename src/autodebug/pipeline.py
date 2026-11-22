@@ -17,6 +17,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from autodebug.events import Emit, EventList, edit_diff, noop
 from autodebug.graph import Candidate as GCandidate
 from autodebug.graph import GraphState, Patch, ReproResult, Validation, build_graph
 from autodebug.indexer import RepoIndex
@@ -201,8 +202,11 @@ class RealSteps:
         sandbox_timeout: float = 180.0,
         python: str | None = None,
         sandbox_factory: Callable[..., Any] | None = None,
+        emitter: Emit | None = None,
     ):
         self.repo = Path(repo)
+        # Émetteur d'événements (interface graphique) : sans lui, appels vides, aucun effet.
+        self.emit: Emit = emitter or noop
         self.llm = llm
         self.timeout = sandbox_timeout
         self.python = python  # interpréteur des bacs à sable (venv du dépôt évalué)
@@ -219,7 +223,7 @@ class RealSteps:
         self.repro_code: str | None = None
         self.last_frames: list[tuple[str, int]] = []
         self.timings = RunTimings()
-        self.events: list[str] = []
+        self.events: list[str] = EventList(self.emit)  # chaque ajout est aussi émis (« log »)
         self.ranked: list[Any] = []
 
     # ---- utilitaires ----
@@ -291,11 +295,14 @@ class RealSteps:
         return LocalSandbox(source, python=self.python, timeout_s=t)
 
     def _timed(self, step: str, fn, *args, **kwargs):
+        self.emit("step_start", step=step)
         started = time.perf_counter()
         try:
             return fn(*args, **kwargs)
         finally:
-            self.timings.add(step, time.perf_counter() - started)
+            elapsed = time.perf_counter() - started
+            self.timings.add(step, elapsed)
+            self.emit("step_end", step=step, seconds=round(elapsed, 3))
 
     def _context_for_llm(self, issue: str) -> str:
         assert self.idx is not None
@@ -345,6 +352,9 @@ class RealSteps:
                     )
                 except LLMError as exc:
                     self.events.append(f"reproduce essai {attempt}: échec LLM ({str(exc)[:120]})")
+                    self.emit(
+                        "repro_attempt", attempt=attempt, ok=False, rejet="llm", raison=str(exc)
+                    )
                     feedback = "La sortie précédente n'était pas un JSON valide."
                     continue
                 # 1. contrainte d'API publique (aucun import ni accès à un nom privé)
@@ -354,6 +364,15 @@ class RealSteps:
                         {"essai": attempt, "rejet": "api_privee", "raison": static}
                     )
                     self.events.append(f"reproduce essai {attempt}: rejet ({static})")
+                    self.emit(
+                        "repro_attempt",
+                        attempt=attempt,
+                        ok=False,
+                        rejet="api_privee",
+                        raison=static,
+                        file=test.file,
+                        code=test.code,
+                    )
                     feedback = f"Le test rejeté : {static}. Utilise uniquement l'API publique."
                     continue
                 # 2. le test doit échouer pour une raison valide (critère v2)
@@ -367,6 +386,16 @@ class RealSteps:
                         {"essai": attempt, "rejet": "echec_non_valide", "raison": reason}
                     )
                     self.events.append(f"reproduce essai {attempt}: {reason}")
+                    self.emit(
+                        "repro_attempt",
+                        attempt=attempt,
+                        ok=False,
+                        rejet="echec_non_valide",
+                        raison=reason,
+                        file=test.file,
+                        code=test.code,
+                        output=output[-8000:],
+                    )
                     feedback = repro_feedback(reason, res.stdout, res.stderr)
                     continue
                 # 3. juge : l'échec est-il cohérent avec l'issue ?
@@ -375,13 +404,37 @@ class RealSteps:
                     raison = verdict.raison if verdict else "juge indisponible"
                     self.repro_tries.append({"essai": attempt, "rejet": "juge", "raison": raison})
                     self.events.append(f"reproduce essai {attempt}: juge rejette ({raison[:120]})")
+                    self.emit(
+                        "repro_attempt",
+                        attempt=attempt,
+                        ok=False,
+                        rejet="juge",
+                        raison=raison,
+                        file=test.file,
+                        code=test.code,
+                        output=output[-8000:],
+                    )
                     feedback = f"L'échec ne correspond pas à l'issue : {raison}"
                     continue
                 self.repro_file, self.repro_code = test.file, test.code
                 self.repro_tries.append({"essai": attempt, "rejet": None, "raison": reason})
                 self.events.append(f"reproduce essai {attempt}: ok ({reason})")
+                self.emit(
+                    "repro_attempt",
+                    attempt=attempt,
+                    ok=True,
+                    rejet=None,
+                    raison=reason,
+                    juge=verdict.raison,
+                    file=test.file,
+                    code=test.code,
+                    output=output[-8000:],
+                )
+                self.emit("repro_result", ok=True, detail=reason)
                 return ReproResult(ok=True, detail=reason)
-            return ReproResult(ok=False, detail=f"aucun test valide après {REPRO_TRIES} essais")
+            detail = f"aucun test valide après {REPRO_TRIES} essais"
+            self.emit("repro_result", ok=False, detail=detail)
+            return ReproResult(ok=False, detail=detail)
 
         return self._timed("reproduce", run)
 
@@ -439,6 +492,16 @@ class RealSteps:
             self.events.append(
                 f"localize: échoués={failed} réussis={len(passed)} cadres={len(self.last_frames)}"
             )
+            if self.emit is not noop:
+                self.emit(
+                    "localize_result",
+                    candidates=self._signal_breakdown(
+                        state["issue_text"], coverage, failed, passed
+                    ),
+                    failed=failed,
+                    passed=len(passed),
+                    sbfl=coverage is not None,
+                )
             out: list[GCandidate] = []
             for item in ranked:
                 sym = self.idx.symbols[item.symbol]
@@ -448,6 +511,39 @@ class RealSteps:
             return out
 
         return self._timed("localize", run)
+
+    def _signal_breakdown(self, issue: str, coverage, failed, passed) -> list[dict[str, Any]]:
+        """Pour l'affichage : rang et contribution RRF de chaque signal, par candidat retenu.
+
+        Recalcule les trois classements avec les mêmes fonctions et les mêmes entrées que
+        ``fuse_candidates`` : la somme des contributions est exactement le score fusionné.
+        """
+        from autodebug.localize import RRF_K, bm25_ranking, sbfl_ranking, stack_ranking
+
+        assert self.idx is not None
+        rankings = {
+            "bm25": bm25_ranking(self.idx, issue),
+            "pile": stack_ranking(self.idx, self.last_frames),
+            "sbfl": sbfl_ranking(self.idx, coverage, failed, passed) if coverage else [],
+        }
+        out = []
+        for item in self.ranked:
+            sym = self.idx.symbols[item.symbol]
+            signals = {}
+            for name, ranking in rankings.items():
+                rank = ranking.index(item.symbol) + 1 if item.symbol in ranking else None
+                contrib = round(1.0 / (RRF_K + rank), 6) if rank else 0.0
+                signals[name] = {"rank": rank, "contrib": contrib}
+            out.append(
+                {
+                    "file": sym.file,
+                    "symbol": sym.id.split("::", 1)[-1],
+                    "line": sym.start_line,
+                    "score": item.score,
+                    "signals": signals,
+                }
+            )
+        return out
 
     def explain(self, state: GraphState) -> dict[str, Any] | None:
         def run() -> dict[str, Any] | None:
@@ -470,8 +566,10 @@ class RealSteps:
                 )
             except LLMError as exc:
                 self.events.append(f"explain: échec LLM ({exc})")
+                self.emit("explain_result", cause=None, erreur=str(exc))
                 return None
             self.events.append(f"explain: {cause.symbol} ({cause.file}:{cause.line})")
+            self.emit("explain_result", cause=cause.model_dump())
             return cause.model_dump()
 
         return self._timed("explain", run)
@@ -492,15 +590,39 @@ class RealSteps:
                 )
             except LLMError as exc:
                 self.events.append(f"generate_patches: échec LLM ({exc})")
+                self.emit(
+                    "patches", round=state.get("patch_rounds", 0) + 1, patches=[], erreur=str(exc)
+                )
                 return []
             rnd = state.get("patch_rounds", 1)
-            return [
+            patches = [
                 Patch(
                     name=f"{c.name}-t{rnd}",
                     edits=tuple((e.file, e.search, e.replace) for e in c.edits),
                 )
                 for c in cands
             ]
+            if self.emit is not noop:
+                self.emit(
+                    "patches",
+                    round=rnd + 1,  # tour affiché à partir de 1 (le nom garde « -t<indice> »)
+                    patches=[
+                        {
+                            "name": p.name,
+                            "edits": [
+                                {
+                                    "file": f,
+                                    "search": se,
+                                    "replace": rp,
+                                    "diff": edit_diff(self.repo, f, se, rp),
+                                }
+                                for f, se, rp in p.edits
+                            ],
+                        }
+                        for p in patches
+                    ],
+                )
+            return patches
 
         return self._timed("generate_patches", run)
 
@@ -530,12 +652,26 @@ class RealSteps:
                         passes_regression=v.passes_regression,
                     )
                 )
+                self.emit(
+                    "validation",
+                    name=p.name,
+                    applied=v.applied,
+                    passes_repro=v.passes_repro,
+                    passes_regression=v.passes_regression,
+                    detail=v.detail,
+                    tests=tests,
+                )
             return results
 
         return self._timed("validate", run)
 
 
 STATUT_NON_VERIFIE = "NON VÉRIFIÉ par reproduction"
+# Règle de choix appliquée par le nœud « select » du graphe (graph.py), décrite pour l'affichage.
+SELECT_RULE = (
+    "premier patch, dans l'ordre de génération, qui passe à la fois le test de reproduction "
+    "et les tests de non-régression"
+)
 
 
 def statut_patch(selected: str | None, repro_valide: bool) -> str:
@@ -553,14 +689,19 @@ def run_case(
     issue_file: Path | None = None,
     python: str | None = None,
     sandbox_factory: Callable[..., Any] | None = None,
+    emitter: Emit | None = None,
 ) -> tuple[dict[str, Any], RealSteps]:
     """Lance le graphe. Par défaut : case_dir/repo et case_dir/issue.txt (cas toybugs).
 
     ``sandbox_factory`` : bac à sable de reproduction, SBFL et validation (conteneur) ; sinon local.
+    ``emitter`` : événements pour l'interface (``autodebug.events``) ; sans lui, aucun effet.
     """
+    emit = emitter or noop
     repo = repo or Path(case_dir) / "repo"
+    emit("step_start", step="ingest")
     issue = (issue_file or Path(case_dir) / "issue.txt").read_text(encoding="utf-8")
-    steps = RealSteps(repo, llm, python=python, sandbox_factory=sandbox_factory)
+    emit("step_end", step="ingest", seconds=0.0, chars=len(issue))
+    steps = RealSteps(repo, llm, python=python, sandbox_factory=sandbox_factory, emitter=emitter)
     graph = build_graph(steps)
     final = graph.invoke({"issue_text": issue, "repo_path": str(repo)}, {"recursion_limit": 80})
     final["candidates"] = [asdict(c) for c in final.get("candidates", [])]
@@ -569,6 +710,15 @@ def run_case(
         {"name": p.name, "edits": [list(e) for e in p.edits]} for p in final.get("patches", [])
     ]
     final["statut_patch"] = statut_patch(final.get("selected"), bool(final.get("repro_ok")))
+    if final["validations"]:  # l'étape de choix n'a de sens qu'après une validation
+        emit(
+            "select",
+            selected=final.get("selected"),
+            reason=SELECT_RULE
+            if final.get("selected")
+            else "aucun patch ne passe les deux contrôles",
+            statut_patch=final["statut_patch"],
+        )
     return final, steps
 
 

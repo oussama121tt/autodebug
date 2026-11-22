@@ -29,6 +29,7 @@
 {%- elif name == "info" %}<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.5"/>
 {%- elif name == "alert" %}<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.5"/>
 {%- elif name == "copy" %}<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>
+{%- elif name == "download" %}<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/>
 {%- elif name == "logo" %}<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6.5l-3 11"/>
 {%- endif %}
 </svg>
@@ -94,6 +95,44 @@
   <button type="button" class="{{ cls }}" aria-disabled="true" {% if id %}id="{{ id }}"{% endif %} aria-describedby="{{ id or label|lower }}-raison">{{ icon(ico, 16) }} {{ label }}</button>
   <span id="{{ id or label|lower }}-raison" class="visually-hidden">{{ reason }}</span>
 </span>
+{%- endmacro %}
+
+{# Code coloré (highlight.js, copie locale, appliqué côté client ; lisible sans JS). #}
+{% macro code(text, lang="python", label="") -%}
+<pre class="code"{% if label %} aria-label="{{ label }}"{% endif %}><code class="language-{{ lang }}">{{ text }}</code></pre>
+{%- endmacro %}
+
+{# Diff unifié rendu côté serveur : symbole + / − / @@ en marge, jamais la couleur seule. #}
+{% macro diff(text) -%}
+{%- if text -%}
+<div class="diff">
+{%- for line in text.splitlines() -%}
+{%- if line.startswith("+++") or line.startswith("---") -%}
+<div class="diff-line diff-file"><span class="diff-sign" aria-hidden="true"> </span><span>{{ line }}</span></div>
+{%- elif line.startswith("@@") -%}
+<div class="diff-line diff-hunk"><span class="diff-sign" aria-hidden="true"> </span><span>{{ line }}</span></div>
+{%- elif line.startswith("+") -%}
+<div class="diff-line diff-add"><span class="diff-sign" aria-hidden="true">+</span><span class="visually-hidden">ajouté : </span><span>{{ line[1:] }}</span></div>
+{%- elif line.startswith("-") -%}
+<div class="diff-line diff-del"><span class="diff-sign" aria-hidden="true">−</span><span class="visually-hidden">retiré : </span><span>{{ line[1:] }}</span></div>
+{%- else -%}
+<div class="diff-line"><span class="diff-sign" aria-hidden="true"> </span><span>{{ line[1:] }}</span></div>
+{%- endif -%}
+{%- endfor -%}
+</div>
+{%- else -%}
+<p class="muted">Diff indisponible : le texte SEARCH ne figure pas dans le fichier (l'édition ne s'applique pas).</p>
+{%- endif -%}
+{%- endmacro %}
+
+{# Signal de localisation : barre = contribution RRF rapportée au maximum possible (rang 1). #}
+{% macro sigbar(name, sig) -%}
+{%- set pct = ((sig.contrib or 0) * (rrf_k + 1) * 100)|round(0)|int -%}
+<div class="sig">
+  <span class="sig-name">{{ name }}</span>
+  <span class="sig-bar" aria-hidden="true"><span style="width:{{ pct }}%"></span></span>
+  <span class="sig-val num">{% if sig.rank %}rang {{ sig.rank }}{% else %}<span class="muted">absent</span>{% endif %}</span>
+</div>
 {%- endmacro %}
 
 {% macro value(v, unit="") -%}

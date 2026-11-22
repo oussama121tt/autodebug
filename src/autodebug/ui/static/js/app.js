@@ -79,6 +79,21 @@
       if (t) { ev.preventDefault(); ev.stopPropagation(); }
     }, true);
 
+    // Nouvelle analyse : le choix d'un bug jouet pré-remplit l'issue, sauf si elle a été modifiée.
+    var caseSelect = document.querySelector("select[data-issue-target]");
+    if (caseSelect) {
+      var issueBox = document.querySelector(caseSelect.getAttribute("data-issue-target"));
+      var edited = false;
+      if (issueBox) issueBox.addEventListener("input", function () { edited = true; });
+      caseSelect.addEventListener("change", function () {
+        var opt = caseSelect.options[caseSelect.selectedIndex];
+        if (!issueBox || !opt) return;
+        if (edited && !window.confirm("Remplacer l'issue modifiée par celle du bug choisi ?")) return;
+        issueBox.value = opt.getAttribute("data-issue") || "";
+        edited = false;
+      });
+    }
+
     // Échap = Annuler dans un panneau de confirmation ouvert.
     document.addEventListener("keydown", function (ev) {
       if (ev.key !== "Escape") return;
