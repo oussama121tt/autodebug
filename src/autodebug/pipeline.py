@@ -74,6 +74,26 @@ def public_api_violation(code: str) -> str | None:
     return None
 
 
+def repro_feedback(reason: str, stdout: str, stderr: str) -> str:
+    """Retour au LLM après un test refusé : lignes d'erreur d'abord, puis fin de stdout.
+
+    La fin brute de la sortie est souvent noyée sous des avertissements (stderr) et ne contient
+    pas le message utile (ex. « NameError: name 'common' is not defined »).
+    """
+    lines = (stdout or "").splitlines()
+    errors = [
+        ln.strip()
+        for ln in lines
+        if ln.lstrip().startswith("E ") or re.search(r"\b\w+(Error|Exception)\b:", ln)
+    ]
+    errors = list(dict.fromkeys(errors))[:15]
+    text = f"Le test échoue pour une mauvaise raison ({reason})."
+    if errors:
+        text += "\nErreurs :\n" + "\n".join(errors)
+    text += "\nSortie pytest (fin) :\n" + (stdout or stderr or "")[-700:]
+    return text
+
+
 def _is_dunder(name: str) -> bool:
     return name.startswith("__") and name.endswith("__")
 
@@ -347,10 +367,7 @@ class RealSteps:
                         {"essai": attempt, "rejet": "echec_non_valide", "raison": reason}
                     )
                     self.events.append(f"reproduce essai {attempt}: {reason}")
-                    feedback = (
-                        f"Le test échoue pour une mauvaise raison ({reason}). "
-                        f"Sortie :\n{output[-800:]}"
-                    )
+                    feedback = repro_feedback(reason, res.stdout, res.stderr)
                     continue
                 # 3. juge : l'échec est-il cohérent avec l'issue ?
                 verdict = self._judge_repro(state["issue_text"], test.code, output)
