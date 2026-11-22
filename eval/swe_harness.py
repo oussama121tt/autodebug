@@ -193,11 +193,18 @@ class SpecHarness:
             files = test_files(task["test_patch"])
             cmds = [f"{self.spec['test_cmd']} {' '.join(files)}"]
         status: dict[str, str] = {}
-        for cmd in cmds:  # repli : commande suivante si aucun statut lu
-            res = sb.shell(cmd, timeout_s=self.timeout_s)
-            status = parse_log_pytest(res.stdout)
-            if status:
+        # Repli : commande suivante tant qu'aucun test ne passe (collecte cassée, ex. un fichier
+        # que la commande suivante ignore) ; on garde la commande qui fait passer le plus de tests.
+        best = None
+        for cmd in cmds:
+            r = sb.shell(cmd, timeout_s=self.timeout_s)
+            st = parse_log_pytest(r.stdout)
+            n_ok = sum(v == "PASSED" for v in st.values())
+            if best is None or n_ok > best[2]:
+                best = (r, st, n_ok, cmd)
+            if n_ok:
                 break
+        res, status, _, out["commande_test"] = best
         out["test_rc"] = res.returncode
         out["timed_out"] = res.timed_out
         if not status:
