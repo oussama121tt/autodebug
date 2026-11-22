@@ -86,7 +86,7 @@ def cmd_ui(args: argparse.Namespace) -> int:
     except HostRefused as exc:
         print(exc)
         return 2
-    run(args.host, args.port)
+    run(args.host, args.port, dev=args.dev)
     return 0
 
 
@@ -138,6 +138,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_ui.add_argument("--port", type=int, default=8765, help="port d'écoute (défaut 8765)")
     p_ui.add_argument(
         "--host", default="127.0.0.1", help="adresse d'écoute : seule 127.0.0.1 est acceptée"
+    )
+    p_ui.add_argument(
+        "--dev", action="store_true", help="mode développement : guide de style (/guide) visible"
     )
     p_ui.set_defaults(func=cmd_ui)
     return parser

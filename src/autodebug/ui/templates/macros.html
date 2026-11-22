@@ -27,6 +27,8 @@
 {%- elif name == "stop" %}<rect x="6" y="6" width="12" height="12" rx="1.5"/>
 {%- elif name == "chevron" %}<path d="M9 5.5l6.5 6.5L9 18.5"/>
 {%- elif name == "info" %}<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.5"/>
+{%- elif name == "alert" %}<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.5"/>
+{%- elif name == "copy" %}<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>
 {%- elif name == "logo" %}<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6.5l-3 11"/>
 {%- endif %}
 </svg>
@@ -62,6 +64,36 @@
   </li>
   {%- endfor %}
 </ol>
+{%- endmacro %}
+
+{# Chemin : raccourci au milieu s'il est long, chemin complet au survol, bouton « copier ».
+   Le texte affiché ne se coupe qu'aux séparateurs (<wbr> après chaque \ ou /). #}
+{% macro path(p) -%}
+{%- set short = p|path_short -%}
+<span class="path" title="{{ p }}">
+  <span class="path-text mono" aria-hidden="true">{% for part in short|path_parts %}{{ part }}<wbr>{% endfor %}</span><span class="visually-hidden">{{ p }}</span>
+  <button type="button" class="btn-icon" data-copy="{{ p }}" aria-label="Copier le chemin {{ p }}" title="Copier le chemin complet">{{ icon("copy", 15) }}</button>
+</span>
+{%- endmacro %}
+
+{# Jauge : libellé explicite « utilisé N % » ; à partir de meter_warn_at (85 %), orange + icône d'alerte. #}
+{% macro meter(label, pct, detail="", aria_label="") -%}
+{%- set warn = pct is not none and pct >= meter_warn_at -%}
+<div class="meter-block{{ ' meter--warn' if warn }}">
+  <div class="meter-label">
+    <span>{{ label }}</span>
+    <span class="num">{% if detail %}{{ detail }} · {% endif %}{% if warn %}{{ icon("alert", 14) }} {% endif %}utilisé {{ pct if pct is not none else "?" }} %</span>
+  </div>
+  <div class="meter" role="meter" aria-label="{{ aria_label or label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct or 0 }}" aria-valuetext="utilisé {{ pct }} %{{ ', seuil d’alerte dépassé' if warn }}"><span style="width:{{ pct or 0 }}%"></span></div>
+</div>
+{%- endmacro %}
+
+{# Bouton désactivé avec infobulle (aria-disabled : il reste atteignable au clavier pour lire la raison). #}
+{% macro disabled_button(label, ico, reason, cls="btn", id="") -%}
+<span class="tip" data-tip="{{ reason }}">
+  <button type="button" class="{{ cls }}" aria-disabled="true" {% if id %}id="{{ id }}"{% endif %} aria-describedby="{{ id or label|lower }}-raison">{{ icon(ico, 16) }} {{ label }}</button>
+  <span id="{{ id or label|lower }}-raison" class="visually-hidden">{{ reason }}</span>
+</span>
 {%- endmacro %}
 
 {% macro value(v, unit="") -%}

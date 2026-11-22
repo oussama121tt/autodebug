@@ -22,20 +22,23 @@ from autodebug.config import REPO_ROOT
 from autodebug.ui.app import create_app
 
 OUT = REPO_ROOT / "docs" / "ui"
-# (nom, chemin, action) ; l'action prépare l'état à capturer (aucune action modifiante).
+# (nom, chemin, action, mode dev, capturé par défaut). L'action prépare l'état à capturer et ne
+# modifie rien. « systeme » et « systeme-arret » supposent llama-server lancé ; « systeme-arrete »
+# le suppose arrêté : on le demande explicitement (--ecrans systeme-arrete).
 SCREENS = [
-    ("systeme", "/systeme", None),
-    ("systeme-arret", "/systeme", "confirmer-arret"),
-    ("guide", "/guide", None),
-    ("en-attente", "/historique", None),
+    ("systeme", "/systeme", None, False, True),
+    ("systeme-arret", "/systeme", "confirmer-arret", False, True),
+    ("systeme-arrete", "/systeme", None, False, False),
+    ("guide", "/guide", None, True, True),
+    ("en-attente", "/historique", None, False, True),
 ]
 THEMES = ("dark", "light")
 VIEWPORT = {"width": 1366, "height": 768}
 
 
-def _serve(port: int) -> uvicorn.Server:
+def _serve(port: int, dev: bool) -> uvicorn.Server:
     server = uvicorn.Server(
-        uvicorn.Config(create_app(), host="127.0.0.1", port=port, log_level="warning")
+        uvicorn.Config(create_app(dev=dev), host="127.0.0.1", port=port, log_level="warning")
     )
     threading.Thread(target=server.run, daemon=True).start()
     for _ in range(100):
@@ -63,10 +66,11 @@ def main() -> int:
         "--ecrans", nargs="*", help="noms d'écrans à capturer (défaut : tous), ex. systeme"
     )
     args = ap.parse_args()
-    screens = [s for s in SCREENS if not args.ecrans or s[0] in args.ecrans]
+    screens = [s for s in SCREENS if (s[0] in args.ecrans if args.ecrans else s[4])]
     OUT.mkdir(parents=True, exist_ok=True)
-    server = _serve(args.port)
-    base = f"http://127.0.0.1:{args.port}"
+    # Deux instances : normale (écrans) et --dev (guide de style seulement).
+    servers = {False: _serve(args.port, dev=False), True: _serve(args.port + 1, dev=True)}
+    bases = {False: f"http://127.0.0.1:{args.port}", True: f"http://127.0.0.1:{args.port + 1}"}
     try:
         with sync_playwright() as p:
             browser = _browser(p)
@@ -74,10 +78,10 @@ def main() -> int:
                 ctx = browser.new_context(viewport=VIEWPORT, device_scale_factor=1)
                 ctx.add_init_script(f"localStorage.setItem('autodebug.theme', '{theme}')")
                 page = ctx.new_page()
-                for name, path, action in screens:
-                    page.goto(base + path, wait_until="networkidle")
+                for name, path, action, dev, _default in screens:
+                    page.goto(bases[dev] + path, wait_until="networkidle")
                     if action == "confirmer-arret":  # ouvre le panneau, n'arrête rien
-                        page.get_by_role("button", name="Arrêter").click()
+                        page.get_by_role("button", name="Arrêter", exact=True).click()
                         page.wait_for_selector("#llama-action .alert")
                     page.evaluate("document.fonts.ready")
                     page.evaluate("window.scrollTo(0, 0)")  # barre latérale collante : haut de page
@@ -87,7 +91,8 @@ def main() -> int:
                 ctx.close()
             browser.close()
     finally:
-        server.should_exit = True
+        for server in servers.values():
+            server.should_exit = True
     return 0
 
 

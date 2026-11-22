@@ -8,6 +8,7 @@ l'interactivité, CSS écrit à la main, polices et scripts embarqués dans `src
 ```powershell
 python -m uv run autodebug ui            # http://127.0.0.1:8765
 python -m uv run autodebug ui --port 8770
+python -m uv run autodebug ui --dev       # mode développement : guide de style (/guide) visible
 ```
 
 - L'interface n'écoute **que sur 127.0.0.1**. Toute autre adresse (`0.0.0.0`, `::`, `localhost`, IP du
@@ -22,6 +23,7 @@ python -m uv run autodebug ui --port 8770
 | Phase | Contenu | État |
 |---|---|---|
 | U1 | Charte (jetons CSS, deux thèmes, composants), squelette FastAPI, écran Système, guide de style | **fait** |
+| U1b | Corrections de design après relecture des captures (voir « Corrections U1b ») | **fait** |
 | U2 | Analyse en direct + rapport final (bugs jouets) | à faire (feu vert attendu) |
 | U3 | Historique + relecture | à faire |
 | U4 | Résultats d'évaluation | à faire |
@@ -32,8 +34,8 @@ python -m uv run autodebug ui --port 8770
 | Écran | Route | Rôle |
 |---|---|---|
 | Système | `/systeme` | llama-server (état, modèle, contexte, vitesse), GPU (VRAM, utilisation, température, pilote), machine Podman, espace disque ; démarrer / arrêter llama-server. Actualisation toutes les 15 s |
-| Guide de style | `/guide` | Page interne : tous les composants, et le tableau des contrastes WCAG calculé en direct |
-| Autres | `/`, `/analyse`, `/historique`, `/resultats` | Page d'attente indiquant la phase prévue |
+| Guide de style | `/guide` | **Mode `--dev` seulement** (404 sinon, absent du menu) : tous les composants, et le tableau des contrastes WCAG calculé en direct |
+| Autres | `/`, `/analyse`, `/historique`, `/resultats` | Grisés dans le menu avec un badge « bientôt » ; page « Bientôt disponible » |
 
 Sondes de l'écran Système (`autodebug/ui/system.py`), toutes avec un délai court, lancées en parallèle :
 
@@ -67,11 +69,51 @@ Chrome déjà installé : aucun Chromium téléchargé). Format 1366×768, plein
 |---|---|---|
 | Système (9B lancé) | ![](ui/systeme-sombre.png) | ![](ui/systeme-clair.png) |
 | Système, confirmation d'arrêt | ![](ui/systeme-arret-sombre.png) | ![](ui/systeme-arret-clair.png) |
+| Système, serveur arrêté (boutons désactivés) | ![](ui/systeme-arrete-sombre.png) | ![](ui/systeme-arrete-clair.png) |
 | Guide de style | ![](ui/guide-sombre.png) | ![](ui/guide-clair.png) |
 | Écran en attente | ![](ui/en-attente-sombre.png) | ![](ui/en-attente-clair.png) |
 
-Les valeurs de l'écran Système sont réelles, capturées le 22/11/2026 vers 12:26 pendant l'essai ci-dessous.
-Un seul écran : `--ecrans systeme systeme-arret`.
+Les valeurs de l'écran Système sont réelles : captures U1b du 22/11/2026 vers 12:45, 9B relancé par
+l'interface pour l'occasion puis arrêté par elle (seul son PID). Le script lance deux instances, normale
+et `--dev` (guide). Un sous-ensemble : `--ecrans systeme systeme-arret` (serveur lancé) ou
+`--ecrans systeme-arrete` (serveur arrêté).
+
+## Corrections U1b (après relecture des captures)
+
+Toutes passent par les variables CSS et les composants (`templates/macros.html`), pas par des styles
+au cas par cas.
+
+1. **Menu** : plus d'étiquettes U2/U3/U4. Écran pas prêt = ligne grisée, non cliquable
+   (`aria-disabled`), badge « bientôt » et texte caché « écran pas encore disponible ». Le guide de style
+   n'apparaît qu'en mode `--dev`. Barre latérale élargie à 272 px pour que « Analyse en direct » et son
+   badge tiennent sur une ligne.
+2. **Cartes clé / valeur** : colonne des libellés commune, `--label-col: 152px` ; les valeurs s'alignent
+   d'une carte à l'autre.
+3. **Chemins** (composant `path`) : coupure seulement aux séparateurs (`<wbr>` après chaque `\` ou `/`,
+   `word-break: keep-all`) ; au-delà de 36 caractères, raccourci au milieu (2 premiers et 2 derniers
+   morceaux : `C:\Users\…\autodebug\data`), chemin complet au survol (`title`) et pour les lecteurs
+   d'écran, bouton « copier » (presse-papiers, notification « Chemin copié »).
+4. **Dates** : une seule fonction, `autodebug/ui/fmt.py::fr_datetime` (filtre `date`), format
+   `22/11/2026 01:03`, heure locale (les dates ISO avec fuseau, comme celles de Podman, sont converties).
+   Secondes seulement pour « Dernière lecture » (heure seule, date complète au survol).
+5. **Jauges** (composant `meter`) : libellé « utilisé N % » ; accent sous 85 %, orange (`--warn`) avec
+   icône d'alerte à partir de 85 % (`METER_WARN_AT`, constante unique dans `app.py`).
+6. **Boutons d'état** : « Démarrer » désactivé si le serveur répond ou si un processus écoute déjà sur le
+   port (chargement), « Arrêter » désactivé s'il n'y a rien. `aria-disabled` (pas `disabled`) pour que le
+   bouton reste atteignable au clavier ; infobulle au survol et au focus, raison aussi en
+   `aria-describedby`. Les boutons sont réactualisés avec les cartes (`hx-swap-oob`).
+7. **Confirmation d'arrêt** : « Arrêter le PID … » en bouton plein danger (`--fail`, texte `--on-danger`),
+   « Annuler » en bouton secondaire avec le focus initial ; `Échap` = Annuler ; après Annuler, le focus
+   revient au bouton « Arrêter ».
+8. **Carte « Piloter llama-server »** : une phrase visible, détails techniques dans un bloc « Détails »
+   replié.
+9. **En-tête** : « Dernière lecture : 12:45:28 » en petit à gauche d'« Actualiser », sur la même ligne,
+   mis à jour à chaque actualisation ; sous-titre du logo « Débogage local » sur une ligne.
+
+Deux ajustements de plus, vus sur les captures : « Modèle chargé » affiche « aucun (serveur arrêté) »
+au lieu de « non mesuré » quand le serveur est arrêté (rien à mesurer), et la ligne « Contexte » est alors
+masquée. Trois couples de contraste ajoutés (bouton danger plein, texte de jauge en alerte, infobulle) :
+tous conformes AA dans les deux thèmes.
 
 ## Essai réel Démarrer → Arrêter (22/11/2026)
 
@@ -123,7 +165,7 @@ Fait par les routes de l'interface (`autodebug ui` sur 127.0.0.1:8765), port 808
 - **Clavier et ARIA** : lien « Aller au contenu », anneau de focus visible, `aria-current="page"` dans la
   navigation et `aria-current="step"` dans la frise, cartes dépliables en `<details>` natif, résultats
   d'action en `role="status" aria-live="polite"`, jauges en `role="meter"`.
-- **Mise en page** : barre latérale de 240 px, contenu centré (1 280 px max), testé à 1366×768.
+- **Mise en page** : barre latérale de 272 px, contenu centré (1 280 px max), testé à 1366×768.
 
 ## Dépendances et licences
 
@@ -164,7 +206,9 @@ highlight.js (BSD-3), diff2html (MIT) et uPlot (MIT) seront ajoutés en U2 / U4,
 
 ## Tests
 
-`tests/test_ui.py` (42 tests) : toutes les routes, arrêt ciblé (seul le PID du port, jamais `/IM`, refus si
+`tests/test_ui.py` (49 tests) : toutes les routes, guide en mode `--dev` seulement, menu « bientôt », format de date unique, chemins
+(coupure, raccourci, copie), jauges (libellé, alerte à 85 %), boutons selon l'état du serveur et leur
+mise à jour hors-bande, confirmation (Annuler focalisé, danger plein), arrêt ciblé (seul le PID du port, jamais `/IM`, refus si
 le PID a changé ou n'est pas llama-server.exe, panneau « lancé / pas lancé par l'interface »), vitesse
 `/metrics` sur les compteurs cumulés, refus de toute adresse d'écoute autre que 127.0.0.1
 (y compris par la CLI), refus d'un `Host` ou d'une `Origin` non locale, absence de toute ressource distante

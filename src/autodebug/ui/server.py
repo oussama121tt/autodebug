@@ -18,11 +18,12 @@ def check_host(host: str) -> str:
     return host
 
 
-def run(host: str = ALLOWED_HOST, port: int = DEFAULT_PORT) -> None:
+def run(host: str = ALLOWED_HOST, port: int = DEFAULT_PORT, dev: bool = False) -> None:
     check_host(host)
     import uvicorn
 
     from autodebug.ui.app import create_app
 
-    print(f"interface autodebug : http://{host}:{port}  (Ctrl+C pour arrêter)")
-    uvicorn.run(create_app(), host=check_host(host), port=port, log_level="warning")
+    mode = " (mode développement)" if dev else ""
+    print(f"interface autodebug : http://{host}:{port}{mode}  (Ctrl+C pour arrêter)")
+    uvicorn.run(create_app(dev=dev), host=check_host(host), port=port, log_level="warning")

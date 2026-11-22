@@ -1,6 +1,6 @@
 """Application FastAPI de l'interface graphique (100 % locale).
 
-Routes U1 : Système, guide de style, et pages en attente pour les écrans des phases suivantes.
+Routes : Système, pages d'attente des écrans pas encore prêts, guide de style (mode --dev).
 Sécurité : l'application n'écoute que sur 127.0.0.1 (voir ``server.py``) ; ce module refuse en plus
 toute requête dont l'en-tête Host n'est pas local (protection contre le DNS rebinding) et toute
 requête modifiante venant d'une autre origine (protection CSRF).
@@ -19,20 +19,22 @@ from starlette.concurrency import run_in_threadpool
 
 from autodebug import __version__
 from autodebug.ui import contrast, system
+from autodebug.ui.fmt import fr_datetime, fr_number, path_parts, path_short
 
 UI_DIR = Path(__file__).resolve().parent
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost"})
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+METER_WARN_AT = 85  # jauges : orange + icône d'alerte à partir de ce pourcentage
 
-# Navigation : (chemin, libellé, icône, phase où l'écran arrive)
+# Navigation : (chemin, libellé, icône, écran prêt). Un écran pas prêt est grisé, badge « bientôt ».
 NAV = [
-    ("/", "Nouvelle analyse", "plus", "U2"),
-    ("/analyse", "Analyse en direct", "activity", "U2"),
-    ("/historique", "Historique", "history", "U3"),
-    ("/resultats", "Évaluation", "chart", "U4"),
-    ("/systeme", "Système", "cpu", None),
+    ("/", "Nouvelle analyse", "plus", False),
+    ("/analyse", "Analyse en direct", "activity", False),
+    ("/historique", "Historique", "history", False),
+    ("/resultats", "Évaluation", "chart", False),
+    ("/systeme", "Système", "cpu", True),
 ]
-PENDING = {path: (label, icon, phase) for path, label, icon, phase in NAV if phase}
+PENDING = {path: (label, icon) for path, label, icon, ready in NAV if not ready}
 
 STEPS = [
     ("lire", "Lire"),
@@ -46,14 +48,6 @@ STEPS = [
 ]
 
 
-def fr_number(value, digits: int | None = None) -> str:
-    """Nombre au format français : virgule décimale, espace fine insécable pour les milliers."""
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        return "" if value is None else str(value)
-    text = f"{value:,.{digits}f}" if digits is not None else f"{value:,}"
-    return text.replace(",", "\u202f").replace(".", ",")
-
-
 def _hostname(value: str) -> str:
     return (urlsplit(f"//{value}").hostname or "").lower()
 
@@ -64,11 +58,16 @@ async def _form(request: Request) -> dict[str, str]:
     return {k: v[0] for k, v in parse_qs(body).items()}
 
 
-def create_app() -> FastAPI:
+def create_app(dev: bool = False) -> FastAPI:
+    """``dev`` : mode développement (guide de style visible et accessible)."""
     app = FastAPI(title="autodebug", version=__version__, docs_url=None, redoc_url=None)
     templates = Jinja2Templates(directory=UI_DIR / "templates")
-    templates.env.globals.update(nav=NAV, version=__version__, steps=STEPS)
-    templates.env.filters["fr"] = fr_number
+    templates.env.globals.update(
+        nav=NAV, version=__version__, steps=STEPS, dev=dev, meter_warn_at=METER_WARN_AT
+    )
+    templates.env.filters.update(
+        fr=fr_number, date=fr_datetime, path_parts=path_parts, path_short=path_short
+    )
     app.mount("/static", StaticFiles(directory=UI_DIR / "static"), name="static")
 
     @app.middleware("http")
@@ -93,25 +92,23 @@ def create_app() -> FastAPI:
         ctx.setdefault("current", request.url.path)
         return templates.TemplateResponse(request, name, ctx)
 
+    def system_ctx() -> dict:
+        return {
+            "probes": system.collect(),
+            "at": system.collected_at(),
+            "models": system.LLAMA_MODELS,
+            "port": system.LLAMA_PORT,
+        }
+
     @app.get("/systeme", response_class=HTMLResponse)
     def systeme(request: Request) -> HTMLResponse:
-        return page(
-            request,
-            "systeme.html",
-            probes=system.collect(),
-            at=system.collected_at(),
-            models=system.LLAMA_MODELS,
-        )
+        return page(request, "systeme.html", oob=False, **system_ctx())
 
     @app.get("/systeme/etat", response_class=HTMLResponse)
     def systeme_etat(request: Request) -> HTMLResponse:
-        return page(
-            request,
-            "partials/system_cards.html",
-            probes=system.collect(),
-            at=system.collected_at(),
-            models=system.LLAMA_MODELS,
-        )
+        # oob : l'heure de lecture et les boutons Démarrer / Arrêter, hors de la zone des cartes,
+        # sont mis à jour dans la même réponse (hx-swap-oob).
+        return page(request, "partials/system_cards.html", oob=True, **system_ctx())
 
     @app.post("/systeme/llama/demarrer", response_class=HTMLResponse)
     async def llama_start(request: Request) -> HTMLResponse:
@@ -146,19 +143,21 @@ def create_app() -> FastAPI:
         resp.headers["HX-Trigger"] = "refresh-system"
         return resp
 
-    @app.get("/guide", response_class=HTMLResponse)
-    def guide(request: Request) -> HTMLResponse:
-        return page(request, "guide.html", contrast=contrast.report())
+    if dev:
+
+        @app.get("/guide", response_class=HTMLResponse)
+        def guide(request: Request) -> HTMLResponse:
+            return page(request, "guide.html", contrast=contrast.report())
 
     @app.get("/sante")
     def sante() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
 
     def pending_view(path: str):
-        label, icon, phase = PENDING[path]
+        label, icon = PENDING[path]
 
         def view(request: Request) -> HTMLResponse:
-            return page(request, "pending.html", title=label, icon_name=icon, phase=phase)
+            return page(request, "pending.html", title=label, icon_name=icon)
 
         return view
 
