@@ -216,7 +216,7 @@ réparé en supprimant ce fichier puis `podman machine start`. tuning.txt compte
 | E1 harnais | **vert** : référence 3/3, vide 0/3 (construct-1040, datalad-next-134, sqllineage-550) | `docs/e1_harnais.md`, `eval/results/e1_harness.json` |
 | E2 A1 Podman | **vert** : anti-fuite testé (`tests/test_a1_guards.py`), A1 exécuté de bout en bout sur construct-1040 | `data/e4/smoke_construct.json` |
 | E3 A0 | **vert** : mini-swe-agent 2.4.6 + 9B, exécuté sur construct-1040 (48 appels, arrêt au budget de 20 min) | idem |
-| E4 | **lancé à 01:49**, arrêt prévu 08:00 | `data/e4/e4.log`, `eval/results/tuning_a0_a1/` |
+| E4 | **en cours, sans échéance** (décision du chef de projet, 01:55 : « ne met pas une limite du temps ») ; relancé à 02:03 | `data/e4/e4.log`, `eval/results/tuning_a0_a1/` |
 
 **Choix faits cette nuit**
 
@@ -239,3 +239,16 @@ sont **locaux, non poussés**. Ces fichiers ne sont ni modifiés ni commités pa
 `python -m uv run python -m eval.e4_night` (saute les tâches de `eval/results/tuning_a0_a1/`). Rapport seul :
 `python -m uv run python -m eval.e4_report`. Journal : `data/e4/e4.log`. Si Podman ne répond pas (pipe
 `docker_engine` absent) : supprimer le socket ci-dessus et `podman machine stop` / `start`.
+
+**Mise à jour 02:40 — SWE-bench-Live et enchaînement**
+
+- tuning.txt = 13 tâches SWE-rebench + 7 SWE-bench-Live. Le harnais lit maintenant les deux (`load_task`) ;
+  Live : image préinstallée, suite complète (`test_cmds[0]`, repli sur les suivantes), délai 3 600 s, réseau
+  gardé dans le conteneur du **harnais** seulement (comme l'évaluation officielle ; agents toujours coupés).
+- Validation Live sur pypsa-964 : F2P 1/1, P2P 176/177 ; le P2P restant (`test_netcdf_from_url`) échoue même
+  réseau ouvert (URL en 404) → environnement invalide aujourd'hui, comme lstmcpipe-399. La validation urllib3
+  lancée en parallèle a été arrêtée (RAM libre 452 Mo) ; le contrôle référence/vide de E4 la remplace.
+- Run actuel : les 13 tâches SWE-rebench. `data/e4/enchainer_live.sh` (lancé en arrière-plan) attend sa fin puis
+  relance E4, qui traite les 7 tâches Live (journal `data/e4_night_live.out`).
+- Si coupure : vérifier qu'aucun `e4_night` ne tourne, puis relancer
+  `python -m uv run python -m eval.e4_night --stop-at "2026-11-30 23:59"` (fait rebench et Live restants).
