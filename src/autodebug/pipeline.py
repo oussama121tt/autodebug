@@ -7,10 +7,10 @@ et non sur ImportError / ModuleNotFoundError / SyntaxError / NameError / erreur 
 
 from __future__ import annotations
 
-import functools
 import json
 import re
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -24,7 +24,7 @@ from autodebug.llm import LLMClient, LLMError
 from autodebug.localize import fuse_candidates, load_coverage, parse_frames, parse_test_results
 from autodebug.repair import generate_candidates, validate_patch
 from autodebug.sandbox import LocalSandbox
-from autodebug.schemas import ReproTest, RootCause
+from autodebug.schemas import ReproJudge, ReproTest, RootCause
 
 BAD_REPRO_MARKERS = (
     "ImportError",
@@ -36,6 +36,44 @@ BAD_REPRO_MARKERS = (
     "no tests ran",
 )
 CODE_EXCERPT_LINES = 40
+REPRO_TRIES = 3  # essais de reproduction (génération + contrôles), avec retour d'échec au LLM
+
+
+def public_api_violation(code: str) -> str | None:
+    """Contrainte d'API publique : le test n'importe ni n'accède à un nom privé (préfixe « _»).
+
+    Renvoie la raison du rejet, ou None. Les dunders (__init__, __eq__...) sont autorisés.
+    """
+    import ast
+
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as exc:
+        return f"syntaxe invalide ({exc.msg})"
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name.startswith("_") and not _is_dunder(alias.name):
+                    return f"import d'un nom privé : {alias.name}"
+            if node.module and any(
+                p.startswith("_") and not _is_dunder(p) for p in node.module.split(".")
+            ):
+                return f"import depuis un module privé : {node.module}"
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if any(p.startswith("_") and not _is_dunder(p) for p in alias.name.split(".")):
+                    return f"import d'un module privé : {alias.name}"
+        elif (
+            isinstance(node, ast.Attribute)
+            and node.attr.startswith("_")
+            and not _is_dunder(node.attr)
+        ):
+            return f"accès à un attribut privé : .{node.attr}"
+    return None
+
+
+def _is_dunder(name: str) -> bool:
+    return name.startswith("__") and name.endswith("__")
 
 
 def classify_repro(output: str, returncode: int | None) -> tuple[bool, str]:
@@ -140,11 +178,17 @@ class RealSteps:
         *,
         sandbox_timeout: float = 180.0,
         python: str | None = None,
+        sandbox_factory: Callable[..., Any] | None = None,
     ):
         self.repo = Path(repo)
         self.llm = llm
         self.timeout = sandbox_timeout
         self.python = python  # interpréteur des bacs à sable (venv du dépôt évalué)
+        # Fabrique de bac à sable (ex. conteneur Podman) : fabrique(source, timeout_s=...).
+        # Absente : bac à sable local (comportement d'origine).
+        self.sandbox_factory = sandbox_factory
+        self.repro_tries: list[dict[str, Any]] = []
+        self.regression_tests: list[str] = []
         self.idx: RepoIndex | None = None
         self.repro_file: str | None = None
         self.repro_code: str | None = None
@@ -160,6 +204,22 @@ class RealSteps:
             p.relative_to(self.repo).as_posix() for p in (self.repo / "tests").glob("test_*.py")
         )
         return [t for t in tests if t != self.repro_file]
+
+    def _regression_tests(self, cand) -> list[str]:
+        """Régime R : tests exécutés pour la SBFL + tests des fichiers modifiés."""
+        tests = list(self._existing_tests())
+        for edit in cand.edits:
+            stem = Path(edit.file).stem
+            rel = f"tests/test_{stem}.py"
+            if rel not in tests and (self.repo / rel).is_file() and rel != self.repro_file:
+                tests.append(rel)
+        return sorted(set(tests))
+
+    def _validate_factory(self, source, timeout_s: float | None = None):
+        t = timeout_s or self.timeout
+        if self.sandbox_factory is not None:
+            return self.sandbox_factory(self.repo, timeout_s=t)
+        return LocalSandbox(source, python=self.python, timeout_s=t)
 
     def _timed(self, step: str, fn, *args, **kwargs):
         started = time.perf_counter()
@@ -190,39 +250,90 @@ class RealSteps:
     def index(self, repo_path: str) -> None:
         self.index_repo(repo_path)
 
+    def _sandbox(self, timeout_s: float | None = None):
+        """Bac à sable sur le dépôt hôte (défaut) ou sur la fabrique fournie (conteneur)."""
+        t = timeout_s or self.timeout
+        if self.sandbox_factory is not None:
+            return self.sandbox_factory(self.repo, timeout_s=t)
+        return LocalSandbox(self.repo, python=self.python, timeout_s=t)
+
     def reproduce(self, state: GraphState) -> ReproResult:
         def run() -> ReproResult:
-            try:
-                test = self.llm.generate(
-                    "reproduce",
-                    ReproTest,
-                    {
-                        "issue": state["issue_text"],
-                        "context": self._context_for_llm(state["issue_text"]),
-                    },
-                )
-            except LLMError as exc:
-                self.events.append(f"reproduce: échec LLM ({str(exc)[:160]})")
-                return ReproResult(ok=False, detail="sortie LLM invalide")
-            with LocalSandbox(self.repo, python=self.python, timeout_s=self.timeout) as sbx:
-                sbx.write(test.file, test.code)
-                res = sbx.run(["-m", "pytest", "-q", "-rA", "--tb=short", test.file])
             from autodebug.localize import parse_frames
 
-            output = res.stdout + res.stderr
-            ok, reason = classify_repro_v2(output, res.returncode, parse_frames(output))
-            if ok:
+            feedback = ""
+            for attempt in range(1, REPRO_TRIES + 1):
+                try:
+                    test = self.llm.generate(
+                        "reproduce",
+                        ReproTest,
+                        {
+                            "issue": state["issue_text"],
+                            "context": self._context_for_llm(state["issue_text"]),
+                            "feedback": feedback or "(aucun)",
+                        },
+                    )
+                except LLMError as exc:
+                    self.events.append(f"reproduce essai {attempt}: échec LLM ({str(exc)[:120]})")
+                    feedback = "La sortie précédente n'était pas un JSON valide."
+                    continue
+                # 1. contrainte d'API publique (aucun import ni accès à un nom privé)
+                static = public_api_violation(test.code)
+                if static:
+                    self.repro_tries.append(
+                        {"essai": attempt, "rejet": "api_privee", "raison": static}
+                    )
+                    self.events.append(f"reproduce essai {attempt}: rejet ({static})")
+                    feedback = f"Le test rejeté : {static}. Utilise uniquement l'API publique."
+                    continue
+                # 2. le test doit échouer pour une raison valide (critère v2)
+                with self._sandbox() as sbx:
+                    sbx.write(test.file, test.code)
+                    res = sbx.run(["-m", "pytest", "-q", "-rA", "--tb=short", test.file])
+                output = res.stdout + res.stderr
+                ok, reason = classify_repro_v2(output, res.returncode, parse_frames(output))
+                if not ok:
+                    self.repro_tries.append(
+                        {"essai": attempt, "rejet": "echec_non_valide", "raison": reason}
+                    )
+                    self.events.append(f"reproduce essai {attempt}: {reason}")
+                    feedback = (
+                        f"Le test échoue pour une mauvaise raison ({reason}). "
+                        f"Sortie :\n{output[-800:]}"
+                    )
+                    continue
+                # 3. juge : l'échec est-il cohérent avec l'issue ?
+                verdict = self._judge_repro(state["issue_text"], test.code, output)
+                if verdict is None or not verdict.coherent:
+                    raison = verdict.raison if verdict else "juge indisponible"
+                    self.repro_tries.append({"essai": attempt, "rejet": "juge", "raison": raison})
+                    self.events.append(f"reproduce essai {attempt}: juge rejette ({raison[:120]})")
+                    feedback = f"L'échec ne correspond pas à l'issue : {raison}"
+                    continue
                 self.repro_file, self.repro_code = test.file, test.code
-            self.events.append(f"reproduce: {reason}")
-            return ReproResult(ok=ok, detail=reason)
+                self.repro_tries.append({"essai": attempt, "rejet": None, "raison": reason})
+                self.events.append(f"reproduce essai {attempt}: ok ({reason})")
+                return ReproResult(ok=True, detail=reason)
+            return ReproResult(ok=False, detail=f"aucun test valide après {REPRO_TRIES} essais")
 
         return self._timed("reproduce", run)
+
+    def _judge_repro(self, issue: str, code: str, output: str) -> ReproJudge | None:
+        try:
+            return self.llm.generate(
+                "judge_repro",
+                ReproJudge,
+                {"issue": issue, "test": code, "sortie": output[-1200:]},
+            )
+        except LLMError as exc:
+            self.events.append(f"juge: échec LLM ({str(exc)[:120]})")
+            return None
 
     def localize(self, state: GraphState) -> list[GCandidate]:
         def run() -> list[GCandidate]:
             assert self.idx is not None and self.repro_file is not None
             tests = [self.repro_file, *self._existing_tests()]
-            with LocalSandbox(self.repo, python=self.python, timeout_s=self.timeout) as sbx:
+            with self._sandbox() as sbx:
                 sbx.write(self.repro_file, self.repro_code or "")
                 # coverage 7.x : le contexte dynamique se règle par fichier de configuration.
                 sbx.write("cov.ini", "[run]\ndynamic_context = test_function\n")
@@ -334,14 +445,16 @@ class RealSteps:
             results: list[Validation] = []
             for p in patches:
                 cand = RCandidate(p.name, tuple(Edit(f, s, r) for f, s, r in p.edits))
+                tests = self._regression_tests(cand)
+                self.regression_tests = tests
                 v = validate_patch(
                     self.repo,
                     cand,
                     self.repro_file or "tests/test_repro.py",
                     self.repro_code or "",
-                    self._existing_tests(),
+                    tests,
                     timeout_s=self.timeout,
-                    sandbox_factory=functools.partial(LocalSandbox, python=self.python),
+                    sandbox_factory=self._validate_factory,
                 )
                 results.append(
                     Validation(
@@ -372,11 +485,15 @@ def run_case(
     repo: Path | None = None,
     issue_file: Path | None = None,
     python: str | None = None,
+    sandbox_factory: Callable[..., Any] | None = None,
 ) -> tuple[dict[str, Any], RealSteps]:
-    """Lance le graphe. Par défaut : case_dir/repo et case_dir/issue.txt (cas toybugs)."""
+    """Lance le graphe. Par défaut : case_dir/repo et case_dir/issue.txt (cas toybugs).
+
+    ``sandbox_factory`` : bac à sable de reproduction, SBFL et validation (conteneur) ; sinon local.
+    """
     repo = repo or Path(case_dir) / "repo"
     issue = (issue_file or Path(case_dir) / "issue.txt").read_text(encoding="utf-8")
-    steps = RealSteps(repo, llm, python=python)
+    steps = RealSteps(repo, llm, python=python, sandbox_factory=sandbox_factory)
     graph = build_graph(steps)
     final = graph.invoke({"issue_text": issue, "repo_path": str(repo)}, {"recursion_limit": 80})
     final["candidates"] = [asdict(c) for c in final.get("candidates", [])]

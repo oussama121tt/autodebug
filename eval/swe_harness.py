@@ -1,0 +1,165 @@
+"""E1 : harnais d'évaluation de type SWE-bench, piloté par la spécification de chaque tâche.
+
+Spécification (jeu de données SWE-rebench, champ ``install_config``) :
+  - ``install`` : installation du dépôt, lancée une fois ici en ``pip install --no-deps
+    --no-build-isolation -e .`` (réseau coupé : les dépendances sont déjà dans l'image) ;
+  - ``test_cmd`` : commande de test, suivie des fichiers de tests modifiés par ``test_patch`` ;
+  - ``log_parser`` = parse_log_pytest : statut de chaque test d'après le résumé ``-rA``.
+
+« Résolu » = patch de l'agent appliqué, puis test_patch, tous les FAIL_TO_PASS passent ET
+tous les PASS_TO_PASS passent.
+
+Garde-fou anti-fuite : ``agent_view`` ne renvoie à l'agent que les champs autorisés. Les champs
+``patch``, ``test_patch``, FAIL_TO_PASS, PASS_TO_PASS (et leurs variantes) n'y figurent jamais.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pyarrow.parquet as pq
+
+from autodebug.task_spec import agent_view, install_script  # noqa: F401  (agent_view ré-exporté)
+
+ROOT = Path(__file__).resolve().parents[1]
+PARQUET = ROOT / "data" / "raw" / "nebius__SWE-rebench" / "data" / "filtered-00000-of-00001.parquet"
+
+STATUS_RE = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\s+(\S.*?)\s*$")
+
+
+def load_task(instance_id: str) -> dict:
+    """Ligne complète de la tâche, avec ``install_config`` décodé."""
+    for row in pq.read_table(PARQUET).to_pylist():
+        if row["instance_id"] == instance_id:
+            ic = row["install_config"]
+            row["install_config"] = ic if isinstance(ic, dict) else json.loads(ic)
+            return row
+    raise KeyError(f"tâche absente du jeu de données : {instance_id}")
+
+
+def test_files(test_patch: str) -> list[str]:
+    """Fichiers modifiés par test_patch (ajoutés à la commande de test, comme SWE-bench)."""
+    return re.findall(r"^diff --git a/(\S+) b/", test_patch or "", re.M)
+
+
+def parse_log_pytest(output: str) -> dict[str, str]:
+    """Statut par identifiant de test, d'après les lignes du résumé ``-rA``."""
+    status: dict[str, str] = {}
+    for line in output.splitlines():
+        m = STATUS_RE.match(line.strip())
+        if m and m.group(2) not in status:
+            status[m.group(2)] = m.group(1)
+    return status
+
+
+def status_of(status: dict[str, str], test_id: str) -> str | None:
+    """Statut d'un identifiant du jeu (parfois tronqué à un espace) : égalité ou préfixe."""
+    if test_id in status:
+        return status[test_id]
+    for name, st in status.items():
+        if name.startswith(test_id):
+            return st
+    return None
+
+
+def evaluate_outcome(status: dict[str, str], f2p: list[str], p2p: list[str]) -> dict:
+    """Règle « résolu » : tous les FAIL_TO_PASS et tous les PASS_TO_PASS passent."""
+    f2p_st = {t: status_of(status, t) for t in f2p}
+    p2p_st = {t: status_of(status, t) for t in p2p}
+    f2p_ok = all(s == "PASSED" for s in f2p_st.values())
+    p2p_ok = all(s == "PASSED" for s in p2p_st.values())
+    return {
+        "resolu": bool(f2p) and f2p_ok and p2p_ok,
+        "f2p_passent": sum(s == "PASSED" for s in f2p_st.values()),
+        "f2p_total": len(f2p),
+        "p2p_passent": sum(s == "PASSED" for s in p2p_st.values()),
+        "p2p_total": len(p2p),
+        "f2p_detail": f2p_st,
+        "p2p_echecs": [t for t, s in p2p_st.items() if s != "PASSED"][:20],
+    }
+
+
+class SpecHarness:
+    """Évalue des patchs dans un conteneur, selon la spécification de la tâche."""
+
+    def __init__(self, sandbox, task: dict, *, timeout_s: float = 900.0) -> None:
+        self.sb = sandbox
+        self.task = task
+        self.spec = task["install_config"]
+        self.timeout_s = timeout_s
+        self.install_rc: int | None = None
+
+    def setup(self) -> int:
+        """Installation selon la spécification (une fois), puis coupure du réseau.
+
+        Renvoie 0 si l'installation réussit ; ``self.network_cut`` dit si le réseau est coupé.
+        """
+        res = self.sb.run_script(
+            install_script(self.spec, self.task.get("requirements")), timeout_s=1800
+        )
+        self.install_rc = res.returncode
+        if (
+            self.install_rc != 0
+        ):  # diagnostic : fin du journal d'installation, conservé dans le résultat
+            self.install_tail = self.sb.shell("tail -n 30 /tmp/install.log", timeout_s=60).stdout[
+                -1500:
+            ]
+            self.install_tail += f"\n[stdout script] {res.stdout[-300:]}"
+        self.network_cut = self.sb.cut_network() if hasattr(self.sb, "cut_network") else True
+        return self.install_rc
+
+    def evaluate(self, agent_diff: str | None = None, agent_edits: list | None = None) -> dict:
+        """Résultat pour un patch de l'agent : diff (A0) ou édits SEARCH/REPLACE (A1).
+
+        Chaîne vide / None partout = pas de patch (référence de la règle « 0/3 »).
+        """
+        sb, task = self.sb, self.task
+        out: dict = {"instance_id": task["instance_id"], "patch_agent_rc": None}
+        if self.install_rc != 0:
+            # Environnement non installé : aucun verdict (ne pas compter un échec d'environnement).
+            out.update(resolu=False, raison=f"installation échouée (rc {self.install_rc})")
+            return out
+        sb.reset(keep=[])
+        if agent_edits:
+            try:
+                sb.apply(agent_edits)
+                out["patch_agent_rc"] = 0
+            except Exception as exc:  # EditError : édit non applicable
+                out["patch_agent_rc"] = 1
+                out.update(resolu=False, raison=f"édits non applicables : {str(exc)[:160]}")
+                return out
+        elif agent_diff and agent_diff.strip():
+            r = sb.apply_patch(agent_diff)
+            out["patch_agent_rc"] = r.returncode
+            if r.returncode != 0:
+                out.update(resolu=False, raison="patch de l'agent non applicable")
+                return out
+        r = sb.apply_patch(task["test_patch"])
+        out["test_patch_rc"] = r.returncode
+        if r.returncode != 0:
+            out.update(resolu=False, raison="test_patch non applicable")
+            return out
+        files = test_files(task["test_patch"])
+        cmd = f"{self.spec['test_cmd']} {' '.join(files)}"
+        res = sb.shell(cmd, timeout_s=self.timeout_s)
+        out["test_rc"] = res.returncode
+        out["timed_out"] = res.timed_out
+        status = parse_log_pytest(res.stdout)
+        if not status:
+            # Aucun statut lu : la suite n'a pas tourné (collecte ou import cassés par
+            # l'environnement).
+            # Ce n'est ni un succès ni un échec du patch : environnement invalide, à traiter à part.
+            out.update(
+                resolu=False,
+                environnement_invalide=True,
+                raison="aucun statut de test lu (suite non exécutée)",
+            )
+            return out
+        out.update(evaluate_outcome(status, list(task["FAIL_TO_PASS"]), list(task["PASS_TO_PASS"])))
+        if res.timed_out:
+            out.update(resolu=False, raison="délai dépassé")
+        elif "resolu" not in out:
+            out.update(resolu=False)
+        return out

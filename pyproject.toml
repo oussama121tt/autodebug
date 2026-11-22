@@ -31,6 +31,9 @@ eval = [
 sandbox = [
     "docker>=7.1",
 ]
+baseline = [
+    "mini-swe-agent>=1",
+]
 
 [project.scripts]
 autodebug = "autodebug.cli:main"
