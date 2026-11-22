@@ -53,8 +53,18 @@ def rate(k: int, n: int) -> str:
     return f"{k}/{n} = {100 * k / n:.0f} % [IC95 {100 * lo:.0f} ; {100 * hi:.0f} %]"
 
 
+NON_LANCE: dict[str, str] = {}
+
+
 def main() -> int:
+    from eval.swe_harness import load_task
+
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
+    for i in ids:
+        try:
+            load_task(i)
+        except KeyError:
+            NON_LANCE[i] = "non lancée (SWE-bench-Live : harnais non validé)"
     recs = {}
     for i in ids:
         f = CK / f"{i}.json"
@@ -105,7 +115,7 @@ def main() -> int:
     for i in ids:
         r = recs.get(i)
         if r is None:
-            rows.append({"tache": i, "etat": "non terminée"})
+            rows.append({"tache": i, "etat": NON_LANCE.get(i, "non terminée")})
             continue
         rows.append(
             {
@@ -167,7 +177,7 @@ def main() -> int:
 
     for row in rows:
         if row.get("etat"):
-            md.append(f"| {row['tache']} | non terminée | | | | | | | |")
+            md.append(f"| {row['tache']} | {row['etat']} | | | | | | | |")
             continue
         md.append(
             f"| {row['tache']} | {'ok' if row['env_valide'] else 'invalide'} | "

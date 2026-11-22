@@ -575,6 +575,15 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
     # Images déjà présentes d'abord (aucun pull), puis l'ordre de tuning.txt.
     from eval.swe_harness import load_task
 
+    hors = []  # tâches absentes de SWE-rebench (SWE-bench-Live) : harnais E1 non validé pour elles
+    for i in list(todo):
+        try:
+            load_task(i)
+        except KeyError:
+            hors.append(i)
+            todo.remove(i)
+    if hors:
+        log(f"{len(hors)} tâches hors SWE-rebench, non lancées : {', '.join(hors)}")
     cl = client()
     present = {i for i in todo if has_image(cl, image_of(load_task(i)))}
     todo = [i for i in todo if i in present] + [i for i in todo if i not in present]
