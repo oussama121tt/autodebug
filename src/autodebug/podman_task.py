@@ -41,7 +41,8 @@ def copy_repo_to_host(image: str, client: Any, dest: Path, workdir: str = "/test
                     continue
                 parts = rel.split("/")
                 if any(p in SKIP_DIRS for p in parts) or any(INVALID_WIN.search(p) for p in parts):
-                    continue  # caches, et noms impossibles sous Windows (ex. « : » de .pytest_cache)
+                    # Caches, et noms impossibles sous Windows (« : » de .pytest_cache).
+                    continue
                 target = dest / rel
                 if member.isdir():
                     target.mkdir(parents=True, exist_ok=True)
