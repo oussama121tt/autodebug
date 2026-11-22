@@ -67,6 +67,8 @@ def install_script(
     if requirements and packages.endswith(".txt") and reqs_path:
         # Retire la référence au dépôt (« -e git+… ») : l'étape ``install`` s'en charge.
         kept = [line for line in requirements.splitlines() if not re.match(r"^\s*-e\s+git\+", line)]
+        # Le dossier peut ne pas exister (ex. reqs_path = requirements/base.txt).
+        parts.append(f'mkdir -p "$(dirname {shlex.quote(reqs_path)})"')
         parts.append(
             f"cat > {shlex.quote(reqs_path)} <<'__AD_REQS__'\n" + "\n".join(kept) + "\n__AD_REQS__"
         )

@@ -81,3 +81,13 @@ def test_requirements_sans_reqs_path_ecrit_le_fichier_de_packages() -> None:
     script = install_script(spec, "attrs==24.2.0")
     assert "cat > requirements.txt" in script
     assert script.index("cat > requirements.txt") < script.index("pip install -r requirements.txt")
+
+
+def test_dossier_de_reqs_path_cree_avant_ecriture() -> None:
+    from autodebug.task_spec import install_script
+
+    spec = {"packages": "requirements.txt", "reqs_path": ["requirements/base.txt"], "install": "x"}
+    script = install_script(spec, "attrs==24.2.0")
+    assert script.index('mkdir -p "$(dirname requirements/base.txt)"') < script.index(
+        "cat > requirements/base.txt"
+    )
