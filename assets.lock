@@ -51,6 +51,7 @@
       "nom": "qwen3.6-35b-a3b-ud-iq3_xxs",
       "groupe": "n2",
       "description": "Qwen3.6-35B-A3B (MoE), quantification UD-IQ3_XXS (Unsloth), le plus petit IQ3 UD",
+      "statut": "écarté le 21/11, re-téléchargeable (python -m uv run python -m scripts.fetch_assets --groupe n2) ; fichier local supprimé le 22/11 pour libérer ~13 Go",
       "depot": "unsloth/Qwen3.6-35B-A3B-GGUF",
       "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
       "fichier": "Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf",

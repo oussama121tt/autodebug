@@ -23,6 +23,11 @@
   ignorée par PowerShell) ; paramètres `-Metrics` et `-DataDir` ajoutés (facultatifs).
 - Tests : 195 réussis (153 + 42 de l'interface), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
 - **Branche `ui` non poussée** (consigne). U2 attend le feu vert après la critique des captures.
+- **Étape N (nettoyage, 22/11)** : lot de 01:47 archivé (`..\sauvegarde_fichiers_0147.zip`) et supprimé ;
+  GGUF 35B supprimé (13,2 Go ; entrée gardée dans `assets.lock`, champ `statut`, re-téléchargeable par
+  `fetch_assets --groupe n2`) ; 2B et 9B gardés (hash du 9B vérifié) ; caches `__pycache__`,
+  `.pytest_cache`, `.ruff_cache` supprimés hors `.venv/` et `data/`. Aucun fichier suivi supprimé,
+  `eval/results/` intact, 6 hash conformes. Espace libre C: : 335,75 Go avant, 349,22 Go après.
 - E4 (§ 4–5) n'a pas bougé pendant ce travail.
 
 ## 1. Le projet en 10 lignes
@@ -141,8 +146,12 @@ python -m uv run python -m eval.e4_night --stop-at "2030-01-01 00:00"
 - Le diff d'A0 contient le `requirements.txt` écrit par notre script d'installation : pollution à exclure.
 - Fichiers d'une « équipe d'agents » apparus le 22/11 vers 01:47, **qui ne viennent pas de cette session**,
   non commités : `CLAUDE.md`, `.claude/`, `.mcp.json`, `roles/`, `work/`, `scripts/run-task.sh`,
-  `scripts/gate.sh`, `scripts/merge-task.sh`, `.env.agents.example`, modification de `.gitignore`. Leur
-  `.claude/settings.json` interdit `git push`. À trier par le chef de projet.
+  `scripts/gate.sh`, `scripts/merge-task.sh`, `.env.agents.example`, modification de `.gitignore`.
+  **Réglé le 22/11 (étape N)** : `CLAUDE.md`, `.claude/`, `roles/`, `work/` déjà déplacés vers
+  `..\a_trier_01h47` ; les 5 fichiers restants et le `.gitignore` modifié (avec son diff) archivés dans
+  `..\sauvegarde_fichiers_0147.zip` (hors dépôt), puis supprimés ; `.gitignore` restauré. Le
+  `.claude/settings.local.json` présent aujourd'hui est celui de Claude Code (autorisations accordées
+  pendant la session du 22/11, 12:32), pas du lot de 01:47 : gardé, ignoré par Git.
 - Le disque virtuel WSL de Podman ne rétrécit pas tout seul : C: avait 283,7 Go libres le 22/11, contre
   343 Go avant la nuit.
 
@@ -152,9 +161,9 @@ python -m uv run python -m eval.e4_night --stop-at "2030-01-01 00:00"
   (Les commits de la nuit après `eeaca6b` avaient atterri sur une branche `essai-agents` créée vers 01:47
   par l'outillage « équipe d'agents » ; elle ne contient que ce travail, au même commit que `main`.)
 - Push vers origin : fait le 22/11 après déplacement des fichiers « équipe d'agents » (`CLAUDE.md`,
-  `.claude/`, `roles/`, `work/`) vers `C:\Users\toumi\OneDrive\Bureau\a_trier_01h47` par le chef de projet. Restent non suivis dans le
-  dépôt : `.mcp.json`, `.env.agents.example`, `scripts/run-task.sh`, `gate.sh`, `merge-task.sh`, et la
-  modification de `.gitignore`.
+  `.claude/`, `roles/`, `work/`) vers `C:\Users\toumi\OneDrive\Bureau\a_trier_01h47` par le chef de projet.
+  Le reste du lot a été archivé puis supprimé à l'étape N (§ 8) : `git status` ne montre plus que notre
+  travail.
 
 ---
 
