@@ -252,3 +252,16 @@ sont **locaux, non poussés**. Ces fichiers ne sont ni modifiés ni commités pa
   relance E4, qui traite les 7 tâches Live (journal `data/e4_night_live.out`).
 - Si coupure : vérifier qu'aucun `e4_night` ne tourne, puis relancer
   `python -m uv run python -m eval.e4_night --stop-at "2026-11-30 23:59"` (fait rebench et Live restants).
+
+**Mise à jour 06:10 — corrections du harnais et règle ajustée**
+
+- Défauts du harnais trouvés pendant E4, corrigés et testés : dossier de `reqs_path` absent (google-auth-424),
+  entrées groupées de `pip_packages` (borg-6683). Leurs checkpoints « invalide » sont archivés dans `data/e4/`
+  (`invalide_bug_*`) et les tâches refaites.
+- Tâches Live : la référence fait échouer 1 à 5 P2P sur des milliers (urllib3 1811/1816, conan-16870 4031/4032,
+  pypsa 176/177 avec URL en 404). Deux mesures sont désormais rapportées : **stricte** (demandée : tous F2P et
+  P2P) et **ajustée** (tous F2P + P2P qui passent avec la référence ici). Les agents tournent si la référence
+  passe tous les F2P et que le vide ne résout sous aucune règle. Checkpoints de lstmcpipe, urllib3,
+  conan-16870 archivés (`data/e4/archives_regle_stricte/`) pour être refaits.
+- `data/e4/relancer_apres.sh` relance E4 (code à jour) dès que google-auth-424 est terminée ; journal
+  `data/e4_night_final.out`.
