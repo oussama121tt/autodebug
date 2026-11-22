@@ -1,0 +1,168 @@
+{
+ "instance_id": "cta-observatory__lstmcpipe-399",
+ "debut": "2026-11-22T08:10:30",
+ "pull_s": 657.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.7,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [
+   "lstmcpipe/tests/test_utils.py::test_rerun_cmd_lstchain_mc_r0_to_dl1"
+  ],
+  "n_p2p_exclus": 1,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 4,
+   "p2p_total": 5
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 696,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.4,
+  "reseau_coupe": true,
+  "exit_status": "TimeExceeded",
+  "n_appels_modele": 21,
+  "diff": "",
+  "agent_s": 1219.8,
+  "duree_totale_s": 1240.3,
+  "rc_processus": 0
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1011,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 14.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "Le test simule une commande `echo` qui ne peut pas lever de `ValueError` (erreur de structure HDF5), ce qui rend l'échec du test dû à une mauvaise simulation du bogue plutôt qu'à une vérification valide du comportement réel."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   }
+  ],
+  "evenements": [
+   "index: 66 fichiers, 235 symboles, 0.113 s",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: juge rejette (Le test simule une commande `echo` qui ne peut pas lever de `ValueError` (erreur de structure HDF5), ce qui rend l'échec)",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.1,
+   "reproduce": 436.5
+  },
+  "bm25_top": [
+   "lstmcpipe/utils.py::run_command",
+   "lstmcpipe/config/paths_config.py::PathConfigAllSkyTraining.__init__",
+   "lstmcpipe/config/paths_config.py::PathConfigAllSkyBase",
+   "docs/produce_config_page.py::add_prod_table",
+   "lstmcpipe/scripts/generate_test_lapalma.py::generate_test_allsky"
+  ],
+  "agent_s": 436.7,
+  "duree_totale_s": 480.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "lstmcpipe/utils.py"
+  ],
+  "fonctions_or": [
+   "lstmcpipe/utils.py::SbatchLstMCStage._construct_slurm_dependencies"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": false
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1789.5
+}

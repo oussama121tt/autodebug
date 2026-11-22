@@ -1,0 +1,182 @@
+{
+ "instance_id": "pypsa__pypsa-964",
+ "debut": "2026-11-22T08:40:24",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 5.6,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [
+   "test/test_io.py::test_netcdf_from_url"
+  ],
+  "n_p2p_exclus": 1,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 176,
+   "p2p_total": 177
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 726,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 5.8,
+  "reseau_coupe": true,
+  "exit_status": "TimeExceeded",
+  "n_appels_modele": 12,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 00000000..878d04e7\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,19 @@\n+import pypsa\n+import logging\n+\n+# Set logging to see warnings\n+logging.basicConfig(level=logging.WARNING)\n+\n+print(\"Loading example network...\")\n+n = pypsa.examples.scigrid_de()\n+\n+print(\"Network buses:\", list(n.buses.index))\n+print(\"\\nNetwork components:\")\n+print(\"Generators:\", list(n.generators.index))\n+print(\"Lines:\", list(n.lines.index))\n+print(\"Loads:\", list(n.loads.index))\n+print(\"StorageUnits:\", list(n.storage_units.index))\n+\n+print(\"\\nCalling n.copy()...\")\n+n_copy = n.copy()\n+print(\"Copy completed!\")\n",
+  "agent_s": 1213.8,
+  "duree_totale_s": 1235.3,
+  "rc_processus": 0
+ },
+ "llm_a1": {
+  "ram_libre_mo": 867,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.3,
+  "install_rc": 0,
+  "install_s": 14.0,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "pypsa/io.py::_retrieve_from_url",
+   "pypsa/examples.py::scigrid_de",
+   "pypsa/io.py::ImporterNetCDF.__init__",
+   "pypsa/io.py::import_from_netcdf",
+   "pypsa/components.py::Network.__init__"
+  ],
+  "cause": {
+   "cause": "La méthode `copy()` de la classe `Network` ne copie pas les attributs de bus (`bus0`, `bus1`) des composants (Générateurs, Lignes, etc.) vers le nouveau réseau, ce qui entraîne une perte de référence aux bus existants.",
+   "file": "pypsa/components.py",
+   "symbol": "Network.copy",
+   "line": 1540,
+   "evidence": [
+    {
+     "file": "pypsa/components.py",
+     "line": 1540,
+     "note": "Début de la méthode `copy` qui initialise un nouveau réseau mais ne contient pas de boucle pour copier les colonnes de bus des composants."
+    },
+    {
+     "file": "pypsa/io.py",
+     "line": 295,
+     "note": "Le chargement initial via `ImporterNetCDF` lit correctement les bus dans `self.ds`, mais cette information n'est pas transférée lors de la copie."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 56 fichiers, 388 symboles, 0.226 s",
+   "reproduce essai 1: erreur du test lui-même : no tests ran",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: ok (échec sur une assertion)",
+   "localize: échoués=['test_copy_generators_buses', 'test_netcdf_from_url'] réussis=44 cadres=23",
+   "explain: Network.copy (pypsa/components.py:1540)"
+  ],
+  "tests_regression": [
+   "test/test_components.py",
+   "test/test_examples.py",
+   "test/test_io.py"
+  ],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 171.8,
+   "localize": 34.2,
+   "explain": 69.5,
+   "generate_patches": 587.9,
+   "validate": 20.5
+  },
+  "bm25_top": [
+   "pypsa/examples.py::scigrid_de",
+   "pypsa/examples.py::_repo_url",
+   "pypsa/io.py::export_to_netcdf",
+   "pypsa/io.py::export_to_csv_folder",
+   "pypsa/components.py::Network.madd"
+  ],
+  "agent_s": 884.1,
+  "duree_totale_s": 930.2,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pypsa__pypsa-964",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pypsa/components.py"
+  ],
+  "fonctions_or": [
+   "pypsa/components.py::Network.copy"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 2369.3
+}

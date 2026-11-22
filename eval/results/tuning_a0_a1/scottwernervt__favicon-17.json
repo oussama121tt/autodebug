@@ -1,0 +1,21 @@
+{
+ "instance_id": "scottwernervt__favicon-17",
+ "debut": "2026-11-22T01:52:30",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.9,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "reference_detail": {
+   "raison": "aucun statut de test lu (suite non exécutée)",
+   "f2p_passent": null,
+   "f2p_total": null,
+   "p2p_passent": null,
+   "p2p_total": null
+  }
+ },
+ "env_invalide": true,
+ "cause_a1": "environnement invalide (référence non résolue)",
+ "duree_tache_s": 44.1
+}

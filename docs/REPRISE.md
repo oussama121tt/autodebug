@@ -1,3 +1,139 @@
+# REPRISE — à lire en premier (état au 22 novembre 2026, 11:30)
+
+> Ce document se suffit à lui-même. Branche à jour : voir § 9 (Git).
+
+## 1. Le projet en 10 lignes
+
+autodebug est un agent de débogage autonome pour Python, 100 % local et open source.
+À partir d'une issue GitHub et d'un dépôt :
+1. il indexe le code (tree-sitter, BM25) ;
+2. il écrit un test qui reproduit le bogue ;
+3. il localise le code fautif (fusion RRF : BM25, pile d'appels, SBFL Ochiai) et explique la cause ;
+4. il propose un patch SEARCH/REPLACE, validé par ce test et par des tests de non-régression.
+Pipeline LangGraph : ingest_issue → index_repo → reproduce → localize → explain → generate_patches →
+validate → select → report (`src/autodebug/graph.py`, `pipeline.py`).
+« A1 » = ce pipeline. « A0 » = baseline mini-swe-agent (MIT), même modèle.
+Évaluation de type SWE-bench sur des images Docker (SWE-rebench, SWE-bench-Live), exécutées par Podman.
+
+## 2. Machine et environnement
+
+- Lenovo Legion 5 : i7-13650HX, 16 Go de RAM, RTX 5050 Laptop 8 Go ; Windows 11 natif ; pilote NVIDIA 621.24.
+- Dépôt : `C:\Users\toumi\OneDrive\Bureau\autodebug` (OneDrive désactivé). `data/` et `.venv/` sont dans le
+  projet et ignorés par Git.
+- uv s'appelle via **`python -m uv`** ; `UV_LINK_MODE=copy` est une variable utilisateur.
+  Installation : `python -m uv sync --extra dev --extra eval --extra sandbox --extra baseline`.
+- LLM : llama.cpp (binaire Windows CUDA 13.5, `data/tools/llama-cpp/`) + **Qwen3.5-9B Q4_K_M**
+  (`data/llm/`), modèle de l'agent (décision prise ; le 35B-A3B est écarté : RAM insuffisante).
+  Lancement : `powershell -ExecutionPolicy Bypass -File scripts\llama-server.ps1 -Model 9b [-Ctx 16384]`
+  (http://127.0.0.1:8080).
+- Conteneurs : Podman Desktop, machine `podman-machine-default` en mode **rootful** (nécessaire pour
+  `mem_limit`). Le SDK docker passe par le pipe `npipe:////./pipe/docker_engine`.
+  **Si le pipe manque** (« API forwarding … not available ») : supprimer
+  `%LOCALAPPDATA%\Temp\podman\podman-machine-default-api.sock`, puis `podman machine stop` et
+  `podman machine start`.
+
+## 3. Règles non négociables
+
+- Pas d'Ubuntu ni de distribution WSL ; open source uniquement ; tout en local ; aucune API de LLM distante.
+- Ne jamais modifier un fichier texte via PowerShell (Get-Content, Set-Content, redirection) : uniquement
+  Python (utf-8, `newline="\n"`) ou les outils d'édition.
+- Les ensembles de `eval/sets/` ne changent **jamais**. SHA-256 attendus (vérifiés le 22/11, conformes) :
+  - tuning   `8f69332b84f3c36f0fc8c9de732aa0cbe3a61fd8bd5559b4734d88a71fef5dee`
+  - final    `69657ffcf923feec6b44ec469153377c424d72f3835d40f2b0670004e3c2b7d4`
+  - compare  `4f5b748ec7de83f73d25019d4f1f5df31bd40e8eeaf74ca9c472eddb3e43f948`
+  - ablation `5e42ac9286fbf175f1adfe7c7f28c68deb9aff0697752e80e676f0777406f9fb`
+  - loc200   `ceee797dbbc8e45562baeed4702cb216526c7a014a1e8fa9a33480fe0d3d4aba`
+  - synth60  `bd55ec0b69966a783b5406e7c7ad6513c0e4fbe2af7032823ae62617d6cc231e`
+- **Seul `tuning.txt` sert au développement.** compare, ablation et final sont interdits pour l'instant.
+- **Anti-fuite** : l'agent n'a jamais accès au patch de référence, au test_patch, ni aux listes
+  FAIL_TO_PASS / PASS_TO_PASS (`src/autodebug/task_spec.py::agent_view`, testé par
+  `tests/test_a1_guards.py`). Seul le harnais (processus parent d'E4) les lit.
+- Ne jamais inventer un chiffre : écrire « non mesuré ». Pour tout ce qui est long : n/total, temps restant
+  et checkpoints.
+
+## 4. État exact
+
+| Lot | État | Preuve |
+|---|---|---|
+| E1 harnais SWE | **fait** : référence 3/3, vide 0/3 (construct-1040, datalad-next-134, sqllineage-550) ; étendu aux tâches SWE-bench-Live | `docs/e1_harnais.md`, `eval/swe_harness.py` |
+| E2 A1 dans Podman | **fait** : anti-fuite testé ; reproduction (API publique + juge + 3 essais) ; régime R | `src/autodebug/podman_task.py`, `pipeline.py` |
+| E3 baseline A0 | **fait** : mini-swe-agent 2.4.6 + 9B dans le conteneur de la tâche | `eval/a0_minisweagent.py` |
+| E4 run A0 / A1 | **partiel : 12/20 terminées** ; évaluations d'A0 **à refaire** (défaut `strip()`) | `eval/results/tuning_a0_a1.md`, `docs/analyse_tuning_a0_a1.md` |
+
+E4 en détail (tuning.txt = 13 tâches SWE-rebench + 7 SWE-bench-Live) :
+- **Terminées** (checkpoint dans `eval/results/tuning_a0_a1/`, à ne pas relancer) : sqllineage-550,
+  datalad-next-134, einsteinpy-490, hescore-hpxml-190, conan-3012, google-auth-424, favicon-17
+  (environnement invalide), mcp-atlassian-407, conan-16870, lstmcpipe-399, pypsa-964, haystack-7681.
+- **À refaire** : conan-17387 (interrompue par l'arrêt, voir
+  `data/e4/conan-io__conan-17387.interrompu.json`), urllib3-3527 (A1 avait planté : copie hôte),
+  conan-18676 (commande de test sans repli).
+- **Non lancées** : borg-6683, imbalanced-learn-1016, construct-1040, xsdata-902, python-storage-267.
+- **Évaluations d'A0 faussées** (diff passé par `strip()`, d'où `git apply` rc 128) sur les 9 tâches où A0
+  a produit un diff. Correctif fait ; réévaluation sans relancer l'agent : `eval.e4_reeval_a0`.
+- Résultats partiels : A1 0/11 résolu (environnement valide) ; reproduction 3/11 ; Acc@5 fichier A1 3/11
+  contre BM25 8/11 ; A0 non mesuré (2 tâches mesurées : 0/2). Chiffres partiels, ensemble de
+  développement.
+
+## 5. Reprendre E4 depuis les checkpoints
+
+Prérequis :
+1. `podman machine start`, puis `podman ps` (pipe manquant : voir § 2).
+2. llama-server 9B dans une fenêtre à part :
+   `powershell -ExecutionPolicy Bypass -File scripts\llama-server.ps1 -Model 9b` ;
+   `http://127.0.0.1:8080/health` doit répondre `{"status":"ok"}`.
+3. Vérifier les 6 hash (§ 3).
+
+Commandes, depuis la racine du dépôt :
+```
+python -m uv run python -m eval.e4_reeval_a0
+python -m uv run python -m eval.e4_night --stop-at "2030-01-01 00:00"
+```
+- La première réévalue les diffs d'A0 des tâches terminées : pas de LLM, environ 5 à 15 min par tâche.
+- La seconde fait les 8 tâches restantes. Elle saute toute tâche qui a un checkpoint et passe d'abord les
+  images présentes. Compter 25 à 50 min par tâche valide.
+- Les deux régénèrent le rapport ; `python -m uv run python -m eval.e4_report` le fait seul.
+  Journal : `data/e4/e4.log`.
+
+## 6. Suite du programme après E4
+
+1. Analyse des échecs (base : `docs/analyse_tuning_a0_a1.md`), une fois A0 réévalué et E4 complet.
+2. Amélioration de la reproduction (piste 1 de l'analyse), puis du contexte de patch (piste 2), mesurées
+   sur tuning.txt uniquement.
+3. Recherche dense (Qwen3-Embedding-0.6B, groupe `embed` de `scripts/fetch_assets.py`, non téléchargé).
+4. Test de fumée LoRA.
+5. Paires minées.
+
+## 7. Fichiers à lire, dans l'ordre
+
+1. `docs/REPRISE.md` (ce fichier, § 1 à 9)
+2. `docs/analyse_tuning_a0_a1.md`
+3. `eval/results/tuning_a0_a1.md`
+4. `docs/e1_harnais.md`
+5. `docs/t4_podman.md`
+6. `docs/avancement.md` (historique des mesures, sections 9 à 11)
+7. `docs/diagnostic_synth60.md`, `docs/synthetique.md`, `docs/incident_acl.md` (contexte)
+
+## 8. Points ouverts connus
+
+- Le diff d'A0 contient le `requirements.txt` écrit par notre script d'installation : pollution à exclure.
+- Fichiers d'une « équipe d'agents » apparus le 22/11 vers 01:47, **qui ne viennent pas de cette session**,
+  non commités : `CLAUDE.md`, `.claude/`, `.mcp.json`, `roles/`, `work/`, `scripts/run-task.sh`,
+  `scripts/gate.sh`, `scripts/merge-task.sh`, `.env.agents.example`, modification de `.gitignore`. Leur
+  `.claude/settings.json` interdit `git push`. À trier par le chef de projet.
+- Le disque virtuel WSL de Podman ne rétrécit pas tout seul : C: avait 283,7 Go libres le 22/11, contre
+  343 Go avant la nuit.
+
+## 9. Git
+
+- Travail E1 à E4 : branche `e-programme`, fusionnée en avance rapide dans `main` le 22/11/2026.
+  (Les commits de la nuit après `eeaca6b` avaient atterri sur une branche `essai-agents` créée vers 01:47
+  par l'outillage « équipe d'agents » ; elle ne contient que ce travail, au même commit que `main`.)
+- Push vers origin : voir la ligne suivante.
+
+---
+
+# Historique (sections 1 à 12, plus anciennes)
+
 # Reprise — après redémarrage (pilote NVIDIA + Podman)
 
 Document écrit avant l'arrêt de la machine. État au 21 novembre 2026.

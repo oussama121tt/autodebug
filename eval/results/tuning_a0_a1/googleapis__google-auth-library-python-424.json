@@ -1,0 +1,159 @@
+{
+ "instance_id": "googleapis__google-auth-library-python-424",
+ "debut": "2026-11-22T05:51:33",
+ "pull_s": 364.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 18,
+   "p2p_total": 18
+  }
+ },
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 2513,
+  "contexte": 32768
+ },
+ "a0": {
+  "duree_totale_s": 1340.3,
+  "rc_processus": 1,
+  "arrete": "budget agent (20 min) dépassé",
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 0000000..535c9cb\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,59 @@\n+\"\"\"Script to reproduce the timeout issue.\"\"\"\n+\n+import time\n+from unittest.mock import Mock, patch\n+\n+# Mock the requests library\n+import sys\n+sys.modules['requests'] = Mock()\n+sys.modules['requests.adapters'] = Mock()\n+sys.modules['requests.exceptions'] = Mock()\n+\n+# Now import the module\n+from google.auth.transport import requests as auth_requests\n+\n+# Create mock credentials\n+mock_credentials = Mock()\n+mock_credentials.valid = True\n+\n+# Create AuthorizedSession\n+session = auth_requests.AuthorizedSession(mock_credentials)\n+\n+# Test 1: Check that timeout is passed to the underlying request\n+print(\"Test 1: Checking timeout parameter behavior\")\n+print(\"=\" * 50)\n+\n+# Mock the parent request method to see what timeout is passed\n+original_request = auth_requests.requests.Session.request\n+call_args = []\n+\n+def mock_request(method, url, data=None, headers=None, timeout=None, **kwargs):\n+    call_args.append(('request', method, url, timeout))\n+    # Simulate a successful response\n+    mock_response = Mock()\n+    mock_response.status_code = 200\n+    mock_response.content = b'{}'\n+    mock_response.headers = {}\n+    return auth_requests._Response(mock_response)\n+\n+with patch.object(auth_requests.requests.Session, 'request', mock_request):\n+    session.request('GET', 'https://example.com', timeout=30)\n+    print(f\"Timeout passed to request: {call_args[0][3]}\")\n+    print(f\"Expected: 30 (per-request timeout)\")\n+    print(f\"Result: {'PASS' if call_args[0][3] == 30 else 'FAIL'}\")\n+\n+print()\n+\n+# Test 2: Check that max_allowed_time is NOT currently supported\n+print(\"Test 2: Checking max_allowed_time parameter\")\n+print(\"=\" * 50)\n+\n+try:\n+    session.request('GET', 'https://example.com', max_allowed_time=60)\n+    print(\"FAIL: max_allowed_time should not be accepted yet\")\n+except TypeError as e:\n+    print(f\"PASS: max_allowed_time not yet supported (expected)\")\n+    print(f\"Error: {e}\")\n+\n+print()\n+print(\"Issue reproduced: timeout is used as total timeout, not per-request timeout\")\ndiff --git a/requirements/base.txt b/requirements/base.txt\nnew file mode 100644\nindex 0000000..be97279\n--- /dev/null\n+++ b/requirements/base.txt\n@@ -0,0 +1,38 @@\n+blinker==1.9.0\n+cachetools==4.2.4\n+certifi==2025.1.31\n+cffi==1.17.1\n+charset-normalizer==3.4.1\n+click==8.1.8\n+coverage==7.8.0\n+cryptography==44.0.2\n+exceptiongroup==1.2.2\n+Flask==3.1.0\n+freezegun==1.5.1\n+grpcio==1.71.0\n+httplib2==0.22.0\n+idna==3.10\n+importlib_metadata==8.6.1\n+iniconfig==2.1.0\n+itsdangerous==2.2.0\n+Jinja2==3.1.6\n+MarkupSafe==3.0.2\n+mock==5.2.0\n+oauth2client==4.1.3\n+packaging==24.2\n+pluggy==1.5.0\n+pyasn1==0.6.1\n+pyasn1_modules==0.4.2\n+pycparser==2.22\n+pyparsing==3.2.3\n+pytest==8.3.5\n+pytest-cov==6.0.0\n+pytest-localserver==0.9.0.post0\n+python-dateutil==2.9.0.post0\n+requests==2.32.3\n+rsa==4.0\n+six==1.17.0\n+tomli==2.2.1\n+urllib3==2.3.0\n+Werkzeug==3.1.3\n+zipp==3.21.0\n"
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1605,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 6.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de décodage JSON (JSONDecodeError) sur la réponse du serveur, pas à un problème de timeout. Le test n'a pas véré la durée d'exécution comme prévu, mais a échoué sur le parsing de la réponse."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de décodage JSON (JSONDecodeError) car la réponse du serveur n'est pas valide, et non à une erreur de timeout comme attendu par le test."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de décodage JSON (JSONDecodeError) causée par une réponse vide ou invalide de httpbin, et non à un problème de gestion du timeout total décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de décodage JSON (JSONDecodeError) causée par une réponse vide ou invalide de httpbin.org, et non à un problème de gestion du timeout total décrit dans l'issue."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de décodage JSON (JSONDecodeError) causée par une réponse vide ou invalide de httpbin, et non à un problème de gestion du timeout total décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de décodage JSON (JSONDecodeError) car la réponse de httpbin.org n'est pas valide JSON, et non à un problème de timeout ou de sémantique du paramètre timeout décrit dans l'issue."
+   }
+  ],
+  "evenements": [
+   "index: 78 fichiers, 308 symboles, 0.153 s",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de décodage JSON (JSONDecodeError) sur la réponse du serveur, pas à un problème de timeout. )",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de décodage JSON (JSONDecodeError) car la réponse du serveur n'est pas valide, et non à une )",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de décodage JSON (JSONDecodeError) causée par une réponse vide ou invalide de httpbin, et no)",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de décodage JSON (JSONDecodeError) causée par une réponse vide ou invalide de httpbin.org, e)",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de décodage JSON (JSONDecodeError) causée par une réponse vide ou invalide de httpbin, et no)",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de décodage JSON (JSONDecodeError) car la réponse de httpbin.org n'est pas valide JSON, et n)"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 598.7
+  },
+  "bm25_top": [
+   "google/auth/transport/requests.py::AuthorizedSession.request",
+   "google/auth/transport/requests.py::AuthorizedSession",
+   "google/auth/transport/requests.py::AuthorizedSession.__init__",
+   "system_tests/noxfile.py::configure_cloud_sdk",
+   "google/auth/transport/urllib3.py::AuthorizedHttp"
+  ],
+  "agent_s": 598.9,
+  "duree_totale_s": 635.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "googleapis__google-auth-library-python-424",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable"
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu"
+ },
+ "localisation": {
+  "fichiers_or": [
+   "google/auth/jwt.py",
+   "google/auth/transport/requests.py",
+   "setup.py"
+  ],
+  "fonctions_or": [
+   "google/auth/jwt.py::decode",
+   "google/auth/transport/requests.py::AuthorizedSession.request"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": false
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 2026.7
+}

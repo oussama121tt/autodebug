@@ -1,0 +1,162 @@
+{
+ "instance_id": "NREL__hescore-hpxml-190",
+ "debut": "2026-11-22T04:13:58",
+ "pull_s": 184.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 20.2,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 175,
+   "p2p_total": 175
+  }
+ },
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 537,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.7,
+  "reseau_coupe": true,
+  "exit_status": "TimeExceeded",
+  "n_appels_modele": 23,
+  "diff": "diff --git a/requirements.txt b/requirements.txt\nnew file mode 100644\nindex 00000000..7e02c734\n--- /dev/null\n+++ b/requirements.txt\n@@ -0,0 +1,53 @@\n+alabaster==0.7.16\n+anyio==4.9.0\n+attrs==25.3.0\n+babel==2.17.0\n+certifi==2025.1.31\n+charset-normalizer==3.4.1\n+click==8.1.8\n+colorama==0.4.6\n+coverage==7.8.0\n+docutils==0.21.2\n+exceptiongroup==1.2.2\n+flake8==7.2.0\n+future==1.0.0\n+h11==0.14.0\n+idna==3.10\n+imagesize==1.4.1\n+importlib_metadata==8.6.1\n+iniconfig==2.1.0\n+Jinja2==3.1.6\n+jsonschema==3.1.1\n+lxml==5.3.1\n+MarkupSafe==3.0.2\n+mccabe==0.7.0\n+packaging==24.2\n+pluggy==1.5.0\n+pycodestyle==2.13.0\n+pyflakes==3.3.2\n+Pygments==2.19.1\n+pyrsistent==0.20.0\n+pytest==8.3.5\n+pytest-cov==6.0.0\n+requests==2.32.3\n+six==1.17.0\n+sniffio==1.3.1\n+snowballstemmer==2.2.0\n+Sphinx==7.4.7\n+sphinx-autobuild==2024.10.3\n+sphinx-rtd-theme==3.0.2\n+sphinxcontrib-applehelp==2.0.0\n+sphinxcontrib-devhelp==2.0.0\n+sphinxcontrib-htmlhelp==2.1.0\n+sphinxcontrib-jquery==4.1\n+sphinxcontrib-jsmath==1.0.1\n+sphinxcontrib-qthelp==2.0.0\n+sphinxcontrib-serializinghtml==2.0.0\n+starlette==0.46.1\n+tomli==2.2.1\n+typing_extensions==4.13.0\n+urllib3==2.3.0\n+uvicorn==0.34.0\n+watchfiles==1.0.4\n+websockets==15.0.1\n+zipp==3.21.0\ndiff --git a/test_air_infiltration.py b/test_air_infiltration.py\nnew file mode 100644\nindex 00000000..324dec20\n--- /dev/null\n+++ b/test_air_infiltration.py\n@@ -0,0 +1,71 @@\n+#!/usr/bin/env python\n+\"\"\"Test script to reproduce the AirInfiltrationMeasurement issue.\"\"\"\n+\n+import os\n+import tempfile\n+from lxml import etree\n+\n+# Add the hescorehpxml module to the path\n+import sys\n+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n+\n+from hescorehpxml import HPXMLtoHEScoreTranslator\n+\n+# Load an existing HPXML file\n+hpxml_file = 'examples/hescore_min.xml'\n+print(f\"Loading HPXML file: {hpxml_file}\")\n+\n+# Parse the file to find the AirInfiltrationMeasurement\n+tree = etree.parse(hpxml_file)\n+ns = {'h': 'http://hpxmlonline.com/2014/6'}\n+\n+# Find AirInfiltrationMeasurement elements\n+air_infil = tree.xpath('//h:AirInfiltrationMeasurement', namespaces=ns)\n+print(f\"Found {len(air_infil)} AirInfiltrationMeasurement elements\")\n+\n+for i, meas in enumerate(air_infil):\n+    type_of = meas.xpath('h:TypeOfInfiltrationMeasurement/text()', namespaces=ns)\n+    house_pressure = meas.xpath('h:HousePressure/text()', namespaces=ns)\n+    unit = meas.xpath('h:BuildingAirLeakage/h:UnitofMeasure/text()', namespaces=ns)\n+    leakage = meas.xpath('h:BuildingAirLeakage/h:AirLeakage/text()', namespaces=ns)\n+    print(f\"  Measurement {i+1}:\")\n+    print(f\"    TypeOfInfiltrationMeasurement: {type_of}\")\n+    print(f\"    HousePressure: {house_pressure}\")\n+    print(f\"    UnitofMeasure: {unit}\")\n+    print(f\"    AirLeakage: {leakage}\")\n+\n+# Now let's create a modified version without TypeOfInfiltrationMeasurement\n+print(\"\\n--- Testing with modified HPXML (without TypeOfInfiltrationMeasurement) ---\")\n+\n+# Create a temporary copy of the file\n+with tempfile.NamedTemporaryFile(mode='wb', suffix='.xml', delete=False) as f:\n+    temp_file = f.name\n+    with open(hpxml_file, 'rb') as src:\n+        f.write(src.read())\n+\n+# Remove TypeOfInfiltrationMeasurement elements\n+tree = etree.parse(temp_file)\n+for meas in tree.xpath('//h:AirInfiltrationMeasurement', namespaces=ns):\n+    type_elem = meas.xpath('h:TypeOfInfiltrationMeasurement', namespaces=ns)\n+    if type_elem:\n+        meas.remove(type_elem[0])\n+        print(\"Removed TypeOfInfiltrationMeasurement element\")\n+\n+# Save the modified file\n+with open(temp_file, 'wb') as f:\n+    tree.write(f, pretty_print=True, xml_declaration=True, encoding='UTF-8')\n+\n+# Now try to translate\n+try:\n+    tr = HPXMLtoHEScoreTranslator(temp_file)\n+    result = tr.hpxml_to_hescore()\n+    print(f\"\\nTranslation successful!\")\n+    print(f\"blower_door_test: {result['building']['building_about']['blower_door_test']}\")\n+    print(f\"envelope_leakage: {result['building']['building_about']['envelope_leakage']}\")\n+except Exception as e:\n+    import traceback\n+    print(f\"\\nTranslation failed with error: {e}\")\n+    traceback.print_exc()\n+\n+# Clean up\n+os.unlink(temp_file)\n",
+  "agent_s": 1253.5,
+  "duree_totale_s": 1285.3,
+  "rc_processus": 0
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1859,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 14.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 13 fichiers, 132 symboles, 0.127 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.1,
+   "reproduce": 1150.3
+  },
+  "bm25_top": [
+   "hescorehpxml/base.py::HPXMLtoHEScoreTranslatorBase.get_building_about",
+   "hescorehpxml/base.py::HPXMLtoHEScoreTranslatorBase.get_hvac_distribution",
+   "hescorehpxml/base.py::HPXMLtoHEScoreTranslatorBase.validate_hescore_inputs",
+   "hescorehpxml/base.py::HPXMLtoHEScoreTranslatorBase.get_hvac",
+   "hescorehpxml/__init__.py::main"
+  ],
+  "agent_s": 1150.4,
+  "duree_totale_s": 1190.3,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "NREL__hescore-hpxml-190",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable"
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu"
+ },
+ "localisation": {
+  "fichiers_or": [
+   "hescorehpxml/base.py"
+  ],
+  "fonctions_or": [
+   "hescorehpxml/base.py::HPXMLtoHEScoreTranslatorBase.get_building_about"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": false
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 2544.8
+}

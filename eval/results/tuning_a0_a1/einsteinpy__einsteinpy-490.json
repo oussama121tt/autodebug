@@ -1,0 +1,221 @@
+{
+ "instance_id": "einsteinpy__einsteinpy-490",
+ "debut": "2026-11-22T03:08:44",
+ "pull_s": 910.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.6,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 20,
+   "p2p_total": 20
+  }
+ },
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 1113,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.4,
+  "reseau_coupe": true,
+  "exit_status": "TimeExceeded",
+  "n_appels_modele": 16,
+  "diff": "diff --git a/src/einsteinpy/symbolic/tensor.py b/src/einsteinpy/symbolic/tensor.py\nindex 64ef407..aaf4276 100644\n--- a/src/einsteinpy/symbolic/tensor.py\n+++ b/src/einsteinpy/symbolic/tensor.py\n@@ -90,6 +90,8 @@ class Tensor:\n             Raised when arr is not a list or sympy array\n         TypeError\n             Raised when config is not of type str or contains characters other than 'l' or 'u'\n+        ValueError\n+            Raised when config length does not match the order of the tensor\n \n         \"\"\"\n \n@@ -102,6 +104,13 @@ class Tensor:\n         if _config_checker(config):\n             self._config = config\n             self._order = len(config)\n+            # Check that config length matches tensor order\n+            if len(self._config) != len(self.arr.shape):\n+                raise ValueError(\n+                    \"config length ({}) does not match tensor order ({})\".format(\n+                        len(self._config), len(self.arr.shape)\n+                    )\n+                )\n         else:\n             raise TypeError(\n                 \"config is either not of type 'str' or does contain characters other than 'l' or 'u'\"\ndiff --git a/test_config_edge_cases.py b/test_config_edge_cases.py\nnew file mode 100644\nindex 0000000..85f56aa\n--- /dev/null\n+++ b/test_config_edge_cases.py\n@@ -0,0 +1,70 @@\n+import numpy as np\n+from sympy import symbols, Array\n+from einsteinpy.symbolic.tensor import Tensor, BaseRelativityTensor\n+\n+print(\"=== Edge Case Tests ===\\n\")\n+\n+# Test 1: Scalar tensor (0-dimensional)\n+print(\"Test 1: Scalar tensor (0-dimensional)\")\n+try:\n+    scalar = Array(5)\n+    t = Tensor(scalar, config=\"\")  # Empty config for scalar\n+    print(\"  PASSED: Empty config works for scalar tensor\")\n+except Exception as e:\n+    print(f\"  FAILED: {e}\")\n+\n+# Test 2: 1D tensor\n+print(\"\\nTest 2: 1D tensor\")\n+try:\n+    arr1d = Array([1, 2, 3, 4])\n+    t = Tensor(arr1d, config=\"l\")\n+    print(\"  PASSED: config='l' with 1D tensor\")\n+except Exception as e:\n+    print(f\"  FAILED: {e}\")\n+\n+# Test 3: 1D tensor with wrong config length\n+print(\"\\nTest 3: 1D tensor with wrong config length\")\n+try:\n+    arr1d = Array([1, 2, 3, 4])\n+    t = Tensor(arr1d, config=\"ll\")  # config length is 2, but tensor order is 1\n+    print(\"  FAILED: Should have raised an error\")\n+except ValueError as e:\n+    print(f\"  PASSED: Correctly raised ValueError: {e}\")\n+\n+# Test 4: Mixed config\n+print(\"\\nTest 4: Mixed config (2x2 tensor)\")\n+try:\n+    arr2 = Array([[symbols('x'), symbols('y')], [symbols('z'), symbols('w')]])\n+    t = Tensor(arr2, config=\"ul\")  # Mixed contravariant and covariant\n+    print(\"  PASSED: Mixed config works\")\n+except Exception as e:\n+    print(f\"  FAILED: {e}\")\n+\n+# Test 5: Mixed config with wrong length\n+print(\"\\nTest 5: Mixed config with wrong length\")\n+try:\n+    arr2 = Array([[symbols('x'), symbols('y')], [symbols('z'), symbols('w')]])\n+    t = Tensor(arr2, config=\"u\")  # config length is 1, but tensor order is 2\n+    print(\"  FAILED: Should have raised an error\")\n+except ValueError as e:\n+    print(f\"  PASSED: Correctly raised ValueError: {e}\")\n+\n+# Test 6: BaseRelativityTensor with mismatched config\n+print(\"\\nTest 6: BaseRelativityTensor with mismatched config\")\n+try:\n+    arr = Array([[symbols('x'), symbols('y')], [symbols('z'), symbols('w')]])\n+    t = BaseRelativityTensor(arr, syms=[symbols('t'), symbols('x')], config=\"l\")\n+    print(\"  FAILED: Should have raised an error\")\n+except ValueError as e:\n+    print(f\"  PASSED: Correctly raised ValueError: {e}\")\n+\n+# Test 7: BaseRelativityTensor with correct config\n+print(\"\\nTest 7: BaseRelativityTensor with correct config\")\n+try:\n+    arr = Array([[symbols('x'), symbols('y')], [symbols('z'), symbols('w')]])\n+    t = BaseRelativityTensor(arr, syms=[symbols('t'), symbols('x')], config=\"ll\")\n+    print(\"  PASSED: BaseRelativityTensor with correct config works\")\n+except Exception as e:\n+    print(f\"  FAILED: {e}\")\n+\n+print(\"\\n=== All edge case tests completed! ===\")\ndiff --git a/test_config_issue.py b/test_config_issue.py\nnew file mode 100644\nindex 0000000..9fbaa02\n--- /dev/null\n+++ b/test_config_issue.py\n@@ -0,0 +1,45 @@\n+import numpy as np\n+from sympy import symbols, Array\n+from einsteinpy.symbolic.tensor import Tensor\n+\n+# Create a 2x2 tensor (order 2)\n+arr = Array([[symbols('x'), symbols('y')], [symbols('z'), symbols('w')]])\n+\n+# This should work - config length matches tensor order\n+try:\n+    t1 = Tensor(arr, config=\"ll\")\n+    print(\"Test 1 passed: config='ll' with 2x2 tensor\")\n+except Exception as e:\n+    print(f\"Test 1 failed: {e}\")\n+\n+# This should fail - config length doesn't match tensor order\n+try:\n+    t2 = Tensor(arr, config=\"l\")  # config length is 1, but tensor order is 2\n+    print(\"Test 2 FAILED: Should have raised an error for mismatched config length\")\n+except ValueError as e:\n+    print(f\"Test 2 passed: Correctly raised ValueError for mismatched config length: {e}\")\n+except Exception as e:\n+    print(f\"Test 2 failed with unexpected error: {e}\")\n+\n+# Test with 3x3x3 tensor (order 3)\n+arr3 = Array([[[symbols('a'), symbols('b')], [symbols('c'), symbols('d')]],\n+              [[symbols('e'), symbols('f')], [symbols('g'), symbols('h')]],\n+              [[symbols('i'), symbols('j')], [symbols('k'), symbols('l')]]])\n+\n+# This should work - config length matches tensor order\n+try:\n+    t3 = Tensor(arr3, config=\"lll\")\n+    print(\"Test 3 passed: config='lll' with 3x3x3 tensor\")\n+except Exception as e:\n+    print(f\"Test 3 failed: {e}\")\n+\n+# This should fail - config length doesn't match tensor order\n+try:\n+    t4 = Tensor(arr3, config=\"ll\")  # config length is 2, but tensor order is 3\n+    print(\"Test 4 FAILED: Should have raised an error for mismatched config length\")\n+except ValueError as e:\n+    print(f\"Test 4 passed: Correctly raised ValueError for mismatched config length: {e}\")\n+except Exception as e:\n+    print(f\"Test 4 failed with unexpected error: {e}\")\n+\n+print(\"\\nAll tests completed!\")\n",
+  "agent_s": 1270.0,
+  "duree_totale_s": 1290.3,
+  "rc_processus": 0
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1799,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 14.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "src/einsteinpy/symbolic/metric.py::MetricTensor.__init__",
+   "src/einsteinpy/symbolic/tensor.py::BaseRelativityTensor.tensor_lambdify",
+   "src/einsteinpy/symbolic/tensor.py::BaseRelativityTensor",
+   "src/einsteinpy/symbolic/metric.py::MetricTensor",
+   "src/einsteinpy/symbolic/helpers.py::TransformationMatrix.__init__"
+  ],
+  "cause": {
+   "cause": "La validation de la longueur de `config` ne se produit pas car la ligne contenant la vérification `if not len(config) == self._order` est tronquée et ne contient pas l'instruction `raise ValueError` nécessaire pour lever l'erreur.",
+   "file": "src/einsteinpy/symbolic/metric.py",
+   "symbol": "MetricTensor.__init__",
+   "line": 43,
+   "evidence": [
+    {
+     "file": "src/einsteinpy/symbolic/metric.py",
+     "line": 43,
+     "note": "La ligne est tronquée et s'arrête à 'rais' au lieu de contenir 'raise ValueError(...)' pour lever l'exception attendue."
+    },
+    {
+     "file": "src/einsteinpy/symbolic/metric.py",
+     "line": 42,
+     "note": "La condition logique 'if not len(config) == self._order' est présente mais non exécutée correctement en raison de la ligne suivante."
+    },
+    {
+     "file": "src/einsteinpy/symbolic/metric.py",
+     "line": 28,
+     "note": "La documentation mentionne explicitement que ValueError doit être levé si 'config has more or less than 2 indices', ce qui n'est pas respecté par le code actuel."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de type (TypeError) sur la validation de l'entrée `arr` (qui est un Sympy Array valide), alors que l'issue attendait une erreur de valeur (ValueError) concernant la longueur de `config`. Le test échoue avant même d'atteindre la logique de vérification de la longueur de `config`."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est un TypeError sur la validation du type de l'argument `arr` (attendu: liste multidimensionnelle ou Sympy Array), alors que le test fournit un objet `sympy.MutableDenseNDimArray` valide. L'erreur ne concerne pas la vérification de la longueur de `config` décrite dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de type (TypeError) sur la validation du format de l'entrée (arr), alors que l'issue attendait une erreur de valeur (ValueError) liée à la longueur de 'config'. Le test échoue avant même d'atteindre la logique de vérification de la longueur de config."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de type (TypeError) concernant le format de l'entrée, alors que l'issue et le test attendent une erreur de valeur (ValueError) liée à la longueur de la variable 'config'."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de type (TypeError) sur la validation de la dimensionnalité de l'entrée (1D vs multi-dim), alors que l'issue demande spécifiquement une gestion d'erreur (ValueError) pour la longueur du paramètre 'config'."
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de collection de pytest (Interrupted: 1 error during collection), ce qui empêche l'exécution du test lui-même. Le test n'a donc pas pu vérifier si le bogue était corrigé ou non."
+   },
+   {
+    "essai": 3,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 103 fichiers, 356 symboles, 0.162 s",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de type (TypeError) sur la validation de l'entrée `arr` (qui est un Sympy Array valide), alo)",
+   "reproduce essai 2: juge rejette (L'échec est un TypeError sur la validation du type de l'argument `arr` (attendu: liste multidimensionnelle ou Sympy Arra)",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de type (TypeError) sur la validation du format de l'entrée (arr), alors que l'issue attenda)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de type (TypeError) concernant le format de l'entrée, alors que l'issue et le test attendent)",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de type (TypeError) sur la validation de la dimensionnalité de l'entrée (1D vs multi-dim), a)",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de collection de pytest (Interrupted: 1 error during collection), ce qui empêche l'exécution)",
+   "reproduce essai 3: ok (exception levée dans le code non-test)",
+   "localize: échoués=['tests/test_repro_config_length.py'] réussis=0 cadres=2",
+   "explain: MetricTensor.__init__ (src/einsteinpy/symbolic/metric.py:43)"
+  ],
+  "tests_regression": [
+   "src/einsteinpy/tests/test_symbolic/test_helpers.py",
+   "src/einsteinpy/tests/test_symbolic/test_metric.py",
+   "src/einsteinpy/tests/test_symbolic/test_riemann.py",
+   "src/einsteinpy/tests/test_symbolic/test_tensor.py",
+   "src/einsteinpy/tests/test_symbolic/test_vector.py"
+  ],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 695.3,
+   "localize": 9.4,
+   "explain": 97.9,
+   "generate_patches": 97.4,
+   "validate": 62.2
+  },
+  "bm25_top": [
+   "src/einsteinpy/symbolic/tensor.py::BaseRelativityTensor.tensor_lambdify",
+   "src/einsteinpy/symbolic/tensor.py::BaseRelativityTensor",
+   "src/einsteinpy/symbolic/metric.py::MetricTensor",
+   "src/einsteinpy/symbolic/helpers.py::TransformationMatrix.__init__",
+   "src/einsteinpy/symbolic/vector.py::GenericVector"
+  ],
+  "agent_s": 962.3,
+  "duree_totale_s": 1005.3,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "einsteinpy__einsteinpy-490",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable"
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu"
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/einsteinpy/symbolic/tensor.py",
+   "src/einsteinpy/symbolic/weyl.py"
+  ],
+  "fonctions_or": [
+   "src/einsteinpy/symbolic/tensor.py::Tensor.__init__",
+   "src/einsteinpy/symbolic/weyl.py::WeylTensor.from_metric"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 3908.3
+}
