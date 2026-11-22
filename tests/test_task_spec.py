@@ -59,3 +59,25 @@ def test_setuptools_epingle_si_packaging_ancien() -> None:
     recent = install_script(spec, requirements="packaging==24.2\n")
     assert "setuptools<68" in ancien
     assert "setuptools<68" not in recent
+
+
+def test_environment_yml_ignore_car_deja_dans_l_image() -> None:
+    from autodebug.task_spec import install_commands
+
+    spec = {
+        "packages": "environment.yml",
+        "pip_packages": ["pytest"],
+        "install": "pip install -e .",
+    }
+    cmds = install_commands(spec)
+    assert not any("environment.yml" in c for c in cmds)
+    assert cmds[-1] == "pip install -e ."
+
+
+def test_requirements_sans_reqs_path_ecrit_le_fichier_de_packages() -> None:
+    from autodebug.task_spec import install_script
+
+    spec = {"packages": "requirements.txt", "reqs_path": None, "install": "pip install -e ."}
+    script = install_script(spec, "attrs==24.2.0")
+    assert "cat > requirements.txt" in script
+    assert script.index("cat > requirements.txt") < script.index("pip install -r requirements.txt")

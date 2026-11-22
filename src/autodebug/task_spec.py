@@ -33,6 +33,9 @@ def install_commands(spec: dict[str, Any]) -> list[str]:
 
     cmds: list[str] = []
     packages = (spec.get("packages") or "").strip()
+    if packages.endswith((".yml", ".yaml")):
+        # Environnement conda (environment.yml) : déjà construit dans l'image SWE-rebench.
+        packages = ""
     if packages.endswith(".txt"):
         reqs = (spec.get("reqs_path") or [packages])[0]
         cmds.append(f"python -m pip install -r {shlex.quote(reqs)}")
@@ -58,8 +61,10 @@ def install_script(
     import shlex
 
     parts = ["export PIP_NO_BUILD_ISOLATION=0"]
-    reqs_path = (spec.get("reqs_path") or [""])[0]
-    if requirements and (spec.get("packages") or "").endswith(".txt") and reqs_path:
+    packages = (spec.get("packages") or "").strip()
+    # reqs_path absent : le fichier porte le nom donné par ``packages`` (ex. requirements.txt).
+    reqs_path = (spec.get("reqs_path") or [packages if packages.endswith(".txt") else ""])[0]
+    if requirements and packages.endswith(".txt") and reqs_path:
         # Retire la référence au dépôt (« -e git+… ») : l'étape ``install`` s'en charge.
         kept = [line for line in requirements.splitlines() if not re.match(r"^\s*-e\s+git\+", line)]
         parts.append(

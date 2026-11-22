@@ -20,12 +20,14 @@ from autodebug.sandbox_podman import PIPE, PodmanSandbox, pull_image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "eval" / "results" / "e1_harness.json"
-# favicon-17 est exclue : son spec (pytest==7.0.1 épinglé) casse pytest-asyncio de l'image.
-# Constat conservé dans docs/e1_harnais.md, traité comme environnement invalide.
+# Exclues (environnement invalide, constat dans docs/e1_harnais.md) :
+# - favicon-17 : son spec (pytest==7.0.1 épinglé) casse pytest-asyncio de l'image ;
+# - lstmcpipe-399 : un PASS_TO_PASS télécharge depuis cccta-dataserver.in2p3.fr, nom qui ne se
+#   résout plus (échec même réseau ouvert).
 TASKS = [
     "construct__construct-1040",
     "datalad__datalad-next-134",
-    "cta-observatory__lstmcpipe-399",
+    "reata__sqllineage-550",
 ]
 
 
@@ -44,8 +46,15 @@ def pull_with_retry(client, repo: str, attempts: int = 3) -> float:
 
 def main() -> int:
     client = docker.DockerClient(base_url=PIPE, timeout=3600)
+    tasks = [a for a in sys.argv[1:] if not a.startswith("--")] or TASKS
     results = {}
-    for iid in TASKS:
+    if OUT.exists():  # fusion : les tâches déjà validées sont gardées, celles relancées remplacées
+        results = {
+            k: v
+            for k, v in json.loads(OUT.read_text(encoding="utf-8"))["taches"].items()
+            if k in TASKS
+        }
+    for iid in tasks:
         task = load_task(iid)
         image = f"{task['docker_image']}:latest"
         pull_s = None
@@ -87,8 +96,8 @@ def main() -> int:
     n_ref = sum(e["reference"]["resolu"] for e in results.values())
     n_vide = sum(e["vide"]["resolu"] for e in results.values())
     summary = {
-        "reference_resolus": f"{n_ref}/{len(TASKS)}",
-        "vide_resolus": f"{n_vide}/{len(TASKS)}",
+        "reference_resolus": f"{n_ref}/{len(results)}",
+        "vide_resolus": f"{n_vide}/{len(results)}",
     }
     print(summary, flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
