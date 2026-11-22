@@ -54,3 +54,12 @@ def test_premiere_cause() -> None:
         "eval_a1": {"resolu": False},
     }
     assert first_cause_a1(rec).startswith("localisation ratée")
+
+
+def test_regle_ajustee() -> None:
+    from eval.swe_harness import resolu_ajuste
+
+    out = {"f2p_total": 2, "f2p_passent": 2, "p2p_echecs_tous": ["t::flaky"], "timed_out": False}
+    assert resolu_ajuste(out, ["t::flaky"])
+    assert not resolu_ajuste(out, [])
+    assert not resolu_ajuste({**out, "f2p_passent": 1}, ["t::flaky"])

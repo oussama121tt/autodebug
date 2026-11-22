@@ -64,7 +64,7 @@ def main() -> int:
         try:
             load_task(i)
         except KeyError:
-            NON_LANCE[i] = "non lancée (SWE-bench-Live : harnais non validé)"
+            NON_LANCE[i] = "non lancée (absente des jeux locaux)"
     recs = {}
     for i in ids:
         f = CK / f"{i}.json"
@@ -73,10 +73,31 @@ def main() -> int:
     valid = [r for r in recs.values() if not r.get("env_invalide")]
     invalid = [r for r in recs.values() if r.get("env_invalide")]
     n = len(valid)
-    a0 = [bool(r.get("eval_a0", {}).get("resolu")) for r in valid]
-    a1 = [bool(r.get("eval_a1", {}).get("resolu")) for r in valid]
-    b = sum(x and not y for x, y in zip(a0, a1, strict=True))  # A0 seul
-    c = sum(y and not x for x, y in zip(a0, a1, strict=True))  # A1 seul
+
+    def strict_ok(r: dict) -> bool:  # ancien checkpoint sans la clé : valide = strict
+        return bool(r.get("env_strict_valide", not r.get("env_invalide")))
+
+    def res(r: dict, kind: str, ajuste: bool) -> bool:
+        ev = r.get(f"eval_{kind}", {})
+        return bool(ev.get("resolu_ajuste", ev.get("resolu")) if ajuste else ev.get("resolu"))
+
+    def bloc(rs: list[dict], ajuste: bool) -> dict:
+        x0 = [res(r, "a0", ajuste) for r in rs]
+        x1 = [res(r, "a1", ajuste) for r in rs]
+        b_ = sum(u and not v for u, v in zip(x0, x1, strict=True))
+        c_ = sum(v and not u for u, v in zip(x0, x1, strict=True))
+        return {
+            "n": len(rs),
+            "resolu_a0": rate(sum(x0), len(rs)),
+            "resolu_a1": rate(sum(x1), len(rs)),
+            "mcnemar": {"a0_seul": b_, "a1_seul": c_, "p_exact": round(mcnemar_exact(b_, c_), 4)},
+        }
+
+    strict_set = [r for r in valid if strict_ok(r)]
+    regle_stricte = bloc(strict_set, ajuste=False)
+    regle_ajustee = bloc(valid, ajuste=True)
+    b = regle_stricte["mcnemar"]["a0_seul"]
+    c = regle_stricte["mcnemar"]["a1_seul"]
     repro = sum(bool(r.get("a1", {}).get("reproduit")) for r in valid)
     loc = [r.get("localisation") or {} for r in valid]
     locm = [x for x in loc if "a1_acc5_fichier" in x]
@@ -97,9 +118,8 @@ def main() -> int:
         "taches_non_terminees": [i for i in ids if i not in recs],
         "env_valides": n,
         "env_invalides": [r["instance_id"] for r in invalid],
-        "resolu_a0": rate(sum(a0), n),
-        "resolu_a1": rate(sum(a1), n),
-        "mcnemar": {"a0_seul": b, "a1_seul": c, "p_exact": round(mcnemar_exact(b, c), 4)},
+        "regle_stricte": regle_stricte,
+        "regle_ajustee": regle_ajustee,
         "reproduction_a1": rate(repro, n),
         "acc5_fichier_a1": rate(cnt("a1_acc5_fichier"), len(locm)),
         "acc5_fichier_bm25": rate(cnt("bm25_acc5_fichier"), len(locm)),
@@ -121,8 +141,12 @@ def main() -> int:
             {
                 "tache": i,
                 "env_valide": not r.get("env_invalide"),
+                "env_strict": strict_ok(r),
                 "a0_resolu": r.get("eval_a0", {}).get("resolu"),
                 "a1_resolu": r.get("eval_a1", {}).get("resolu"),
+                "a0_resolu_ajuste": r.get("eval_a0", {}).get("resolu_ajuste"),
+                "a1_resolu_ajuste": r.get("eval_a1", {}).get("resolu_ajuste"),
+                "n_p2p_exclus": (r.get("controle") or {}).get("n_p2p_exclus"),
                 "a1_reproduit": r.get("a1", {}).get("reproduit"),
                 "a1_acc5_fichier": (r.get("localisation") or {}).get("a1_acc5_fichier"),
                 "bm25_acc5_fichier": (r.get("localisation") or {}).get("bm25_acc5_fichier"),
@@ -143,16 +167,28 @@ def main() -> int:
         "",
         f"> **{MENTION}**",
         "",
-        f"Tâches terminées : {len(recs)}/{len(ids)}. Environnement valide (référence résolue, "
-        f"patch vide non résolu) : {n}. Environnement invalide : {len(invalid)}"
+        f"Tâches terminées : {len(recs)}/{len(ids)}. Environnement valide : {n} "
+        f"(dont {len(strict_set)} au sens strict). Environnement invalide : {len(invalid)}"
         + (f" ({', '.join(summary['env_invalides'])})" if invalid else "")
         + ".",
         "",
+        "- **Règle stricte** (demandée) : patch + test_patch, tous les FAIL_TO_PASS et tous les "
+        "PASS_TO_PASS passent ; tâches où le patch de référence passe tout.",
+        "- **Règle ajustée** : tous les FAIL_TO_PASS, et les PASS_TO_PASS qui passent avec la "
+        "référence dans cet environnement (les autres, sensibles à l'environnement, sont exclus) ; "
+        "tâches où la référence passe tous les FAIL_TO_PASS. Le patch vide ne doit résoudre sous "
+        "aucune des deux règles.",
+        "",
         "| Mesure | Valeur |",
         "|---|---|",
-        f"| Résolu A0 | {summary['resolu_a0']} |",
-        f"| Résolu A1 | {summary['resolu_a1']} |",
-        f"| McNemar exact (A0 seul / A1 seul) | {b} / {c}, p = {summary['mcnemar']['p_exact']} |",
+        f"| Résolu A0, règle stricte (n = {regle_stricte['n']}) | {regle_stricte['resolu_a0']} |",
+        f"| Résolu A1, règle stricte | {regle_stricte['resolu_a1']} |",
+        f"| McNemar exact, stricte (A0 seul / A1 seul) | {b} / {c}, "
+        f"p = {regle_stricte['mcnemar']['p_exact']} |",
+        f"| Résolu A0, règle ajustée (n = {regle_ajustee['n']}) | {regle_ajustee['resolu_a0']} |",
+        f"| Résolu A1, règle ajustée | {regle_ajustee['resolu_a1']} |",
+        f"| McNemar exact, ajustée (A0 seul / A1 seul) | {regle_ajustee['mcnemar']['a0_seul']} / "
+        f"{regle_ajustee['mcnemar']['a1_seul']}, p = {regle_ajustee['mcnemar']['p_exact']} |",
         f"| Reproduction A1 | {summary['reproduction_a1']} |",
         f"| Acc@5 fichier A1 / BM25 | {summary['acc5_fichier_a1']} / "
         f"{summary['acc5_fichier_bm25']} |",
@@ -167,6 +203,9 @@ def main() -> int:
         "",
         "## Par tâche",
         "",
+        "Env. : « strict » (la référence passe tout), « ajusté (k P2P exclus) », ou invalide. "
+        "A0 / A1 : règle stricte, puis ajustée entre parenthèses.",
+        "",
         "| Tâche | Env. | A0 | A1 | Repro A1 | Acc@5 fich. A1 / BM25 | A0 s | A1 s | "
         "Première cause (A1) |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -179,9 +218,20 @@ def main() -> int:
         if row.get("etat"):
             md.append(f"| {row['tache']} | {row['etat']} | | | | | | | |")
             continue
+        if not row["env_valide"]:
+            env = "invalide"
+        elif row["env_strict"]:
+            env = "strict"
+        else:
+            env = f"ajusté ({row['n_p2p_exclus']} P2P exclus)"
+
+        def both(k: str, row: dict = row) -> str:
+            a, b_ = row[f"{k}_resolu"], row[f"{k}_resolu_ajuste"]
+            return yn(a) if b_ is None or b_ == a else f"{yn(a)} ({yn(b_)})"
+
         md.append(
-            f"| {row['tache']} | {'ok' if row['env_valide'] else 'invalide'} | "
-            f"{yn(row['a0_resolu'])} | {yn(row['a1_resolu'])} | {yn(row['a1_reproduit'])} | "
+            f"| {row['tache']} | {env} | "
+            f"{both('a0')} | {both('a1')} | {yn(row['a1_reproduit'])} | "
             f"{yn(row['a1_acc5_fichier'])} / {yn(row['bm25_acc5_fichier'])} | "
             f"{row['a0_s'] or '—'} | {row['a1_s'] or '—'} | {row['cause_a1']} |"
         )
