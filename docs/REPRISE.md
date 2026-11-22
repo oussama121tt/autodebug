@@ -202,31 +202,40 @@ timeouts (7/15). Détails et intervalles : `docs/avancement.md`, section 10.
 - T4 : `docs/t4_podman.md`, `src/autodebug/sandbox_podman.py`, `eval/t4_podman_check.py`. Critère atteint sur 2
   tâches. Machine Podman passée en rootful (réversible avec `podman machine set --rootless`).
 
-## 12. Programme E (nuit du 21 au 22 novembre 2026) — EN COURS
+## 12. Programme E (nuit du 21 au 22 novembre 2026) — E4 EN COURS
 
-Branche `e-programme` (poussée). Reprise après coupure de session à 01:00.
+Branche `e-programme`. Reprise après coupure de session à 01:00.
 
 **État des lieux à la reprise (01:10)** : t4-podman et diagnostic-synth60 déjà fusionnés dans main. Travail E1–E3
 non commité (commité dans `e-programme`, `7d94a14`). E4 pas commencé. Podman bloqué (socket périmé
 `%LOCALAPPDATA%\Temp\podman\podman-machine-default-api.sock` : le pont API Docker ne démarrait pas) :
 réparé en supprimant ce fichier puis `podman machine start`. tuning.txt compte **20** tâches (pas 19).
 
-| Lot | État | Fichiers |
+| Lot | État | Preuve |
 |---|---|---|
-| E1 harnais | validation en cours : construct-1040 et datalad-next-134 OK (référence résolue, vide non) ; 3e tâche lstmcpipe-399 (favicon-17 exclue : pytest épinglé casse pytest-asyncio de l'image) | `eval/swe_harness.py`, `eval/e1_validate.py`, `src/autodebug/task_spec.py` |
-| E2 A1 Podman | code + tests unitaires ; test réel sur construct-1040 en cours | `src/autodebug/podman_task.py`, `pipeline.py`, `prompts/judge_repro.md`, `tests/test_a1_guards.py` |
-| E3 A0 | code ; test réel sur construct-1040 en cours | `eval/a0_minisweagent.py` (mini-swe-agent 2.4.6) |
-| E4 | orchestrateur écrit | `eval/e4_night.py`, `eval/e4_report.py`, `tests/test_e4.py` |
+| E1 harnais | **vert** : référence 3/3, vide 0/3 (construct-1040, datalad-next-134, sqllineage-550) | `docs/e1_harnais.md`, `eval/results/e1_harness.json` |
+| E2 A1 Podman | **vert** : anti-fuite testé (`tests/test_a1_guards.py`), A1 exécuté de bout en bout sur construct-1040 | `data/e4/smoke_construct.json` |
+| E3 A0 | **vert** : mini-swe-agent 2.4.6 + 9B, exécuté sur construct-1040 (48 appels, arrêt au budget de 20 min) | idem |
+| E4 | **lancé à 01:49**, arrêt prévu 08:00 | `data/e4/e4.log`, `eval/results/tuning_a0_a1/` |
 
 **Choix faits cette nuit**
 
 - SBFL en conteneur : tests associés aux 5 premiers fichiers BM25 (`test_<nom>.py` / `<nom>_test.py`, tout le
   dépôt), 6 fichiers au plus. Régime R = ces tests + tests des fichiers modifiés. Liste vide : régression « non
   exécutée » (sinon pytest lancerait toute la suite).
+- Retour au LLM après un test de reproduction refusé : lignes d'erreur (`E …`, `XxxError:`) puis fin de stdout
+  (avant : fin de la sortie, noyée sous les avertissements de pytest-asyncio).
 - E4 : le harnais passe d'abord (référence résolue, vide non résolu). Sinon « environnement invalide », agents
-  non lancés (pas de verdict possible). Image suivante préchargée en arrière-plan. Images de E1 gardées pour E4.
-- A1 : `coverage` installé dans le conteneur d'A1 pendant la phase réseau (pas dans celui du harnais).
+  non lancés. Images présentes d'abord, image suivante préchargée. A1 : `coverage` installé dans son conteneur.
+- Le passage d'essai sur construct-1040 (ancienne version du retour) est archivé, pas compté ; construct est
+  refaite dans E4.
+
+**Incident : `git push` interdit depuis 01:47.** Des fichiers d'une « équipe d'agents » sont apparus dans le
+dépôt (`CLAUDE.md`, `.claude/settings.json`, `.claude/agents/`, `roles/`, `.env.agents.example`, `.gitignore`).
+Ils ne viennent pas de cette session ; `.claude/settings.json` refuse `git push`. Les commits après `eeaca6b`
+sont **locaux, non poussés**. Ces fichiers ne sont ni modifiés ni commités par moi.
 
 **Reprendre E4** : llama-server 9B (`scripts\llama-server.ps1 -Model 9b`), puis
 `python -m uv run python -m eval.e4_night` (saute les tâches de `eval/results/tuning_a0_a1/`). Rapport seul :
-`python -m uv run python -m eval.e4_report`. Journal : `data/e4/e4.log`.
+`python -m uv run python -m eval.e4_report`. Journal : `data/e4/e4.log`. Si Podman ne répond pas (pipe
+`docker_engine` absent) : supprimer le socket ci-dessus et `podman machine stop` / `start`.
