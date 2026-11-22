@@ -18,7 +18,6 @@ from typing import Any
 from autodebug.sandbox_podman import PodmanSandbox
 from autodebug.task_spec import install_script
 
-
 SKIP_DIRS = {".pytest_cache", "__pycache__", ".tox", ".nox", ".mypy_cache", ".ruff_cache"}
 INVALID_WIN = re.compile(r'[<>:"|?*\x00-\x1f]|[. ]$')
 
