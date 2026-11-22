@@ -181,3 +181,13 @@ def test_boucle_reproduction_rejet_par_le_juge(tmp_path: Path) -> None:
 def test_judge_schema_valide() -> None:
     assert ReproJudge(coherent=True, raison="ok").coherent is True
     assert ReproTest(file="tests/t.py", code="x").file == "tests/t.py"
+
+
+def test_retour_de_reproduction_contient_l_erreur() -> None:
+    out = (
+        "FAILED tests/test_x.py::test_x - Na...\n"
+        "E   NameError: name 'common' is not defined\n1 failed in 0.1s\n"
+    )
+    fb = pipeline.repro_feedback("erreur du test lui-même : NameError", out, "warn " * 400)
+    assert "NameError: name 'common' is not defined" in fb
+    assert "warn warn" not in fb

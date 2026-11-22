@@ -572,6 +572,12 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
     todo = [i for i in ids if not (OUT_DIR / f"{i}.json").exists()]
+    # Images déjà présentes d'abord (aucun pull), puis l'ordre de tuning.txt.
+    from eval.swe_harness import load_task
+
+    cl = client()
+    present = {i for i in todo if has_image(cl, image_of(load_task(i)))}
+    todo = [i for i in todo if i in present] + [i for i in todo if i not in present]
     log(
         f"E4 : {len(ids) - len(todo)}/{len(ids)} tâches déjà faites ; {len(todo)} à faire ; "
         f"arrêt à {stop_at:%Y-%m-%d %H:%M}"
