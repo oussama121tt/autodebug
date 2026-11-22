@@ -10,12 +10,17 @@
 from __future__ import annotations
 
 import io
+import re
 import tarfile
 from pathlib import Path
 from typing import Any
 
 from autodebug.sandbox_podman import PodmanSandbox
 from autodebug.task_spec import install_script
+
+
+SKIP_DIRS = {".pytest_cache", "__pycache__", ".tox", ".nox", ".mypy_cache", ".ruff_cache"}
+INVALID_WIN = re.compile(r'[<>:"|?*\x00-\x1f]|[. ]$')
 
 
 def copy_repo_to_host(image: str, client: Any, dest: Path, workdir: str = "/testbed") -> Path:
@@ -35,6 +40,9 @@ def copy_repo_to_host(image: str, client: Any, dest: Path, workdir: str = "/test
                 rel = name[len(prefix) :]
                 if not rel or rel.startswith("/") or ".." in Path(rel).parts:
                     continue
+                parts = rel.split("/")
+                if any(p in SKIP_DIRS for p in parts) or any(INVALID_WIN.search(p) for p in parts):
+                    continue  # caches, et noms impossibles sous Windows (ex. « : » de .pytest_cache)
                 target = dest / rel
                 if member.isdir():
                     target.mkdir(parents=True, exist_ok=True)

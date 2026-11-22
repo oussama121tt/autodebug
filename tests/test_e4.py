@@ -63,3 +63,11 @@ def test_regle_ajustee() -> None:
     assert resolu_ajuste(out, ["t::flaky"])
     assert not resolu_ajuste(out, [])
     assert not resolu_ajuste({**out, "f2p_passent": 1}, ["t::flaky"])
+
+
+def test_noms_ignores_a_la_copie() -> None:
+    from autodebug.podman_task import INVALID_WIN, SKIP_DIRS
+
+    assert ".pytest_cache" in SKIP_DIRS
+    assert INVALID_WIN.search("test_response.py::TestX")
+    assert not INVALID_WIN.search("test_response.py")

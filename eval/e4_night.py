@@ -430,6 +430,8 @@ def first_cause_a1(rec: dict) -> str:
         return "résolu"
     if rec.get("eval_a1", {}).get("resolu_ajuste"):
         return "résolu (règle ajustée seulement)"
+    if a1 and a1.get("install_rc") is None and a1.get("rc_processus") not in (0, None):
+        return "erreur d'infrastructure (processus A1 interrompu sans résultat)"
     if a1.get("arrete"):
         return f"arrêt : {a1['arrete']}"
     if a1.get("erreur"):
