@@ -558,9 +558,13 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
                     f"{iid} : {kind.upper()} fini en {res.get('duree_totale_s')} s "
                     f"({res.get('arrete') or res.get('exit_status') or res.get('graph_status')})"
                 )
-            a0_diff = (rec["a0"].get("diff") or "").strip()
+            # Pas de strip() : un patch sans saut de ligne final est « corrompu » pour git apply
+            # (défaut de la nuit du 22/11 : toutes les évaluations d'A0 étaient faussées).
+            a0_diff = rec["a0"].get("diff") or ""
             rec["eval_a0"] = (
-                h.evaluate(a0_diff) if a0_diff else {"resolu": False, "raison": "aucun diff"}
+                h.evaluate(a0_diff)
+                if a0_diff.strip()
+                else {"resolu": False, "raison": "aucun diff"}
             )
             edits = rec["a1"].get("edits")
             if edits:

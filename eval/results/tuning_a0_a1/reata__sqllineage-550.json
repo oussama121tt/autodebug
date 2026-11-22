@@ -1,0 +1,160 @@
+{
+ "instance_id": "reata__sqllineage-550",
+ "debut": "2026-11-22T02:03:38",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 20.7,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 25,
+   "p2p_total": 25
+  }
+ },
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 791,
+  "contexte": 32768
+ },
+ "a0": {
+  "duree_totale_s": 1345.4,
+  "rc_processus": 1,
+  "arrete": "budget agent (20 min) dépassé",
+  "diff": "diff --git a/requirements.txt b/requirements.txt\nnew file mode 100644\nindex 0000000..c2599ef\n--- /dev/null\n+++ b/requirements.txt\n@@ -0,0 +1,91 @@\n+alabaster==0.7.16\n+appdirs==1.4.4\n+babel==2.17.0\n+backports.tarfile==1.2.0\n+bandit==1.8.3\n+black==25.1.0\n+cachetools==5.5.2\n+certifi==2025.1.31\n+cffi==1.17.1\n+chardet==5.2.0\n+charset-normalizer==3.4.1\n+click==8.1.8\n+codecov==2.1.13\n+colorama==0.4.6\n+coverage==7.8.0\n+cryptography==44.0.2\n+diff_cover==9.2.4\n+distlib==0.3.9\n+docutils==0.21.2\n+exceptiongroup==1.2.2\n+filelock==3.18.0\n+flake8==7.2.0\n+flake8-blind-except==0.2.1\n+flake8-builtins==2.5.0\n+flake8-import-order==0.18.2\n+flake8-logging-format==2024.24.12\n+greenlet==3.1.1\n+id==1.5.0\n+idna==3.10\n+imagesize==1.4.1\n+importlib_metadata==8.6.1\n+iniconfig==2.1.0\n+jaraco.classes==3.4.0\n+jaraco.context==6.0.1\n+jaraco.functools==4.1.0\n+jeepney==0.9.0\n+Jinja2==3.1.6\n+keyring==25.6.0\n+markdown-it-py==3.0.0\n+MarkupSafe==3.0.2\n+mccabe==0.7.0\n+mdurl==0.1.2\n+more-itertools==10.6.0\n+mypy==1.15.0\n+mypy-extensions==1.0.0\n+networkx==3.2.1\n+nh3==0.2.21\n+packaging==24.2\n+pathspec==0.12.1\n+pbr==6.1.1\n+platformdirs==4.3.7\n+pluggy==1.5.0\n+pycodestyle==2.13.0\n+pycparser==2.22\n+pyflakes==3.3.1\n+Pygments==2.19.1\n+pyproject-api==1.9.0\n+pytest==8.3.5\n+pytest-cov==6.0.0\n+PyYAML==6.0.2\n+readme_renderer==44.0\n+regex==2024.11.6\n+requests==2.32.3\n+requests-toolbelt==1.0.0\n+rfc3986==2.0.0\n+rich==14.0.0\n+SecretStorage==3.3.3\n+snowballstemmer==2.2.0\n+Sphinx==7.4.7\n+sphinx-rtd-theme==3.0.2\n+sphinxcontrib-applehelp==2.0.0\n+sphinxcontrib-devhelp==2.0.0\n+sphinxcontrib-htmlhelp==2.1.0\n+sphinxcontrib-jquery==4.1\n+sphinxcontrib-jsmath==1.0.1\n+sphinxcontrib-qthelp==2.0.0\n+sphinxcontrib-serializinghtml==2.0.0\n+SQLAlchemy==2.0.40\n+sqlfluff==2.3.5\n+sqlparse==0.4.4\n+stevedore==5.4.1\n+tblib==3.0.0\n+toml==0.10.2\n+tomli==2.2.1\n+tox==4.25.0\n+tqdm==4.67.1\n+twine==6.1.0\n+typing_extensions==4.13.0\n+urllib3==2.3.0\n+virtualenv==20.29.3\n+zipp==3.21.0\n"
+ },
+ "llm_a1": {
+  "ram_libre_mo": 621,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 62.0,
+  "install_rc": 0,
+  "install_s": 23.0,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (invalid syntax)"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (invalid syntax)"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (invalid syntax)"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 99 fichiers, 285 symboles, 1.797 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: rejet (syntaxe invalide (invalid syntax))",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: rejet (syntaxe invalide (invalid syntax))",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: rejet (syntaxe invalide (invalid syntax))",
+   "reproduce essai 3: erreur levée par le test lui-même"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.8,
+   "reproduce": 529.3
+  },
+  "bm25_top": [
+   "setup.py::EggInfoWithJS",
+   "sqllineage/core/models.py::Column.to_source_columns",
+   "sqllineage/cli.py::main",
+   "sqllineage/core/parser/sqlparse/analyzer.py::SqlParseLineageAnalyzer._extract_from_dml",
+   "sqllineage/core/metadata_provider.py::MetaDataProvider"
+  ],
+  "agent_s": 531.1,
+  "duree_totale_s": 635.5,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "reata__sqllineage-550",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable"
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu"
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sqllineage/core/models.py",
+   "sqllineage/core/parser/sqlfluff/extractors/base.py",
+   "sqllineage/core/parser/sqlparse/handlers/source.py"
+  ],
+  "fonctions_or": [
+   "sqllineage/core/models.py::Table.__init__",
+   "sqllineage/core/parser/sqlfluff/extractors/base.py::BaseExtractor._add_dataset_from_expression_element",
+   "sqllineage/core/parser/sqlparse/handlers/source.py::SourceHandler._add_dataset_from_identifier"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": false
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 2053.0
+}

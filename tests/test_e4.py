@@ -71,3 +71,22 @@ def test_noms_ignores_a_la_copie() -> None:
     assert ".pytest_cache" in SKIP_DIRS
     assert INVALID_WIN.search("test_response.py::TestX")
     assert not INVALID_WIN.search("test_response.py")
+
+
+def test_apply_patch_ajoute_le_saut_de_ligne_final() -> None:
+    from autodebug.sandbox_podman import PodmanSandbox
+
+    sent = {}
+
+    class Fake(PodmanSandbox):
+        def __init__(self) -> None:
+            self._closed = False
+
+        def _put(self, rel, data, *, absolute=False):
+            sent["data"] = data
+
+        def _sh(self, script):
+            return script
+
+    Fake().apply_patch("diff --git a/x b/x\n+y")
+    assert sent["data"].endswith(b"\n")

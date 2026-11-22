@@ -1,0 +1,564 @@
+{
+ "resume": {
+  "mention": "CHIFFRES PARTIELS, ensemble de développement (tuning.txt) : à ne pas citer comme évaluation.",
+  "taches_ensemble": 20,
+  "taches_terminees": 12,
+  "env_valides": 11,
+  "env_valides_strict": 8,
+  "env_invalides": {
+   "scottwernervt__favicon-17": "la spécification épingle pytest==7.0.1, ce qui casse pytest-asyncio de l'image : la suite ne se charge pas"
+  },
+  "interrompues": [
+   "conan-io__conan-17387"
+  ],
+  "a_refaire": {
+   "urllib3__urllib3-3527": "A1 a planté (copie hôte, `.pytest_cache`) ; résultat archivé",
+   "conan-io__conan-18676": "commande de test sans repli : 0/4613 avec la référence ; archivé"
+  },
+  "non_lancees": [
+   "borgbackup__borg-6683",
+   "scikit-learn-contrib__imbalanced-learn-1016",
+   "construct__construct-1040",
+   "tefra__xsdata-902",
+   "googleapis__python-storage-267"
+  ],
+  "regle_stricte": {
+   "n": 8,
+   "resolu_a1": "0/8 = 0 % [Wilson 95 % : 0 ; 32 %]",
+   "resolu_a0": "non mesuré (0 tâche)",
+   "a0_non_mesure": 8,
+   "mcnemar": {
+    "paires": 0,
+    "a0_seul": 0,
+    "a1_seul": 0,
+    "p_exact": 1.0
+   }
+  },
+  "regle_ajustee": {
+   "n": 11,
+   "resolu_a1": "0/11 = 0 % [Wilson 95 % : 0 ; 26 %]",
+   "resolu_a0": "0/2 = 0 % [Wilson 95 % : 0 ; 66 %]",
+   "a0_non_mesure": 9,
+   "mcnemar": {
+    "paires": 2,
+    "a0_seul": 0,
+    "a1_seul": 0,
+    "p_exact": 1.0
+   }
+  },
+  "reproduction_a1": "3/11 = 27 % [Wilson 95 % : 10 ; 57 %]",
+  "acc5_fichier_a1": "3/11 = 27 % [Wilson 95 % : 10 ; 57 %]",
+  "acc5_fichier_bm25": "8/11 = 73 % [Wilson 95 % : 43 ; 90 %]",
+  "acc5_fonction_a1": "1/11 = 9 % [Wilson 95 % : 2 ; 38 %]",
+  "acc5_fonction_bm25": "4/11 = 36 % [Wilson 95 % : 15 ; 65 %]",
+  "causes_a1": {
+   "non reproduit": 6,
+   "test faux": 2,
+   "patch faux": 3
+  },
+  "modes_a0": {
+   "pas de patch": 2,
+   "pas de correctif": 6,
+   "patch candidat": 3
+  },
+  "a0_timeouts": "11/11",
+  "duree_mediane_a0": "1290 s (n = 11)",
+  "duree_mediane_a1": "480 s (n = 11)",
+  "duree_mediane_tache": "2027 s (n = 11)",
+  "correctifs_harnais": [
+   {
+    "correctif": "`packages: environment.yml` passé à pip (échec d'installation)",
+    "a_refaire": "aucune (avant E4)"
+   },
+   {
+    "correctif": "`requirements.txt` sans `reqs_path` non écrit",
+    "a_refaire": "aucune (avant E4)"
+   },
+   {
+    "correctif": "Dossier de `reqs_path` absent (`requirements/base.txt`)",
+    "a_refaire": "google-auth-424 (refaite)"
+   },
+   {
+    "correctif": "Entrées groupées de `pip_packages` (« pytest pytest-xdist »)",
+    "a_refaire": "borg-6683 (à refaire)"
+   },
+   {
+    "correctif": "Tâches SWE-bench-Live : lecture, suite complète, réseau pour le harnais seul",
+    "a_refaire": "les 7 tâches Live (faites ou à refaire)"
+   },
+   {
+    "correctif": "Règle ajustée (P2P en échec avec la référence exclus), en plus de la stricte",
+    "a_refaire": "lstmcpipe-399, conan-16870 (refaites)"
+   },
+   {
+    "correctif": "Copie hôte d'A1 : caches et noms invalides sous Windows (`.pytest_cache`)",
+    "a_refaire": "urllib3-3527 (à refaire)"
+   },
+   {
+    "correctif": "Repli sur la commande de test suivante tant qu'aucun test ne passe",
+    "a_refaire": "conan-18676 (à refaire)"
+   },
+   {
+    "correctif": "**Diff d'A0 passé par `strip()` : `git apply` rc 128 (« corrupt patch »)**",
+    "a_refaire": "**toutes les évaluations d'A0** : `eval.e4_reeval_a0` (sans relancer l'agent)"
+   }
+  ]
+ },
+ "taches": [
+  {
+   "tache": "urllib3__urllib3-3527",
+   "etat": "à refaire (correctif du harnais)"
+  },
+  {
+   "tache": "conan-io__conan-16870",
+   "env": "ajusté (1 P2P exclus)",
+   "a0_resolu": false,
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "conans/client/graph/graph.py"
+    ],
+    "fonctions_or": [
+     "conans/client/graph/graph.py::Node.check_downstream_exists",
+     "conans/client/graph/graph.py::Node.check_loops"
+    ],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": false,
+    "bm25_acc5_fonction": false,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 139.3,
+   "harnais_install_s": 5.5,
+   "a0_s": 1330.3,
+   "a0_appels_modele": null,
+   "a1_s": 390.1,
+   "a1_etapes_s": {
+    "index": 1.7,
+    "reproduce": 354.0
+   },
+   "tache_s": 2909.4,
+   "cause_a1": "non reproduit (test inexécutable : import, nom, syntaxe, exception du test)",
+   "mode_a0": "pas de patch ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "googleapis__google-auth-library-python-424",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "google/auth/jwt.py",
+     "google/auth/transport/requests.py",
+     "setup.py"
+    ],
+    "fonctions_or": [
+     "google/auth/jwt.py::decode",
+     "google/auth/transport/requests.py::AuthorizedSession.request"
+    ],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": true,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 364.9,
+   "harnais_install_s": 6.5,
+   "a0_s": 1340.3,
+   "a0_appels_modele": null,
+   "a1_s": 635.1,
+   "a1_etapes_s": {
+    "index": 0.2,
+    "reproduce": 598.7
+   },
+   "tache_s": 2026.7,
+   "cause_a1": "test faux (s'exécute, mais passe sur le code bogué ou hors sujet selon le juge)",
+   "mode_a0": "pas de correctif (fichiers annexes seulement : scripts, requirements) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "einsteinpy__einsteinpy-490",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": true,
+   "loc": {
+    "fichiers_or": [
+     "src/einsteinpy/symbolic/tensor.py",
+     "src/einsteinpy/symbolic/weyl.py"
+    ],
+    "fonctions_or": [
+     "src/einsteinpy/symbolic/tensor.py::Tensor.__init__",
+     "src/einsteinpy/symbolic/weyl.py::WeylTensor.from_metric"
+    ],
+    "a1_acc5_fichier": true,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": false,
+    "a1_candidats_disponibles": true
+   },
+   "pull_s": 910.0,
+   "harnais_install_s": 6.6,
+   "a0_s": 1290.3,
+   "a0_appels_modele": 16,
+   "a1_s": 1005.3,
+   "a1_etapes_s": {
+    "index": 0.2,
+    "reproduce": 695.3,
+    "localize": 9.4,
+    "explain": 97.9,
+    "generate_patches": 97.4,
+    "validate": 62.2
+   },
+   "tache_s": 3908.3,
+   "cause_a1": "patch faux (aucun candidat ne passe reproduction + régression)",
+   "mode_a0": "patch candidat (src/einsteinpy/symbolic/tensor.py) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "cta-observatory__lstmcpipe-399",
+   "env": "ajusté (1 P2P exclus)",
+   "a0_resolu": false,
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "lstmcpipe/utils.py"
+    ],
+    "fonctions_or": [
+     "lstmcpipe/utils.py::SbatchLstMCStage._construct_slurm_dependencies"
+    ],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": false,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 657.6,
+   "harnais_install_s": 14.7,
+   "a0_s": 1240.3,
+   "a0_appels_modele": 21,
+   "a1_s": 480.1,
+   "a1_etapes_s": {
+    "index": 0.1,
+    "reproduce": 436.5
+   },
+   "tache_s": 1789.5,
+   "cause_a1": "test faux (s'exécute, mais passe sur le code bogué ou hors sujet selon le juge)",
+   "mode_a0": "pas de patch ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "NREL__hescore-hpxml-190",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "hescorehpxml/base.py"
+    ],
+    "fonctions_or": [
+     "hescorehpxml/base.py::HPXMLtoHEScoreTranslatorBase.get_building_about"
+    ],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": true,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 184.8,
+   "harnais_install_s": 20.2,
+   "a0_s": 1285.3,
+   "a0_appels_modele": 23,
+   "a1_s": 1190.3,
+   "a1_etapes_s": {
+    "index": 0.1,
+    "reproduce": 1150.3
+   },
+   "tache_s": 2544.8,
+   "cause_a1": "non reproduit (test inexécutable : import, nom, syntaxe, exception du test)",
+   "mode_a0": "pas de correctif (fichiers annexes seulement : scripts, requirements) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "sooperset__mcp-atlassian-407",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "src/mcp_atlassian/servers/confluence.py",
+     "src/mcp_atlassian/servers/jira.py",
+     "src/mcp_atlassian/utils/__init__.py",
+     "src/mcp_atlassian/utils/decorators.py"
+    ],
+    "fonctions_or": [
+     "src/mcp_atlassian/servers/confluence.py::create_page",
+     "src/mcp_atlassian/servers/confluence.py::search",
+     "src/mcp_atlassian/servers/jira.py::add_worklog",
+     "src/mcp_atlassian/servers/jira.py::batch_get_changelogs",
+     "src/mcp_atlassian/servers/jira.py::create_issue",
+     "src/mcp_atlassian/servers/jira.py::create_issue_link",
+     "src/mcp_atlassian/servers/jira.py::create_sprint",
+     "src/mcp_atlassian/servers/jira.py::get_agile_boards",
+     "src/mcp_atlassian/servers/jira.py::get_board_issues",
+     "src/mcp_atlassian/servers/jira.py::get_issue",
+     "src/mcp_atlassian/servers/jira.py::get_sprint_issues",
+     "src/mcp_atlassian/servers/jira.py::get_sprints_from_board",
+     "src/mcp_atlassian/servers/jira.py::search",
+     "src/mcp_atlassian/servers/jira.py::transition_issue",
+     "src/mcp_atlassian/servers/jira.py::update_issue",
+     "src/mcp_atlassian/servers/jira.py::update_sprint"
+    ],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": true,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 0.0,
+   "harnais_install_s": 5.6,
+   "a0_s": 1240.3,
+   "a0_appels_modele": 22,
+   "a1_s": 450.1,
+   "a1_etapes_s": {
+    "index": 0.5,
+    "reproduce": 410.6
+   },
+   "tache_s": 1757.8,
+   "cause_a1": "non reproduit (test inexécutable : import, nom, syntaxe, exception du test)",
+   "mode_a0": "patch candidat (src/mcp_atlassian/servers/confluence.py) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "pypsa__pypsa-964",
+   "env": "ajusté (1 P2P exclus)",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": true,
+   "loc": {
+    "fichiers_or": [
+     "pypsa/components.py"
+    ],
+    "fonctions_or": [
+     "pypsa/components.py::Network.copy"
+    ],
+    "a1_acc5_fichier": true,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": false,
+    "a1_candidats_disponibles": true
+   },
+   "pull_s": 0.0,
+   "harnais_install_s": 5.6,
+   "a0_s": 1235.3,
+   "a0_appels_modele": 12,
+   "a1_s": 930.2,
+   "a1_etapes_s": {
+    "index": 0.2,
+    "reproduce": 171.8,
+    "localize": 34.2,
+    "explain": 69.5,
+    "generate_patches": 587.9,
+    "validate": 20.5
+   },
+   "tache_s": 2369.3,
+   "cause_a1": "patch faux (aucun candidat ne passe reproduction + régression)",
+   "mode_a0": "pas de correctif (fichiers annexes seulement : scripts, requirements) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "scottwernervt__favicon-17",
+   "env": "invalide",
+   "a0_resolu": null,
+   "a1_resolu": null,
+   "a1_resolu_ajuste": null,
+   "a1_reproduit": null,
+   "loc": null,
+   "pull_s": 0.0,
+   "harnais_install_s": 14.9,
+   "a0_s": null,
+   "a0_appels_modele": null,
+   "a1_s": null,
+   "a1_etapes_s": null,
+   "tache_s": 44.1,
+   "cause_a1": "environnement invalide",
+   "mode_a0": "—"
+  },
+  {
+   "tache": "deepset-ai__haystack-7681",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": true,
+   "loc": {
+    "fichiers_or": [
+     "haystack/components/fetchers/link_content.py",
+     "haystack/components/routers/file_type_router.py"
+    ],
+    "fonctions_or": [
+     "haystack/components/fetchers/link_content.py::LinkContentFetcher.run",
+     "haystack/components/routers/file_type_router.py::FileTypeRouter.run"
+    ],
+    "a1_acc5_fichier": true,
+    "a1_acc5_fonction": true,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": true,
+    "a1_candidats_disponibles": true
+   },
+   "pull_s": 2419.0,
+   "harnais_install_s": 5.6,
+   "a0_s": 1310.3,
+   "a0_appels_modele": 30,
+   "a1_s": 310.1,
+   "a1_etapes_s": {
+    "index": 0.6,
+    "reproduce": 64.2,
+    "localize": 11.9,
+    "explain": 56.2,
+    "generate_patches": 86.3,
+    "validate": 53.8
+   },
+   "tache_s": 1988.6,
+   "cause_a1": "patch faux (aucun candidat ne passe reproduction + régression)",
+   "mode_a0": "patch candidat (haystack/components/routers/file_type_router.py) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "conan-io__conan-18676",
+   "etat": "à refaire (correctif du harnais)"
+  },
+  {
+   "tache": "reata__sqllineage-550",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "sqllineage/core/models.py",
+     "sqllineage/core/parser/sqlfluff/extractors/base.py",
+     "sqllineage/core/parser/sqlparse/handlers/source.py"
+    ],
+    "fonctions_or": [
+     "sqllineage/core/models.py::Table.__init__",
+     "sqllineage/core/parser/sqlfluff/extractors/base.py::BaseExtractor._add_dataset_from_expression_element",
+     "sqllineage/core/parser/sqlparse/handlers/source.py::SourceHandler._add_dataset_from_identifier"
+    ],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": true,
+    "bm25_acc5_fonction": false,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 0.0,
+   "harnais_install_s": 20.7,
+   "a0_s": 1345.4,
+   "a0_appels_modele": null,
+   "a1_s": 635.5,
+   "a1_etapes_s": {
+    "index": 1.8,
+    "reproduce": 529.3
+   },
+   "tache_s": 2053.0,
+   "cause_a1": "non reproduit (test inexécutable : import, nom, syntaxe, exception du test)",
+   "mode_a0": "pas de correctif (fichiers annexes seulement : scripts, requirements) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "conan-io__conan-3012",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "conans/client/build/cmake.py"
+    ],
+    "fonctions_or": [],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": false,
+    "bm25_acc5_fonction": false,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 167.1,
+   "harnais_install_s": 6.3,
+   "a0_s": 1330.3,
+   "a0_appels_modele": null,
+   "a1_s": 370.1,
+   "a1_etapes_s": {
+    "index": 0.8,
+    "reproduce": 335.9
+   },
+   "tache_s": 1750.9,
+   "cause_a1": "non reproduit (test inexécutable : import, nom, syntaxe, exception du test)",
+   "mode_a0": "pas de correctif (fichiers annexes seulement : scripts, requirements) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "datalad__datalad-next-134",
+   "env": "strict",
+   "a0_resolu": "non mesuré",
+   "a1_resolu": false,
+   "a1_resolu_ajuste": false,
+   "a1_reproduit": false,
+   "loc": {
+    "fichiers_or": [
+     "datalad_next/commands/__init__.py",
+     "datalad_next/patches/interface_utils.py",
+     "datalad_next/url_operations/any.py"
+    ],
+    "fonctions_or": [
+     "datalad_next/url_operations/any.py::AnyUrlOperations._get_handler"
+    ],
+    "a1_acc5_fichier": false,
+    "a1_acc5_fonction": false,
+    "bm25_acc5_fichier": false,
+    "bm25_acc5_fonction": false,
+    "a1_candidats_disponibles": false
+   },
+   "pull_s": 0.0,
+   "harnais_install_s": 25.6,
+   "a0_s": 1275.9,
+   "a0_appels_modele": 16,
+   "a1_s": 465.1,
+   "a1_etapes_s": {
+    "index": 0.3,
+    "reproduce": 414.8
+   },
+   "tache_s": 1802.8,
+   "cause_a1": "non reproduit (test inexécutable : import, nom, syntaxe, exception du test)",
+   "mode_a0": "pas de correctif (fichiers annexes seulement : scripts, requirements) ; timeout (budget de 20 min épuisé)"
+  },
+  {
+   "tache": "conan-io__conan-17387",
+   "etat": "interrompue, à refaire"
+  },
+  {
+   "tache": "borgbackup__borg-6683",
+   "etat": "non lancée"
+  },
+  {
+   "tache": "scikit-learn-contrib__imbalanced-learn-1016",
+   "etat": "non lancée"
+  },
+  {
+   "tache": "construct__construct-1040",
+   "etat": "non lancée"
+  },
+  {
+   "tache": "tefra__xsdata-902",
+   "etat": "non lancée"
+  },
+  {
+   "tache": "googleapis__python-storage-267",
+   "etat": "non lancée"
+  }
+ ]
+}

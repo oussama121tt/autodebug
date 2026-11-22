@@ -1,0 +1,186 @@
+{
+ "instance_id": "sooperset__mcp-atlassian-407",
+ "debut": "2026-11-22T06:26:04",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 5.6,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 8,
+   "f2p_total": 8,
+   "p2p_passent": 630,
+   "p2p_total": 630
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 848,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 5.8,
+  "reseau_coupe": true,
+  "exit_status": "TimeExceeded",
+  "n_appels_modele": 22,
+  "diff": "diff --git a/src/mcp_atlassian/servers/confluence.py b/src/mcp_atlassian/servers/confluence.py\nindex f75c4c3..e89a18c 100644\n--- a/src/mcp_atlassian/servers/confluence.py\n+++ b/src/mcp_atlassian/servers/confluence.py\n@@ -378,12 +378,12 @@ async def create_page(\n         ),\n     ],\n     parent_id: Annotated[\n-        str,  # TODO: Revert type hint to once Cursor IDE handles optional parameters with Union types correctly.\n+        str | None,\n         Field(\n             description=\"Optional parent page ID. If provided, this page will be created as a child of the specified page\",\n-            default=\"\",\n+            default=None,\n         ),\n-    ] = \"\",\n+    ],\n ) -> str:\n     \"\"\"Create a new Confluence page.\n \n@@ -408,8 +408,7 @@ async def create_page(\n         raise ValueError(\"Confluence client is not configured or available.\")\n     confluence = lifespan_ctx.confluence\n \n-    # TODO: revert this once Cursor IDE handles optional parameters with Union types correctly.\n-    actual_parent_id = parent_id if parent_id else None\n+    actual_parent_id = parent_id\n \n     page = confluence.create_page(\n         space_key=space_key,\n@@ -441,9 +440,9 @@ async def update_page(\n         str, Field(description=\"Optional comment for this version\", default=\"\")\n     ] = \"\",\n     parent_id: Annotated[\n-        str,  # TODO: Revert type hint to once Cursor IDE handles optional parameters with Union types correctly.\n-        Field(description=\"Optional the new parent page ID\", default=\"\"),\n-    ] = \"\",\n+        str | None,\n+        Field(description=\"Optional the new parent page ID\", default=None),\n+    ] = None,\n ) -> str:\n     \"\"\"Update an existing Confluence page.\n \n@@ -470,8 +469,7 @@ async def update_page(\n         raise ValueError(\"Confluence client is not configured or available.\")\n     confluence = lifespan_ctx.confluence\n \n-    # TODO: revert this once Cursor IDE handles optional parameters with Union types correctly.\n-    actual_parent_id = parent_id if parent_id else None\n+    actual_parent_id = parent_id\n \n     updated_page = confluence.update_page(\n         page_id=page_id,\n",
+  "agent_s": 1220.8,
+  "duree_totale_s": 1240.3,
+  "rc_processus": 0
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1756,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 16.3,
+  "install_rc": 0,
+  "install_s": 5.8,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 128 fichiers, 384 symboles, 0.505 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.5,
+   "reproduce": 410.6
+  },
+  "bm25_top": [
+   "src/mcp_atlassian/servers/confluence.py::create_page",
+   "src/mcp_atlassian/confluence/pages.py::PagesMixin",
+   "src/mcp_atlassian/utils/oauth_setup.py::run_oauth_flow",
+   "src/mcp_atlassian/jira/epics.py::EpicsMixin.link_issue_to_epic",
+   "src/mcp_atlassian/servers/confluence.py::update_page"
+  ],
+  "agent_s": 411.1,
+  "duree_totale_s": 450.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "sooperset__mcp-atlassian-407",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/mcp_atlassian/servers/confluence.py",
+   "src/mcp_atlassian/servers/jira.py",
+   "src/mcp_atlassian/utils/__init__.py",
+   "src/mcp_atlassian/utils/decorators.py"
+  ],
+  "fonctions_or": [
+   "src/mcp_atlassian/servers/confluence.py::create_page",
+   "src/mcp_atlassian/servers/confluence.py::search",
+   "src/mcp_atlassian/servers/jira.py::add_worklog",
+   "src/mcp_atlassian/servers/jira.py::batch_get_changelogs",
+   "src/mcp_atlassian/servers/jira.py::create_issue",
+   "src/mcp_atlassian/servers/jira.py::create_issue_link",
+   "src/mcp_atlassian/servers/jira.py::create_sprint",
+   "src/mcp_atlassian/servers/jira.py::get_agile_boards",
+   "src/mcp_atlassian/servers/jira.py::get_board_issues",
+   "src/mcp_atlassian/servers/jira.py::get_issue",
+   "src/mcp_atlassian/servers/jira.py::get_sprint_issues",
+   "src/mcp_atlassian/servers/jira.py::get_sprints_from_board",
+   "src/mcp_atlassian/servers/jira.py::search",
+   "src/mcp_atlassian/servers/jira.py::transition_issue",
+   "src/mcp_atlassian/servers/jira.py::update_issue",
+   "src/mcp_atlassian/servers/jira.py::update_sprint"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": false
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1757.8
+}

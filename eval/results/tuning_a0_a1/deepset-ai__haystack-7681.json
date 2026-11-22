@@ -1,0 +1,165 @@
+{
+ "instance_id": "deepset-ai__haystack-7681",
+ "debut": "2026-11-22T09:19:58",
+ "pull_s": 2419.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 5.6,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 3,
+   "f2p_total": 3,
+   "p2p_passent": 1198,
+   "p2p_total": 1198
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 1243,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 5.8,
+  "reseau_coupe": true,
+  "exit_status": "TimeExceeded",
+  "n_appels_modele": 30,
+  "diff": "diff --git a/=0.23.0 b/=0.23.0\nnew file mode 100644\nindex 00000000..e69de29b\ndiff --git a/=3.7, b/=3.7,\nnew file mode 100644\nindex 00000000..e69de29b\ndiff --git a/haystack/components/routers/file_type_router.py b/haystack/components/routers/file_type_router.py\nindex 08c615c7..2ba600cd 100644\n--- a/haystack/components/routers/file_type_router.py\n+++ b/haystack/components/routers/file_type_router.py\n@@ -24,7 +24,7 @@ class FileTypeRouter:\n     matching and pattern matching using regular expressions.\n \n     For file paths, MIME types are inferred from their extensions, while for byte streams, MIME types are determined from\n-    the provided metadata. This enables the router to classify a diverse collection of files and data streams for\n+    the mime_type attribute. This enables the router to classify a diverse collection of files and data streams for\n     specialized processing.\n \n     The router's flexibility is enhanced by the support for regex patterns in the `mime_types` parameter, allowing users\n@@ -90,7 +90,7 @@ class FileTypeRouter:\n             if isinstance(source, Path):\n                 mime_type = self._get_mime_type(source)\n             elif isinstance(source, ByteStream):\n-                mime_type = source.meta.get(\"content_type\", None)\n+                mime_type = source.mime_type\n             else:\n                 raise ValueError(f\"Unsupported data source type: {type(source).__name__}\")\n \ndiff --git a/test/components/routers/test_file_router.py b/test/components/routers/test_file_router.py\nindex b64be663..4936b2b5 100644\n--- a/test/components/routers/test_file_router.py\n+++ b/test/components/routers/test_file_router.py\n@@ -50,12 +50,12 @@ class TestFileTypeRouter:\n         byte_streams = []\n         for path, mime_type in zip(file_paths, mime_types):\n             stream = ByteStream(path.read_bytes())\n-            stream.meta[\"content_type\"] = mime_type\n+            stream.mime_type = mime_type\n             byte_streams.append(stream)\n \n         # add unclassified ByteStream\n         bs = ByteStream(b\"unclassified content\")\n-        bs.meta[\"content_type\"] = \"unknown_type\"\n+        bs.mime_type = \"unknown_type\"\n         byte_streams.append(bs)\n \n         router = FileTypeRouter(mime_types=[r\"text/plain\", r\"audio/x-wav\", r\"image/jpeg\"])\n@@ -81,7 +81,7 @@ class TestFileTypeRouter:\n         byte_stream_sources = []\n         for path, mime_type in zip(file_paths, mime_types):\n             stream = ByteStream(path.read_bytes())\n-            stream.meta[\"content_type\"] = mime_type\n+            stream.mime_type = mime_type\n             byte_stream_sources.append(stream)\n \n         mixed_sources = file_paths[:2] + byte_stream_sources[2:]\n@@ -165,9 +165,9 @@ class TestFileTypeRouter:\n         \"\"\"\n         Test if the component correctly matches mime types exactly, without regex patterns.\n         \"\"\"\n-        txt_stream = ByteStream(io.BytesIO(b\"Text file content\"), meta={\"content_type\": \"text/plain\"})\n-        jpg_stream = ByteStream(io.BytesIO(b\"JPEG file content\"), meta={\"content_type\": \"image/jpeg\"})\n-        mp3_stream = ByteStream(io.BytesIO(b\"MP3 file content\"), meta={\"content_type\": \"audio/mpeg\"})\n+        txt_stream = ByteStream(io.BytesIO(b\"Text file content\"), mime_type=\"text/plain\")\n+        jpg_stream = ByteStream(io.BytesIO(b\"JPEG file content\"), mime_type=\"image/jpeg\")\n+        mp3_stream = ByteStream(io.BytesIO(b\"MP3 file content\"), mime_type=\"audio/mpeg\")\n \n         byte_streams = [txt_stream, jpg_stream, mp3_stream]\n \ndiff --git a/test_edge_cases.py b/test_edge_cases.py\nnew file mode 100644\nindex 00000000..d24adb59\n--- /dev/null\n+++ b/test_edge_cases.py\n@@ -0,0 +1,66 @@\n+\"\"\"\n+Test edge cases for the FileTypeRouter fix\n+\"\"\"\n+from haystack.components.routers.file_type_router import FileTypeRouter\n+from haystack.dataclasses import ByteStream\n+\n+print(\"=\" * 60)\n+print(\"Edge Case 1: ByteStream with mime_type=None (should be unclassified)\")\n+print(\"=\" * 60)\n+bs1 = ByteStream(data=b\"test content\", mime_type=None, meta={\"content_type\": \"text/plain\"})\n+router = FileTypeRouter(mime_types=[\"text/plain\"])\n+result = router.run(sources=[bs1])\n+print(f\"Result: {result}\")\n+if \"unclassified\" in result and len(result[\"unclassified\"]) == 1:\n+    print(\"✓ PASS: ByteStream with mime_type=None is correctly unclassified\")\n+else:\n+    print(\"✗ FAIL: ByteStream with mime_type=None should be unclassified\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"Edge Case 2: ByteStream with both mime_type and meta['content_type']\")\n+print(\"=\" * 60)\n+bs2 = ByteStream(data=b\"test content\", mime_type=\"text/plain\", meta={\"content_type\": \"application/json\"})\n+result = router.run(sources=[bs2])\n+print(f\"Result: {result}\")\n+if \"text/plain\" in result and len(result[\"text/plain\"]) == 1:\n+    print(\"✓ PASS: ByteStream uses mime_type attribute, not meta['content_type']\")\n+else:\n+    print(\"✗ FAIL: ByteStream should use mime_type attribute\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"Edge Case 3: ByteStream with only meta['content_type'] (backward compat)\")\n+print(\"=\" * 60)\n+bs3 = ByteStream(data=b\"test content\", mime_type=None, meta={\"content_type\": \"text/plain\"})\n+result = router.run(sources=[bs3])\n+print(f\"Result: {result}\")\n+if \"unclassified\" in result and len(result[\"unclassified\"]) == 1:\n+    print(\"✓ PASS: ByteStream without mime_type is unclassified (expected behavior)\")\n+else:\n+    print(\"✗ FAIL: ByteStream without mime_type should be unclassified\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"Edge Case 4: Mixed sources (file paths and ByteStream)\")\n+print(\"=\" * 60)\n+from pathlib import Path\n+import tempfile\n+import os\n+\n+# Create a temp file\n+with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:\n+    f.write(\"test\")\n+    temp_file = Path(f.name)\n+\n+try:\n+    bs4 = ByteStream(data=b\"test content\", mime_type=\"text/plain\")\n+    result = router.run(sources=[temp_file, bs4])\n+    print(f\"Result: {result}\")\n+    if \"text/plain\" in result and len(result[\"text/plain\"]) == 2:\n+        print(\"✓ PASS: Mixed sources work correctly\")\n+    else:\n+        print(\"✗ FAIL: Mixed sources should both be classified as text/plain\")\n+finally:\n+    os.unlink(temp_file)\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"All edge case tests completed!\")\n+print(\"=\" * 60)\ndiff --git a/test_issue.py b/test_issue.py\nnew file mode 100644\nindex 00000000..756839ad\n--- /dev/null\n+++ b/test_issue.py\n@@ -0,0 +1,32 @@\n+\"\"\"\n+Script to reproduce the issue where FileTypeRouter should use ByteStream.mime_type\n+instead of ByteStream.meta.get(\"content_type\")\n+\"\"\"\n+from haystack.components.routers.file_type_router import FileTypeRouter\n+from haystack.dataclasses import ByteStream\n+\n+# Create a ByteStream with mime_type set but NOT in meta\n+bs = ByteStream(\n+    data=b\"test content\",\n+    mime_type=\"text/plain\",  # This is the correct way to set mime_type\n+    meta={}  # Note: no \"content_type\" in meta\n+)\n+\n+print(f\"ByteStream.mime_type: {bs.mime_type}\")\n+print(f\"ByteStream.meta: {bs.meta}\")\n+print(f\"ByteStream.meta.get('content_type'): {bs.meta.get('content_type', 'NOT FOUND')}\")\n+\n+# Create router\n+router = FileTypeRouter(mime_types=[\"text/plain\"])\n+\n+# Run the router\n+result = router.run(sources=[bs])\n+print(f\"\\nRouter result: {result}\")\n+\n+# Expected: bs should be in \"text/plain\" bucket\n+# Actual (bug): bs will be in \"unclassified\" bucket because meta.get(\"content_type\") returns None\n+if \"text/plain\" in result and len(result[\"text/plain\"]) == 1:\n+    print(\"\\n✓ PASS: ByteStream with mime_type attribute is correctly routed\")\n+else:\n+    print(\"\\n✗ FAIL: ByteStream with mime_type attribute is NOT correctly routed\")\n+    print(\"  This is the bug - it should use mime_type attribute, not meta['content_type']\")\n",
+  "agent_s": 1288.5,
+  "duree_totale_s": 1310.3,
+  "rc_processus": 0
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1513,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.1,
+  "install_rc": 0,
+  "install_s": 5.8,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "haystack/components/routers/file_type_router.py::FileTypeRouter",
+   "haystack/dataclasses/byte_stream.py::ByteStream.from_file_path",
+   "haystack/components/routers/file_type_router.py::FileTypeRouter._get_custom_mime_mappings",
+   "haystack/components/routers/file_type_router.py::FileTypeRouter.run",
+   "haystack/dataclasses/byte_stream.py::ByteStream.from_string"
+  ],
+  "cause": {
+   "cause": "La méthode `run` extrait le type MIME d'un `ByteStream` en lisant la clé `content_type` dans l'attribut `meta`, ignorant ainsi l'attribut dédié `mime_type` qui est directement disponible sur l'objet.",
+   "file": "haystack/components/routers/file_type_router.py",
+   "symbol": "FileTypeRouter.run",
+   "line": 93,
+   "evidence": [
+    {
+     "file": "haystack/components/routers/file_type_router.py",
+     "line": 93,
+     "note": "La ligne lit `source.meta.get("
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 354 fichiers, 866 symboles, 0.644 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['tests/test_repro_mime_type.py'] réussis=0 cadres=1",
+   "explain: FileTypeRouter.run (haystack/components/routers/file_type_router.py:93)"
+  ],
+  "tests_regression": [
+   "test/components/classifiers/test_document_language_classifier.py",
+   "test/dataclasses/test_byte_stream.py",
+   "test/dataclasses/test_document.py"
+  ],
+  "durees_etapes": {
+   "index": 0.6,
+   "reproduce": 64.2,
+   "localize": 11.9,
+   "explain": 56.2,
+   "generate_patches": 86.3,
+   "validate": 53.8
+  },
+  "bm25_top": [
+   "haystack/components/routers/file_type_router.py::FileTypeRouter",
+   "haystack/dataclasses/byte_stream.py::ByteStream.from_file_path",
+   "haystack/components/routers/file_type_router.py::FileTypeRouter._get_custom_mime_mappings",
+   "haystack/components/routers/file_type_router.py::FileTypeRouter.run",
+   "haystack/dataclasses/byte_stream.py::ByteStream.from_string"
+  ],
+  "agent_s": 273.1,
+  "duree_totale_s": 310.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "deepset-ai__haystack-7681",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "haystack/components/fetchers/link_content.py",
+   "haystack/components/routers/file_type_router.py"
+  ],
+  "fonctions_or": [
+   "haystack/components/fetchers/link_content.py::LinkContentFetcher.run",
+   "haystack/components/routers/file_type_router.py::FileTypeRouter.run"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 1988.6
+}

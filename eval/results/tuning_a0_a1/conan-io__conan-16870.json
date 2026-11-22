@@ -1,0 +1,163 @@
+{
+ "instance_id": "conan-io__conan-16870",
+ "debut": "2026-11-22T07:21:57",
+ "pull_s": 139.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 5.5,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [
+   "test/functional/toolchains/intel/test_intel_cc.py::TestIntelCC::test_intel_oneapi_and_dpcpp"
+  ],
+  "n_p2p_exclus": 1,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 3,
+   "f2p_total": 3,
+   "p2p_passent": 4031,
+   "p2p_total": 4032
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 1478,
+  "contexte": 32768
+ },
+ "a0": {
+  "duree_totale_s": 1330.3,
+  "rc_processus": 1,
+  "arrete": "budget agent (20 min) dépassé",
+  "diff": ""
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1873,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.5,
+  "install_rc": 0,
+  "install_s": 5.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 981 fichiers, 2995 symboles, 1.677 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.7,
+   "reproduce": 354.0
+  },
+  "bm25_top": [
+   "conans/client/graph/graph_error.py::GraphLoopError.__str__",
+   "conans/client/graph/graph_error.py::GraphLoopError",
+   "conan/tools/intel/intel_cc.py::IntelCC.command",
+   "conans/model/settings.py::SettingsItem.copy_conaninfo_settings",
+   "conan/api/subapi/install.py::InstallAPI.install_consumer"
+  ],
+  "agent_s": 355.7,
+  "duree_totale_s": 390.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "conans/client/graph/graph.py"
+  ],
+  "fonctions_or": [
+   "conans/client/graph/graph.py::Node.check_downstream_exists",
+   "conans/client/graph/graph.py::Node.check_loops"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": false
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 2909.4
+}

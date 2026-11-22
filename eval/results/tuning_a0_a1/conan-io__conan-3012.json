@@ -1,0 +1,154 @@
+{
+ "instance_id": "conan-io__conan-3012",
+ "debut": "2026-11-22T04:56:24",
+ "pull_s": 167.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.3,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 9,
+   "p2p_total": 9
+  }
+ },
+ "env_invalide": false,
+ "llm_a0": {
+  "ram_libre_mo": 844,
+  "contexte": 32768
+ },
+ "a0": {
+  "duree_totale_s": 1330.3,
+  "rc_processus": 1,
+  "arrete": "budget agent (20 min) dépassé",
+  "diff": "diff --git a/conans/requirements.txt b/conans/requirements.txt\nindex 505a5ab5a..601067c6e 100644\n--- a/conans/requirements.txt\n+++ b/conans/requirements.txt\n@@ -1,14 +1,48 @@\n-PyJWT>=1.4.0, <2.0.0\n-requests>=2.7.0, <3.0.0\n-colorama>=0.3.3, <0.4.0\n-PyYAML>=3.11, <3.13.0\n-patch==1.16\n-fasteners>=0.14.1\n-six>=1.10.0\n-node-semver==0.2.0\n-distro>=1.0.2, <1.2.0\n-pylint>=1.8.1, <1.9.0\n+astroid==1.6.6\n+attrs==22.2.0\n+beautifulsoup4==4.12.3\n+bottle==0.12.25\n+certifi==2021.5.30\n+charset-normalizer==2.0.12\n+codecov==2.1.13\n+colorama==0.3.9\n+cov-core==1.15.0\n+coverage==4.2\n+deprecation==2.0.7\n+distro==1.1.0\n+fasteners==0.19\n future==0.16.0\n-pygments>=2.0, <3.0\n-astroid>=1.6, <1.7\n-deprecation>=2.0, <2.1\n+idna==3.10\n+importlib-metadata==4.8.3\n+iniconfig==1.1.1\n+isort==5.10.1\n+lazy-object-proxy==1.7.1\n+mccabe==0.7.0\n+mock==1.3.0\n+node-semver==0.2.0\n+nose==1.3.7\n+nose-cov==1.6\n+packaging==21.3\n+parameterized==0.8.1\n+patch==1.16\n+pbr==6.1.1\n+pluggy==1.0.0\n+pluginbase==0.7\n+py==1.11.0\n+Pygments==2.14.0\n+PyJWT==1.7.1\n+pylint==1.8.4\n+pyparsing==3.1.4\n+pytest==7.0.1\n+PyYAML==3.12\n+requests==2.27.1\n+six==1.17.0\n+soupsieve==2.3.2.post1\n+tomli==1.2.3\n+typing_extensions==4.1.1\n+urllib3==1.26.20\n+waitress==2.0.0\n+WebOb==1.8.9\n+WebTest==2.0.35\n+wrapt==1.16.0\n+zipp==3.6.0\n"
+ },
+ "llm_a1": {
+  "ram_libre_mo": 1709,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.9,
+  "install_rc": 0,
+  "install_s": 6.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   }
+  ],
+  "evenements": [
+   "index: 429 fichiers, 1785 symboles, 0.769 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : no tests ran",
+   "reproduce essai 2: erreur du test lui-même : no tests ran",
+   "reproduce essai 3: erreur du test lui-même : no tests ran",
+   "reproduce essai 1: erreur du test lui-même : no tests ran",
+   "reproduce essai 2: erreur du test lui-même : no tests ran",
+   "reproduce essai 3: erreur du test lui-même : no tests ran"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.8,
+   "reproduce": 335.9
+  },
+  "bm25_top": [
+   "conans/client/command.py::Command.build",
+   "conans/client/cmd/new_ci.py::ci_get_files",
+   "conans/client/command.py::Command.info",
+   "conans/client/command.py::Command.install",
+   "conans/model/conan_file.py::ConanFile"
+  ],
+  "agent_s": 336.7,
+  "duree_totale_s": 370.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "conan-io__conan-3012",
+  "patch_agent_rc": 128,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable"
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu"
+ },
+ "localisation": {
+  "fichiers_or": [
+   "conans/client/build/cmake.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": false
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1750.9
+}

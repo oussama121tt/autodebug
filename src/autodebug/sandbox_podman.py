@@ -259,6 +259,8 @@ class PodmanSandbox:
     def apply_patch(self, diff: str) -> ExecResult:
         """Applique un diff git (patch de référence ou de tests) avec ``git apply``."""
         self._check_open()
+        if diff and not diff.endswith("\n"):  # sans saut de ligne final : « corrupt patch »
+            diff += "\n"
         self._put("/tmp/_autodebug.diff", diff.encode("utf-8"), absolute=True)
         return self._sh("git apply --whitespace=nowarn /tmp/_autodebug.diff")
 
