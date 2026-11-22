@@ -1,0 +1,33 @@
+{# Éléments de l'écran Système hors de la zone des cartes, mis à jour à chaque actualisation
+   (oob=True : hx-swap-oob, la réponse de /systeme/etat les remplace par leur id). #}
+{% from "macros.html" import icon, disabled_button %}
+
+{% macro last_read(at, oob=False) -%}
+<span id="last-read" class="last-read" {% if oob %}hx-swap-oob="true"{% endif %} title="{{ at|date(seconds=True) }}">
+  Dernière lecture : <span class="num">{{ at|date(seconds=True, date=False) }}</span>
+</span>
+{%- endmacro %}
+
+{# Le serveur « occupe » le port s'il répond, ou si un processus y écoute déjà (chargement en cours). #}
+{% macro start_button(llm, port, oob=False) -%}
+<span id="btn-start-slot" {% if oob %}hx-swap-oob="true"{% endif %}>
+{%- if llm.ok -%}
+  {{ disabled_button("Démarrer", "play", "Un serveur tourne déjà sur 127.0.0.1:" ~ port ~ ". Arrêtez-le d'abord pour changer de modèle.", "btn btn-primary", "btn-start") }}
+{%- elif llm.data.listening -%}
+  {{ disabled_button("Démarrer", "play", "Un processus écoute déjà sur le port " ~ port ~ " (chargement en cours ?).", "btn btn-primary", "btn-start") }}
+{%- else -%}
+  <button type="submit" class="btn btn-primary" id="btn-start">{{ icon("play", 16) }} Démarrer</button>
+{%- endif -%}
+</span>
+{%- endmacro %}
+
+{% macro stop_button(llm, port, oob=False) -%}
+<span id="btn-stop-slot" {% if oob %}hx-swap-oob="true"{% endif %}>
+{%- if llm.ok or llm.data.listening -%}
+  <button type="button" class="btn btn-danger" id="btn-stop"
+          hx-get="/systeme/llama/confirmer-arret" hx-target="#llama-action" hx-swap="innerHTML">{{ icon("stop", 16) }} Arrêter</button>
+{%- else -%}
+  {{ disabled_button("Arrêter", "stop", "Aucun serveur sur 127.0.0.1:" ~ port ~ " : rien à arrêter.", "btn btn-danger", "btn-stop") }}
+{%- endif -%}
+</span>
+{%- endmacro %}

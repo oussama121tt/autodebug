@@ -147,7 +147,14 @@ def probe_llama(base_url: str = LLAMA_URL) -> Probe:
     health = _get_json(f"{base_url}/health")
     if not health or health.get("status") != "ok":
         state = "hors ligne" if health is None else f"état « {health.get('status')} »"
-        return Probe(False, f"llama-server {state} ({base_url})", {"speed": last_llm_speed()})
+        # Un processus peut écouter sans répondre encore (chargement du modèle) : les boutons
+        # Démarrer / Arrêter en dépendent.
+        listening = sys.platform == "win32" and listener_pid(LLAMA_PORT) is not None
+        return Probe(
+            False,
+            f"llama-server {state} ({base_url})",
+            {"speed": last_llm_speed(), "listening": listening},
+        )
     props = _get_json(f"{base_url}/props") or {}
     model_path = props.get("model_path") or ""
     n_ctx = (props.get("default_generation_settings") or {}).get("n_ctx") or props.get("n_ctx")
@@ -227,7 +234,7 @@ def probe_podman() -> Probe:
             "memory_gib": gib(m.get("Memory")),
             "disk_gib": gib(m.get("DiskSize")),
             "vmtype": m.get("VMType"),
-            "last_up": (m.get("LastUp") or "")[:16].replace("T", " ") or None,
+            "last_up": m.get("LastUp") or None,  # ISO brut, formaté par le gabarit
         },
     )
 
@@ -260,8 +267,8 @@ def collect() -> dict[str, Probe]:
         return {k: f.result() for k, f in futures.items()}
 
 
-def collected_at() -> str:
-    return datetime.now().strftime("%H:%M:%S")
+def collected_at() -> datetime:
+    return datetime.now()
 
 
 # ---------- démarrer / arrêter llama-server ----------

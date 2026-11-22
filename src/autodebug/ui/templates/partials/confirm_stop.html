@@ -3,28 +3,34 @@
 <div class="alert">{{ icon("info") }}<div>Aucun processus n'écoute sur le port {{ port }} : rien à arrêter.</div></div>
 {% else %}
 {% set is_llama = (proc.image or "")|lower == image %}
-<div class="alert {{ '' if proc.by_ui else 'alert-fail' }}" role="alertdialog" aria-labelledby="stop-title" aria-describedby="stop-desc">
-  {{ icon("info" if proc.by_ui else "x") }}
-  <div class="stack" style="gap:var(--s0)">
+<div class="alert confirm {{ '' if proc.by_ui else 'alert-fail' }}" role="alertdialog" aria-modal="false"
+     aria-labelledby="stop-title" aria-describedby="stop-desc">
+  {{ icon("info" if proc.by_ui else "alert") }}
+  <div class="stack stack-tight">
     <strong id="stop-title">Confirmer l'arrêt du processus PID {{ proc.pid }} ?</strong>
-    <div id="stop-desc">
-      <p style="margin:0">Processus qui écoute sur 127.0.0.1:{{ port }} : <code>{{ proc.image or "image inconnue" }}</code>, PID {{ proc.pid }}{% if proc.parent_pid %}, parent {{ proc.parent_pid }}{% endif %}.</p>
+    <div id="stop-desc" class="stack stack-tight">
+      <p>Processus qui écoute sur 127.0.0.1:{{ port }} : <code>{{ proc.image or "image inconnue" }}</code>,
+         PID {{ proc.pid }}{% if proc.parent_pid %}, parent {{ proc.parent_pid }}{% endif %}.</p>
       {% if proc.by_ui %}
-      <p style="margin:0">Lancé par cette interface{% if proc.model %} (modèle {{ proc.model }}){% endif %}{% if proc.started_at %}, le {{ proc.started_at|replace("T", " à ") }}{% endif %}.</p>
+      <p>Lancé par cette interface{% if proc.model %} (modèle {{ proc.model }}){% endif %}{% if proc.started_at %}, le {{ proc.started_at|date }}{% endif %}.</p>
       {% else %}
-      <p style="margin:0"><strong>Ce serveur n'a pas été lancé par l'interface</strong> (lancé à la main ou par un autre outil,
+      <p><strong>Ce serveur n'a pas été lancé par l'interface</strong> (lancé à la main ou par un autre outil,
          par exemple une évaluation E4). L'arrêter coupera le LLM de ce qui l'utilise.</p>
       {% endif %}
-      <p class="muted" style="margin:0">Seul ce PID sera arrêté ; aucun autre llama-server.exe n'est touché.</p>
+      <p class="muted">Seul ce PID sera arrêté ; aucun autre llama-server.exe n'est touché.</p>
     </div>
     {% if is_llama %}
     <form class="row" hx-post="/systeme/llama/arreter" hx-target="#llama-action" hx-swap="innerHTML">
       <input type="hidden" name="pid" value="{{ proc.pid }}">
-      <button type="submit" class="btn btn-danger" autofocus>{{ icon("stop", 16) }} Arrêter le PID {{ proc.pid }}</button>
-      <button type="button" class="btn btn-ghost" hx-get="/systeme/llama/annuler" hx-target="#llama-action" hx-swap="innerHTML">Annuler</button>
+      <button type="button" class="btn" autofocus data-esc-cancel
+              hx-get="/systeme/llama/annuler" hx-target="#llama-action" hx-swap="innerHTML">Annuler</button>
+      <button type="submit" class="btn btn-danger-solid">{{ icon("stop", 16) }} Arrêter le PID {{ proc.pid }}</button>
+      <span class="muted hint-key"><kbd>Échap</kbd> pour annuler</span>
     </form>
     {% else %}
-    <p style="margin:0">Ce processus n'est pas <code>{{ image }}</code> : l'interface refuse de l'arrêter.</p>
+    <p>Ce processus n'est pas <code>{{ image }}</code> : l'interface refuse de l'arrêter.</p>
+    <div class="row"><button type="button" class="btn" autofocus data-esc-cancel
+         hx-get="/systeme/llama/annuler" hx-target="#llama-action" hx-swap="innerHTML">Fermer</button></div>
     {% endif %}
   </div>
 </div>

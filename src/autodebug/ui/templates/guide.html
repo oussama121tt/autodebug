@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import icon, badge, timeline, value %}
+{% from "macros.html" import icon, badge, timeline, value, meter, path, disabled_button %}
 {% block title %}Guide de style{% endblock %}
 {% block content %}
 <header class="page-head">
@@ -42,9 +42,23 @@
     <button class="btn" type="button">{{ icon("refresh", 16) }} Secondaire</button>
     <button class="btn btn-ghost" type="button">Discret</button>
     <button class="btn btn-danger" type="button">{{ icon("stop", 16) }} Arrêter l'analyse</button>
-    <button class="btn btn-primary" type="button" disabled>Désactivé</button>
+    <button class="btn btn-danger-solid" type="button">{{ icon("stop", 16) }} Danger confirmé</button>
     <button class="btn btn-sm" type="button">Petit</button>
   </div>
+  <div class="row" style="margin-top:var(--s2)">
+    {{ disabled_button("Démarrer", "play", "Un serveur tourne déjà : arrêtez-le d'abord.", "btn btn-primary", "g-start") }}
+    {{ disabled_button("Arrêter", "stop", "Aucun serveur : rien à arrêter.", "btn btn-danger", "g-stop") }}
+    <span class="muted">Désactivés : survol ou focus clavier pour lire la raison (<code>aria-disabled</code>, jamais <code>disabled</code> seul).</span>
+  </div>
+</section>
+
+<h2 class="section-title">Navigation</h2>
+<section class="card">
+  <nav class="nav" aria-label="Exemple de navigation" style="max-width:240px">
+    <a href="#" aria-current="page">{{ icon("cpu") }}<span>Écran courant</span></a>
+    <a href="#">{{ icon("history") }}<span>Écran prêt</span></a>
+    <span class="nav-soon" aria-disabled="true">{{ icon("chart") }}<span>Écran à venir</span><span class="soon">bientôt</span></span>
+  </nav>
 </section>
 
 <h2 class="section-title">Badges d'état</h2>
@@ -70,7 +84,7 @@
     ("expliquer","Expliquer","done",none), ("generer","Générer","done",none),
     ("valider","Valider","fail","0/4 patchs"), ("choisir","Choisir","wait",none)
   ], "Exemple : analyse terminée avec échecs") }}
-  <p class="muted" style="margin:0">Durées et numéros d'essai ci-dessus : valeurs d'exemple pour le gabarit, pas des mesures.</p>
+  <p class="muted" style="margin:0">Durées, numéros d'essai, jauges et chemins de cette page : valeurs d'exemple pour les gabarits, pas des mesures.</p>
 </div>
 
 <h2 class="section-title">Cartes</h2>
@@ -124,10 +138,14 @@
     </div>
   </section>
   <section class="card stack" style="gap:var(--s1)">
-    <div>
-      <div class="meter-label"><span>VRAM</span><span class="num">62 %</span></div>
-      <div class="meter" role="meter" aria-label="Exemple de jauge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span style="width:62%"></span></div>
-    </div>
+    {{ meter("VRAM (sous le seuil)", 36, "2 950 / 8 151 Mio", "Exemple de jauge") }}
+    {{ meter("VRAM (au-delà de " ~ meter_warn_at ~ " %)", 91, "7 420 / 8 151 Mio", "Exemple de jauge en alerte") }}
+    <dl class="kv">
+      <dt>Chemin long</dt><dd>{{ path("C:\\Users\\toumi\\OneDrive\\Bureau\\autodebug\\data") }}</dd>
+      <dt>Chemin court</dt><dd>{{ path("data\\logs") }}</dd>
+      <dt>Date</dt><dd class="num">{{ "2026-11-22T01:03:52"|date }}</dd>
+      <dt>Heure de lecture</dt><dd class="num">{{ "2026-11-22T12:26:03"|date(seconds=True, date=False) }}</dd>
+    </dl>
     <div class="alert alert-ok">{{ icon("check") }}<div><strong>Réussi :</strong> le test échoue pour la bonne raison.</div></div>
     <div class="alert alert-fail">{{ icon("x") }}<div><strong>Échec :</strong> le patch ne passe pas la non-régression.</div></div>
     <div class="alert">{{ icon("info") }}<div>Message neutre, d'information.</div></div>

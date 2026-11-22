@@ -21,7 +21,11 @@
   serveur a été lancé par l'interface. Essai réel Démarrer 9B → affichage → Arrêter fait (`docs/ui.md`).
   Défaut préexistant corrigé dans `scripts/llama-server.ps1` : `$ctx` écrasait `[int]$Ctx` (casse
   ignorée par PowerShell) ; paramètres `-Metrics` et `-DataDir` ajoutés (facultatifs).
-- Tests : 195 réussis (153 + 42 de l'interface), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
+- **U1b faite** (22/11) : corrections de design après relecture (menu « bientôt », guide en `--dev`,
+  `--label-col`, chemins raccourcis avec copie, format de date unique `fmt.py`, jauges « utilisé N % »
+  avec alerte à 85 %, boutons Démarrer / Arrêter selon l'état, confirmation avec Annuler focalisé et
+  Échap, détails repliés). Captures Système (lancé, confirmation, arrêté) et guide régénérées.
+- Tests : 202 réussis (153 + 49 de l'interface), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
 - **Branche `ui` non poussée** (consigne). U2 attend le feu vert après la critique des captures.
 - **Étape N (nettoyage, 22/11)** : lot de 01:47 archivé (`..\sauvegarde_fichiers_0147.zip`) et supprimé ;
   GGUF 35B supprimé (13,2 Go ; entrée gardée dans `assets.lock`, champ `statut`, re-téléchargeable par

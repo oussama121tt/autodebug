@@ -1,4 +1,4 @@
-"""Interface graphique (U1) : routes, écoute locale, ressources hors ligne, contrastes."""
+"""Interface graphique (U1, U1b) : routes, écoute locale, hors ligne, contrastes, composants."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from autodebug.cli import main as cli_main
 from autodebug.ui import contrast, system
 from autodebug.ui.app import NAV, UI_DIR, create_app
+from autodebug.ui.fmt import fr_datetime, path_parts, path_short
 from autodebug.ui.server import HostRefused, check_host
 
 FAKE = {
@@ -44,13 +45,37 @@ def client(monkeypatch) -> TestClient:
     return TestClient(create_app(), base_url="http://127.0.0.1:8765")
 
 
+@pytest.fixture
+def dev_client(monkeypatch) -> TestClient:
+    monkeypatch.setattr(system, "collect", lambda: FAKE)
+    return TestClient(create_app(dev=True), base_url="http://127.0.0.1:8765")
+
+
 # ---------- routes ----------
 
 
-@pytest.mark.parametrize("path", [p for p, *_ in NAV] + ["/guide", "/systeme/etat", "/sante"])
+@pytest.mark.parametrize("path", [p for p, *_ in NAV] + ["/systeme/etat", "/sante"])
 def test_routes_repondent(client, path):
     r = client.get(path)
     assert r.status_code == 200
+
+
+def test_guide_seulement_en_mode_dev(client, dev_client):
+    assert client.get("/guide").status_code == 404
+    assert 'href="/guide"' not in client.get("/systeme").text
+    assert dev_client.get("/guide").status_code == 200
+    assert 'href="/guide"' in dev_client.get("/systeme").text
+
+
+def test_menu_ecrans_pas_prets_grises(client):
+    html = client.get("/systeme").text
+    assert not re.search(r">U\d<", html)  # plus d'étiquettes de phase
+    soon = [label for _, label, _, ready in NAV if not ready]
+    assert html.count('class="soon">bientôt<') == len(soon)
+    for _, label, _, ready in NAV:
+        if not ready:
+            assert f"<span>{label}</span>" in html
+    assert "Débogage local" in html
 
 
 def test_page_systeme_affiche_les_sondes(client):
@@ -61,11 +86,82 @@ def test_page_systeme_affiche_les_sondes(client):
     assert 'aria-current="page"' in html
 
 
-def test_guide_montre_les_composants(client):
-    html = client.get("/guide").text
+def test_guide_montre_les_composants(dev_client):
+    html = dev_client.get("/guide").text
     for cls in ("btn-primary", "badge-ok", "badge-fail", "badge-run", "badge-wait", "timeline"):
         assert cls in html
+    for cls in ("btn-danger-solid", "meter--warn", "nav-soon", "data-copy", 'class="tip"'):
+        assert cls in html
     assert "Non conforme" not in html
+
+
+# ---------- U1b : formatage et composants ----------
+
+
+def test_format_de_date_unique():
+    assert fr_datetime("2026-11-22T01:03:52") == "22/11/2026 01:03"
+    assert fr_datetime("2026-11-22T12:26:03", seconds=True, date=False) == "12:26:03"
+    assert fr_datetime("2026-11-22T12:26:03", seconds=True) == "22/11/2026 12:26:03"
+    assert fr_datetime(None) == "" and fr_datetime("pas une date") == ""
+    # Podman : 7 décimales et fuseau, converti en heure locale
+    assert re.fullmatch(
+        r"\d\d/\d\d/2026 \d\d:\d\d", fr_datetime("2026-11-22T01:03:52.4335857+01:00")
+    )
+
+
+def test_chemin_coupe_aux_separateurs_et_raccourci_au_milieu():
+    long = r"C:\Users\toumi\OneDrive\Bureau\autodebug\data"
+    assert path_short(long) == r"C:\Users\…\autodebug\data"
+    assert path_short(r"data\logs") == r"data\logs"
+    assert path_parts(r"C:\Users\…\autodebug") == ["C:\\", "Users\\", "…\\", "autodebug"]
+    assert "".join(path_parts("/a/b/c")) == "/a/b/c"
+
+
+def test_carte_disque_chemin_complet_au_survol_et_copie(client, monkeypatch):
+    long = r"C:\Users\toumi\OneDrive\Bureau\autodebug\data"
+    fake = {**FAKE, "disk": system.Probe(True, "ok", {**FAKE["disk"].data, "path": long})}
+    monkeypatch.setattr(system, "collect", lambda: fake)
+    html = client.get("/systeme").text
+    assert f'title="{long}"' in html and f'data-copy="{long}"' in html
+    assert "…" in html and "<wbr>" in html
+
+
+def test_jauge_libelle_explicite_et_alerte(client, monkeypatch):
+    html = client.get("/systeme").text
+    assert "utilisé 80 %" in html and "meter--warn" not in html  # disque à 80 % : sous le seuil
+    fake = {**FAKE, "disk": system.Probe(True, "ok", {**FAKE["disk"].data, "used_pct": 91})}
+    monkeypatch.setattr(system, "collect", lambda: fake)
+    html = client.get("/systeme").text
+    assert "utilisé 91 %" in html and "meter--warn" in html
+
+
+def test_boutons_selon_l_etat_du_serveur(client, monkeypatch):
+    # Serveur arrêté : Démarrer actif, Arrêter désactivé avec sa raison.
+    def slots(html: str) -> tuple[str, str]:
+        start = html.split('id="btn-start-slot"', 1)[1].split('id="btn-stop-slot"', 1)[0]
+        stop = html.split('id="btn-stop-slot"', 1)[1].split('id="llama-action"', 1)[0]
+        return start, stop
+
+    start, stop = slots(client.get("/systeme").text)
+    assert 'type="submit"' in start and "aria-disabled" not in start
+    assert 'aria-disabled="true"' in stop and "rien à arrêter" in stop
+    assert "confirmer-arret" not in stop
+    # Serveur en ligne : l'inverse.
+    on = system.Probe(
+        True, "en ligne", {"model": "m.gguf", "n_ctx": 1, "metrics": None, "speed": None}
+    )
+    monkeypatch.setattr(system, "collect", lambda: {**FAKE, "llm": on})
+    start, stop = slots(client.get("/systeme").text)
+    assert 'aria-disabled="true"' in start and "Arrêtez-le d&#39;abord" in start
+    assert 'type="submit"' not in start
+    assert 'hx-get="/systeme/llama/confirmer-arret"' in stop and "aria-disabled" not in stop
+
+
+def test_actualisation_met_a_jour_heure_et_boutons_hors_bande(client):
+    html = client.get("/systeme/etat").text
+    for slot in ("last-read", "btn-start-slot", "btn-stop-slot"):
+        assert re.search(rf'id="{slot}"[^>]*hx-swap-oob="true"', html), slot
+    assert re.search(r"Dernière lecture : <span class=\"num\">\d\d:\d\d:\d\d</span>", html)
 
 
 def test_demarrage_modele_inconnu_refuse(client):
@@ -303,6 +399,9 @@ def test_origine_lance_par_interface(fake_run):
 def test_confirmation_signale_un_serveur_externe(client, fake_run):
     html = client.get("/systeme/llama/confirmer-arret").text
     assert "PID 4242" in html
+    # Annuler : bouton secondaire, focus initial, Échap ; Arrêter : bouton plein danger.
+    assert re.search(r'class="btn" autofocus data-esc-cancel', html)
+    assert 'class="btn btn-danger-solid"' in html
     assert "pas été lancé par l'interface" in html
     assert 'name="pid" value="4242"' in html
 

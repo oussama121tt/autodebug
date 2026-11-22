@@ -1,89 +1,84 @@
-{% from "macros.html" import icon, badge, value %}
+{% from "macros.html" import icon, badge, value, meter, path %}
+{% from "partials/system_bits.html" import last_read, start_button, stop_button %}
 {%- set llm, gpu, podman, disk = probes.llm, probes.gpu, probes.podman, probes.disk %}
-<div id="system-cards" class="stack"
+{%- if oob %}{{ last_read(at, oob=True) }}{{ start_button(llm, port, oob=True) }}{{ stop_button(llm, port, oob=True) }}{% endif %}
+<div id="system-cards" class="grid grid-2"
      hx-get="/systeme/etat" hx-trigger="every 15s, refresh-system from:body" hx-swap="outerHTML">
-  <p class="muted" style="margin:0">Dernière lecture : <span class="num">{{ at }}</span> · actualisation toutes les 15 s</p>
-  <div class="grid grid-2">
 
-    <section class="card" aria-labelledby="c-llm">
-      <div class="card-head">
-        <h2 id="c-llm" class="h3" style="font-size:var(--fs-md)">{{ icon("brain") }} LLM (llama-server)</h2>
-        {{ badge("ok", "En ligne") if llm.ok else badge("fail", "Hors ligne") }}
-      </div>
-      <dl class="kv">
-        <dt>Adresse</dt><dd class="mono">127.0.0.1:8080</dd>
-        <dt>Modèle chargé</dt><dd class="mono">{{ value(llm.data.model) }}</dd>
-        <dt>Contexte</dt><dd class="num">{{ value(llm.data.n_ctx, " jetons") }}</dd>
-        <dt>Vitesse</dt>
-        <dd>
-          {%- set mt, sp = llm.data.metrics, llm.data.speed %}
-          {%- if mt and mt.tg %}
-          <span class="num">{{ mt.tg|fr }} jetons/s</span> en génération{% if mt.pp %}, <span class="num">{{ mt.pp|fr }}</span> en lecture{% endif %}
-          <br><span class="muted" style="font-size:var(--fs-sm)">en direct (/metrics) : moyenne depuis le démarrage du serveur, {{ mt.tokens_predicted|fr }} jetons générés</span>
-          {%- else %}
-            {%- if mt %}<span class="muted">/metrics : aucune génération depuis le démarrage.</span><br>{% endif %}
-            {%- if sp %}
-          <span class="num">{{ sp.tg|fr }} jetons/s</span> en génération{% if sp.pp %}, <span class="num">{{ sp.pp|fr }}</span> en lecture{% endif %}
-          <br><span class="muted" style="font-size:var(--fs-sm)">repli : dernier appel journalisé ({{ sp.source }}, {{ (sp.ts or "")|replace("T", " ") }}){% if llm.ok and not mt %} ; /metrics non activé sur ce serveur{% endif %}</span>
-            {%- else %}<span class="muted">non mesuré</span>{% endif %}
-          {%- endif %}
-        </dd>
-      </dl>
-      {% if not llm.ok %}<p class="muted" style="margin:var(--s1) 0 0;font-size:var(--fs-sm)">{{ llm.message|capitalize }}. Le démarrer depuis « Piloter llama-server » ci-dessous.</p>{% endif %}
-    </section>
+  <section class="card" aria-labelledby="c-llm">
+    <div class="card-head">
+      <h2 id="c-llm" class="card-title">{{ icon("brain") }} LLM (llama-server)</h2>
+      {{ badge("ok", "En ligne") if llm.ok else badge("fail", "Hors ligne") }}
+    </div>
+    <dl class="kv">
+      <dt>Adresse</dt><dd class="mono">127.0.0.1:{{ port }}</dd>
+      {%- if llm.ok %}
+      <dt>Modèle chargé</dt><dd class="mono">{{ value(llm.data.model) }}</dd>
+      <dt>Contexte</dt><dd class="num">{{ value(llm.data.n_ctx|fr if llm.data.n_ctx else none, " jetons") }}</dd>
+      {%- else %}
+      <dt>Modèle chargé</dt><dd class="muted">aucun (serveur arrêté)</dd>
+      {%- endif %}
+      <dt>Vitesse</dt>
+      <dd>
+        {%- set mt, sp = llm.data.metrics, llm.data.speed %}
+        {%- if mt and mt.tg %}
+        <span class="num">{{ mt.tg|fr }} jetons/s</span> en génération{% if mt.pp %}, <span class="num">{{ mt.pp|fr }}</span> en lecture{% endif %}
+        <span class="dd-note">en direct (/metrics) : moyenne depuis le démarrage, {{ mt.tokens_predicted|fr }} jetons générés</span>
+        {%- else %}
+          {%- if mt %}<span class="muted">/metrics : aucune génération depuis le démarrage.</span><br>{% endif %}
+          {%- if sp %}
+        <span class="num">{{ sp.tg|fr }} jetons/s</span> en génération{% if sp.pp %}, <span class="num">{{ sp.pp|fr }}</span> en lecture{% endif %}
+        <span class="dd-note">repli : dernier appel journalisé ({{ sp.source }}, {{ sp.ts|date }}){% if llm.ok and not mt %} ; /metrics non activé sur ce serveur{% endif %}</span>
+          {%- else %}<span class="muted">non mesuré</span>{% endif %}
+        {%- endif %}
+      </dd>
+    </dl>
+    {% if not llm.ok %}<p class="card-note">{{ llm.message|capitalize }}.</p>{% endif %}
+  </section>
 
-    <section class="card" aria-labelledby="c-gpu">
-      <div class="card-head">
-        <h2 id="c-gpu" style="font-size:var(--fs-md)">{{ icon("gpu") }} GPU</h2>
-        {{ badge("ok", "Détecté") if gpu.ok else badge("fail", "Indisponible") }}
-      </div>
-      {% if gpu.ok %}
-      <div style="margin-bottom:var(--s1)">
-        <div class="meter-label"><span>VRAM</span>
-          <span class="num">{{ gpu.data.vram_used|fr(0) }} / {{ gpu.data.vram_total|fr(0) }} Mio ({{ gpu.data.vram_pct }} %)</span></div>
-        <div class="meter" role="meter" aria-label="Mémoire vidéo utilisée" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ gpu.data.vram_pct }}"><span style="width:{{ gpu.data.vram_pct }}%"></span></div>
-      </div>
-      <dl class="kv">
-        <dt>Carte</dt><dd>{{ gpu.data.name }}</dd>
-        <dt>Utilisation</dt><dd class="num">{{ value(gpu.data.util|int if gpu.data.util is not none else none, " %") }}</dd>
-        <dt>Température</dt><dd class="num">{{ value(gpu.data.temp|int if gpu.data.temp is not none else none, " °C") }}</dd>
-        <dt>Pilote</dt><dd class="num">{{ gpu.data.driver }}</dd>
-      </dl>
-      {% else %}<p class="muted" style="margin:0">{{ gpu.message }}</p>{% endif %}
-    </section>
+  <section class="card" aria-labelledby="c-gpu">
+    <div class="card-head">
+      <h2 id="c-gpu" class="card-title">{{ icon("gpu") }} GPU</h2>
+      {{ badge("ok", "Détecté") if gpu.ok else badge("fail", "Indisponible") }}
+    </div>
+    {% if gpu.ok %}
+    {{ meter("VRAM", gpu.data.vram_pct, gpu.data.vram_used|fr(0) ~ " / " ~ gpu.data.vram_total|fr(0) ~ " Mio", "Mémoire vidéo") }}
+    <dl class="kv">
+      <dt>Carte</dt><dd>{{ gpu.data.name }}</dd>
+      <dt>Utilisation</dt><dd class="num">{{ value(gpu.data.util|int if gpu.data.util is not none else none, " %") }}</dd>
+      <dt>Température</dt><dd class="num">{{ value(gpu.data.temp|int if gpu.data.temp is not none else none, " °C") }}</dd>
+      <dt>Pilote</dt><dd class="num">{{ gpu.data.driver }}</dd>
+    </dl>
+    {% else %}<p class="card-note">{{ gpu.message }}</p>{% endif %}
+  </section>
 
-    <section class="card" aria-labelledby="c-podman">
-      <div class="card-head">
-        <h2 id="c-podman" style="font-size:var(--fs-md)">{{ icon("box") }} Podman</h2>
-        {{ badge("ok", "Démarrée") if podman.ok else badge("fail", "Arrêtée" if podman.data else "Indisponible") }}
-      </div>
-      {% if podman.data %}
-      <dl class="kv">
-        <dt>Machine</dt><dd class="mono">{{ podman.data.name }}</dd>
-        <dt>Processeurs</dt><dd class="num">{{ value(podman.data.cpus) }}</dd>
-        <dt>Mémoire</dt><dd class="num">{{ value(podman.data.memory_gib, " Gio") }}</dd>
-        <dt>Disque virtuel</dt><dd class="num">{{ value(podman.data.disk_gib, " Gio") }} (taille maximale)</dd>
-        <dt>Dernier démarrage</dt><dd class="num">{{ value(podman.data.last_up) }}</dd>
-      </dl>
-      {% else %}<p class="muted" style="margin:0">{{ podman.message }}</p>{% endif %}
-    </section>
+  <section class="card" aria-labelledby="c-podman">
+    <div class="card-head">
+      <h2 id="c-podman" class="card-title">{{ icon("box") }} Podman</h2>
+      {{ badge("ok", "Démarrée") if podman.ok else badge("fail", "Arrêtée" if podman.data else "Indisponible") }}
+    </div>
+    {% if podman.data %}
+    <dl class="kv">
+      <dt>Machine</dt><dd class="mono">{{ podman.data.name }}</dd>
+      <dt>Processeurs</dt><dd class="num">{{ value(podman.data.cpus) }}</dd>
+      <dt>Mémoire</dt><dd class="num">{{ value(podman.data.memory_gib|fr if podman.data.memory_gib is not none else none, " Gio") }}</dd>
+      <dt>Disque virtuel</dt><dd class="num">{{ value(podman.data.disk_gib|fr if podman.data.disk_gib is not none else none, " Gio") }} <span class="muted">(taille maximale)</span></dd>
+      <dt>Dernier démarrage</dt><dd class="num">{{ value(podman.data.last_up|date) }}</dd>
+    </dl>
+    {% else %}<p class="card-note">{{ podman.message }}</p>{% endif %}
+  </section>
 
-    <section class="card" aria-labelledby="c-disk">
-      <div class="card-head">
-        <h2 id="c-disk" style="font-size:var(--fs-md)">{{ icon("disk") }} Espace disque</h2>
-        {{ badge("ok", "Suffisant") if disk.ok else badge("fail", "Faible" if disk.data else "Illisible") }}
-      </div>
-      {% if disk.data %}
-      <div style="margin-bottom:var(--s1)">
-        <div class="meter-label"><span>Lecteur {{ disk.data.drive }}</span>
-          <span class="num">{{ disk.data.free_gb|fr }} Go libres sur {{ disk.data.total_gb|fr }} Go</span></div>
-        <div class="meter" role="meter" aria-label="Espace disque utilisé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ disk.data.used_pct }}"><span style="width:{{ disk.data.used_pct }}%"></span></div>
-      </div>
-      <dl class="kv">
-        <dt>Dossier de données</dt><dd class="mono" style="font-size:var(--fs-sm)">{{ disk.data.path }}</dd>
-        <dt>Seuil d'alerte</dt><dd>moins de 20 Go libres</dd>
-      </dl>
-      {% else %}<p class="muted" style="margin:0">{{ disk.message }}</p>{% endif %}
-    </section>
-  </div>
+  <section class="card" aria-labelledby="c-disk">
+    <div class="card-head">
+      <h2 id="c-disk" class="card-title">{{ icon("disk") }} Espace disque</h2>
+      {{ badge("ok", "Suffisant") if disk.ok else badge("fail", "Faible" if disk.data else "Illisible") }}
+    </div>
+    {% if disk.data %}
+    {{ meter("Lecteur " ~ disk.data.drive, disk.data.used_pct, disk.data.free_gb|fr ~ " Go libres sur " ~ disk.data.total_gb|fr ~ " Go", "Espace disque") }}
+    <dl class="kv">
+      <dt>Dossier de données</dt><dd>{{ path(disk.data.path) }}</dd>
+      <dt>Seuil d'alerte</dt><dd>moins de 20 Go libres</dd>
+    </dl>
+    {% else %}<p class="card-note">{{ disk.message }}</p>{% endif %}
+  </section>
 </div>

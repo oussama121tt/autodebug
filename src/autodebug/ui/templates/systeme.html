@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "macros.html" import icon %}
+{% from "partials/system_bits.html" import last_read, start_button, stop_button %}
 {% block title %}Système{% endblock %}
 {% block content %}
 <header class="page-head">
@@ -8,9 +9,12 @@
     <p>État des ressources locales dont l'agent a besoin : le serveur LLM, la carte graphique,
        la machine Podman (bacs à sable des tâches SWE) et l'espace disque.</p>
   </div>
-  <button type="button" class="btn" hx-get="/systeme/etat" hx-target="#system-cards" hx-swap="outerHTML">
-    {{ icon("refresh", 16) }} Actualiser
-  </button>
+  <div class="page-actions">
+    {{ last_read(at) }}
+    <button type="button" class="btn" hx-get="/systeme/etat" hx-target="#system-cards" hx-swap="outerHTML">
+      {{ icon("refresh", 16) }} Actualiser
+    </button>
+  </div>
 </header>
 
 <div class="stack">
@@ -18,28 +22,34 @@
 
   <section class="card" aria-labelledby="c-pilot">
     <div class="card-head">
-      <h2 id="c-pilot" style="font-size:var(--fs-md)">{{ icon("play") }} Piloter llama-server</h2>
+      <h2 id="c-pilot" class="card-title">{{ icon("play") }} Piloter llama-server</h2>
     </div>
-    <p class="muted">« Démarrer » lance <code>scripts\llama-server.ps1 -Metrics</code> sur 127.0.0.1:8080, avec le
-       réglage retenu pour chaque modèle (GPU, flash attention, cache KV q8_0). Le 9B est le modèle de l'agent.
-       « Arrêter » ne vise que le processus qui écoute sur ce port, identifié par son PID, après confirmation.</p>
-    <div class="row" style="align-items:flex-end">
-      <form class="row" style="align-items:flex-end"
-            hx-post="/systeme/llama/demarrer" hx-target="#llama-action" hx-swap="innerHTML">
+    <p class="muted">Démarre ou arrête le serveur LLM local de l'agent, sur 127.0.0.1:{{ port }}.</p>
+    <div class="row row-end">
+      <form class="row row-end" hx-post="/systeme/llama/demarrer" hx-target="#llama-action" hx-swap="innerHTML">
         <div class="field">
           <label for="llama-model">Modèle</label>
           <select id="llama-model" name="model" class="select">
             {% for m in models %}<option value="{{ m }}" {% if m == "9b" %}selected{% endif %}>Qwen3.5-{{ m|upper }} Q4_K_M</option>{% endfor %}
           </select>
         </div>
-        <button type="submit" class="btn btn-primary">{{ icon("play", 16) }} Démarrer</button>
+        {{ start_button(probes.llm, port) }}
       </form>
-      <button type="button" class="btn btn-danger"
-              hx-get="/systeme/llama/confirmer-arret" hx-target="#llama-action" hx-swap="innerHTML">
-        {{ icon("stop", 16) }} Arrêter
-      </button>
+      {{ stop_button(probes.llm, port) }}
     </div>
-    <div id="llama-action" role="status" aria-live="polite" style="margin-top:var(--s1)"></div>
+    <div id="llama-action" class="action-region" aria-live="polite"></div>
+    <details class="disclosure">
+      <summary>{{ icon("chevron", 14, "chevron") }} Détails</summary>
+      <ul>
+        <li>« Démarrer » lance <code>scripts\llama-server.ps1 -Model … -Metrics</code> avec le réglage retenu pour
+            chaque modèle (tout sur le GPU, flash attention, cache KV q8_0). Le 9B est le modèle de l'agent.</li>
+        <li>La vitesse vient de <code>/metrics</code> (moyenne depuis le démarrage du serveur) ; sinon du dernier
+            appel journalisé, avec sa source et sa date.</li>
+        <li>« Arrêter » ne vise que le processus qui écoute sur le port {{ port }}, identifié par son PID et vérifié
+            comme <code>llama-server.exe</code>, après confirmation. Aucun autre llama-server n'est touché.</li>
+        <li>Journal du lancement : <code>data\logs\llama-ui.log</code>.</li>
+      </ul>
+    </details>
   </section>
 </div>
 {% endblock %}

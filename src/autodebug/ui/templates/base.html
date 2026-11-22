@@ -14,27 +14,31 @@
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <div class="layout">
     <aside class="sidebar">
-      <a class="brand" href="/" style="text-decoration:none;color:inherit">
+      <a class="brand" href="/systeme">
         <span class="brand-mark">{{ icon("logo", 20) }}</span>
-        <span class="brand-name">autodebug<span class="brand-sub">Agent de débogage local</span></span>
+        <span class="brand-name">autodebug<span class="brand-sub">Débogage local</span></span>
       </a>
       <nav class="nav" aria-label="Navigation principale">
         <span class="nav-label" aria-hidden="true">Écrans</span>
-        {% for path, label, ico, phase in nav %}
-        <a href="{{ path }}" {% if current == path %}aria-current="page"{% endif %}>
-          {{ icon(ico) }}<span>{{ label }}</span>{% if phase %}<span class="tag">{{ phase }}</span>{% endif %}
-        </a>
+        {% for path, label, ico, ready in nav %}
+        {% if ready %}
+        <a href="{{ path }}" {% if current == path %}aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>
+        {% else %}
+        <span class="nav-soon" aria-disabled="true">{{ icon(ico) }}<span>{{ label }}</span><span class="soon">bientôt</span><span class="visually-hidden"> : écran pas encore disponible</span></span>
+        {% endif %}
         {% endfor %}
       </nav>
       <div class="sidebar-foot">
-        <nav class="nav" aria-label="Outils internes">
+        {% if dev %}
+        <nav class="nav" aria-label="Outils de développement">
           <a href="/guide" {% if current == "/guide" %}aria-current="page"{% endif %}>{{ icon("palette") }}<span>Guide de style</span></a>
         </nav>
-        <button type="button" class="btn btn-ghost" id="theme-toggle" style="justify-content:flex-start">
+        {% endif %}
+        <button type="button" class="btn btn-ghost theme-toggle" id="theme-toggle">
           <span class="theme-icon-dark">{{ icon("moon") }}</span><span class="theme-icon-light">{{ icon("sun") }}</span>
           <span data-theme-label>Thème : sombre</span>
         </button>
-        <span class="muted" style="font-size:12px;padding:0 12px">v{{ version }} · 127.0.0.1 · hors ligne</span>
+        <span class="sidebar-meta">v{{ version }} · 127.0.0.1 · hors ligne{% if dev %} · dev{% endif %}</span>
       </div>
     </aside>
     <main class="main" id="contenu" tabindex="-1">
@@ -43,5 +47,6 @@
       </div>
     </main>
   </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
