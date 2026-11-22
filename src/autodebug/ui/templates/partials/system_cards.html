@@ -16,11 +16,17 @@
         <dt>Contexte</dt><dd class="num">{{ value(llm.data.n_ctx, " jetons") }}</dd>
         <dt>Vitesse</dt>
         <dd>
-          {%- set sp = llm.data.speed %}
-          {%- if sp %}
+          {%- set mt, sp = llm.data.metrics, llm.data.speed %}
+          {%- if mt and mt.tg %}
+          <span class="num">{{ mt.tg|fr }} jetons/s</span> en génération{% if mt.pp %}, <span class="num">{{ mt.pp|fr }}</span> en lecture{% endif %}
+          <br><span class="muted" style="font-size:var(--fs-sm)">en direct (/metrics) : moyenne depuis le démarrage du serveur, {{ mt.tokens_predicted|fr }} jetons générés</span>
+          {%- else %}
+            {%- if mt %}<span class="muted">/metrics : aucune génération depuis le démarrage.</span><br>{% endif %}
+            {%- if sp %}
           <span class="num">{{ sp.tg|fr }} jetons/s</span> en génération{% if sp.pp %}, <span class="num">{{ sp.pp|fr }}</span> en lecture{% endif %}
-          <br><span class="muted" style="font-size:var(--fs-sm)">dernier appel journalisé ({{ sp.source }}, {{ (sp.ts or "")|replace("T", " ") }}) ; llama-server n'expose pas de vitesse en direct</span>
-          {%- else %}<span class="muted">non mesuré</span>{% endif %}
+          <br><span class="muted" style="font-size:var(--fs-sm)">repli : dernier appel journalisé ({{ sp.source }}, {{ (sp.ts or "")|replace("T", " ") }}){% if llm.ok and not mt %} ; /metrics non activé sur ce serveur{% endif %}</span>
+            {%- else %}<span class="muted">non mesuré</span>{% endif %}
+          {%- endif %}
         </dd>
       </dl>
       {% if not llm.ok %}<p class="muted" style="margin:var(--s1) 0 0;font-size:var(--fs-sm)">{{ llm.message|capitalize }}. Le démarrer depuis « Piloter llama-server » ci-dessous.</p>{% endif %}

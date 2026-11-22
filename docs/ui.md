@@ -37,15 +37,26 @@ python -m uv run autodebug ui --port 8770
 
 Sondes de l'écran Système (`autodebug/ui/system.py`), toutes avec un délai court, lancées en parallèle :
 
-- **llama-server** : `GET /health` puis `/props` (nom du modèle, contexte). llama-server n'expose pas de
-  vitesse en direct sans `--metrics` : la vitesse affichée est celle du **dernier appel journalisé**
-  (champ `timings` des journaux JSONL de `data/logs/`), avec le nom du journal et la date. Sans journal :
-  « non mesuré ».
+- **llama-server** : `GET /health` puis `/props` (nom du modèle, contexte).
+  **Vitesse réelle** : quand le serveur expose `/metrics` (lancé par l'interface, qui ajoute `--metrics`),
+  débit moyen depuis son démarrage = `tokens_predicted_total / tokens_predicted_seconds_total` (génération)
+  et `prompt_tokens_total / prompt_seconds_total` (lecture). Les jauges `*_tokens_seconds` de llama-server
+  ne sont **pas** utilisées : elles sont remises à zéro à chaque lecture de `/metrics`, donc fausses dès
+  qu'un autre client les a lues (constaté pendant l'essai réel). **Repli**, affiché comme tel avec sa
+  source et sa date : le dernier appel journalisé (champ `timings` des JSONL de `data/logs/`) quand
+  `/metrics` est absent ou sans génération depuis le démarrage. Sans rien : « non mesuré ».
 - **GPU** : `nvidia-smi --query-gpu=…`. **Podman** : `podman machine list --format json`.
   **Disque** : lecteur du dossier de données ; alerte sous 20 Go libres.
-- **Démarrer** lance `scripts\llama-server.ps1 -Model 2b|9b` détaché (journal `data/logs/llama-ui.log`) ;
-  refusé si un serveur répond déjà. **Arrêter** tue les processus `llama-server.exe` après confirmation
-  (avertit qu'une évaluation en cours perdrait son LLM).
+- **Démarrer** lance `scripts\llama-server.ps1 -Model 2b|9b -Metrics -DataDir <données>` détaché
+  (journal `data/logs/llama-ui.log`) et enregistre le PID du lanceur dans `data/logs/llama-ui.json`.
+  Refusé si un serveur répond déjà. Si le lanceur meurt dans les 3 s, l'échec est affiché avec la fin du
+  journal (il passait auparavant pour un succès).
+- **Arrêter** n'arrête **que** le processus qui écoute sur le port configuré (8080), identifié par son PID
+  (`netstat -ano`), après vérification que c'est bien `llama-server.exe` (`tasklist`). Jamais
+  `taskkill /IM` : aucun autre llama-server.exe n'est touché. Le bouton ouvre d'abord un panneau de
+  confirmation qui donne le PID, son parent, et dit si le serveur a été lancé par l'interface (son parent
+  est le lanceur enregistré) ou **non** (lancé à la main ou par E4 : avertissement explicite). Au moment
+  de l'arrêt, le PID est revérifié : s'il a changé entre la confirmation et le clic, rien n'est arrêté.
 
 ## Captures
 
@@ -54,12 +65,33 @@ Chrome déjà installé : aucun Chromium téléchargé). Format 1366×768, plein
 
 | Écran | Sombre | Clair |
 |---|---|---|
-| Système | ![](ui/systeme-sombre.png) | ![](ui/systeme-clair.png) |
+| Système (9B lancé) | ![](ui/systeme-sombre.png) | ![](ui/systeme-clair.png) |
+| Système, confirmation d'arrêt | ![](ui/systeme-arret-sombre.png) | ![](ui/systeme-arret-clair.png) |
 | Guide de style | ![](ui/guide-sombre.png) | ![](ui/guide-clair.png) |
 | Écran en attente | ![](ui/en-attente-sombre.png) | ![](ui/en-attente-clair.png) |
 
-Les valeurs de l'écran Système sur les captures sont celles de la machine au moment de la capture
-(llama-server arrêté à ce moment-là).
+Les valeurs de l'écran Système sont réelles, capturées le 22/11/2026 vers 12:26 pendant l'essai ci-dessous.
+Un seul écran : `--ecrans systeme systeme-arret`.
+
+## Essai réel Démarrer → Arrêter (22/11/2026)
+
+Fait par les routes de l'interface (`autodebug ui` sur 127.0.0.1:8765), port 8080 libre au départ.
+
+1. **Démarrer (9B)** : premier essai en échec, affiché comme tel. Deux causes, corrigées :
+   - lancé depuis `uv run`, le script héritait du PATH du venv (sans `uv`) et ne trouvait pas le dossier de
+     données : l'interface le lui passe désormais (`-DataDir`) ;
+   - défaut **préexistant** de `llama-server.ps1` : PowerShell ignore la casse, la table `$ctx` écrasait le
+     paramètre `[int]$Ctx` (erreur Hashtable → Int32) ; table renommée `$ctxByModel`.
+   Deuxième essai : serveur prêt (`/health` ok) en ~22 s, PID 9992, parent 7552 = lanceur enregistré.
+2. **Affichage** : modèle `Qwen3.5-9B-Q4_K_M.gguf`, contexte 32 768, VRAM 5 930 / 8 151 Mio (73 %).
+   Avant toute génération : « /metrics : aucune génération depuis le démarrage » + repli journal.
+   Après une requête de 128 jetons (28 de prompt) : **43,1 jetons/s en génération, 82,0 en lecture**
+   (compteurs `/metrics` : 128 jetons en 2,971 s). Les `timings` de la réponse donnaient 42,7 jetons/s ;
+   la cause de cet écart n'a pas été vérifiée. Une seule requête : ce n'est pas un banc de mesure, juste la
+   preuve que la lecture fonctionne.
+3. **Arrêter** : panneau « Lancé par cette interface (modèle 9b) », PID 9992 ; après confirmation, seul ce
+   PID est arrêté. Ensuite : aucun llama-server.exe, port 8080 libre, VRAM 0 Mio, lanceur terminé,
+   `llama-ui.json` effacé.
 
 ## Choix de design
 
@@ -132,7 +164,9 @@ highlight.js (BSD-3), diff2html (MIT) et uPlot (MIT) seront ajoutés en U2 / U4,
 
 ## Tests
 
-`tests/test_ui.py` (29 tests) : toutes les routes, refus de toute adresse d'écoute autre que 127.0.0.1
+`tests/test_ui.py` (42 tests) : toutes les routes, arrêt ciblé (seul le PID du port, jamais `/IM`, refus si
+le PID a changé ou n'est pas llama-server.exe, panneau « lancé / pas lancé par l'interface »), vitesse
+`/metrics` sur les compteurs cumulés, refus de toute adresse d'écoute autre que 127.0.0.1
 (y compris par la CLI), refus d'un `Host` ou d'une `Origin` non locale, absence de toute ressource distante
 dans les gabarits, le CSS et les pages rendues, présence des ressources locales, contrastes AA dans les deux
 thèmes, couleurs imposées par la charte, lecture de la vitesse dans le journal, « non mesuré » quand une

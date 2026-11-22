@@ -174,3 +174,152 @@ def test_vitesse_lue_dans_le_journal(tmp_path: Path):
 def test_vitesse_absente_vaut_none(tmp_path: Path):
     assert system.last_llm_speed(tmp_path) is None
     assert system.last_llm_speed(tmp_path / "absent") is None
+
+
+# ---------- /metrics ----------
+
+METRICS = """# HELP llamacpp:prompt_tokens_seconds Average prompt throughput in tokens/s.
+# TYPE llamacpp:prompt_tokens_seconds gauge
+llamacpp:prompt_tokens_seconds 1234.56
+llamacpp:predicted_tokens_seconds 47.31
+llamacpp:tokens_predicted_total 128
+llamacpp:prompt_tokens_total 40
+llamacpp:requests_processing 0
+"""
+
+
+def test_parse_metrics():
+    m = system.parse_metrics(METRICS)
+    assert m["predicted_tokens_seconds"] == 47.31
+    assert m["tokens_predicted_total"] == 128
+    assert "HELP" not in " ".join(m)
+
+
+def test_vitesse_calculee_sur_les_compteurs_cumules():
+    # Jauges remises à 0 par une lecture précédente : la vitesse vient des compteurs cumulés.
+    m = system.parse_metrics(METRICS)
+    m.update(predicted_tokens_seconds=0, prompt_tokens_seconds=0)
+    m.update(tokens_predicted_seconds_total=2.97108, prompt_seconds_total=0.341556)
+    m["prompt_tokens_total"] = 28
+    sp = system.speed_from_metrics(m)
+    assert sp["tg"] == 43.1 and sp["pp"] == 82.0 and sp["tokens_predicted"] == 128
+
+
+def test_metrics_sans_generation():
+    sp = system.speed_from_metrics({"tokens_predicted_total": 0})
+    assert sp["tg"] is None and sp["tokens_predicted"] == 0
+    assert system.speed_from_metrics({}) is None
+
+
+# ---------- arrêt ciblé de llama-server ----------
+
+NETSTAT = """
+Connexions actives
+
+  Proto  Adresse locale         Adresse distante       État
+  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1200
+  TCP    127.0.0.1:8080         0.0.0.0:0              LISTENING       4242
+  TCP    127.0.0.1:8080         127.0.0.1:50123        ESTABLISHED     4242
+  TCP    127.0.0.1:18080        0.0.0.0:0              LISTENING       5555
+  TCP    127.0.0.1:50123        127.0.0.1:8080         ESTABLISHED     7777
+"""
+
+
+def test_parse_netstat_ne_garde_que_le_port_en_ecoute():
+    assert system.parse_netstat_listeners(NETSTAT, 8080) == [4242]
+    assert system.parse_netstat_listeners(NETSTAT, 9999) == []
+
+
+class FakeRun:
+    """Remplace system._run : répond à netstat / tasklist / powershell, enregistre taskkill."""
+
+    def __init__(self, image="llama-server.exe", parent=999, kill_rc=0):
+        self.image, self.parent, self.kill_rc = image, parent, kill_rc
+        self.calls: list[list[str]] = []
+
+    def __call__(self, cmd, timeout=6.0):
+        import subprocess
+
+        self.calls.append(cmd)
+        out, rc = "", 0
+        if cmd[0] == "netstat":
+            out = NETSTAT
+        elif cmd[0] == "tasklist":
+            out = f'"{self.image}","4242","Console","1","1 000 Ko"\n'
+        elif cmd[0] == "powershell":
+            out = f"{self.parent}\n"
+        elif cmd[0] == "taskkill":
+            rc = self.kill_rc
+        return subprocess.CompletedProcess(cmd, rc, out, "")
+
+    @property
+    def kills(self):
+        return [c for c in self.calls if c[0] == "taskkill"]
+
+
+@pytest.fixture
+def fake_run(monkeypatch, tmp_path):
+    fake = FakeRun()
+    monkeypatch.setattr(system, "_run", fake)
+    monkeypatch.setattr(system, "LLAMA_UI_STATE", tmp_path / "llama-ui.json")
+    monkeypatch.setattr(system.sys, "platform", "win32")
+    return fake
+
+
+def test_arret_vise_uniquement_le_pid_du_port(fake_run):
+    res = system.stop_llama(4242, 8080)
+    assert res.ok
+    assert fake_run.kills == [["taskkill", "/PID", "4242", "/F"]]
+    assert not any("/IM" in c for c in fake_run.calls)
+
+
+def test_arret_refuse_si_le_pid_a_change(fake_run):
+    res = system.stop_llama(1111, 8080)
+    assert not res.ok and "a changé" in res.message
+    assert fake_run.kills == []
+
+
+def test_arret_refuse_si_ce_n_est_pas_llama_server(fake_run):
+    fake_run.image = "python.exe"
+    res = system.stop_llama(4242, 8080)
+    assert not res.ok and "n'est pas llama-server.exe" in res.message
+    assert fake_run.kills == []
+
+
+def test_arret_rien_sur_le_port(fake_run):
+    res = system.stop_llama(4242, 9999)
+    assert not res.ok and "aucun processus" in res.message
+    assert fake_run.kills == []
+
+
+def test_origine_lance_par_interface(fake_run):
+    system._write_state({"launcher_pid": 999, "model": "9b", "started_at": "2026-11-22T13:00:00"})
+    proc = system.find_llama(8080)
+    assert proc is not None and proc.pid == 4242 and proc.by_ui and proc.model == "9b"
+    fake_run.parent = 123  # autre parent : pas lancé par l'interface
+    assert system.find_llama(8080).by_ui is False
+
+
+def test_confirmation_signale_un_serveur_externe(client, fake_run):
+    html = client.get("/systeme/llama/confirmer-arret").text
+    assert "PID 4242" in html
+    assert "pas été lancé par l'interface" in html
+    assert 'name="pid" value="4242"' in html
+
+
+def test_confirmation_serveur_de_l_interface(client, fake_run):
+    system._write_state({"launcher_pid": 999, "model": "9b", "started_at": "2026-11-22T13:00:00"})
+    html = client.get("/systeme/llama/confirmer-arret").text
+    assert "Lancé par cette interface" in html and "pas été lancé" not in html
+
+
+def test_route_arret_transmet_le_pid(client, fake_run):
+    r = client.post("/systeme/llama/arreter", data={"pid": "4242"})
+    assert "arrêté" in r.text
+    assert fake_run.kills == [["taskkill", "/PID", "4242", "/F"]]
+
+
+def test_route_arret_sans_pid_ne_tue_rien(client, fake_run):
+    r = client.post("/systeme/llama/arreter", data={})
+    assert "PID manquant" in r.text
+    assert fake_run.kills == []

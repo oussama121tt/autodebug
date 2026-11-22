@@ -20,8 +20,9 @@
     <div class="card-head">
       <h2 id="c-pilot" style="font-size:var(--fs-md)">{{ icon("play") }} Piloter llama-server</h2>
     </div>
-    <p class="muted">Lance <code>scripts\llama-server.ps1</code> sur 127.0.0.1:8080, avec le réglage retenu
-       pour chaque modèle (GPU, flash attention, cache KV q8_0). Le 9B est le modèle de l'agent.</p>
+    <p class="muted">« Démarrer » lance <code>scripts\llama-server.ps1 -Metrics</code> sur 127.0.0.1:8080, avec le
+       réglage retenu pour chaque modèle (GPU, flash attention, cache KV q8_0). Le 9B est le modèle de l'agent.
+       « Arrêter » ne vise que le processus qui écoute sur ce port, identifié par son PID, après confirmation.</p>
     <div class="row" style="align-items:flex-end">
       <form class="row" style="align-items:flex-end"
             hx-post="/systeme/llama/demarrer" hx-target="#llama-action" hx-swap="innerHTML">
@@ -34,8 +35,7 @@
         <button type="submit" class="btn btn-primary">{{ icon("play", 16) }} Démarrer</button>
       </form>
       <button type="button" class="btn btn-danger"
-              hx-post="/systeme/llama/arreter" hx-target="#llama-action" hx-swap="innerHTML"
-              hx-confirm="Arrêter tous les processus llama-server ? Une analyse ou une évaluation en cours perdrait son LLM.">
+              hx-get="/systeme/llama/confirmer-arret" hx-target="#llama-action" hx-swap="innerHTML">
         {{ icon("stop", 16) }} Arrêter
       </button>
     </div>

@@ -15,7 +15,14 @@
   d'événements branché sur le pipeline sans en changer la logique ; test d'anti-fuite de l'écran).
 - Dépendances ajoutées : `fastapi`, `uvicorn`, `jinja2` (principales) ; `playwright` (extra `uishots`).
   Installation : `python -m uv sync --extra dev --extra eval --extra sandbox --extra baseline --extra uishots`.
-- Tests après U1 : 182 réussis (153 + 29), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
+- **Retours du chef de projet sur U1 traités** (22/11, avant U2) : vitesse réelle par `/metrics`
+  (l'interface lance llama-server avec `-Metrics`), repli journal affiché avec sa source ; « Arrêter »
+  ne vise que le PID qui écoute sur 8080 (jamais `taskkill /IM`), avec confirmation qui dit si le
+  serveur a été lancé par l'interface. Essai réel Démarrer 9B → affichage → Arrêter fait (`docs/ui.md`).
+  Défaut préexistant corrigé dans `scripts/llama-server.ps1` : `$ctx` écrasait `[int]$Ctx` (casse
+  ignorée par PowerShell) ; paramètres `-Metrics` et `-DataDir` ajoutés (facultatifs).
+- Tests : 195 réussis (153 + 42 de l'interface), 1 ignoré (intégration LLM sans serveur) ; ruff propre.
+- **Branche `ui` non poussée** (consigne). U2 attend le feu vert après la critique des captures.
 - E4 (§ 4–5) n'a pas bougé pendant ce travail.
 
 ## 1. Le projet en 10 lignes
