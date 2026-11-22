@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -98,9 +99,10 @@ def main() -> int:
         encoding="utf-8",
         newline="\n",
     )
-    for e in results.values():
-        with contextlib.suppress(docker.errors.DockerException):
-            client.images.remove(e["image"], force=True)
+    if "--supprimer-images" in sys.argv:  # par défaut, gardées pour E4 (qui les supprime)
+        for e in results.values():
+            with contextlib.suppress(docker.errors.DockerException):
+                client.images.remove(e["image"], force=True)
     return 0
 
 

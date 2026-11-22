@@ -84,8 +84,15 @@ class TaskContainer:
         self.install_rc: int | None = None
         self.network_cut: bool = False
 
-    def install(self) -> int:
-        res = self.sb.run_script(install_script(self.spec, self.requirements), timeout_s=1800)
+    def install(self, extra_pip: tuple[str, ...] = ()) -> int:
+        """Installation de la spécification ; ``extra_pip`` : outils de l'agent (ex. coverage
+        pour la SBFL), installés après, réseau encore ouvert. Échec d'un extra : non bloquant."""
+        script = install_script(self.spec, self.requirements)
+        if extra_pip:
+            pkgs = " ".join(extra_pip)
+            extra = f"(python -m pip install {pkgs}) >> /tmp/install.log 2>&1"
+            script = script.removesuffix("exit 0") + extra + "\nexit 0"
+        res = self.sb.run_script(script, timeout_s=1800)
         self.install_rc = res.returncode
         self.network_cut = self.sb.cut_network()
         return self.install_rc
