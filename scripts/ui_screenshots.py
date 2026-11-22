@@ -22,10 +22,12 @@ from autodebug.config import REPO_ROOT
 from autodebug.ui.app import create_app
 
 OUT = REPO_ROOT / "docs" / "ui"
+# (nom, chemin, action) ; l'action prépare l'état à capturer (aucune action modifiante).
 SCREENS = [
-    ("systeme", "/systeme"),
-    ("guide", "/guide"),
-    ("en-attente", "/historique"),
+    ("systeme", "/systeme", None),
+    ("systeme-arret", "/systeme", "confirmer-arret"),
+    ("guide", "/guide", None),
+    ("en-attente", "/historique", None),
 ]
 THEMES = ("dark", "light")
 VIEWPORT = {"width": 1366, "height": 768}
@@ -57,7 +59,11 @@ def _browser(p):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8766)
+    ap.add_argument(
+        "--ecrans", nargs="*", help="noms d'écrans à capturer (défaut : tous), ex. systeme"
+    )
     args = ap.parse_args()
+    screens = [s for s in SCREENS if not args.ecrans or s[0] in args.ecrans]
     OUT.mkdir(parents=True, exist_ok=True)
     server = _serve(args.port)
     base = f"http://127.0.0.1:{args.port}"
@@ -68,9 +74,13 @@ def main() -> int:
                 ctx = browser.new_context(viewport=VIEWPORT, device_scale_factor=1)
                 ctx.add_init_script(f"localStorage.setItem('autodebug.theme', '{theme}')")
                 page = ctx.new_page()
-                for name, path in SCREENS:
+                for name, path, action in screens:
                     page.goto(base + path, wait_until="networkidle")
+                    if action == "confirmer-arret":  # ouvre le panneau, n'arrête rien
+                        page.get_by_role("button", name="Arrêter").click()
+                        page.wait_for_selector("#llama-action .alert")
                     page.evaluate("document.fonts.ready")
+                    page.evaluate("window.scrollTo(0, 0)")  # barre latérale collante : haut de page
                     target = OUT / f"{name}-{'sombre' if theme == 'dark' else 'clair'}.png"
                     page.screenshot(path=str(target), full_page=True)
                     print(f"capture : {target.relative_to(REPO_ROOT)}")

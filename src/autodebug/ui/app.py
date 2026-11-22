@@ -15,6 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 
 from autodebug import __version__
 from autodebug.ui import contrast, system
@@ -115,13 +116,33 @@ def create_app() -> FastAPI:
     @app.post("/systeme/llama/demarrer", response_class=HTMLResponse)
     async def llama_start(request: Request) -> HTMLResponse:
         model = (await _form(request)).get("model", "9b")
-        resp = page(request, "partials/action_result.html", result=system.start_llama(model))
+        result = await run_in_threadpool(system.start_llama, model)
+        resp = page(request, "partials/action_result.html", result=result)
         resp.headers["HX-Trigger"] = "refresh-system"
         return resp
 
+    @app.get("/systeme/llama/confirmer-arret", response_class=HTMLResponse)
+    def llama_confirm_stop(request: Request) -> HTMLResponse:
+        return page(
+            request,
+            "partials/confirm_stop.html",
+            proc=system.find_llama(system.LLAMA_PORT),
+            port=system.LLAMA_PORT,
+            image=system.LLAMA_IMAGE,
+        )
+
+    @app.get("/systeme/llama/annuler", response_class=HTMLResponse)
+    def llama_cancel() -> HTMLResponse:
+        return HTMLResponse("")
+
     @app.post("/systeme/llama/arreter", response_class=HTMLResponse)
-    def llama_stop(request: Request) -> HTMLResponse:
-        resp = page(request, "partials/action_result.html", result=system.stop_llama())
+    async def llama_stop(request: Request) -> HTMLResponse:
+        raw = (await _form(request)).get("pid", "")
+        if not raw.isdigit():
+            result = system.Probe(False, "PID manquant : rien n'est arrêté")
+        else:
+            result = await run_in_threadpool(system.stop_llama, int(raw), system.LLAMA_PORT)
+        resp = page(request, "partials/action_result.html", result=result)
         resp.headers["HX-Trigger"] = "refresh-system"
         return resp
 
