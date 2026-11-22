@@ -1,0 +1,47 @@
+{% from "macros.html" import icon %}<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}autodebug{% endblock %} · autodebug</title>
+  <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js"></script>
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="/" style="text-decoration:none;color:inherit">
+        <span class="brand-mark">{{ icon("logo", 20) }}</span>
+        <span class="brand-name">autodebug<span class="brand-sub">Agent de débogage local</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <span class="nav-label" aria-hidden="true">Écrans</span>
+        {% for path, label, ico, phase in nav %}
+        <a href="{{ path }}" {% if current == path %}aria-current="page"{% endif %}>
+          {{ icon(ico) }}<span>{{ label }}</span>{% if phase %}<span class="tag">{{ phase }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-foot">
+        <nav class="nav" aria-label="Outils internes">
+          <a href="/guide" {% if current == "/guide" %}aria-current="page"{% endif %}>{{ icon("palette") }}<span>Guide de style</span></a>
+        </nav>
+        <button type="button" class="btn btn-ghost" id="theme-toggle" style="justify-content:flex-start">
+          <span class="theme-icon-dark">{{ icon("moon") }}</span><span class="theme-icon-light">{{ icon("sun") }}</span>
+          <span data-theme-label>Thème : sombre</span>
+        </button>
+        <span class="muted" style="font-size:12px;padding:0 12px">v{{ version }} · 127.0.0.1 · hors ligne</span>
+      </div>
+    </aside>
+    <main class="main" id="contenu" tabindex="-1">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -78,6 +78,18 @@ def cmd_e2e(args: argparse.Namespace) -> int:
     return 0 if final.get("status") == "termine" else 1
 
 
+def cmd_ui(args: argparse.Namespace) -> int:
+    from autodebug.ui.server import HostRefused, check_host, run
+
+    try:
+        check_host(args.host)
+    except HostRefused as exc:
+        print(exc)
+        return 2
+    run(args.host, args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="autodebug", description="Agent de débogage local")
     parser.add_argument("-V", "--version", action="version", version=f"autodebug {__version__}")
@@ -121,6 +133,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="option v4 (localisation) : exclut symboles et fichiers de test (sinon tests gardés)",
     )
     p_search.set_defaults(func=cmd_search)
+
+    p_ui = sub.add_parser("ui", help="interface graphique locale (http://127.0.0.1:8765)")
+    p_ui.add_argument("--port", type=int, default=8765, help="port d'écoute (défaut 8765)")
+    p_ui.add_argument(
+        "--host", default="127.0.0.1", help="adresse d'écoute : seule 127.0.0.1 est acceptée"
+    )
+    p_ui.set_defaults(func=cmd_ui)
     return parser
 
 

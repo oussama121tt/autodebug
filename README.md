@@ -50,6 +50,8 @@ uv run autodebug index  <chemin-du-depot>
 uv run autodebug search <chemin-du-depot> "<requete>" -k 10
 ```
 
+Interface graphique locale (http://127.0.0.1:8765, hors ligne) : `python -m uv run autodebug ui`. Voir `docs/ui.md`.
+
 ## Indexeur (J3)
 
 `src/autodebug/indexer/` : symboles Python par tree-sitter (`symbols.py`), découpage des
