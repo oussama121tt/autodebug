@@ -12,6 +12,13 @@ class ReproTest(BaseModel):
     code: str = Field(description="contenu complet du fichier pytest")
 
 
+class ReproJudge(BaseModel):
+    """Juge : l'échec du test de reproduction est-il cohérent avec l'issue ?"""
+
+    coherent: bool = Field(description="true si le message d'échec correspond au bogue décrit")
+    raison: str = Field(description="justification courte")
+
+
 class Evidence(BaseModel):
     file: str
     line: int = Field(ge=1)

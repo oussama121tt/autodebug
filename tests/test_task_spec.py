@@ -1,0 +1,61 @@
+"""Spécification d'installation : install_config traduit en commandes (sans réseau ni Podman)."""
+
+from __future__ import annotations
+
+from autodebug.task_spec import install_commands, install_script
+
+
+def test_requirements_puis_pip_packages_puis_install() -> None:
+    spec = {
+        "packages": "requirements.txt",
+        "reqs_path": ["requirements.txt"],
+        "pip_packages": ["pytest", "requests-mock"],
+        "install": "pip install -e .",
+    }
+    cmds = install_commands(spec)
+    assert cmds[0] == "python -m pip install -r requirements.txt"
+    assert cmds[1] == "python -m pip install pytest requests-mock"
+    assert cmds[2] == "pip install -e ."
+    assert len(cmds) == 3
+
+
+def test_liste_de_paquets_avec_versions_est_quotee() -> None:
+    spec = {
+        "packages": "numpy>=1.16.0 enum34 lz4 cryptography",
+        "pip_packages": ["pytest"],
+        "install": "pip install -e .[dev]",
+    }
+    cmds = install_commands(spec)
+    assert cmds[0].startswith("python -m pip install ")
+    assert "numpy>=1.16.0" in cmds[0] or "'numpy>=1.16.0'" in cmds[0]
+    assert cmds[-1] == "pip install -e .[dev]"
+
+
+def test_script_arrete_au_premier_echec() -> None:
+    script = install_script({"install": "pip install -e ."}, log="/tmp/x.log")
+    assert "|| exit 1" in script
+    assert script.endswith("exit 0")
+
+
+def test_requirements_ecrits_avant_installation() -> None:
+    spec = {
+        "packages": "requirements.txt",
+        "reqs_path": ["requirements.txt"],
+        "install": "pip install -e .",
+    }
+    script = install_script(spec, requirements="numpy==1.0\nrequests\n")
+    assert "cat > requirements.txt <<'__AD_REQS__'" in script
+    assert script.index("__AD_REQS__\n") < script.index("pip install -r")
+    assert "numpy==1.0" in script
+
+
+def test_setuptools_epingle_si_packaging_ancien() -> None:
+    spec = {
+        "packages": "requirements.txt",
+        "reqs_path": ["requirements.txt"],
+        "install": "pip install -e .",
+    }
+    ancien = install_script(spec, requirements="packaging==21.3\n")
+    recent = install_script(spec, requirements="packaging==24.2\n")
+    assert "setuptools<68" in ancien
+    assert "setuptools<68" not in recent
