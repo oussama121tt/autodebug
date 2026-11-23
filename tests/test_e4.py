@@ -125,3 +125,26 @@ def test_dev_easy_est_fige():
     path = e4_night.ENSEMBLES["dev_easy"][0]
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     assert digest == "034b01463c1a002afc791969dec91b76c49a9ade382b2721abe32cde69b0c293"
+
+
+def test_une_configuration_f3_un_dossier_de_checkpoints():
+    from eval import e4_night
+
+    assert (
+        e4_night.out_dir_for("dev_easy", "secours,fenetres").name == "dev_easy_f3_secours+fenetres"
+    )
+    assert e4_night.out_dir_for("dev_easy", "aucune").name == "dev_easy_f3_aucune"
+    assert e4_night.out_dir_for("tuning", "toutes").name == "tuning_a0_a1"  # inchangé
+
+
+def test_rapport_dev_easy_par_configuration():
+    from eval import e4_report
+
+    saved = (e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.OUT_JSON)
+    try:
+        e4_report.configure("dev_easy", "secours,fenetres")
+        assert e4_report.CK.name == "dev_easy_f3_secours+fenetres"
+        assert e4_report.OUT_MD.name == "dev_easy_f3_secours+fenetres.md"
+        assert "secours,fenetres" in e4_report.TITRE
+    finally:
+        e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.OUT_JSON = saved

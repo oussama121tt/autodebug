@@ -41,6 +41,34 @@ MESURES = {
 }
 
 
+POST_HOC = {
+    "statut": (
+        "DÉCISION POST HOC du chef de projet (23/11/2026, soir), prise après lecture des "
+        "passes ; elle ne fait pas partie de la règle fixée avant les mesures."
+    ),
+    "motifs": [
+        (
+            "Les jouets ne peuvent pas tester `secours` (la reproduction y réussit presque "
+            "toujours) ni `fenetres` (aucun fichier de plus de 400 lignes) : leur « perte » est "
+            "le jouet instable `bug_mutable_notes`. Ces deux corrections répondent à des "
+            "défauts avérés sur de vrais bugs."
+        ),
+        (
+            "`repro` a un signal négatif sur les jouets, où les imports sont triviaux ; elle "
+            "visait les imports faux des vrais projets (6 échecs sur 11 en E4)."
+        ),
+    ],
+    "decision": (
+        "Les trois corrections sont jugées sur dev_easy (40 vrais bugs), pas sur les jouets : "
+        "nuit 1 = secours,fenetres ; nuit 2 = secours,fenetres,repro ; nuit 3 = aucune."
+    ),
+    "limite": (
+        "Le bruit B = 1 vient d'une seule paire de passes (aucune / aucune-bis) : il est "
+        "probablement sous-estimé."
+    ),
+}
+
+
 def load(tag: str) -> dict[str, dict]:
     path = RES / f"toybugs_eval_{tag}.json"
     return {r["cas"]: r for r in json.loads(path.read_text(encoding="utf-8"))["cas"]}
@@ -107,6 +135,7 @@ def main() -> int:
         out["historiques"] = {"pertes_hors_bruit": pertes, "ok": not any(pertes.values())}
     else:
         out["historiques"] = {"ok": None, "note": "configuration non mesurée : passe à lancer"}
+    out["decision_post_hoc"] = POST_HOC
     (RES / "f3_decision.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )

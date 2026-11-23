@@ -78,6 +78,28 @@ la passe « avant »). Les résultats des passes n'ont PAS été lus au moment d
   restantes. Arrêt propre à 08:00 chaque nuit. Les jouets sont trop peu nombreux pour trancher : la mesure
   qui compte est dev_easy.
 
+## 00000. DÉCISION POST HOC sur F3 (chef de projet, 23/11/2026 soir, APRÈS lecture des passes)
+
+**Cette décision n'appartient pas à la règle fixée avant les mesures** (§ 000) : elle la remplace pour la suite.
+Constat de la règle : porte F4 non franchie (« toutes » perd 2 > B = 1 sur les 24 nouveaux jouets).
+
+- Les jouets ne peuvent pas tester `secours` (la reproduction y réussit presque toujours) ni `fenetres`
+  (aucun fichier de plus de 400 lignes) : leur « perte » est le jouet instable `bug_mutable_notes`. Ces deux
+  corrections répondent à des défauts avérés sur de vrais bugs.
+- `repro` a un signal négatif sur les jouets, où les imports sont triviaux ; elle visait les imports faux des
+  vrais projets (6 échecs sur 11 en E4).
+- **Les trois corrections sont donc jugées sur dev_easy (40 vrais bugs), pas sur les jouets.**
+- **Limite** : le bruit B = 1 vient d'une seule paire de passes (`aucune` / `aucune-bis`) ; il est
+  probablement sous-estimé, ce qui rend la règle trop indulgente.
+- **Nuits** (mêmes images, une configuration = un dossier `eval/results/dev_easy_f3_<config>/`) :
+  1 = A1 `--f3 secours,fenetres` ; 2 = A1 `--f3 secours,fenetres,repro` (effet de `repro`) ; 3 = A1
+  `--f3 aucune` (effet de `secours` + `fenetres`). Comparaisons par McNemar sur les 40 paires (résolu strict
+  et ajusté), reproduction, Acc@5. Ensuite seulement : A0 sur dev_easy, F1 (réévaluation d'A0, 3/9 faites,
+  arrêtée proprement le 23/11 ; reprise par `eval.e4_reeval_a0`), tuning. **Jamais deux consommateurs Podman
+  en même temps** (RAM libre 0,3 Go observée).
+- Arrêt propre à 08:00 chaque nuit ; images gardées tant que l'espace libre dépasse 100 Go (une image peut
+  dépasser 10 Go) ; arrêt de sécurité sous 30 Go.
+
 ## 0000. RÉSULTAT de la règle F3 (23/11/2026, passes du soir ; `python -m eval.f3_decision`)
 
 Données : `eval/results/toybugs_eval_9b_27_f3_{aucune,aucune_bis,secours,fenetres,repro}.json` et

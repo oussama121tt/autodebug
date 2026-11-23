@@ -156,27 +156,28 @@ def a0_mode(r: dict) -> str:
     return quoi + (" ; timeout (budget de 20 min épuisé)" if timeout else "")
 
 
-def configure(ensemble: str) -> None:
+def configure(ensemble: str, f3: str = "toutes") -> None:
     """Ensemble du rapport : « tuning » (défaut) ou « dev_easy » (F4, ensemble de développement)."""
     global SET_FILE, CK, OUT_JSON, OUT_MD, MENTION, CORRECTIFS, A_REFAIRE, TITRE
     if ensemble == "dev_easy":
         SET_FILE = ROOT / "eval" / "sets" / "dev_easy.txt"
-        CK = ROOT / "eval" / "results" / "dev_easy"
-        OUT_JSON = ROOT / "eval" / "results" / "dev_easy.json"
-        OUT_MD = ROOT / "eval" / "results" / "dev_easy.md"
+        tag = f3.replace(",", "+")
+        CK = ROOT / "eval" / "results" / f"dev_easy_f3_{tag}"
+        OUT_JSON = ROOT / "eval" / "results" / f"dev_easy_f3_{tag}.json"
+        OUT_MD = ROOT / "eval" / "results" / f"dev_easy_f3_{tag}.md"
         MENTION = (
             "ENSEMBLE DE DÉVELOPPEMENT (dev_easy.txt, 40 tâches faciles de SWE-rebench) : "
             "chiffres de réglage, à ne pas citer comme évaluation."
         )
         CORRECTIFS, A_REFAIRE = [], {}
-        TITRE = "# F4 — A1 corrigé (F3, Qwen3.5-9B) sur dev_easy.txt ; A0 si lancé"
+        TITRE = f"# F4 — A1 (F3 = {f3}, Qwen3.5-9B) sur dev_easy.txt ; A0 si lancé"
 
 
 TITRE = "# E4 — A0 (mini-swe-agent) contre A1 (autodebug), tuning.txt, Qwen3.5-9B"
 
 
-def main(ensemble: str = "tuning") -> int:
-    configure(ensemble)
+def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
+    configure(ensemble, f3)
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
     recs = {}
     for i in ids:
@@ -443,4 +444,9 @@ def main(ensemble: str = "tuning") -> int:
 if __name__ == "__main__":
     import sys
 
-    raise SystemExit(main(sys.argv[1] if len(sys.argv) > 1 else "tuning"))
+    raise SystemExit(
+        main(
+            sys.argv[1] if len(sys.argv) > 1 else "tuning",
+            sys.argv[2] if len(sys.argv) > 2 else "toutes",
+        )
+    )
