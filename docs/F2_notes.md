@@ -208,6 +208,91 @@ le champ `docker_image` est non vide. L'existence des images n'est **pas mesuré
    `eval/inventory.py` sont intacts.
 4. `eval/sets/dev_easy.txt` est un **nouveau** fichier ; les six ensembles figés sont
    inchangés (hash vérifiés en fin de travail).
-5. Le jeu complet (`eval/inventory_full.py`) n'est pas branché dans `eval/inventory.py` : si le
-   chef de projet veut que l'inventaire principal utilise le split `test`, c'est une décision à
-   prendre (cela changerait les effectifs du pool, donc potentiellement les ensembles figés).
+5. **Décision confirmée par le chef de projet : le split `test` n'est pas branché dans
+   `eval/inventory.py`.** L'inventaire principal garde le split `filtered` (6 542 tâches) ;
+   `eval/inventory_full.py` reste un outil séparé et les ensembles figés ne changent pas.
+
+## 5. D4 — paires issue → correction (`eval/sets/mined_pairs.jsonl`)
+
+Branche `f-paires`, créée depuis `f-donnees`. Aucune image Docker, aucun clone : uniquement des
+appels à l'API GitHub (métadonnées, texte des issues, listes de fichiers). Le jeton est lu dans
+`GITHUB_TOKEN` ; repli documenté sur `gh auth token` (le script ne fait que des `GET`/requêtes
+GraphQL de lecture). Respect des quotas : 28 recherches/min (limite 30), attente sur
+`X-RateLimit-Reset`, reprise exponentielle sur 403/429 et 5xx, journal d'état dans
+`data/pairs/` (ignoré par Git) permettant la reprise après coupure.
+
+### 5.1 Méthode
+
+- Recherche : `is:pr is:merged language:Python linked:issue created:<curseur>`, triée par date de
+  création décroissante, curseur avancé d'une page à l'autre (aucune pagination au-delà de la
+  limite des 1 000 résultats). Les PR fusionnées sont vérifiées via GraphQL (`merged`,
+  `baseRefOid`, `closingIssuesReferences`), ce qui donne l'issue fermée par la PR et le commit de
+  base.
+- **Dépôts exclus** (3 553 uniques) : six ensembles figés, `dev_easy.txt`, 6 518 tâches
+  éligibles de l'inventaire complet et 21 336 lignes du split `test` brut (17 + 20 + 45 + 60 +
+  158 + 0 + 36 + 1 581 + 1 679 contributions avant dédupes).
+- Garde-fous par paire : PR fusionnée ; issue **créée après le 2026-03-02** (`createdAt ≥
+  2026-03-03T00:00:00Z`), `CLOSED`/`COMPLETED`, **≥ 30 mots** (titre + corps) ; au moins un
+  fichier `.py` modifié **hors tests** (`tests/`, `test/`, `test_*.py`, `*_test.py`,
+  `conftest.py` exclus) ; au plus **5 paires par dépôt**.
+- « Problème, pas fonctionnalité évidente » (heuristique déterministe, dans le script) : rejet
+  si une étiquette contient *feature/enhancement/rfc/proposal/suggestion*, si le titre commence
+  par `feat`/`feature`/`Add`/`Allow`/`Support`/`Implement`/etc., si le titre est un ticket de
+  planification (`F7b-12`, `T12`, `refactor:`, `Can … ?`, etc.), ou si ni le titre ni le corps ne
+  contiennent de marqueur de défaillance observée (erreur, exception, crash, échec, faux,
+  inattendu, régression, « does not work », « cannot », fuite, ralentissement, etc.).
+- Le JSONL contient : dépôt, numéros/URL de l'issue et de la PR, titre et texte de l'issue,
+  étiquettes, dates, `base_commit`, liste des fichiers `.py` hors tests avec
+  ajouts/suppressions, total de lignes modifiées. **Aucun patch, diff ou code de correction.**
+- Commandes : `python -m uv run python -m eval.mine_pairs` (400 paires),
+  `python -m uv run python -m eval.mine_pairs --check` (validation hors ligne).
+
+### 5.2 Effectifs et répartition
+
+| Mesure | Valeur |
+|---|---|
+| PR examinées | 1 401 |
+| Paires retenues | **400** (28,6 % des PR examinées) |
+| Dépôts distincts | **289** |
+| Maximum par dépôt | **5** (8 dépôts au plafond) |
+| Histogramme paires/dépôt | 1 : 221 ; 2 : 44 ; 3 : 13 ; 4 : 3 ; 5 : 8 |
+| Issues créées en 2026-03 / 08 / 09 / 10 / 11 | 1 / 1 / 2 / 4 / **392** |
+| PR fusionnées en 2026-11 | 400 |
+| Mots par issue (min / médiane / max) | 35 / 245 / 3 147 |
+| Fichiers `.py` par paire | 1 : 147 ; 2–5 : 178 ; ≥ 6 : 75 (max 48) |
+| Lignes modifiées cumulées (fichiers `.py` hors tests) | 93 688 |
+
+Dépôts au plafond de 5 : `Ajmalpshaik/Heron-AutoCAD`, `BEGINWITHF/real-time-manim`,
+`PrefectHQ/fastmcp`, `RobTand/prismaquant`, `adambarber/crawlutron`, `kirodotdev/KiroCrew`,
+`vergil-project/vergil-tooling`, `wkambale/pymomo`.
+
+### 5.3 Rejets par motif (un motif principal par PR examinée, total 1 001)
+
+| Motif | Nombre |
+|---|---:|
+| `pas_de_symptome_de_probleme` | 300 |
+| `demande_de_fonctionnalite` | 282 |
+| `sans_py_hors_tests` | 165 |
+| `tache_ou_spec` | 164 |
+| `issue_trop_courte` | 48 |
+| `issue_trop_ancienne` | 14 |
+| `issue_non_fermee` | 13 |
+| `sans_issue_liee` | 6 |
+| `plafond_depot` | 6 |
+| `issue_deja_utilisee` | 2 |
+| `trop_de_fichiers` | 1 |
+
+### 5.4 Gel du fichier et limites
+
+**SHA-256 de `eval/sets/mined_pairs.jsonl` (figé avant toute mesure) :**
+`acfaa08f187fbb5f5280394421c42fea09a5726b68a4b2e6088d4d24145f23b9`
+
+Contrôles de `--check` : 400 lignes JSONL LF, taille dans [300, 500], ≤ 5/dépôt, aucune
+issue avant le seuil, ≥ 30 mots, au moins un `.py` hors tests, aucun champ de code, aucun dépôt
+des ensembles exclus, aucune issue dupliquée, **SHA-256 conforme**.
+
+Limites connues : l'exploration part des PR fusionnées les plus récentes, donc 392 issues sur
+400 datent de novembre 2026 (biais temporel) ; « image/env reproductible » n'est **pas mesuré** ;
+l'appartenance d'un dépôt à la langue Python vient du qualificatif de recherche GitHub et n'est
+pas re-vérifiée par un appel supplémentaire. Les textes d'issues peuvent contenir des extraits de
+code de reproduction (ce n'est pas du code de correction).
