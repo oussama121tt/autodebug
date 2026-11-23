@@ -1,0 +1,10 @@
+--- a/themes/overrides.py
++++ b/themes/overrides.py
+@@ -5,6 +5,6 @@
+ 
+ def merged(overrides):
+     """Réglages effectifs : défauts écrasés par les choix utilisateur."""
+-    config = DEFAULTS
++    config = dict(DEFAULTS)
+     config.update(overrides)
+     return config

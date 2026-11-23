@@ -1,0 +1,9 @@
+--- a/jobs/client.py
++++ b/jobs/client.py
+@@ -5,5 +5,5 @@
+     """Renvoie le corps de la réponse ; chaîne vide si le serveur ne répond pas."""
+     try:
+         return transport(url, timeout)
+-    except ConnectionError:
++    except OSError:
+         return ""

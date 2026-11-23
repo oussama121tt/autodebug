@@ -1,0 +1,8 @@
+--- a/prices/display.py
++++ b/prices/display.py
+@@ -3,4 +3,4 @@
+ 
+ def format_price(amount):
+     """Prix en euros avec deux décimales."""
+-    return f"{int(amount * 100) / 100:.2f} €"
++    return f"{amount:.2f} €"

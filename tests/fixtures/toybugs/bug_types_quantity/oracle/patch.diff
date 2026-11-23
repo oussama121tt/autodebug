@@ -1,0 +1,8 @@
+--- a/cart/forms.py
++++ b/cart/forms.py
+@@ -6,4 +6,4 @@
+     value = raw.strip()
+     if value.startswith("-"):
+         raise ValueError("quantité négative")
+-    return value
++    return int(value)

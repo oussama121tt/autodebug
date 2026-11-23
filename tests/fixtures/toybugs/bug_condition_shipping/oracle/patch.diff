@@ -1,0 +1,8 @@
+--- a/checkout/shipping.py
++++ b/checkout/shipping.py
+@@ -5,4 +5,4 @@
+ 
+ def shipping_cost(total):
+     """Frais de port : offerts à partir de FREE_FROM."""
+-    return 0.0 if total > FREE_FROM else 4.9
++    return 0.0 if total >= FREE_FROM else 4.9
