@@ -577,3 +577,11 @@ main .container > .card + .card { margin-top: var(--s2); }
 @media (max-width: 1100px) {
   .grid-main { grid-template-columns: 1fr; }
 }
+
+/* F0 : finitions de l'écran d'analyse */
+.names { margin: 0 0 var(--s0); }
+.attendu { margin: var(--s0) 0 0; }
+.attendu dd { overflow-wrap: anywhere; }
+.attendu-ok { margin: 0 0 var(--s0); color: var(--ok); }
+.attendu-ok svg { vertical-align: -3px; }
+.loc-table td.num strong { font-size: var(--fs-md); }

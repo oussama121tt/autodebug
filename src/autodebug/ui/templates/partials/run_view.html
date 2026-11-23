@@ -1,7 +1,7 @@
 {# Vue d'une analyse, recalculée à partir du journal d'événements (runs.fold).
    Re-rendue à chaque événement (SSE -> GET /analyse/<id>/vue) ; analyse.js garde les cartes
    ouvertes ou fermées par l'utilisateur. #}
-{% from "macros.html" import icon, badge, timeline, code, diff, sigbar %}
+{% from "macros.html" import icon, badge, timeline, code, diff, sigbar, disabled_button %}
 {%- set S = st.steps -%}
 {%- set live = st.status == "en_cours" -%}
 {%- set accepted = (st.repro_attempts | selectattr("ok") | list | last) if st.repro_attempts | selectattr("ok") | list else none -%}
@@ -9,7 +9,7 @@
 {%- if s.state == "done" %}{{ badge("ok", "Terminée") }}{% elif s.state == "fail" %}{{ badge("fail", "Échec") }}{% elif s.state == "run" %}{{ badge("run") }}{% else %}{{ badge("wait", "Non atteinte" if st.status != "en_cours" else "En attente") }}{% endif -%}
 {%- endmacro -%}
 {%- macro dur(s) -%}{% if s.runs and s.state != "run" %}{{ s.seconds|fr(1) }} s{% endif %}{%- endmacro -%}
-{%- macro is_open(key) -%}{% if (st.status == "en_cours" and st.current == key) or (st.status != "en_cours" and key in ("reproduire", "localiser", "expliquer", "generer", "choisir")) %}open{% endif %}{%- endmacro -%}
+{%- macro is_open(key) -%}{% if (st.status == "en_cours" and st.current == key) or (st.status != "en_cours" and key in ("reproduire", "localiser", "expliquer", "generer", "choisir", "preuve")) %}open{% endif %}{%- endmacro -%}
 
 <div id="run-view" class="stack">
   <header class="page-head run-head">
@@ -17,11 +17,14 @@
       <h1>Analyse : {{ st.meta.case or run_id }}</h1>
       <p class="run-meta">
         Bug jouet · modèle <span class="mono">{{ st.meta.model or "inconnu" }}</span> ·
-        début {{ st.started|date }}{% if st.ended %} · fin {{ st.ended|date }}{% endif %}
+        début {{ st.started|date }}{% if st.ended %} · fin {{ st.ended|date }}{% endif %}{% if st.total_seconds is not none %} · <strong>durée totale {{ st.total_seconds|fr(1) }} s</strong>{% endif %}
       </p>
     </div>
     <div class="page-actions">
-      {% if live %}
+      {% if live and st.stopping %}
+        {{ badge("run", "Arrêt demandé…") }}
+        {{ disabled_button("Arrêt demandé…", "stop", "L'analyse s'arrête à la fin de l'opération en cours (appel LLM ou exécution de tests).", "btn btn-danger", "btn-stop-run") }}
+      {% elif live %}
         {{ badge("run", "Analyse en cours") }}
         <button type="button" class="btn btn-danger" id="btn-stop-run"
                 hx-post="/analyse/{{ run_id }}/arreter" hx-target="#stop-result" hx-swap="innerHTML"
@@ -83,6 +86,12 @@
             {{ badge("ok", "Essai " ~ a.attempt ~ "/3 retenu") if a.ok else badge("fail", "Essai " ~ a.attempt ~ "/3 rejeté") }}
             <span>{{ {"api_privee": "API privée", "echec_non_valide": "échec non valide", "juge": "rejeté par le juge", "llm": "sortie LLM invalide"}.get(a.rejet, "") }}{% if a.rejet %} : {% endif %}{{ a.raison }}</span>
           </div>
+          {% if a.valeurs %}
+          <dl class="kv kv-compact attendu">
+            <dt>Obtenu</dt><dd class="mono">{{ a.valeurs.obtenu }}</dd>
+            <dt>Attendu</dt><dd class="mono">{{ a.valeurs.attendu }}</dd>
+          </dl>
+          {% endif %}
           {% if a.code %}
           <details class="disclosure" {% if a.ok %}open{% endif %}>
             <summary>{{ icon("chevron", 14, "chevron") }} Test <span class="mono">{{ a.file }}</span>{% if a.output %} et sortie de pytest{% endif %}</summary>
@@ -107,17 +116,18 @@
       {% if st.candidates %}
       <p class="card-note top">Fusion RRF de trois signaux : BM25 sur l'issue, pile d'appels du test qui échoue, SBFL (Ochiai,
          couverture par test){% if not st.localize.sbfl %} — couverture indisponible, SBFL absente{% endif %}.
-         Barre = contribution du signal au score (rang 1 = barre pleine).</p>
+         Barre = contribution du signal au score (rang 1 = barre pleine). Score relatif = score fusionné
+         rapporté à celui du 1<sup>er</sup> candidat (100 %) ; le score RRF absolu est en gris.</p>
       <div class="table-wrap">
         <table class="table loc-table">
-          <thead><tr><th scope="col" class="num">Rang</th><th scope="col">Emplacement</th><th scope="col">Signaux</th><th scope="col" class="num">Score fusionné</th></tr></thead>
+          <thead><tr><th scope="col" class="num">Rang</th><th scope="col">Emplacement</th><th scope="col">Signaux</th><th scope="col" class="num">Score relatif</th></tr></thead>
           <tbody>
           {% for c in st.candidates %}
             <tr>
               <td class="num">{{ loop.index }}</td>
-              <td><span class="mono">{{ c.file }}</span><br><span class="mono strong">{{ c.symbol }}</span> <span class="muted">ligne {{ c.line }}</span></td>
+              <td><span class="mono">{{ c.file }}</span><br><span class="mono strong">{{ c.symbol }}</span> <span class="muted">lignes {{ c.line }}–{{ c.end_line or c.line }}</span></td>
               <td class="signals">{{ sigbar("BM25", c.signals.bm25) }}{{ sigbar("Pile", c.signals.pile) }}{{ sigbar("SBFL", c.signals.sbfl) }}</td>
-              <td class="num">{{ c.score|fr(4) }}</td>
+              <td class="num"><strong>{{ c.rel }} %</strong><br><span class="muted small" title="score RRF absolu">{{ c.score|fr(4) }}</span></td>
             </tr>
           {% endfor %}
           </tbody>
@@ -134,7 +144,7 @@
       {% if st.cause %}
       <dl class="kv">
         <dt>Cause</dt><dd>{{ st.cause.cause }}</dd>
-        <dt>Emplacement</dt><dd><span class="mono">{{ st.cause.file }}:{{ st.cause.line }}</span> ({{ st.cause.symbol }})</dd>
+        <dt>Emplacement</dt><dd><span class="mono">{{ st.cause.file }}:{{ st.cause.line }}</span> — ligne fautive, dans <span class="mono">{{ st.cause.symbol }}</span>{% if st.cause_range %} (lignes {{ st.cause_range[0] }}–{{ st.cause_range[1] }}){% endif %}</dd>
         <dt>Preuves</dt>
         <dd>{% if st.cause.evidence %}<ul class="evidence">{% for e in st.cause.evidence %}<li><span class="mono">{{ e.file }}:{{ e.line }}</span> — {{ e.note }}</li>{% endfor %}</ul>{% else %}<span class="muted">aucune preuve citée</span>{% endif %}</dd>
       </dl>
@@ -146,26 +156,28 @@
   {# ---------- Générer + valider ---------- #}
   <details class="card step-card" data-card="generer" {{ is_open("generer") }}>
     <summary>{{ step_badge(S.generer) }}<strong>Générer les patchs</strong>
-      <span class="summary-note">{% if st.patches %}{{ st.patches|length }} patch(s){% endif %}{% if S.generer.runs and S.generer.state != 'run' %} · {{ dur(S.generer) }}{% endif %}</span>
+      <span class="summary-note">{% if st.patches %}{{ st.patch_groups|length }} patch(s) distinct(s){% if st.patch_groups|length < st.patches|length %} sur {{ st.patches|length }} générés{% endif %}{% endif %}{% if S.generer.runs and S.generer.state != 'run' %} · {{ dur(S.generer) }}{% endif %}</span>
       <span class="chevron">{{ icon("chevron", 16) }}</span></summary>
     <div class="card-body stack">
       {% if not st.patches %}<p class="muted">Pas encore de patch.</p>{% endif %}
-      {% for p in st.patches %}
-      {%- set v = p.validation -%}
-      <article class="patch{{ ' is-selected' if p.selected }}" aria-label="Patch {{ p.name }}">
+      {% for g in st.patch_groups %}
+      {%- set v = g.validation -%}
+      <article class="patch{{ ' is-selected' if g.selected }}" aria-label="Candidat {{ g.letter }}">
         <header class="patch-head">
-          <strong class="mono">{{ p.name }}</strong>
-          <span class="muted">tour {{ p.round }} · {{ "glouton (température 0)" if p.name.startswith("greedy") else "échantillonné (température 0,7)" }}</span>
+          <strong>Candidat {{ g.letter }}</strong>
+          <span class="muted">tour {{ g.round }} · {% for m in g.members %}{{ m.label }}{% if m.temp %} ({{ m.temp }}){% endif %}{% if not loop.last %} + {% endif %}{% endfor %}</span>
+          {% if g.members|length > 1 %}<span class="badge badge-neutral">{{ g.members|length }} candidats identiques</span>{% endif %}
           <span class="patch-badges">
             {% if v %}
               {{ badge("ok", "Reproduction ✓") if v.passes_repro else badge("fail", "Reproduction ✕") }}
               {{ badge("ok", "Non-régression ✓") if v.passes_regression else badge("fail", "Non-régression ✕") }}
             {% else %}{{ badge("wait", "Pas encore validé") }}{% endif %}
-            {% if p.selected %}<span class="badge badge-selected">{{ icon("check", 14) }} Retenu</span>{% endif %}
+            {% if g.selected %}<span class="badge badge-selected">{{ icon("check", 14) }} Retenu</span>{% endif %}
           </span>
         </header>
-        {% if p.selected and st.select_reason %}<p class="patch-reason">Choisi : {{ st.select_reason }}.</p>{% endif %}
-        {% for e in p.edits %}{{ diff(e.diff) }}{% endfor %}
+        <p class="card-note names">Noms techniques : {% for m in g.members %}<span class="mono">{{ m.name }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% if g.members|length > 1 %} — même modification, une seule fois affichée{% endif %}</p>
+        {% if g.selected and st.select_reason %}<p class="patch-reason">Choisi : {{ st.select_reason }}.</p>{% endif %}
+        {% for e in g.edits %}{{ diff(e.diff) }}{% endfor %}
         {% if v and v.detail %}<p class="card-note">Détail : {{ v.detail }}{% if not v.applied %} (patch non applicable){% endif %}</p>{% endif %}
       </article>
       {% endfor %}
@@ -175,17 +187,17 @@
   <details class="card step-card" data-card="valider" {{ is_open("valider") }}>
     <summary>{{ step_badge(S.valider) }}<strong>Valider les patchs</strong><span class="summary-note">{{ dur(S.valider) }}</span><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
     <div class="card-body">
-      {%- set validated = st.patches | selectattr("validation") | list -%}
+      {%- set validated = st.patch_groups | selectattr("validation") | list -%}
       {% if validated %}
       <p class="card-note top">Chaque patch est appliqué dans une copie du dépôt : le test de reproduction doit passer, puis les tests
          existants (non-régression).</p>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th scope="col">Patch</th><th scope="col">Appliqué</th><th scope="col">Reproduction</th><th scope="col">Non-régression</th><th scope="col">Tests de non-régression</th></tr></thead>
+          <thead><tr><th scope="col">Candidat</th><th scope="col">Appliqué</th><th scope="col">Reproduction</th><th scope="col">Non-régression</th><th scope="col">Tests de non-régression</th></tr></thead>
           <tbody>
-          {% for p in validated %}{% set v = p.validation %}
-            <tr{% if p.selected %} class="is-selected"{% endif %}>
-              <td class="mono">{{ p.name }}</td>
+          {% for g in validated %}{% set v = g.validation %}
+            <tr{% if g.selected %} class="is-selected"{% endif %}>
+              <td>Candidat {{ g.letter }}<br><span class="mono small muted">{% for m in g.members %}{{ m.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span></td>
               <td>{{ badge("ok", "Oui") if v.applied else badge("fail", "Non") }}</td>
               <td>{{ badge("ok", "Passe") if v.passes_repro else badge("fail", "Échoue") }}</td>
               <td>{{ badge("ok", "Passe") if v.passes_regression else badge("fail", "Échoue") }}</td>
@@ -203,10 +215,39 @@
     <summary>{{ step_badge(S.choisir) }}<strong>Choisir le patch</strong><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
     <div class="card-body">
       {% if st.selected %}
-      <p><strong>Patch retenu : <span class="mono">{{ st.selected }}</span></strong> — {{ st.select_reason }}.</p>
+      {%- set chosen_g = (st.patch_groups | selectattr("selected") | list | first) -%}
+      <p><strong>Patch retenu : Candidat {{ chosen_g.letter }}</strong> (<span class="mono">{{ st.selected }}</span>) — {{ st.select_reason }}.</p>
       <p>Statut : {{ badge("ok", "VÉRIFIÉ") if st.verdict == "VÉRIFIÉ" else badge("fail", st.verdict) }} <span class="muted">({{ st.statut_patch }})</span></p>
       {% elif S.choisir.runs %}<p>Aucun patch retenu : {{ st.select_reason }}.</p>
       {% else %}<p class="muted">{{ "Pas encore de choix." if live else "Étape non atteinte." }}</p>{% endif %}
     </div>
   </details>
+
+  {# ---------- Preuve de la correction ---------- #}
+  {% if st.proof %}
+  {%- set pf = st.proof -%}
+  <details class="card step-card" data-card="preuve" {{ is_open("preuve") }}>
+    <summary>{% if pf.apres_ok and pf.regression_ok %}{{ badge("ok", "Prouvée") }}{% else %}{{ badge("fail", "Non prouvée") }}{% endif %}<strong>Preuve de la correction</strong>
+      <span class="summary-note">le test échoue avant le patch, passe après</span><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body stack">
+      <div class="grid grid-2">
+        <section class="patch" aria-label="Avant le patch">
+          <header class="patch-head"><strong>Avant : code d'origine</strong>{{ badge("fail", "Le test échoue") }}</header>
+          <p class="card-note names">Test <span class="mono">{{ pf.file }}</span></p>
+          {% if pf.avant %}<dl class="kv kv-compact attendu"><dt>Obtenu</dt><dd class="mono">{{ pf.avant.obtenu }}</dd><dt>Attendu</dt><dd class="mono">{{ pf.avant.attendu }}</dd></dl>{% endif %}
+          {% if pf.avant_sortie %}<details class="disclosure"><summary>{{ icon("chevron", 14, "chevron") }} Sortie de pytest</summary><pre class="code code-output">{{ pf.avant_sortie }}</pre></details>{% endif %}
+        </section>
+        <section class="patch is-selected" aria-label="Après le patch">
+          <header class="patch-head"><strong>Après : Candidat {{ pf.groupe }}</strong>{{ badge("ok", "Le test passe") if pf.apres_ok else badge("fail", "Le test échoue encore") }}</header>
+          <p class="card-note names">Même test, code corrigé</p>
+          {% if pf.avant and pf.apres_ok %}<p class="attendu-ok">{{ icon("check", 16) }} L'assertion est satisfaite : le résultat obtenu est maintenant l'attendu <span class="mono">{{ pf.avant.attendu }}</span>.</p>{% endif %}
+          {% if pf.apres_sortie %}<details class="disclosure"><summary>{{ icon("chevron", 14, "chevron") }} Sortie de pytest</summary><pre class="code code-output">{{ pf.apres_sortie }}</pre></details>{% endif %}
+        </section>
+      </div>
+      <p>Non-régression : {{ badge("ok", "Tests existants verts") if pf.regression_ok else badge("fail", "Tests existants en échec") }}
+        <span class="muted">{% if pf.tests %}<span class="mono">{{ pf.tests|join(", ") }}</span>{% else %}aucun test associé{% endif %}</span></p>
+      <p class="card-note">« Obtenu » et « attendu » sont lus dans l'assertion pytest <span class="mono">assert obtenu == attendu</span> (gauche, droite) : une lecture, pas une garantie.</p>
+    </div>
+  </details>
+  {% endif %}
 </div>

@@ -335,3 +335,119 @@ def test_thread_safe_un_seul_lancement(tmp_path):
     assert len(started) == 1
     mgr.stop(started[0].id)
     started[0].thread.join(timeout=10)
+
+
+# ---------- F0 : finitions de l'écran d'analyse ----------
+
+
+def _events(*specs):
+    """Événements synthétiques : (kind, données)."""
+    out = []
+    for i, (kind, data) in enumerate(specs, start=1):
+        out.append({"seq": i, "ts": f"2026-11-23T10:00:{i:02d}.000", "kind": kind, **data})
+    return out
+
+
+def test_expected_obtained_lit_l_assertion():
+    from autodebug.ui.runs import expected_obtained
+
+    out = "E   assert [0, 1, 2, 3] == [0, 1, 2, 3, 4]\nE   Right contains one more item: 4"
+    assert expected_obtained(out) == {"obtenu": "[0, 1, 2, 3]", "attendu": "[0, 1, 2, 3, 4]"}
+    assert expected_obtained("1 failed") is None and expected_obtained("") is None
+
+
+def test_scores_relatifs_et_plages_de_lignes(pipeline_run):
+    out, _, _ = pipeline_run
+    st = runs.load_state(out)
+    cands = st["candidates"]
+    assert cands[0]["rel"] == 100
+    assert cands[1]["rel"] == round(100 * cands[1]["score"] / cands[0]["score"])
+    assert all(c["end_line"] >= c["line"] for c in cands)
+    lo, hi = st["cause_range"]
+    assert lo <= st["cause"]["line"] <= hi  # la ligne fautive est dans la fonction désignée
+
+
+def test_patchs_identiques_regroupes():
+    edit = {"file": "a.py", "search": "x", "replace": "y", "diff": "+y"}
+    val = {"applied": True, "passes_repro": True, "passes_regression": True, "tests": []}
+    evs = _events(
+        ("run_start", {"source": "toy", "case": "c", "model": "m", "issue": "i"}),
+        (
+            "patches",
+            {
+                "round": 1,
+                "patches": [
+                    {"name": "greedy-t0", "edits": [edit]},
+                    {"name": "sample-t0", "edits": [edit]},
+                    {"name": "sample-t1", "edits": [{**edit, "replace": "z"}]},
+                ],
+            },
+        ),
+        ("validation", {"name": "greedy-t0", **val}),
+        ("validation", {"name": "sample-t0", **val}),
+        (
+            "select",
+            {"selected": "sample-t0", "reason": "r", "statut_patch": "vérifié par reproduction"},
+        ),
+        ("run_end", {"status": "termine"}),
+    )
+    st = runs.fold(evs)
+    groups = st["patch_groups"]
+    assert [g["letter"] for g in groups] == ["A", "B"]
+    assert [m["name"] for m in groups[0]["members"]] == ["greedy-t0", "sample-t0"]
+    assert groups[0]["selected"] and not groups[1]["selected"]
+    assert groups[0]["members"][0]["label"] == "glouton"
+    assert st["total_seconds"] == 5.0  # 10:00:01 -> 10:00:06
+
+
+def test_etat_arret_demande():
+    evs = _events(
+        ("run_start", {"source": "toy", "case": "c", "model": "m", "issue": "i"}),
+        ("step_start", {"step": "reproduce"}),
+        ("stop_requested", {}),
+    )
+    assert runs.fold(evs)["stopping"] is True
+    assert (
+        runs.fold(
+            [*evs, {"seq": 9, "ts": "2026-11-23T10:00:09", "kind": "run_end", "status": "arrete"}]
+        )["stopping"]
+        is False
+    )
+
+
+def test_arret_emet_arret_demande_puis_fin(tmp_path, monkeypatch):
+    mgr = runs.RunManager(root=tmp_path / "ui_runs", worker=_fake_worker)
+    run, _ = mgr.start_toy("bug_pagination", "x", "m")
+    assert mgr.stop(run.id)
+    run.thread.join(timeout=10)
+    kinds = [e["kind"] for e in read_events(run.events_path)]
+    assert "stop_requested" in kinds and kinds[-1] == "run_end"
+    assert kinds.index("stop_requested") < kinds.index("run_end")
+
+
+def test_preuve_de_la_correction(pipeline_run):
+    out, _, _ = pipeline_run
+    st = runs.load_state(out)
+    pf = st["proof"]
+    assert pf and pf["apres_ok"] and pf["regression_ok"]
+    assert pf["avant"] and "attendu" in pf["avant"]
+    assert "passed" in pf["apres_sortie"]  # sortie pytest réelle après le patch
+    md = runs.report_markdown(st, "x")
+    assert "## Preuve de la correction" in md and "Durée totale" in md
+    assert runs.report_json(st, "x")["preuve_de_la_correction"]["apres_ok"] is True
+
+
+def test_pages_affichent_les_finitions(ui):
+    client, _, run_id = ui
+    html = client.get(f"/analyse/{run_id}").text
+    for text in (
+        "Preuve de la correction",
+        "Score relatif",
+        "Obtenu",
+        "Attendu",
+        "durée totale",
+        "Candidat A",
+        "patch(s) distinct(s)",
+    ):
+        assert text in html, text
+    assert "Preuve de la correction" in client.get(f"/analyse/{run_id}/rapport").text
