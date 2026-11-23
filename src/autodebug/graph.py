@@ -170,7 +170,11 @@ def build_graph(steps: Steps):
             return "localize"
         if state.get("repro_attempts", 0) < MAX_REPRO_ATTEMPTS:
             return "reproduce"
-        return "localize_fallback" if hasattr(steps, "localize_fallback") else "abandon"
+        return (
+            "localize_fallback"
+            if callable(getattr(steps, "localize_fallback", None))
+            else "abandon"
+        )
 
     def after_explain(state: GraphState) -> str:
         if state.get("root_cause"):

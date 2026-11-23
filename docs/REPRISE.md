@@ -44,6 +44,40 @@ llama-server et Podman.** Je ne touche pas `tests/fixtures/toybugs/**`, `eval/se
 - **À faire** : fusion de `f-donnees` (quand « prêt » : hash, fusion sans rebase, `--verifier`, mesure F3 sur
   les 27), porte vers F4, nuits F4. **Rien n'est fusionné dans `main` ; `f-agent` n'est pas poussée.**
 
+## 000. RÈGLE DE DÉCISION F3 (fixée le 23/11/2026, AVANT lecture des passes de mesure)
+
+Passes sur les 27 jouets, 9B, `eval.toybugs_eval --f3 <...>` : `aucune` (état d'origine), `secours`,
+`fenetres`, `repro` (chaque correction seule), `aucune-bis` (« aucune » relancée à l'identique), et « toutes »
+(passe `9b_27_apres` du 23/11, les trois activées ; valide malgré le défaut du drapeau, qui ne touchait que
+la passe « avant »). Les résultats des passes n'ont PAS été lus au moment de l'écriture de cette règle.
+
+- **Bruit B** = nombre de jouets, parmi les 24 nouveaux, dont « corrige vraiment » change entre `aucune`
+  et `aucune-bis` (un jouet qui bascule dans un sens ou dans l'autre compte 1). Les basculements des
+  autres mesures sont rapportés à titre indicatif. B vient d'une seule paire de passes : c'est une
+  estimation grossière, écrite comme telle.
+- **Critère principal** : « corrige vraiment » sur les 24 nouveaux jouets, chaque correction comparée à
+  `aucune`. Effet net = (jouets faux → vrai) − (jouets vrai → faux). Perte nette = −effet net si négatif.
+- **GARDÉE** si effet net ≥ 0, ou si sa perte nette ne dépasse pas B.
+- **DÉSACTIVÉE** si sa perte nette dépasse B.
+- **En cas de doute** (écart dans le bruit), on garde les corrections justifiées par un défaut avéré :
+  `secours` (localisation absente quand la reproduction échoue) et `fenetres` (code fautif invisible
+  au-delà de 400 lignes). Lecture retenue : cette clause ne rend pas `repro` plus indulgente que la règle
+  principale (elle est gardée si effet net ≥ 0 ou perte ≤ B, désactivée sinon) ; elle ne sauve ni `secours`
+  ni `fenetres` quand la perte dépasse B.
+- **Jouets historiques (3)** : la configuration retenue ne doit pas perdre de « corrige vraiment » ni de
+  « patch vérifié » par rapport à `aucune` sur ces 3 jouets, sauf pour un jouet qui bascule déjà entre
+  `aucune` et `aucune-bis` (bruit).
+- **Configuration retenue** = l'ensemble des corrections gardées. Si ce n'est pas une configuration déjà
+  mesurée (aucune, une seule, ou toutes), une passe de vérification de cette configuration est lancée et lui
+  applique le même critère (perte nette contre `aucune` ≤ B ; historiques non dégradés).
+- **PORTE vers F4** : ruff + pytest verts, anti-fuite vert, configuration choisie selon cette règle, aucune
+  régression au-delà du bruit (une régression « strictement nulle » n'est pas vérifiable avec ce bruit).
+- **Nuits F4 (révisées)** : 1 = A1 (configuration retenue) sur dev_easy (40), images gardées tant que
+  l'espace libre dépasse 100 Go ; 2 = A1 « aucune » sur dev_easy (même images : vrai avant / après sur 40
+  vrais bugs, McNemar) puis A1 retenu sur tuning (19) ; 3 = A0 sur dev_easy et sur les 8 tâches de tuning
+  restantes. Arrêt propre à 08:00 chaque nuit. Les jouets sont trop peu nombreux pour trancher : la mesure
+  qui compte est dev_easy.
+
 ## 0. Interface graphique (branche `ui`, en cours)
 
 - Mission : interface locale (FastAPI + Jinja2 + HTMX, ressources embarquées), en 5 phases U1 à U5.

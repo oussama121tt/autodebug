@@ -196,6 +196,22 @@ def _excerpt(path: Path, limit: int = CODE_EXCERPT_LINES) -> str:
     return "\n".join(lines[:limit])
 
 
+F3_FEATURES = ("secours", "fenetres", "repro")
+
+
+def parse_f3(spec: bool | str | tuple[str, ...] | frozenset[str]) -> frozenset[str]:
+    """Fonctionnalités F3 actives : True / « toutes » = les trois, False / « aucune » = aucune."""
+    if spec is True or spec == "toutes":
+        return frozenset(F3_FEATURES)
+    if spec is False or spec in ("aucune", "", None):
+        return frozenset()
+    names = spec.split(",") if isinstance(spec, str) else list(spec)
+    unknown = [n for n in names if n not in F3_FEATURES]
+    if unknown:
+        raise ValueError(f"fonctionnalité F3 inconnue : {unknown} (attendu : {F3_FEATURES})")
+    return frozenset(names)
+
+
 class RealSteps:
     """Étapes réelles. État interne : index, test de reproduction retenu, dernière localisation."""
 
@@ -208,11 +224,16 @@ class RealSteps:
         python: str | None = None,
         sandbox_factory: Callable[..., Any] | None = None,
         emitter: Emit | None = None,
-        f3: bool = True,
+        f3: bool | str | tuple[str, ...] = True,
     ):
-        # f3 : les trois corrections de l'agent (localisation de secours, fenêtres de code pour le
-        # patch, contexte de reproduction). Faux : comportement d'avant F3 (mesure avant / après).
-        self.f3 = f3
+        # f3 : les trois corrections de l'agent, activables séparément (mesure avant / après) :
+        #   "secours" (localisation si la reproduction échoue), "fenetres" (contexte du patch),
+        #   "repro" (contexte de reproduction). True = les trois ; False = comportement d'avant F3 ;
+        #   ou une liste séparée par des virgules.
+        self.features = parse_f3(f3)
+        self.f3 = bool(self.features)
+        if "secours" not in self.features:
+            self.localize_fallback = None  # type: ignore[method-assign]  # le graphe l'ignore
         self.repo = Path(repo)
         # Émetteur d'événements (interface graphique) : sans lui, appels vides, aucun effet.
         self.emit: Emit = emitter or noop
@@ -320,7 +341,7 @@ class RealSteps:
         for sym in top:
             parts.append(f"# {sym.id} (lignes {sym.start_line}-{sym.end_line})\n{sym.code[:1200]}")
         base = "\n\n".join(parts)
-        if not self.f3:
+        if "repro" not in self.features:
             return base
         # F3 (3) : chemin d'import réel + 1 ou 2 tests existants du module
         return reproduction_context(
@@ -673,7 +694,7 @@ class RealSteps:
             target = self.repo / str(cause.get("file", ""))
             if not target.is_file():
                 source = ""
-            elif not self.f3:
+            elif "fenetres" not in self.features:
                 source = _excerpt(target, limit=400)
             else:  # F3 (2) : fenêtres autour des fonctions localisées
                 source = self._patch_source(target, cause)
@@ -789,7 +810,7 @@ def run_case(
     python: str | None = None,
     sandbox_factory: Callable[..., Any] | None = None,
     emitter: Emit | None = None,
-    f3: bool = True,
+    f3: bool | str | tuple[str, ...] = True,
 ) -> tuple[dict[str, Any], RealSteps]:
     """Lance le graphe. Par défaut : case_dir/repo et case_dir/issue.txt (cas toybugs).
 
