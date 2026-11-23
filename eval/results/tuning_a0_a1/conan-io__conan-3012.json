@@ -130,9 +130,18 @@
  },
  "eval_a0": {
   "instance_id": "conan-io__conan-3012",
-  "patch_agent_rc": 128,
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider -W ignore::DeprecationWarning conans/test/build_helpers/cmake_test.py conans/test/integration/cmake_flags_test.py conans/test/integration/cmake_install_package_test.py",
+  "test_rc": 1,
+  "timed_out": false,
   "resolu": false,
-  "raison": "patch de l'agent non applicable"
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 9,
+  "p2p_total": 9,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
  },
  "eval_a1": {
   "resolu": false,
@@ -150,5 +159,6 @@
   "a1_candidats_disponibles": false
  },
  "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
- "duree_tache_s": 1750.9
+ "duree_tache_s": 1750.9,
+ "eval_a0_reevalue": true
 }

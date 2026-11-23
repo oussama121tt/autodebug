@@ -136,9 +136,18 @@
  },
  "eval_a0": {
   "instance_id": "datalad__datalad-next-134",
-  "patch_agent_rc": 128,
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider -W ignore::DeprecationWarning datalad_next/url_operations/tests/test_any.py",
+  "test_rc": 1,
+  "timed_out": false,
   "resolu": false,
-  "raison": "patch de l'agent non applicable"
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 1,
+  "p2p_total": 1,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
  },
  "eval_a1": {
   "resolu": false,
@@ -160,5 +169,6 @@
   "a1_candidats_disponibles": false
  },
  "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
- "duree_tache_s": 1802.8
+ "duree_tache_s": 1802.8,
+ "eval_a0_reevalue": true
 }
