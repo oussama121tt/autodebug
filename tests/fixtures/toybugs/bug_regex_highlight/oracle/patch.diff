@@ -1,0 +1,8 @@
+--- a/snippets/markup.py
++++ b/snippets/markup.py
+@@ -8,4 +8,4 @@
+ 
+ def emphasize(text, term):
+     """Entoure chaque occurrence de ``term``."""
+-    return re.sub(term, lambda match: f"{OPEN}{match.group(0)}{CLOSE}", text)
++    return re.sub(re.escape(term), lambda match: f"{OPEN}{match.group(0)}{CLOSE}", text)

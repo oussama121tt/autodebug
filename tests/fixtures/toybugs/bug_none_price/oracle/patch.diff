@@ -1,0 +1,8 @@
+--- a/shop/money.py
++++ b/shop/money.py
+@@ -5,4 +5,4 @@
+ 
+ def amount(item):
+     """Prix TTC d'un article ; 0 si le champ est absent."""
+-    return float(item["price"])
++    return float(item.get("price") or 0)

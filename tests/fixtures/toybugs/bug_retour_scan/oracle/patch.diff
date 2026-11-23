@@ -1,0 +1,22 @@
+--- a/grepx/engine.py
++++ b/grepx/engine.py
+@@ -3,7 +3,5 @@
+ 
+ def scan(lines, needle):
+     """Renvoie les numéros de ligne (base 1) contenant ``needle``."""
+-    for number, line in enumerate(lines, start=1):
+-        if needle in line:
+-            return number
+-    return None
++    hits = [number for number, line in enumerate(lines, start=1) if needle in line]
++    return hits or None
+--- a/grepx/cli.py
++++ b/grepx/cli.py
+@@ -5,5 +5,5 @@
+ 
+ def report(lines, needle):
+     """Liste des numéros trouvés, séparés par des virgules."""
+-    hit = scan(lines, needle)
+-    return "" if hit is None else str(hit)
++    hits = scan(lines, needle)
++    return "" if hits is None else ",".join(str(hit) for hit in hits)

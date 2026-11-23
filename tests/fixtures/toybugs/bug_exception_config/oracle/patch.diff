@@ -1,0 +1,11 @@
+--- a/confy/loader.py
++++ b/confy/loader.py
+@@ -3,7 +3,7 @@
+ 
+ def section(data, name):
+     """Section nommée ; dictionnaire vide si elle est absente."""
+-    return data["sections"][name]
++    return data.get("sections", {}).get(name, {})
+ 
+ 
+ def value(data, section_name, key, default=None):

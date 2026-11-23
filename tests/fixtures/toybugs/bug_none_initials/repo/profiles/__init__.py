@@ -1,0 +1,1 @@
+"""Paquet jouet : fiches profil."""
