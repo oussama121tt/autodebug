@@ -1,0 +1,8 @@
+--- a/parcels/units.py
++++ b/parcels/units.py
+@@ -5,4 +5,4 @@
+ 
+ def lb_to_kg(pounds):
+     """Convertit des livres en kilogrammes."""
+-    return pounds / KG_PER_LB
++    return pounds * KG_PER_LB

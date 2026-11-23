@@ -1,0 +1,8 @@
+--- a/exports/storage.py
++++ b/exports/storage.py
+@@ -6,4 +6,4 @@
+ def write_json(path, payload):
+     """Écrit ``payload`` en JSON UTF-8."""
+     with open(path, "w", encoding="utf-8") as handle:
+-        handle.write(json.dumps(str(payload)))
++        json.dump(payload, handle, ensure_ascii=False, indent=2)

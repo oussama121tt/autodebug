@@ -1,0 +1,8 @@
+--- a/statsdash/rates.py
++++ b/statsdash/rates.py
+@@ -3,4 +3,4 @@
+ 
+ def ratio(successes, attempts):
+     """Taux de succès entre 0 et 1."""
+-    return successes / attempts
++    return successes / attempts if attempts else 0.0
