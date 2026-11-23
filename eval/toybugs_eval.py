@@ -142,33 +142,54 @@ def _enclosing_function(source: str, line: int) -> str | None:
 
 
 def derive_spec(case_dir: Path) -> dict | None:
-    """Cible de la localisation, déduite du patch de référence (le banc seul le lit).
+    """Cibles de la localisation, déduites du patch de référence (le banc seul le lit).
 
-    Premier fichier .py modifié et fonction qui contient la première ligne modifiée. Critère
-    d'explication des nouveaux jouets : symbole et fichier corrects (pas de mots-clés écrits à
-    l'avance, contrairement aux 3 anciens cas de CRITERES.md).
+    Fonctions qui contiennent les lignes RETIRÉES du premier fichier ``.py`` modifié ; à défaut,
+    celles qui contiennent les points d'insertion. ``symbol`` = la première, ``symboles`` = toutes
+    (un rang ou une explication est correct si l'une d'elles est désignée). Critère d'explication
+    des nouveaux jouets : symbole et fichier corrects (pas de mots-clés écrits à l'avance,
+    contrairement aux 3 anciens cas de CRITERES.md).
     """
     file = None
     old_line = 0
+    removed: list[int] = []
+    inserted: list[int] = []
     for raw in patch_path(case_dir).read_text(encoding="utf-8").splitlines():
         if raw.startswith("+++ "):
             name = raw[4:].strip()
             name = name[2:] if name.startswith("b/") else name
-            file = name if name.endswith(".py") and "/tests/" not in f"/{name}" else None
+            if file is None and name.endswith(".py") and "/tests/" not in f"/{name}":
+                file = name
+            elif file is not None and name != file:
+                break  # seul le premier fichier source compte
             continue
         m = _re.match(r"@@ -(\d+)(?:,\d+)? \+\d+", raw)
         if m:
             old_line = int(m.group(1))
             continue
-        if file and old_line and raw[:1] in {"-", "+"} and not raw.startswith(("---", "+++")):
-            src = case_dir / "repo" / file
-            if not src.is_file():
-                return None
-            symbol = _enclosing_function(src.read_text(encoding="utf-8"), old_line)
-            return {"symbol": symbol, "file": file, "mecanisme": [], "element": []}
-        if file and old_line and raw[:1] in {" ", "-"}:
+        if not file or not old_line or raw.startswith("--- "):
+            continue
+        if raw.startswith("-"):
+            removed.append(old_line)
             old_line += 1
-    return None
+        elif raw.startswith("+"):
+            inserted.append(old_line)
+        elif raw.startswith(" "):
+            old_line += 1
+    if file is None:
+        return None
+    src = case_dir / "repo" / file
+    if not src.is_file():
+        return None
+    text = src.read_text(encoding="utf-8")
+    names: list[str] = []
+    for line in removed or inserted:
+        fn = _enclosing_function(text, line)
+        if fn and fn not in names:
+            names.append(fn)
+    if not names:
+        return None
+    return {"symbol": names[0], "symboles": names, "file": file, "mecanisme": [], "element": []}
 
 
 def spec_for(case_dir: Path) -> dict | None:
@@ -197,36 +218,16 @@ def hidden_test_result(case_dir: Path, final: dict) -> dict:
     return {"mesure": True, "corrige_vraiment": res.ok, "sortie": (res.stdout + res.stderr)[-600:]}
 
 
-def verify_toybugs(only: set[str] | None = None) -> int:
-    """Vérificateur sans LLM : tests existants verts, test caché rouge puis vert (référence)."""
-    bad = 0
-    for case in case_dirs(only):
-        hidden = hidden_test_path(case)
-        with LocalSandbox(case / "repo", timeout_s=180) as sbx:
-            existing = sbx.run(["-m", "pytest", "-q", "tests"])
-            steps = {"tests_existants_verts": existing.ok}
-            if hidden is not None:
-                sbx.write("tests/test_hidden_oracle.py", hidden.read_text(encoding="utf-8"))
-                red = sbx.run(["-m", "pytest", "-q", "tests/test_hidden_oracle.py"])
-                steps["test_cache_rouge_avant"] = not red.ok
-                applied = subprocess.run(
-                    ["git", "apply", str(patch_path(case))],
-                    cwd=sbx.root,
-                    capture_output=True,
-                    text=True,
-                )
-                green = sbx.run(["-m", "pytest", "-q", "tests/test_hidden_oracle.py"])
-                steps["reference_appliquee"] = applied.returncode == 0
-                steps["test_cache_vert_apres"] = applied.returncode == 0 and green.ok
-                regress = sbx.run(["-m", "pytest", "-q", "tests"])
-                steps["tests_existants_verts_apres"] = regress.ok
-            else:
-                steps["test_cache"] = "absent (ancien jouet)"
-        ok = all(v is True for k, v in steps.items() if k != "test_cache")
-        bad += 0 if ok else 1
-        print(f"{'OK ' if ok else 'NON'} {case.name}: {steps}", flush=True)
-    print(f"{len(case_dirs(only)) - bad} / {len(case_dirs(only))} cas conformes", flush=True)
-    return 1 if bad else 0
+HISTORIQUES = frozenset({"bug_pagination", "bug_none_name", "bug_units_kib"})
+# Leurs issues nomment la fonction fautive : exemption documentée (CRITERES v3), rapportés à part.
+
+
+def run_verifier(only: set[str] | None = None) -> int:
+    """Porte : ``python -m scripts.verify_toybugs`` (fourni avec les jouets). 0 = tous conformes."""
+    cmd = [sys.executable, "-m", "scripts.verify_toybugs"]
+    for name in sorted(only or []):
+        cmd += ["--toy", name]
+    return subprocess.run(cmd, cwd=ROOT, check=False).returncode
 
 
 def _symbol_matches(candidate_symbol: str, expected: str) -> bool:
@@ -268,7 +269,10 @@ def judge_explanation(spec: dict, cause: dict | None) -> dict:
     text = " ".join(
         [str(cause.get("cause", ""))] + [str(e.get("note", "")) for e in cause.get("evidence", [])]
     )
-    symbol_ok = _symbol_matches(str(cause.get("symbol", "")), spec["symbol"])
+    symbol_ok = any(
+        _symbol_matches(str(cause.get("symbol", "")), want)
+        for want in spec.get("symboles") or [spec["symbol"]]
+    )
     file_ok = str(cause.get("file", "")).replace("\\", "/") == spec["file"]
     mech = keyword_hits(text, spec["mecanisme"])
     elem = keyword_hits(text, spec["element"])
@@ -285,9 +289,11 @@ def judge_explanation(spec: dict, cause: dict | None) -> dict:
     }
 
 
-def rank_of(candidates: list[dict], expected: str) -> int | None:
+def rank_of(candidates: list[dict], expected: str | list[str]) -> int | None:
+    """Rang du premier candidat qui désigne l'une des fonctions attendues."""
+    wanted = [expected] if isinstance(expected, str) else expected
     for pos, cand in enumerate(candidates, start=1):
-        if _symbol_matches(cand["symbol"], expected):
+        if any(_symbol_matches(cand["symbol"], w) for w in wanted):
             return pos
     return None
 
@@ -306,6 +312,22 @@ def rescore(src: Path, dst: Path) -> int:
     return 0
 
 
+def summarize(rows: list[dict]) -> dict:
+    """Comptes d'un sous-ensemble de cas ; « corrige vraiment » avec son dénominateur mesuré."""
+    return {
+        "cas": len(rows),
+        "reproduction": sum(bool(r["reproduction"].get("reproduction_ok")) for r in rows),
+        "rang_1": sum(r["rang_bonne_fonction"] == 1 for r in rows),
+        "rang_top5": sum(r["rang_bonne_fonction"] is not None for r in rows),
+        "explication": sum(bool(r["explication"]["explication_correcte"]) for r in rows),
+        "patch_verifie": sum(r["statut_patch"] == "vérifié par reproduction" for r in rows),
+        "corrige_vraiment": sum(
+            r["corrige_vraiment"].get("corrige_vraiment") is True for r in rows
+        ),
+        "corrige_vraiment_mesure_sur": sum(bool(r["corrige_vraiment"].get("mesure")) for r in rows),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
@@ -316,10 +338,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sans-f3", action="store_true", help="comportement d'avant F3 (mesure avant)")
     ap.add_argument("--cas", nargs="*", help="sous-ensemble de cas (noms de dossiers)")
     ap.add_argument("--verifier", action="store_true", help="vérifie les jouets, sans LLM")
+    ap.add_argument(
+        "--sans-verification", action="store_true", help="ne lance pas la porte verify_toybugs"
+    )
     args = ap.parse_args(argv)
     only = set(args.cas) if args.cas else None
     if args.verifier:
-        return verify_toybugs(only)
+        return run_verifier(only)
+    if not args.sans_verification and run_verifier(only) != 0:
+        print("ARRÊT : scripts.verify_toybugs a échoué, aucune mesure n'est lancée.", flush=True)
+        return 3
     out = ROOT / "eval" / "results" / f"toybugs_eval_{args.tag}.json"
     if args.rescore:
         return rescore(args.rescore, out)
@@ -343,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"[{n}/{total}] {name} : cible introuvable dans le patch de référence", flush=True
             )
-            continue
+            spec = {"symbol": "", "file": "", "mecanisme": [], "element": []}
         t0 = time.perf_counter()
         final, steps = run_case(case_dir, llm, issue_file=issue_path(case_dir), f3=not args.sans_f3)
         dt = time.perf_counter() - t0
@@ -360,12 +388,13 @@ def main(argv: list[str] | None = None) -> int:
         meta = meta_of(case_dir)
         row = {
             "cas": name,
+            "historique": name in HISTORIQUES,
             "famille": meta.get("famille"),
             "difficulte": meta.get("difficulte"),
             "corrige_vraiment": hidden_test_result(case_dir, final),
             "statut_pipeline": final.get("status"),
             "reproduction": oracle,
-            "rang_bonne_fonction": rank_of(cands, spec["symbol"]),
+            "rang_bonne_fonction": rank_of(cands, spec.get("symboles") or spec["symbol"]),
             "candidats_top5": [f"{c['file']}::{c['symbol']}" for c in cands[:5]],
             "explication": judge_explanation(spec, final.get("root_cause")),
             "cause_renvoyee": final.get("root_cause"),
@@ -411,30 +440,12 @@ def main(argv: list[str] | None = None) -> int:
         "duree_totale_s": round(sum(durations), 1),
         "f3": not args.sans_f3,
     }
-    groups: dict[str, dict] = {}
-    for key in ("famille", "difficulte"):
-        for row in rows:
-            label = row.get(key)
-            if not label:
-                continue
-            g = groups.setdefault(
-                f"{key}={label}",
-                {
-                    "cas": 0,
-                    "reproduction": 0,
-                    "rang_top5": 0,
-                    "explication": 0,
-                    "verifie": 0,
-                    "vrai": 0,
-                },
-            )
-            g["cas"] += 1
-            g["reproduction"] += bool(row["reproduction"].get("reproduction_ok"))
-            g["rang_top5"] += row["rang_bonne_fonction"] is not None
-            g["explication"] += bool(row["explication"]["explication_correcte"])
-            g["verifie"] += row["statut_patch"] == "vérifié par reproduction"
-            g["vrai"] += row["corrige_vraiment"].get("corrige_vraiment") is True
-    summary["par_groupe"] = groups
+    summary["nouveaux"] = summarize([r for r in rows if not r["historique"]])
+    summary["historiques"] = summarize([r for r in rows if r["historique"]])
+    new_rows = [r for r in rows if not r["historique"]]
+    for key, label in (("famille", "par_famille"), ("difficulte", "par_difficulte")):
+        values = sorted({r[key] for r in new_rows if r.get(key)})
+        summary[label] = {v: summarize([r for r in new_rows if r.get(key) == v]) for v in values}
     out.write_bytes(
         (json.dumps({"resume": summary, "cas": rows}, indent=2, ensure_ascii=False) + "\n").encode(
             "utf-8"

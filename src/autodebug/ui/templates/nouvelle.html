@@ -57,8 +57,8 @@
       </div>
       {% if llm.ok %}
       <dl class="kv kv-compact">
-        <dt>Modèle</dt><dd class="mono">{{ llm.data.model }}</dd>
-        <dt>Nom envoyé</dt><dd class="mono">{{ model }}</dd>
+        <dt>Modèle</dt><dd class="mono ellipsis" title="{{ llm.data.model }}">{{ llm.data.model }}</dd>
+        <dt>Nom envoyé</dt><dd class="mono ellipsis" title="{{ model }}">{{ model }}</dd>
       </dl>
       {% else %}
       {% if llm.data.loading %}<p class="card-note">Le modèle se charge (environ une minute). Actualisez cette page ensuite.</p>

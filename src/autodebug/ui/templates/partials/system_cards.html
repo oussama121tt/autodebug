@@ -13,7 +13,7 @@
     <dl class="kv">
       <dt>Adresse</dt><dd class="mono">127.0.0.1:{{ port }}</dd>
       {%- if llm.ok %}
-      <dt>Modèle chargé</dt><dd class="mono">{{ value(llm.data.model) }}</dd>
+      <dt>Modèle chargé</dt><dd class="mono ellipsis" title="{{ llm.data.model or '' }}">{{ value(llm.data.model) }}</dd>
       <dt>Contexte</dt><dd class="num">{{ value(llm.data.n_ctx|fr if llm.data.n_ctx else none, " jetons") }}</dd>
       {%- else %}
       <dt>Modèle chargé</dt><dd class="muted">aucun (serveur arrêté)</dd>
