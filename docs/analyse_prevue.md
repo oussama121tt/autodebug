@@ -1,0 +1,169 @@
+# Analyse prévue — pré-enregistrement (23 novembre 2026)
+
+Statut : **écrit avant tout résultat sur `final.txt` et `ablation.txt`**. Aucun de ces deux
+fichiers n'a été ouvert pour rédiger ce plan. Les étiquettes, sous-groupes, métriques et règles
+de décision ci-dessous sont figés avant les runs ; s'ils changent, la modification sera datée
+et justifiée ici, et les deux versions seront rapportées.
+
+Ensembles concernés : `final.txt` (80 tâches) et `ablation.txt` (60 tâches). `tuning.txt` sert
+au développement et n'entre pas dans cette analyse. `compare.txt` et `loc200.txt` ne sont pas
+concernés par ce plan.
+
+## 1. Étiquettes prévues pour chaque tâche
+
+Chaque tâche reçoit exactement trois étiquettes, plus une justification courte.
+
+### 1.1 Nature : `bug` ou `fonctionnalité`
+
+- **bug** : le patch de référence corrige un comportement existant qui contredisait le contrat
+  observable (mauvais résultat, exception, régression) ; l'issue décrit un dysfonctionnement.
+- **fonctionnalité** : le patch ajoute une capacité, une option, un endpoint, un paramètre ou
+  un comportement qui n'existait pas ; l'issue demande quelque chose de nouveau.
+- Règle de départage, dans l'ordre : (1) le patch supprime-t-il une exception ou un résultat
+  faux observable avant lui ? → bug ; (2) l'issue parle-t-elle de « ne marche pas », « erreur »,
+  « faux », « casse » ? → bug ; (3) le patch introduit-il un nouveau nom public (fonction,
+  paramètre, classe, option CLI) absent avant ? → fonctionnalité ; (4) sinon **bug** si le
+  comportement antérieur était manifestement contraire à la documentation ou aux tests
+  existants, **fonctionnalité** sinon.
+- Les patches purement documentaires ou de tests (sans changement de code exécutable) sont
+  étiquetés `fonctionnalité` et signalés à part ; ils ne devraient pas figurer dans les
+  ensembles (filtre « patch Python »), mais le contrôle est fait.
+
+### 1.2 Famille : une des 12 familles de D1
+
+Les 12 familles sont celles des bugs jouets (`tests/fixtures/toybugs/CRITERES.md`, v3) :
+
+1. borne ; 2. None ou vide ; 3. condition ; 4. constante ou calcul ; 5. exception inattendue ;
+6. mauvaise valeur de retour ; 7. API mal utilisée ; 8. types et conversions ; 9. état mutable ;
+10. gestion d'erreur ; 11. texte/encodage/regex ; 12. flottants ou dates.
+
+La famille décrit **le mécanisme du défaut ou de l'ajout dans le patch de référence**, pas le
+symptôme de l'issue. Une seule famille par tâche. Si aucune ne s'applique raisonnablement, la
+tâche reçoit `non classable` (catégorie rapportée à part, jamais fondue dans une des 12) ; le
+taux de `non classable` est publié. Règles de départage : le mécanisme le plus spécifique
+d'abord (ex. une conversion d'unité fausse est « constante ou calcul », pas « borne ») ; à
+égalité, la famille qui explique l'échec du test `FAIL_TO_PASS` ; à égalité, tirage documenté
+dans le journal des étiquettes.
+
+### 1.3 Étendue : `1 ligne` / `1 fonction` / `plusieurs fonctions` / `plusieurs fichiers`
+
+Calculée sur le patch de référence, tous fichiers confondus (pas seulement les `.py`) :
+
+- **plusieurs fichiers** : au moins deux fichiers modifiés. Priorité maximale.
+- **plusieurs fonctions** : un seul fichier, mais au moins deux fonctions/méthodes distinctes
+  contiennent une ligne modifiée (ou une fonction et du code de module).
+- **1 fonction** : un seul fichier, une seule fonction/méthode contient toutes les lignes
+  modifiées, quel que soit le nombre de lignes ou de hunks.
+- **1 ligne** : exactement une ligne de code modifiée (ajoutée ou retirée, hors lignes vides et
+  hors commentaires), dans une seule fonction ou au niveau module.
+
+Ordre de priorité : plusieurs fichiers > plusieurs fonctions > 1 fonction > 1 ligne. Les lignes
+de `import`, de signature et de docstring comptent comme du code ; les commentaires seuls ne
+comptent pas. Un changement de constante au niveau module est « 1 ligne » s'il tient sur une
+ligne, sinon « 1 fonction » est impropre : on le classe « 1 ligne » si une seule ligne change,
+« plusieurs fonctions » sinon.
+
+## 2. Méthode d'étiquetage
+
+1. **Entrée du proposeur** : l'issue (`problem_statement`), le patch de référence et la liste
+   des chemins modifiés. **Jamais** le `test_patch`, les listes `FAIL_TO_PASS`/`PASS_TO_PASS`,
+   ni un résultat de run. Le proposeur ne voit pas les métriques.
+2. **Proposeur** : LLM local Qwen3.5-9B Q4_K_M via `llama-server` (aucune API distante),
+   température 0, sortie JSON stricte `{nature, famille, etendue, justification, confiance}`.
+   Deux passes indépendantes (prompts identiques, ordre des tâches mélangé avec la graine 42) ;
+   un désaccord entre passes est marqué « à vérifier ».
+3. **Vérification humaine** : échantillon aléatoire stratifié par ensemble et par nature
+   proposée, **30 tâches par ensemble** (60 au total), graine 42, tiré après l'étiquetage
+   automatique. Le chef de projet (ou un délégataire qu'il désigne) corrige les trois
+   étiquettes sans voir les résultats de l'agent. **Tous** les cas « à vérifier » et tous les
+   `non classable` de l'échantillon sont relus.
+4. **Règle de relecture complète** : si le taux d'erreur humaine constaté sur l'échantillon
+   dépasse **10 %** pour l'une des trois étiquettes, l'étiquetage humain est étendu à **toutes**
+   les tâches des deux ensembles avant toute analyse par sous-groupe.
+5. **Consignation** : `data/analysis/labels_final.json` et `labels_ablation.json` (non
+   versionnés, chemins locaux), avec pour chaque tâche : étiquettes, source (LLM ou humain),
+   version du prompt, date, désaccords. Le SHA-256 des deux fichiers est reporté dans
+   `docs/F2_notes.md` (ou un fichier `docs/analyse_labels.md`) **avant** l'ouverture des
+   résultats. Une copie du prompt est versionnée dans `prompts/` par l'agent qui possède ce
+   dossier.
+6. **Anti-fuite** : l'étiquetage est fait par le harnais (processus parent), jamais par l'agent
+   évalué ; les étiquettes ne sont jamais injectées dans le contexte de l'agent.
+
+## 3. Analyses prévues
+
+### 3.1 Métrique principale
+
+**Taux résolu** : proportion de tâches où l'agent produit un patch qui passe les `FAIL_TO_PASS`
+et les `PASS_TO_PASS` selon la règle d'évaluation du harnais. Une tâche dont l'environnement est
+invalide (référence non résolue ou vide résolu) est exclue du dénominateur et comptée à part.
+Intervalle de confiance à 95 % de Wilson, par ensemble.
+
+### 3.2 Métriques secondaires
+
+- **Reproduction** : proportion de tâches avec un test de reproduction valide (critères v2 du
+  projet), sur les tâches où l'étape a été exécutée.
+- **Localisation** : Acc@1, Acc@5 et MRR au niveau fichier et au niveau symbole, mesurés
+  seulement quand la localisation a produit une liste ; les échecs de reproduction sont
+  rapportés séparément.
+- **Explication** : proportion d'explications jugées correctes par le juge v2 (symbole + fichier
+  + mots-clés du mécanisme et de l'élément), avec le même juge pour toutes les variantes.
+- **Coût et temps** (tertiaire, non utilisé pour classer les variantes) : appels LLM, jetons,
+  durée par étape. Ce qui n'est pas mesuré s'écrit « non mesuré ».
+
+### 3.3 Sous-groupes prévus
+
+Pour chaque ensemble, tableau du taux résolu (et des secondaires) par :
+
+1. **nature** (bug / fonctionnalité) ;
+2. **famille** (les 12 + non classable) ;
+3. **étendue** (les 4 niveaux) ;
+4. **source** (SWE-rebench / SWE-bench-Live) ;
+5. **mois de création** (regroupé par trimestre si un mois a moins de 5 tâches) ;
+6. **dépôt** (tableau complet en annexe, pas d'inférence par dépôt) ;
+7. **taille du patch** : nombre de fichiers, de hunks, de lignes modifiées ;
+8. **nombre de `FAIL_TO_PASS`** (1, 2, 3 à 5, plus de 5) ;
+9. **présence d'un `test_patch`** (oui / non).
+
+Les croisements nature × étendue et famille × étendue sont décrits (effectifs et taux) pour
+montrer les confusions possibles ; aucun effet causal n'en sera déduit.
+
+### 3.4 Comparaisons prévues
+
+- **Ablation** : les variantes de l'agent sont comparées entre elles sur les mêmes 60 tâches.
+  Test de McNemar bilatéral sur les paires résolu/non résolu quand les tâches sont appariées ;
+  sinon différence de proportions avec IC 95 % de Wilson. Les variantes sont décrites par ce
+  qu'elles changent (reproduction, localisation, contexte de patch, etc.).
+- **Final** : comparaison A1 / A0 (même modèle) sur les 80 tâches, appariée par tâche, même test
+  de McNemar ; IC 95 % de Wilson par bras. Le taux A0 est la référence, pas un plancher.
+- Aucune comparaison entre `final` et `ablation` (ensembles différents) ; aucun chiffre absolu
+  issu de l'ablation (fenêtre contaminable, voir README).
+- Les sous-groupes de moins de **10 tâches** sont purement descriptifs (effectifs et taux,
+  sans test, mention « non concluant »).
+
+### 3.5 Gestion des données manquantes et des environnements invalides
+
+- Tâche non lancée, interrompue ou sans checkpoint : exclue des dénominateurs, comptée dans
+  « non mesuré », jamais comptée comme échec ni comme succès.
+- Environnement invalide (référence non résolue, ou vide qui résout) : exclu, avec la raison.
+- Si les deux règles d'évaluation stricte et ajustée (voir `docs/REPRISE.md`, E4) diffèrent, les
+  deux taux sont publiés ; la règle principale est annoncée avant le run et ne change pas après
+  lecture des résultats.
+- Aucune imputation.
+
+## 4. Ordre d'exécution et non-regard
+
+1. Étiqueter `final` et `ablation` (LLM + échantillon humain), figer et hasher les étiquettes.
+2. Lancer les variantes et l'évaluation, sans lire les résultats détaillés avant la fin.
+3. Ouvrir les résultats, produire les tableaux ci-dessus, puis rédiger l'analyse.
+4. Les scripts d'analyse seront écrits et commités **avant** l'ouverture des résultats ; toute
+   métrique ajoutée après coup sera signalée comme exploratoire.
+
+## 5. Limites annoncées d'avance
+
+- Étiquettes LLM imparfaites, même vérifiées sur un échantillon ; le taux d'accord humain est
+  publié.
+- Les familles et l'étendue ne sont pas des niveaux de difficulté : elles décrivent le patch,
+  pas la difficulté de localisation ou de reproduction.
+- Les ensembles `final` et `ablation` restent petits (80 et 60) : les IC seront larges et les
+  sous-groupes fins non concluants.
+- Aucune conclusion sur un dépôt isolé ni sur un mois isolé.
