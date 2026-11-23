@@ -1,0 +1,8 @@
+--- a/pkg/text.py
++++ b/pkg/text.py
+@@ -3,4 +3,4 @@
+ 
+ def clip(text, limit):
+     """Renvoie au plus ``limit`` caractères du texte."""
+-    return text[: limit + 1]
++    return text[:limit]

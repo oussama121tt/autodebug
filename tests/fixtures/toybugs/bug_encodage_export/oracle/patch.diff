@@ -1,0 +1,8 @@
+--- a/roster/io_utils.py
++++ b/roster/io_utils.py
+@@ -3,4 +3,4 @@
+ 
+ def open_text(path, mode="r"):
+     """Ouvre un fichier texte en UTF-8."""
+-    return open(path, mode, encoding="ascii")
++    return open(path, mode, encoding="utf-8")
