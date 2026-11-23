@@ -140,7 +140,7 @@ def fold(events: list[dict[str, Any]]) -> dict[str, Any]:
             st["repro_ok"] = bool(ev.get("ok"))
         elif kind == "localize_result":
             st["candidates"] = ev.get("candidates") or []
-            st["localize"] = {k: ev.get(k) for k in ("failed", "passed", "sbfl")}
+            st["localize"] = {k: ev.get(k) for k in ("failed", "passed", "sbfl", "fallback")}
             outcome["localiser"] = bool(st["candidates"])
         elif kind == "explain_result":
             st["cause"] = ev.get("cause")

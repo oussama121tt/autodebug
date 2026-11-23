@@ -114,6 +114,7 @@
       <span class="chevron">{{ icon("chevron", 16) }}</span></summary>
     <div class="card-body">
       {% if st.candidates %}
+      {% if st.localize.fallback %}<div class="alert alert-fail">{{ icon("alert") }}<div><strong>Liste de secours :</strong> la reproduction a échoué, donc aucun test n'a pu tourner (ni pile d'appels, ni SBFL). Classement tiré de l'issue seule : BM25 + signal statique (pile et identifiants cités dans l'issue, colonne « Pile »).</div></div>{% endif %}
       <p class="card-note top">Fusion RRF de trois signaux : BM25 sur l'issue, pile d'appels du test qui échoue, SBFL (Ochiai,
          couverture par test){% if not st.localize.sbfl %} — couverture indisponible, SBFL absente{% endif %}.
          Barre = contribution du signal au score (rang 1 = barre pleine). Score relatif = score fusionné

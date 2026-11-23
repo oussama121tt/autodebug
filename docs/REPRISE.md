@@ -3,6 +3,47 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
+## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
+
+Travail en parallèle avec un second agent (worktree `..\autodebug-donnees`, branche `f-donnees` : jouets,
+tests cachés, inventaire SWE-rebench, `dev_easy.txt`). **Ce dossier-ci est à moi ; seul moi utilise le GPU,
+llama-server et Podman.** Je ne touche pas `tests/fixtures/toybugs/**`, `eval/sets/**`, `eval/inventory_full*`.
+
+- **Base de la branche** : `f-agent` part de la pointe de `ui` (= `main` + l'interface), pas de `main` seul :
+  l'interface n'est pas dans `main`, et F0 en a besoin. À la fusion dans `main` (feu vert du chef de projet),
+  l'interface y entrera aussi.
+- **Incident** : 6 s après la création de `f-agent`, un `checkout main` a été fait dans ce dossier (reflog
+  19:17:20, vraisemblablement le second agent préparant son worktree). Aucune perte : une modification
+  non commitée de `repair.py`, faite pendant ce laps de temps, a été annulée et refaite sur `f-agent`.
+  Vérifier `git branch --show-current` avant tout commit.
+- **F0 faite** (`98dae65`) : finitions de l'écran d'analyse. Interprétation des 9 points, que je n'avais
+  que sous forme de mots-clés : scores relatifs (au 1er candidat), lignes cohérentes (plage de la fonction,
+  ligne fautive dedans), patchs identiques regroupés (Candidat A, B), noms des candidats (glouton /
+  échantillonné), carte « Preuve de la correction », attendu / obtenu, durée totale, « Arrêt demandé… ».
+  **Le point « défauts » est ambigu : non fait**, à préciser.
+- **F3 faite** (code, tests, mesure sur les 3 jouets ; mesure sur les 27 jouets en attente de `f-donnees`) :
+  1. localisation de secours quand la reproduction échoue (`RealSteps.localize_fallback`, nœud du graphe) :
+     BM25 + signal statique tiré de l'issue (pile collée dans l'issue, identifiants cités), sans exécution ;
+  2. contexte du patch : fenêtres autour des fonctions localisées (fichier ≤ 400 lignes : en entier, comme
+     avant) ; prompt `generate_patches` v2 ;
+  3. contexte de reproduction : chemin d'import réel + 1 ou 2 tests existants du module ; prompt
+     `reproduce` v3. L'index excluant les tests, `RepoIndex.tests_for` est vide : les tests voisins sont
+     trouvés par nom de fichier (`_tests_for_stem`).
+  Code : `src/autodebug/context.py` (fonctions pures), drapeau `f3=` de `RealSteps` / `run_case`
+  (`--sans-f3` côté banc) pour l'avant / après avec le même code.
+- **Banc des jouets** (`eval/toybugs_eval.py`) : lit le contrat du second agent (`issue.md`,
+  `oracle/patch.diff`, `oracle/test_hidden.py`, `meta.json`), tolère les 3 anciens jouets ; cible du rang
+  dérivée du patch de référence (symbole + fichier pour les nouveaux cas) ; « corrige vraiment » =
+  `test_hidden.py` passe après le patch retenu, sinon « non mesuré » ; résumé par famille et difficulté ;
+  `--verifier` (sans LLM : existants verts, test caché rouge puis vert avec la référence).
+- **Mesure F3 avant / après, 3 jouets, 9B** (`eval/results/toybugs_eval_9b_f3_{avant,apres}.json`) : **résultats
+  identiques** (reproduction 3/3, rang 1 : 2/3, explication 3/3, patch vérifié 3/3 ; 58,7 s contre 52,6 s). Les
+  3 jouets sont trop faciles : effet plafond, F3 n'est ni confirmée ni infirmée. « Corrige vraiment » : non
+  mesuré (pas de test caché). La mesure utile viendra des 27 jouets (familles, difficultés) puis de tuning.
+- **F1 en cours** : `eval.e4_reeval_a0` (9 tâches avec diff, sans LLM) lancé le 23/11 à 19:23.
+- **À faire** : fusion de `f-donnees` (quand « prêt » : hash, fusion sans rebase, `--verifier`, mesure F3 sur
+  les 27), porte vers F4, nuits F4. **Rien n'est fusionné dans `main` ; `f-agent` n'est pas poussée.**
+
 ## 0. Interface graphique (branche `ui`, en cours)
 
 - Mission : interface locale (FastAPI + Jinja2 + HTMX, ressources embarquées), en 5 phases U1 à U5.
