@@ -40,7 +40,7 @@
         {{ disabled_button("Lancer l'analyse", "play", "Une analyse est déjà en cours.", "btn btn-primary", "btn-launch") }}
         <a class="btn" href="/analyse/{{ active.id }}">{{ icon("activity", 16) }} Suivre l'analyse en cours</a>
       {% elif not llm.ok %}
-        {{ disabled_button("Lancer l'analyse", "play", "Le LLM ne répond pas : démarrez llama-server depuis l'écran Système.", "btn btn-primary", "btn-launch") }}
+        {{ disabled_button("Lancer l'analyse", "play", ("Le modèle est en cours de chargement (environ une minute) : actualisez cette page ensuite." if llm.data.loading else "Le LLM ne répond pas : démarrez llama-server depuis l'écran Système."), "btn btn-primary", "btn-launch") }}
         <a class="btn" href="/systeme">{{ icon("cpu", 16) }} Aller à Système</a>
       {% else %}
         <button type="submit" class="btn btn-primary" id="btn-launch">{{ icon("play", 16) }} Lancer l'analyse</button>
@@ -53,7 +53,7 @@
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">{{ icon("brain") }} LLM</h2>
-        {{ badge("ok", "Prêt") if llm.ok else badge("fail", "Hors ligne") }}
+        {{ badge("ok", "Prêt") if llm.ok else (badge("run", "Chargement") if llm.data.loading else badge("fail", "Hors ligne")) }}
       </div>
       {% if llm.ok %}
       <dl class="kv kv-compact">
@@ -61,7 +61,8 @@
         <dt>Nom envoyé</dt><dd class="mono">{{ model }}</dd>
       </dl>
       {% else %}
-      <p class="card-note">llama-server ne répond pas sur 127.0.0.1:8080. <a href="/systeme">Le démarrer</a>.</p>
+      {% if llm.data.loading %}<p class="card-note">Le modèle se charge (environ une minute). Actualisez cette page ensuite.</p>
+      {% else %}<p class="card-note">llama-server ne répond pas sur 127.0.0.1:8080. <a href="/systeme">Le démarrer</a>.</p>{% endif %}
       {% endif %}
     </section>
     <section class="card">

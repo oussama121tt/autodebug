@@ -8,7 +8,7 @@
   <section class="card" aria-labelledby="c-llm">
     <div class="card-head">
       <h2 id="c-llm" class="card-title">{{ icon("brain") }} LLM (llama-server)</h2>
-      {{ badge("ok", "En ligne") if llm.ok else badge("fail", "Hors ligne") }}
+      {{ badge("ok", "En ligne") if llm.ok else (badge("run", "Chargement") if llm.data.loading else badge("fail", "Hors ligne")) }}
     </div>
     <dl class="kv">
       <dt>Adresse</dt><dd class="mono">127.0.0.1:{{ port }}</dd>
@@ -33,7 +33,8 @@
         {%- endif %}
       </dd>
     </dl>
-    {% if not llm.ok %}<p class="card-note">{{ llm.message|capitalize }}.</p>{% endif %}
+    {% if not llm.ok and llm.data.loading %}<p class="card-note">Le modèle se charge (environ une minute) : llama-server n'ouvre son port qu'une fois prêt. Cette carte se met à jour toute seule.</p>
+    {% elif not llm.ok %}<p class="card-note">{{ llm.message|capitalize }}.</p>{% endif %}
   </section>
 
   <section class="card" aria-labelledby="c-gpu">

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 from fastapi.testclient import TestClient
@@ -422,3 +423,115 @@ def test_route_arret_sans_pid_ne_tue_rien(client, fake_run):
     r = client.post("/systeme/llama/arreter", data={})
     assert "PID manquant" in r.text
     assert fake_run.kills == []
+
+
+# ---------- chargement du modèle : pas de double lancement ----------
+
+
+class FakeLauncher:
+    """Faux Popen : un lanceur qui reste en vie (comme PowerShell pendant le chargement)."""
+
+    launched: ClassVar[list[list[str]]] = []
+
+    def __init__(self, cmd, **_kw):
+        FakeLauncher.launched.append(cmd)
+        self.pid = 7000 + len(FakeLauncher.launched)
+
+    def wait(self, timeout=None):
+        import subprocess
+
+        raise subprocess.TimeoutExpired("x", timeout)
+
+
+@pytest.fixture
+def launch_env(monkeypatch, tmp_path):
+    """Windows simulé : aucun serveur, port fermé ; les lanceurs créés sont « vivants »."""
+    alive: set[int] = set()
+    FakeLauncher.launched = []
+
+    class Launcher(FakeLauncher):
+        def __init__(self, cmd, **kw):
+            super().__init__(cmd, **kw)
+            alive.add(self.pid)
+
+    def fake_run(cmd, timeout=6.0):
+        import subprocess
+
+        out = ""
+        if cmd[0] == "tasklist":
+            pid = int(cmd[2].split()[-1])
+            out = f'"powershell.exe","{pid}","Console","1","1 Ko"\n' if pid in alive else ""
+        return subprocess.CompletedProcess(cmd, 0, out, "")  # netstat : aucun écouteur
+
+    monkeypatch.setattr(system, "_run", fake_run)
+    monkeypatch.setattr(system, "_get_json", lambda *a, **k: None)  # /health : pas de réponse
+    monkeypatch.setattr(system, "last_llm_speed", lambda *a, **k: None)
+    monkeypatch.setattr(system, "LLAMA_UI_STATE", tmp_path / "llama-ui.json")
+    monkeypatch.setattr(system, "LLAMA_UI_LOG", tmp_path / "llama-ui.log")
+    monkeypatch.setattr(system.subprocess, "Popen", Launcher)
+    monkeypatch.setattr(system.sys, "platform", "win32")
+    return alive
+
+
+def test_deuxieme_demarrage_refuse_pendant_le_chargement(launch_env):
+    first = system.start_llama("9b")
+    assert first.ok and len(FakeLauncher.launched) == 1
+    second = system.start_llama("9b")  # le port n'est pas encore ouvert : c'était le défaut
+    assert not second.ok and "déjà en cours" in second.message
+    assert len(FakeLauncher.launched) == 1  # aucun second serveur lancé
+
+
+def test_demarrage_rapide_en_parallele_ne_lance_qu_un_serveur(launch_env):
+    import threading
+
+    results = []
+    threads = [
+        threading.Thread(target=lambda: results.append(system.start_llama("9b"))) for _ in range(6)
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sum(r.ok for r in results) == 1 and len(FakeLauncher.launched) == 1
+
+
+def test_apres_la_mort_du_lanceur_on_peut_relancer(launch_env):
+    assert system.start_llama("9b").ok
+    launch_env.clear()  # le lanceur s'est arrêté (serveur arrêté)
+    assert system.launcher_alive() is None
+    assert system.start_llama("9b").ok and len(FakeLauncher.launched) == 2
+
+
+def test_probe_signale_le_chargement(launch_env):
+    assert system.probe_llama().data["loading"] is False
+    system.start_llama("9b")
+    probe = system.probe_llama()
+    assert not probe.ok and probe.data["loading"] is True
+
+
+def test_boutons_pendant_le_chargement(client, monkeypatch):
+    loading = system.Probe(
+        False, "hors ligne", {"speed": None, "listening": False, "loading": True}
+    )
+    monkeypatch.setattr(system, "collect", lambda: {**FAKE, "llm": loading})
+    html = client.get("/systeme").text
+    assert "Chargement" in html and "en cours de chargement" in html
+    start = html.split('id="btn-start-slot"', 1)[1].split('id="btn-stop-slot"', 1)[0]
+    stop = html.split('id="btn-stop-slot"', 1)[1].split('id="llama-action"', 1)[0]
+    assert 'aria-disabled="true"' in start and 'type="submit"' not in start
+    assert 'aria-disabled="true"' in stop and "se charge" in stop
+
+
+def test_confirmation_signale_plusieurs_ecouteurs(client, fake_run, monkeypatch):
+    two = NETSTAT + "  TCP    127.0.0.1:8080         0.0.0.0:0              LISTENING       5151\n"
+    monkeypatch.setattr(system, "_run", lambda cmd, timeout=6.0: _two_listeners(fake_run, two, cmd))
+    html = client.get("/systeme/llama/confirmer-arret").text
+    assert "2 processus écoutent sur ce port" in html and "5151" in html
+
+
+def _two_listeners(fake, netstat_text, cmd):
+    import subprocess
+
+    if cmd[0] == "netstat":
+        return subprocess.CompletedProcess(cmd, 0, netstat_text, "")
+    return fake(cmd)
