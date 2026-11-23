@@ -135,9 +135,10 @@
  },
  "eval_a0": {
   "instance_id": "deepset-ai__haystack-7681",
-  "patch_agent_rc": 128,
+  "patch_agent_rc": 0,
+  "test_patch_rc": 1,
   "resolu": false,
-  "raison": "patch de l'agent non applicable",
+  "raison": "test_patch non applicable",
   "resolu_ajuste": false
  },
  "eval_a1": {
@@ -161,5 +162,6 @@
   "a1_candidats_disponibles": true
  },
  "cause_a1": "aucun patch validé (reproduction + régression)",
- "duree_tache_s": 1988.6
+ "duree_tache_s": 1988.6,
+ "eval_a0_reevalue": true
 }

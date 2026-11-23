@@ -54,6 +54,16 @@ ENSEMBLES = {
     ),
 }
 ENSEMBLE = "tuning"
+F3 = "toutes"  # --f3 : fonctionnalités F3 de A1 (toutes | aucune | secours,fenetres,repro)
+
+
+def out_dir_for(ensemble: str, f3: str) -> Path:
+    """Dossier des checkpoints : une configuration F3 = un dossier (nuits comparables)."""
+    if ensemble == "dev_easy":
+        return ROOT / "eval" / "results" / f"dev_easy_f3_{f3.replace(',', '+')}"
+    return ENSEMBLES[ensemble][1]
+
+
 AGENTS = ("a0", "a1")  # --agents ; A1 = pipeline autodebug (avec F3), A0 = baseline
 KEEP_IMAGES_GO = 100  # une image n'est supprimée que si l'espace libre passe sous ce seuil
 DISK_STOP_GO = 30  # garde-fou : arrêt propre sous ce seuil
@@ -181,7 +191,12 @@ def child_a1(iid: str) -> int:
         steps = None
         try:
             final, steps = run_case(
-                host, llm, repo=host, issue_file=issue_file, sandbox_factory=tc.factory
+                host,
+                llm,
+                repo=host,
+                issue_file=issue_file,
+                sandbox_factory=tc.factory,
+                f3=os.environ.get("AUTODEBUG_F3", "toutes"),
             )
             selected = final.get("selected")
             patch = next((p for p in final.get("patches", []) if p["name"] == selected), None)
@@ -605,6 +620,7 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
     rec["cause_a1"] = first_cause_a1(rec) if "a1" in AGENTS else "A1 non lancé"
     rec["duree_tache_s"] = round(time.perf_counter() - t0, 1)
     rec["agents"] = list(AGENTS)
+    rec["f3"] = F3
     rec["libre_go_apres"] = round(free_go(), 1)
     if free_go() < KEEP_IMAGES_GO:  # images gardées tant que l'espace libre le permet
         with contextlib.suppress(Exception):
@@ -683,17 +699,22 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
         )
     from eval.e4_report import main as report
 
-    report(ENSEMBLE)
+    report(ENSEMBLE, F3)
     return 0
 
 
 def main() -> int:
-    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO
+    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO, F3
     ap = argparse.ArgumentParser()
     ap.add_argument("--child", nargs=2, metavar=("KIND", "ID"))
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--ensemble", choices=sorted(ENSEMBLES), default="tuning")
     ap.add_argument("--agents", default="a0,a1", help="a0, a1 ou a0,a1 (défaut)")
+    ap.add_argument(
+        "--f3",
+        default="toutes",
+        help="fonctionnalités F3 d'A1 : toutes (défaut), aucune, ou liste (secours,fenetres,repro)",
+    )
     ap.add_argument(
         "--garder-images-go",
         type=int,
@@ -706,7 +727,13 @@ def main() -> int:
     ap.add_argument("--stop-at", default=today8.strftime("%Y-%m-%d %H:%M"))
     a = ap.parse_args()
     ENSEMBLE = a.ensemble
-    SET_FILE, OUT_DIR = ENSEMBLES[a.ensemble]
+    from autodebug.pipeline import parse_f3
+
+    parse_f3(a.f3)  # refuse tout de suite un nom de fonctionnalité inconnu
+    F3 = a.f3
+    os.environ["AUTODEBUG_F3"] = F3  # hérité par les processus enfants (A1)
+    SET_FILE = ENSEMBLES[a.ensemble][0]
+    OUT_DIR = out_dir_for(a.ensemble, F3)
     AGENTS = tuple(x for x in a.agents.split(",") if x in {"a0", "a1"}) or ("a0", "a1")
     KEEP_IMAGES_GO = a.garder_images_go
     if a.child:
