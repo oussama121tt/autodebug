@@ -45,6 +45,18 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 SET_FILE = ROOT / "eval" / "sets" / "tuning.txt"
 OUT_DIR = ROOT / "eval" / "results" / "tuning_a0_a1"
+# Ensembles lançables (--ensemble) : fichier de tâches et dossier des checkpoints.
+ENSEMBLES = {
+    "tuning": (SET_FILE, OUT_DIR),
+    "dev_easy": (
+        ROOT / "eval" / "sets" / "dev_easy.txt",
+        ROOT / "eval" / "results" / "dev_easy",
+    ),
+}
+ENSEMBLE = "tuning"
+AGENTS = ("a0", "a1")  # --agents ; A1 = pipeline autodebug (avec F3), A0 = baseline
+KEEP_IMAGES_GO = 100  # une image n'est supprimée que si l'espace libre passe sous ce seuil
+DISK_STOP_GO = 30  # garde-fou : arrêt propre sous ce seuil
 WORK = ROOT / "data" / "e4"
 AGENT_S = 1200  # budget par agent et par tâche
 INSTALL_MAX_S = 1800
@@ -60,6 +72,10 @@ def log(msg: str) -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     with open(WORK / "e4.log", "a", encoding="utf-8", newline="\n") as fh:
         fh.write(line + "\n")
+
+
+def free_go() -> float:
+    return shutil.disk_usage(ROOT.anchor or str(ROOT)).free / 1e9
 
 
 def slug(iid: str) -> str:
@@ -540,7 +556,7 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
                 f"vide {vide.get('resolu')}) ; agents non lancés"
             )
         else:
-            for kind in ("a0", "a1"):
+            for kind in AGENTS:
                 if dt.datetime.now() >= deadline:
                     rec["interrompu"] = True
                     return rec
@@ -560,31 +576,39 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
                 )
             # Pas de strip() : un patch sans saut de ligne final est « corrompu » pour git apply
             # (défaut de la nuit du 22/11 : toutes les évaluations d'A0 étaient faussées).
-            a0_diff = rec["a0"].get("diff") or ""
-            rec["eval_a0"] = (
-                h.evaluate(a0_diff)
-                if a0_diff.strip()
-                else {"resolu": False, "raison": "aucun diff"}
-            )
-            edits = rec["a1"].get("edits")
-            if edits:
-                rec["eval_a1"] = h.evaluate(agent_edits=[Edit(*e) for e in edits])
-            else:
-                rec["eval_a1"] = {"resolu": False, "raison": "aucun patch retenu"}
+            if "a0" in AGENTS:
+                a0_diff = rec["a0"].get("diff") or ""
+                rec["eval_a0"] = (
+                    h.evaluate(a0_diff)
+                    if a0_diff.strip()
+                    else {"resolu": False, "raison": "aucun diff"}
+                )
+            if "a1" in AGENTS:
+                edits = rec["a1"].get("edits")
+                if edits:
+                    rec["eval_a1"] = h.evaluate(agent_edits=[Edit(*e) for e in edits])
+                else:
+                    rec["eval_a1"] = {"resolu": False, "raison": "aucun patch retenu"}
             for k in ("eval_a0", "eval_a1"):  # le détail des tests reste dans le harnais
+                if k not in rec:
+                    continue
                 rec[k]["resolu_ajuste"] = resolu_ajuste(rec[k], exclus)
                 rec[k].pop("f2p_detail", None)
                 rec[k].pop("p2p_echecs_tous", None)
-            try:
-                rec["localisation"] = loc_metrics(iid, task, rec["a1"])
-            except Exception as exc:
-                rec["localisation"] = {"mesure": f"non mesuré ({str(exc)[:120]})"}
+            if "a1" in AGENTS:
+                try:
+                    rec["localisation"] = loc_metrics(iid, task, rec["a1"])
+                except Exception as exc:
+                    rec["localisation"] = {"mesure": f"non mesuré ({str(exc)[:120]})"}
     finally:
         hsb.close()
-    rec["cause_a1"] = first_cause_a1(rec)
+    rec["cause_a1"] = first_cause_a1(rec) if "a1" in AGENTS else "A1 non lancé"
     rec["duree_tache_s"] = round(time.perf_counter() - t0, 1)
-    with contextlib.suppress(Exception):
-        cl.images.remove(image, force=True)
+    rec["agents"] = list(AGENTS)
+    rec["libre_go_apres"] = round(free_go(), 1)
+    if free_go() < KEEP_IMAGES_GO:  # images gardées tant que l'espace libre le permet
+        with contextlib.suppress(Exception):
+            cl.images.remove(image, force=True)
     shutil.rmtree(WORK / "repos" / iid, ignore_errors=True)
     return rec
 
@@ -622,6 +646,9 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
         if dt.datetime.now() >= stop_at - dt.timedelta(minutes=5):
             log("échéance atteinte : arrêt avant la tâche suivante")
             break
+        if free_go() < DISK_STOP_GO:
+            log(f"GARDE-FOU DISQUE : {free_go():.1f} Go libres < {DISK_STOP_GO} Go, arrêt propre")
+            break
         nxt = todo[n] if n < len(todo) else None
         log(f"[{n}/{len(todo)}] {iid}")
         try:
@@ -656,19 +683,32 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
         )
     from eval.e4_report import main as report
 
-    report()
+    report(ENSEMBLE)
     return 0
 
 
 def main() -> int:
+    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO
     ap = argparse.ArgumentParser()
     ap.add_argument("--child", nargs=2, metavar=("KIND", "ID"))
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--ensemble", choices=sorted(ENSEMBLES), default="tuning")
+    ap.add_argument("--agents", default="a0,a1", help="a0, a1 ou a0,a1 (défaut)")
+    ap.add_argument(
+        "--garder-images-go",
+        type=int,
+        default=KEEP_IMAGES_GO,
+        help="images gardées tant que l'espace libre dépasse ce seuil (défaut 100 Go)",
+    )
     today8 = dt.datetime.combine(dt.date.today(), dt.time(8, 0))
     if today8 < dt.datetime.now():
         today8 += dt.timedelta(days=1)
     ap.add_argument("--stop-at", default=today8.strftime("%Y-%m-%d %H:%M"))
     a = ap.parse_args()
+    ENSEMBLE = a.ensemble
+    SET_FILE, OUT_DIR = ENSEMBLES[a.ensemble]
+    AGENTS = tuple(x for x in a.agents.split(",") if x in {"a0", "a1"}) or ("a0", "a1")
+    KEEP_IMAGES_GO = a.garder_images_go
     if a.child:
         kind, iid = a.child
         WORK.mkdir(parents=True, exist_ok=True)

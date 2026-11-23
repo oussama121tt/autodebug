@@ -90,3 +90,38 @@ def test_apply_patch_ajoute_le_saut_de_ligne_final() -> None:
 
     Fake().apply_patch("diff --git a/x b/x\n+y")
     assert sent["data"].endswith(b"\n")
+
+
+# ---------- F4 : ensemble, agents, images, garde-fou disque ----------
+
+
+def test_ensembles_de_nuit():
+    from eval import e4_night
+
+    assert set(e4_night.ENSEMBLES) == {"tuning", "dev_easy"}
+    sets, out = e4_night.ENSEMBLES["dev_easy"]
+    assert sets.name == "dev_easy.txt" and out.name == "dev_easy"
+    assert e4_night.ENSEMBLES["tuning"][1].name == "tuning_a0_a1"  # comportement d'origine
+    assert e4_night.KEEP_IMAGES_GO == 100 and e4_night.DISK_STOP_GO == 30
+
+
+def test_rapport_dev_easy_sans_correctifs_de_tuning(monkeypatch, tmp_path):
+    from eval import e4_report
+
+    saved = (e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.CORRECTIFS)
+    try:
+        e4_report.configure("dev_easy")
+        assert e4_report.SET_FILE.name == "dev_easy.txt" and e4_report.CORRECTIFS == []
+        assert "ENSEMBLE DE DÉVELOPPEMENT" in e4_report.MENTION
+    finally:
+        e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.CORRECTIFS = saved
+
+
+def test_dev_easy_est_fige():
+    import hashlib
+
+    from eval import e4_night
+
+    path = e4_night.ENSEMBLES["dev_easy"][0]
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert digest == "034b01463c1a002afc791969dec91b76c49a9ade382b2721abe32cde69b0c293"

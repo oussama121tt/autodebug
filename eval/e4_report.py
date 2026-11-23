@@ -156,7 +156,27 @@ def a0_mode(r: dict) -> str:
     return quoi + (" ; timeout (budget de 20 min épuisé)" if timeout else "")
 
 
-def main() -> int:
+def configure(ensemble: str) -> None:
+    """Ensemble du rapport : « tuning » (défaut) ou « dev_easy » (F4, ensemble de développement)."""
+    global SET_FILE, CK, OUT_JSON, OUT_MD, MENTION, CORRECTIFS, A_REFAIRE, TITRE
+    if ensemble == "dev_easy":
+        SET_FILE = ROOT / "eval" / "sets" / "dev_easy.txt"
+        CK = ROOT / "eval" / "results" / "dev_easy"
+        OUT_JSON = ROOT / "eval" / "results" / "dev_easy.json"
+        OUT_MD = ROOT / "eval" / "results" / "dev_easy.md"
+        MENTION = (
+            "ENSEMBLE DE DÉVELOPPEMENT (dev_easy.txt, 40 tâches faciles de SWE-rebench) : "
+            "chiffres de réglage, à ne pas citer comme évaluation."
+        )
+        CORRECTIFS, A_REFAIRE = [], {}
+        TITRE = "# F4 — A1 corrigé (F3, Qwen3.5-9B) sur dev_easy.txt ; A0 si lancé"
+
+
+TITRE = "# E4 — A0 (mini-swe-agent) contre A1 (autodebug), tuning.txt, Qwen3.5-9B"
+
+
+def main(ensemble: str = "tuning") -> int:
+    configure(ensemble)
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
     recs = {}
     for i in ids:
@@ -305,7 +325,7 @@ def main() -> int:
         return f"{m['paires']} paires, {m['a0_seul']} / {m['a1_seul']}, p = {m['p_exact']}"
 
     md = [
-        "# E4 — A0 (mini-swe-agent) contre A1 (autodebug), tuning.txt, Qwen3.5-9B",
+        TITRE,
         "",
         f"> **{MENTION}**",
         "",
@@ -421,4 +441,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    import sys
+
+    raise SystemExit(main(sys.argv[1] if len(sys.argv) > 1 else "tuning"))
