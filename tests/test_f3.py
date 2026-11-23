@@ -171,3 +171,34 @@ def test_pipeline_reproduction_echouee_calcule_quand_meme_la_localisation(tmp_pa
 def test_drapeau_f3():
     assert RealSteps(TOY / "repo", _BadRepro(), f3=False).f3 is False
     assert RealSteps(TOY / "repo", _BadRepro()).f3 is True
+
+
+# ---------- drapeaux F3 : chaque fonctionnalité s'active séparément ----------
+
+
+def test_parse_f3():
+    import pytest
+
+    from autodebug.pipeline import parse_f3
+
+    assert parse_f3(True) == parse_f3("toutes") == {"secours", "fenetres", "repro"}
+    assert parse_f3(False) == parse_f3("aucune") == frozenset()
+    assert parse_f3("repro,secours") == {"repro", "secours"}
+    with pytest.raises(ValueError):
+        parse_f3("inconnue")
+
+
+def test_sans_secours_la_reproduction_echouee_n_a_pas_de_candidats(tmp_path):
+    """Défaut constaté le 23/11 : « --sans-f3 » lançait quand même la localisation de secours."""
+    final, steps = run_case(TOY, _BadRepro(), f3="aucune")
+    assert final["status"] == "abandonne" and not final.get("candidates")
+    assert not any("secours" in line for line in final["log"])
+    assert steps.features == frozenset()
+    final2, _ = run_case(TOY, _BadRepro(), f3="secours")
+    assert final2["candidates"] and any("secours" in line for line in final2["log"])
+
+
+def test_fonctionnalites_independantes():
+    only_windows = RealSteps(TOY / "repo", _BadRepro(), f3="fenetres")
+    assert only_windows.features == {"fenetres"} and only_windows.localize_fallback is None
+    assert callable(RealSteps(TOY / "repo", _BadRepro(), f3="secours").localize_fallback)

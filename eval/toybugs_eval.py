@@ -336,6 +336,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="2b_cpu_v1", help="suffixe du fichier de résultats")
     ap.add_argument("--rescore", type=Path, help="rejuge un résultat existant avec les critères v2")
     ap.add_argument("--sans-f3", action="store_true", help="comportement d'avant F3 (mesure avant)")
+    ap.add_argument(
+        "--f3",
+        default="toutes",
+        help="fonctionnalités F3 : toutes, aucune, ou liste (secours, fenetres, repro)",
+    )
     ap.add_argument("--cas", nargs="*", help="sous-ensemble de cas (noms de dossiers)")
     ap.add_argument("--verifier", action="store_true", help="vérifie les jouets, sans LLM")
     ap.add_argument(
@@ -343,6 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = ap.parse_args(argv)
     only = set(args.cas) if args.cas else None
+    f3_spec = "aucune" if args.sans_f3 else args.f3
     if args.verifier:
         return run_verifier(only)
     if not args.sans_verification and run_verifier(only) != 0:
@@ -373,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             spec = {"symbol": "", "file": "", "mecanisme": [], "element": []}
         t0 = time.perf_counter()
-        final, steps = run_case(case_dir, llm, issue_file=issue_path(case_dir), f3=not args.sans_f3)
+        final, steps = run_case(case_dir, llm, issue_file=issue_path(case_dir), f3=f3_spec)
         dt = time.perf_counter() - t0
         durations.append(dt)
         oracle = oracle_reproduction(case_dir, steps.repro_file, steps.repro_code)
@@ -438,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
         "corrige_vraiment_mesure_sur": sum(1 for r in rows if r["corrige_vraiment"].get("mesure")),
         "duree_totale_s": round(sum(durations), 1),
-        "f3": not args.sans_f3,
+        "f3": f3_spec,
     }
     summary["nouveaux"] = summarize([r for r in rows if not r["historique"]])
     summary["historiques"] = summarize([r for r in rows if r["historique"]])
