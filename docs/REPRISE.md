@@ -78,6 +78,34 @@ la passe « avant »). Les résultats des passes n'ont PAS été lus au moment d
   restantes. Arrêt propre à 08:00 chaque nuit. Les jouets sont trop peu nombreux pour trancher : la mesure
   qui compte est dev_easy.
 
+## 0000. RÉSULTAT de la règle F3 (23/11/2026, passes du soir ; `python -m eval.f3_decision`)
+
+Données : `eval/results/toybugs_eval_9b_27_f3_{aucune,aucune_bis,secours,fenetres,repro}.json` et
+`toybugs_eval_9b_27_apres.json` (= « toutes »), décision dans `eval/results/f3_decision.json`. 24 nouveaux jouets,
+critère « corrige vraiment ».
+
+| Correction (contre `aucune`) | faux → vrai | vrai → faux | net | décision (règle) |
+|---|---|---|---|---|
+| secours | 0 | 1 (`bug_mutable_notes`) | −1 | gardée (perte ≤ B) |
+| fenetres | 0 | 1 (`bug_mutable_notes`) | −1 | gardée (perte ≤ B) |
+| repro | 1 (`bug_exception_config`) | 2 (`bug_calcul_weight`, `bug_dates_month`) | −1 | gardée (perte ≤ B) |
+| toutes | 1 | 3 | −2 | (configuration retenue, voir ci-dessous) |
+
+- **Bruit B = 1** : entre `aucune` et `aucune-bis`, un seul jouet bascule en « corrige vraiment »
+  (`bug_mutable_notes`, vrai → faux) ; patch vérifié : 1 basculement ; reproduction, explication, rang : 0.
+  `bug_mutable_notes` est vrai dans `aucune` seulement : instable, et il explique à lui seul la « perte » de
+  `secours` et `fenetres` (qui ne peuvent pas agir sur lui : sa reproduction réussit ; `fenetres` ne joue que
+  sur des fichiers > 400 lignes, aucun jouet n'en a). B vient d'une seule paire de passes.
+- **Configuration retenue par la règle** : secours + fenetres + repro = « toutes » (déjà mesurée).
+  Jouets historiques : aucune perte hors bruit (3/3 « corrige vraiment » et « patch vérifié » partout).
+- **Critère de vérification de la configuration retenue** : perte nette contre `aucune` ≤ B. « toutes » :
+  perte nette 2 > B = 1 → **critère non satisfait ; la porte F4 n'est PAS franchie** (« aucune régression au-delà
+  du bruit »). La règle ne dit pas quoi faire dans ce cas : décision laissée au chef de projet.
+- **Autres mesures (indicatif)** : `secours` : rang top 5 +3 (candidats là où il n'y en avait pas), rien d'autre ;
+  `repro` : explication −1, patch vérifié −2, rang 1 −3, rang top 5 −1 (signes tous négatifs, petits effectifs).
+- **Nuit 1 non lancée.** Une passe exploratoire `secours,fenetres` (hors règle, post hoc) est lancée pour
+  informer la décision ; elle ne change pas la règle ni ce constat.
+
 ## 0. Interface graphique (branche `ui`, en cours)
 
 - Mission : interface locale (FastAPI + Jinja2 + HTMX, ressources embarquées), en 5 phases U1 à U5.
