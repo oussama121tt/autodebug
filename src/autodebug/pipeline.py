@@ -539,6 +539,7 @@ class RealSteps:
                     "file": sym.file,
                     "symbol": sym.id.split("::", 1)[-1],
                     "line": sym.start_line,
+                    "end_line": sym.end_line,
                     "score": item.score,
                     "signals": signals,
                 }
@@ -659,6 +660,7 @@ class RealSteps:
                     passes_repro=v.passes_repro,
                     passes_regression=v.passes_regression,
                     detail=v.detail,
+                    repro_output=v.repro_output,
                     tests=tests,
                 )
             return results

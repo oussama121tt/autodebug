@@ -17,6 +17,7 @@ référence) n'est jamais ouvert par l'interface (testé).
 from __future__ import annotations
 
 import json
+import re
 import threading
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -97,6 +98,8 @@ def _empty_state() -> dict[str, Any]:
         "last_seq": 0,
         "current": None,
         "index_summary": None,
+        "stopping": False,
+        "total_seconds": None,
     }
 
 
@@ -170,7 +173,17 @@ def fold(events: list[dict[str, Any]]) -> dict[str, Any]:
             st["log"].append(
                 {"seq": ev.get("seq"), "ts": ev.get("ts"), "text": f"erreur : {ev.get('message')}"}
             )
+        elif kind == "stop_requested":
+            st["stopping"] = True
+            st["log"].append(
+                {
+                    "seq": ev.get("seq"),
+                    "ts": ev.get("ts"),
+                    "text": "arrêt demandé par l'utilisateur",
+                }
+            )
         elif kind == "run_end":
+            st["stopping"] = False
             st["status"] = ev.get("status", "termine")
             st["ended"] = ev.get("ts")
             if ev.get("statut_patch"):
@@ -181,8 +194,110 @@ def fold(events: list[dict[str, Any]]) -> dict[str, Any]:
             st["current"] = None
     for p in st["patches"]:
         p["selected"] = p["name"] == st["selected"]
+    _enrich(st)
     st["verdict"] = verdict(st)
     return st
+
+
+# ---------- présentation : scores relatifs, groupes de patchs, preuve ----------
+
+PATCH_KINDS = {
+    "greedy": ("glouton", "température 0"),
+    "sample": ("échantillonné", "température 0,7"),
+}
+_ASSERT_EQ = re.compile(r"^E\s+assert (.+?) == (.+?)\s*$", re.MULTILINE)
+
+
+def expected_obtained(output: str) -> dict[str, str] | None:
+    """Valeurs de la première assertion « assert obtenu == attendu » d'une sortie pytest.
+
+    Convention de lecture : le côté gauche est ce que le code a produit, le côté droit ce que le
+    test attend. C'est une lecture de l'assertion, pas une vérité : à présenter comme telle.
+    """
+    m = _ASSERT_EQ.search(output or "")
+    if not m:
+        return None
+    return {"obtenu": m.group(1)[:240], "attendu": m.group(2)[:240]}
+
+
+def _seconds_between(start: str | None, end: str | None) -> float | None:
+    from autodebug.ui.fmt import to_datetime
+
+    a, b = to_datetime(start), to_datetime(end)
+    if a is None or b is None:
+        return None
+    return round((b - a).total_seconds(), 1)
+
+
+def _patch_signature(patch: dict[str, Any]) -> tuple:
+    return tuple(
+        (e.get("file"), e.get("search"), e.get("replace")) for e in patch.get("edits") or []
+    )
+
+
+def _enrich(st: dict[str, Any]) -> None:
+    """Champs d'affichage calculés à partir des événements (aucune donnée nouvelle)."""
+    cands = st["candidates"]
+    top = max((c.get("score") or 0 for c in cands), default=0)
+    for c in cands:
+        c["rel"] = round(100 * (c.get("score") or 0) / top) if top else 0
+    for a in st["repro_attempts"]:
+        a["valeurs"] = expected_obtained(a.get("output") or "")
+    # patchs identiques regroupés : une carte, plusieurs noms
+    groups: list[dict[str, Any]] = []
+    by_sig: dict[tuple, dict[str, Any]] = {}
+    for p in st["patches"]:
+        sig = _patch_signature(p)
+        kind = p["name"].split("-", 1)[0]
+        label, temp = PATCH_KINDS.get(kind, (kind, ""))
+        entry = {"name": p["name"], "label": label, "temp": temp}
+        if sig in by_sig:
+            g = by_sig[sig]
+            g["members"].append(entry)
+            g["selected"] = g["selected"] or p["selected"]
+            continue
+        g = {
+            "letter": chr(ord("A") + len(groups)),
+            "members": [entry],
+            "round": p.get("round"),
+            "edits": p.get("edits") or [],
+            "validation": p.get("validation"),
+            "selected": p["selected"],
+        }
+        by_sig[sig] = g
+        groups.append(g)
+    st["patch_groups"] = groups
+    st["total_seconds"] = _seconds_between(st["started"], st["ended"])
+    # plage de lignes de la fonction désignée par l'explication (cohérente avec le classement)
+    st["cause_range"] = None
+    cause = st.get("cause")
+    if cause:
+        for c in cands:
+            same = c.get("file") == cause.get("file")
+            if (
+                same
+                and str(c.get("symbol", "")).split(".")[-1]
+                == str(cause.get("symbol", "")).split(".")[-1]
+            ):
+                st["cause_range"] = (c.get("line"), c.get("end_line"))
+                break
+    # preuve de la correction : le test qui échouait avant passe après le patch retenu
+    chosen = next((g for g in groups if g["selected"]), None)
+    accepted = next((a for a in reversed(st["repro_attempts"]) if a.get("ok")), None)
+    st["proof"] = None
+    if chosen and accepted and chosen["validation"]:
+        v = chosen["validation"]
+        st["proof"] = {
+            "file": accepted.get("file"),
+            "avant": accepted.get("valeurs"),
+            "avant_sortie": accepted.get("output"),
+            "apres_ok": bool(v.get("passes_repro")),
+            "apres_sortie": v.get("repro_output") or "",
+            "regression_ok": bool(v.get("passes_regression")),
+            "tests": v.get("tests") or [],
+            "detail": v.get("detail"),
+            "groupe": chosen["letter"],
+        }
 
 
 def _strip(ev: dict[str, Any]) -> dict[str, Any]:
@@ -221,6 +336,16 @@ def report_json(st: dict[str, Any], run_id: str) -> dict[str, Any]:
             "candidats": st["candidates"],
             "cause": st["cause"],
             "patch_retenu": chosen,
+            "preuve_de_la_correction": st.get("proof"),
+            "groupes_de_patchs": [
+                {
+                    "candidats": [m["name"] for m in g["members"]],
+                    "identiques": len(g["members"]) > 1,
+                    "retenu": g["selected"],
+                }
+                for g in st.get("patch_groups", [])
+            ],
+            "duree_totale_secondes": st.get("total_seconds"),
             "raison_du_choix": st["select_reason"],
             "patchs": st["patches"],
             "etapes": {
@@ -284,7 +409,31 @@ def report_markdown(st: dict[str, Any], run_id: str) -> str:
             lines += ["```diff", (e.get("diff") or "").rstrip(), "```", ""]
     else:
         lines += [f"Aucun patch retenu ({len(st['patches'])} candidat(s) générés).", ""]
+    proof = st.get("proof")
+    if proof:
+        lines += ["## Preuve de la correction", ""]
+        lines.append(
+            f"- Avant le patch : le test `{proof['file']}` échoue"
+            + (
+                f" (obtenu `{proof['avant']['obtenu']}`, attendu `{proof['avant']['attendu']}`)"
+                if proof.get("avant")
+                else ""
+            )
+            + "."
+        )
+        lines.append(
+            f"- Après le candidat {proof['groupe']} : le même test "
+            + ("passe." if proof["apres_ok"] else "échoue encore.")
+        )
+        lines.append(
+            "- Non-régression : "
+            + ("tests existants verts" if proof["regression_ok"] else "tests existants en échec")
+            + (f" ({', '.join(proof['tests'])})." if proof["tests"] else " (aucun test associé).")
+        )
+        lines.append("")
     lines += ["## Durée des étapes", ""]
+    if st.get("total_seconds") is not None:
+        lines += [f"Durée totale : {st['total_seconds']:.1f} s.", ""]
     for step in st["steps"].values():
         if step["runs"]:
             lines.append(f"- {step['label']} : {step['seconds']:.1f} s")
@@ -300,6 +449,7 @@ class Run:
     dir: Path
     cancel: threading.Event = field(default_factory=threading.Event)
     thread: threading.Thread | None = None
+    emitter: EventEmitter | None = None
 
     @property
     def events_path(self) -> Path:
@@ -361,6 +511,7 @@ class RunManager:
             )
             run = Run(run_id, path)
             emitter = EventEmitter(run.events_path, cancel=run.cancel)
+            run.emitter = emitter
             emitter("run_start", source="toy", case=case, model=model, issue=issue)
             run.thread = threading.Thread(
                 target=self._worker,
@@ -376,6 +527,8 @@ class RunManager:
         run = self.runs.get(run_id)
         if run is None or not run.alive():
             return False
+        if run.emitter is not None and not run.cancel.is_set():
+            run.emitter("stop_requested")  # avant le drapeau : l'émetteur refuse ensuite
         run.cancel.set()
         return True
 

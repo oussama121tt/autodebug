@@ -61,12 +61,25 @@
   <div class="card-head"><h2 id="r-patch" class="card-title">{{ icon("check") }} Patch</h2>
     {% if chosen %}<span class="badge badge-selected">{{ icon("check", 14) }} {{ chosen.name }}</span>{% endif %}</div>
   {% if chosen %}
-    <p>Retenu parmi {{ st.patches|length }} candidat(s) : {{ st.select_reason }}.</p>
+    <p>Retenu parmi {{ st.patch_groups|length }} patch(s) distinct(s){% if st.patch_groups|length < st.patches|length %} ({{ st.patches|length }} générés, certains identiques){% endif %} : {{ st.select_reason }}.</p>
     {% for e in chosen.edits %}{{ diff(e.diff) }}{% endfor %}
   {% else %}
     <p class="muted">Aucun patch retenu ({{ st.patches|length }} candidat(s) générés).</p>
   {% endif %}
 </section>
+
+{% if st.proof %}
+{%- set pf = st.proof -%}
+<section class="card" aria-labelledby="r-proof">
+  <div class="card-head"><h2 id="r-proof" class="card-title">{{ icon("check") }} Preuve de la correction</h2>
+    {{ badge("ok", "Prouvée") if pf.apres_ok and pf.regression_ok else badge("fail", "Non prouvée") }}</div>
+  <dl class="kv">
+    <dt>Avant le patch</dt><dd>le test <span class="mono">{{ pf.file }}</span> échoue{% if pf.avant %} : obtenu <span class="mono">{{ pf.avant.obtenu }}</span>, attendu <span class="mono">{{ pf.avant.attendu }}</span>{% endif %}</dd>
+    <dt>Après (candidat {{ pf.groupe }})</dt><dd>le même test {{ "passe" if pf.apres_ok else "échoue encore" }}</dd>
+    <dt>Non-régression</dt><dd>{{ "tests existants verts" if pf.regression_ok else "tests existants en échec" }}{% if pf.tests %} (<span class="mono">{{ pf.tests|join(", ") }}</span>){% endif %}</dd>
+  </dl>
+</section>
+{% endif %}
 
 {% if accepted %}
 <section class="card" aria-labelledby="r-test">
@@ -76,7 +89,7 @@
 {% endif %}
 
 <section class="card" aria-labelledby="r-steps">
-  <div class="card-head"><h2 id="r-steps" class="card-title">{{ icon("clock") }} Durée des étapes</h2></div>
+  <div class="card-head"><h2 id="r-steps" class="card-title">{{ icon("clock") }} Durée des étapes{% if st.total_seconds is not none %} — total {{ st.total_seconds|fr(1) }} s{% endif %}</h2></div>
   <dl class="kv">
     {% for key, label in steps %}{% set s = st.steps[key] %}
     <dt>{{ label }}</dt><dd class="num">{% if s.runs %}{{ s.seconds|fr(1) }} s{% else %}<span class="muted">non atteinte</span>{% endif %}</dd>

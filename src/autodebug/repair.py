@@ -82,6 +82,8 @@ class Validation:
     passes_repro: bool
     passes_regression: bool
     detail: str = ""
+    repro_output: str = ""  # fin de la sortie pytest du test de reproduction, après le patch
+    regression_output: str = ""
 
 
 def validate_patch(
@@ -105,8 +107,11 @@ def validate_patch(
         except EditError as exc:
             return Validation(candidate.name, False, False, False, str(exc))
         repro = sbx.run(["-m", "pytest", "-q", repro_file])
+        regress_out = ""
         if existing_tests:
-            regress_ok = sbx.run(["-m", "pytest", "-q", *existing_tests]).ok
+            regress = sbx.run(["-m", "pytest", "-q", *existing_tests])
+            regress_ok = regress.ok
+            regress_out = (regress.stdout + regress.stderr)[-3000:]
             regress_txt = "ok" if regress_ok else "échec"
         else:
             # Aucun test de régression connu : sans arguments, pytest lancerait toute la suite.
@@ -117,4 +122,6 @@ def validate_patch(
             passes_repro=repro.ok,
             passes_regression=regress_ok,
             detail="repro: " + ("ok" if repro.ok else "échec") + ", régression: " + regress_txt,
+            repro_output=(repro.stdout + repro.stderr)[-3000:],
+            regression_output=regress_out,
         )
