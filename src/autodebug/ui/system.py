@@ -10,6 +10,7 @@ import json
 import shutil
 import subprocess
 import sys
+import threading
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -26,6 +27,8 @@ LLAMA_IMAGE = "llama-server.exe"
 LLM_LOG_DIR = DATA_DIR / "logs"
 LLAMA_UI_LOG = LLM_LOG_DIR / "llama-ui.log"
 LLAMA_UI_STATE = LLM_LOG_DIR / "llama-ui.json"  # PID du lanceur démarré par l'interface
+_START_LOCK = threading.Lock()  # deux clics rapprochés ne doivent lancer qu'un serveur
+LAUNCHER_IMAGES = frozenset({"powershell.exe", "pwsh.exe"})
 LLAMA_MODELS = ("2b", "9b")
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -149,11 +152,14 @@ def probe_llama(base_url: str = LLAMA_URL) -> Probe:
         state = "hors ligne" if health is None else f"état « {health.get('status')} »"
         # Un processus peut écouter sans répondre encore (chargement du modèle) : les boutons
         # Démarrer / Arrêter en dépendent.
-        listening = sys.platform == "win32" and listener_pid(LLAMA_PORT) is not None
+        listening = sys.platform == "win32" and bool(listener_pids(LLAMA_PORT))
+        # llama-server n'ouvre le port qu'une fois le modèle chargé (environ une minute) : tant que
+        # le lanceur lancé par l'interface vit et que rien n'écoute, le modèle est en chargement.
+        loading = launcher_alive() is not None
         return Probe(
             False,
             f"llama-server {state} ({base_url})",
-            {"speed": last_llm_speed(), "listening": listening},
+            {"speed": last_llm_speed(), "listening": listening, "loading": loading},
         )
     props = _get_json(f"{base_url}/props") or {}
     model_path = props.get("model_path") or ""
@@ -285,6 +291,7 @@ class LlamaProcess:
     by_ui: bool
     model: str | None = None
     started_at: str | None = None
+    others: tuple[int, ...] = ()  # autres processus qui écoutent aussi sur le même port
 
 
 def parse_netstat_listeners(text: str, port: int) -> list[int]:
@@ -301,11 +308,15 @@ def parse_netstat_listeners(text: str, port: int) -> list[int]:
     return pids
 
 
-def listener_pid(port: int = LLAMA_PORT) -> int | None:
+def listener_pids(port: int = LLAMA_PORT) -> list[int]:
     res = _run(["netstat", "-ano", "-p", "TCP"], timeout=10)
     if res is None or res.returncode != 0:
-        return None
-    pids = parse_netstat_listeners(res.stdout, port)
+        return []
+    return parse_netstat_listeners(res.stdout, port)
+
+
+def listener_pid(port: int = LLAMA_PORT) -> int | None:
+    pids = listener_pids(port)
     return pids[0] if pids else None
 
 
@@ -345,11 +356,25 @@ def _write_state(data: dict[str, Any] | None, path: Path | None = None) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
+def launcher_alive() -> int | None:
+    """PID du lanceur démarré par l'interface s'il vit encore (PowerShell), sinon None.
+
+    Le lanceur reste en vie tant que son llama-server tourne : s'il vit sans port ouvert,
+    le modèle est en cours de chargement.
+    """
+    pid = _read_state().get("launcher_pid")
+    if not isinstance(pid, int):
+        return None
+    image = (process_image(pid) or "").lower()
+    return pid if image in LAUNCHER_IMAGES else None
+
+
 def find_llama(port: int = LLAMA_PORT) -> LlamaProcess | None:
     """Processus qui écoute sur ``port`` ; ``by_ui`` si son parent est le lanceur de l'interface."""
-    pid = listener_pid(port)
-    if pid is None:
+    pids = listener_pids(port)
+    if not pids:
         return None
+    pid = pids[0]
     ppid = parent_pid(pid)
     state = _read_state()
     by_ui = bool(state) and ppid is not None and ppid == state.get("launcher_pid")
@@ -360,47 +385,64 @@ def find_llama(port: int = LLAMA_PORT) -> LlamaProcess | None:
         by_ui=by_ui,
         model=state.get("model") if by_ui else None,
         started_at=state.get("started_at") if by_ui else None,
+        others=tuple(pids[1:]),
     )
 
 
 def start_llama(model: str) -> Probe:
-    """Lance ``scripts/llama-server.ps1 -Model <model> -Metrics`` détaché, sur 127.0.0.1."""
+    """Lance ``scripts/llama-server.ps1 -Model <model> -Metrics`` détaché, sur 127.0.0.1.
+
+    Un seul lancement à la fois : refusé si un serveur répond, si un processus écoute déjà sur le
+    port, ou si un lanceur de l'interface est encore en train de charger un modèle.
+    """
     if model not in LLAMA_MODELS:
         return Probe(False, f"modèle inconnu : {model}")
-    if probe_llama().ok:
-        return Probe(False, f"llama-server répond déjà sur 127.0.0.1:{LLAMA_PORT}")
     if sys.platform != "win32":
         return Probe(False, "démarrage pris en charge sous Windows uniquement")
-    script = REPO_ROOT / "scripts" / "llama-server.ps1"
-    LLAMA_UI_LOG.parent.mkdir(parents=True, exist_ok=True)
-    flags = subprocess.CREATE_NEW_PROCESS_GROUP | _NO_WINDOW
-    cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(script)]
-    # Dossier de données passé explicitement : le PATH hérité de « uv run » (venv sans uv)
-    # empêcherait le script de le résoudre lui-même.
-    cmd += ["-Model", model, "-Port", str(LLAMA_PORT), "-Metrics", "-DataDir", str(DATA_DIR)]
-    with LLAMA_UI_LOG.open("ab") as log:
-        proc = subprocess.Popen(
-            cmd,
-            cwd=REPO_ROOT,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL,
-            creationflags=flags,
+    with _START_LOCK:
+        if probe_llama().ok:
+            return Probe(False, f"llama-server répond déjà sur 127.0.0.1:{LLAMA_PORT}")
+        launcher = launcher_alive()
+        if launcher is not None:
+            return Probe(
+                False,
+                f"un lancement est déjà en cours (PID {launcher}) : le modèle se charge, "
+                "patientez environ une minute",
+            )
+        if listener_pids(LLAMA_PORT):
+            return Probe(False, f"un processus écoute déjà sur le port {LLAMA_PORT}")
+        script = REPO_ROOT / "scripts" / "llama-server.ps1"
+        LLAMA_UI_LOG.parent.mkdir(parents=True, exist_ok=True)
+        flags = subprocess.CREATE_NEW_PROCESS_GROUP | _NO_WINDOW
+        cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(script)]
+        # Dossier de données passé explicitement : le PATH hérité de « uv run » (venv sans uv)
+        # empêcherait le script de le résoudre lui-même.
+        cmd += ["-Model", model, "-Port", str(LLAMA_PORT), "-Metrics", "-DataDir", str(DATA_DIR)]
+        with LLAMA_UI_LOG.open("ab") as log:
+            proc = subprocess.Popen(
+                cmd,
+                cwd=REPO_ROOT,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                creationflags=flags,
+            )
+        # État enregistré immédiatement : c'est lui qui bloque un second lancement.
+        _write_state(
+            {
+                "launcher_pid": proc.pid,
+                "model": model,
+                "started_at": datetime.now().isoformat(timespec="seconds"),
+            }
         )
-    try:  # un lanceur qui meurt aussitôt (script en erreur) ne doit pas passer pour un succès
-        rc = proc.wait(timeout=3)
-    except subprocess.TimeoutExpired:
-        rc = None
-    if rc is not None:
-        tail = LLAMA_UI_LOG.read_bytes()[-600:].decode("cp1252", errors="replace").strip()
-        return Probe(False, f"le script de lancement s'est arrêté (code {rc}) : {tail}")
-    _write_state(
-        {
-            "launcher_pid": proc.pid,
-            "model": model,
-            "started_at": datetime.now().isoformat(timespec="seconds"),
-        }
-    )
+        try:  # un lanceur qui meurt aussitôt (script en erreur) ne doit pas passer pour un succès
+            rc = proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            rc = None
+        if rc is not None:
+            _write_state(None)
+            tail = LLAMA_UI_LOG.read_bytes()[-600:].decode("cp1252", errors="replace").strip()
+            return Probe(False, f"le script de lancement s'est arrêté (code {rc}) : {tail}")
     return Probe(
         True,
         f"Démarrage du modèle {model} demandé (avec /metrics). Le chargement prend environ une "

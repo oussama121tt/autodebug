@@ -17,6 +17,11 @@
       <p><strong>Ce serveur n'a pas été lancé par l'interface</strong> (lancé à la main ou par un autre outil,
          par exemple une évaluation E4). L'arrêter coupera le LLM de ce qui l'utilise.</p>
       {% endif %}
+      {% if proc.others %}
+      <p><strong>{{ proc.others|length + 1 }} processus écoutent sur ce port</strong> (PID {{ proc.pid }}{% for o in proc.others %}, {{ o }}{% endfor %}) :
+         probablement un double lancement. Arrêter le PID {{ proc.pid }} laissera l'autre actif ; relancez cette
+         confirmation ensuite pour arrêter le suivant.</p>
+      {% endif %}
       <p class="muted">Seul ce PID sera arrêté ; aucun autre llama-server.exe n'est touché.</p>
     </div>
     {% if is_llama %}

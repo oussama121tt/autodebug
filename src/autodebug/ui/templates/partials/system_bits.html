@@ -13,8 +13,10 @@
 <span id="btn-start-slot" {% if oob %}hx-swap-oob="true"{% endif %}>
 {%- if llm.ok -%}
   {{ disabled_button("Démarrer", "play", "Un serveur tourne déjà sur 127.0.0.1:" ~ port ~ ". Arrêtez-le d'abord pour changer de modèle.", "btn btn-primary", "btn-start") }}
+{%- elif llm.data.loading -%}
+  {{ disabled_button("Démarrer", "play", "Le modèle est en cours de chargement (environ une minute) : un second lancement le chargerait deux fois.", "btn btn-primary", "btn-start") }}
 {%- elif llm.data.listening -%}
-  {{ disabled_button("Démarrer", "play", "Un processus écoute déjà sur le port " ~ port ~ " (chargement en cours ?).", "btn btn-primary", "btn-start") }}
+  {{ disabled_button("Démarrer", "play", "Un processus écoute déjà sur le port " ~ port ~ ". Arrêtez-le d'abord.", "btn btn-primary", "btn-start") }}
 {%- else -%}
   <button type="submit" class="btn btn-primary" id="btn-start">{{ icon("play", 16) }} Démarrer</button>
 {%- endif -%}
@@ -27,7 +29,7 @@
   <button type="button" class="btn btn-danger" id="btn-stop"
           hx-get="/systeme/llama/confirmer-arret" hx-target="#llama-action" hx-swap="innerHTML">{{ icon("stop", 16) }} Arrêter</button>
 {%- else -%}
-  {{ disabled_button("Arrêter", "stop", "Aucun serveur sur 127.0.0.1:" ~ port ~ " : rien à arrêter.", "btn btn-danger", "btn-stop") }}
+  {{ disabled_button("Arrêter", "stop", ("Le modèle se charge : le serveur n'écoute pas encore, patientez." if llm.data.loading else "Aucun serveur sur 127.0.0.1:" ~ port ~ " : rien à arrêter."), "btn btn-danger", "btn-stop") }}
 {%- endif -%}
 </span>
 {%- endmacro %}
