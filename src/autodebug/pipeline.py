@@ -17,6 +17,11 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from autodebug.context import (
+    issue_static_ranking,
+    patch_source,
+    reproduction_context,
+)
 from autodebug.events import Emit, EventList, edit_diff, noop
 from autodebug.graph import Candidate as GCandidate
 from autodebug.graph import GraphState, Patch, ReproResult, Validation, build_graph
@@ -203,7 +208,11 @@ class RealSteps:
         python: str | None = None,
         sandbox_factory: Callable[..., Any] | None = None,
         emitter: Emit | None = None,
+        f3: bool = True,
     ):
+        # f3 : les trois corrections de l'agent (localisation de secours, fenêtres de code pour le
+        # patch, contexte de reproduction). Faux : comportement d'avant F3 (mesure avant / après).
+        self.f3 = f3
         self.repo = Path(repo)
         # Émetteur d'événements (interface graphique) : sans lui, appels vides, aucun effet.
         self.emit: Emit = emitter or noop
@@ -307,9 +316,16 @@ class RealSteps:
     def _context_for_llm(self, issue: str) -> str:
         assert self.idx is not None
         parts = []
-        for sym, _ in self.idx.search(issue, k=3):
+        top = [sym for sym, _ in self.idx.search(issue, k=3)]
+        for sym in top:
             parts.append(f"# {sym.id} (lignes {sym.start_line}-{sym.end_line})\n{sym.code[:1200]}")
-        return "\n\n".join(parts)
+        base = "\n\n".join(parts)
+        if not self.f3:
+            return base
+        # F3 (3) : chemin d'import réel + 1 ou 2 tests existants du module
+        return reproduction_context(
+            base, top, self.repo, [t for t in self._tests_near_bm25(issue) if t != self.repro_file]
+        )
 
     # ---- étapes (interface Steps) ----
 
@@ -512,6 +528,60 @@ class RealSteps:
 
         return self._timed("localize", run)
 
+    def localize_fallback(self, state: GraphState) -> list[GCandidate]:
+        """F3 (1) : localisation quand la reproduction a échoué (pas de test, donc pas de SBFL).
+
+        Fusion RRF de BM25 et d'un signal statique tiré de l'issue (pile d'appels collée dans
+        l'issue, identifiants cités). Même format que ``localize`` ; aucune exécution de code.
+        """
+        from autodebug.localize import RRF_K, bm25_ranking, rrf_fuse
+
+        def run() -> list[GCandidate]:
+            assert self.idx is not None
+            issue = state["issue_text"]
+            rankings = {
+                "bm25": bm25_ranking(self.idx, issue),
+                "pile": issue_static_ranking(self.idx, issue),
+                "sbfl": [],
+            }
+            self.ranked = rrf_fuse([rankings["bm25"], rankings["pile"]])[:5]
+            out: list[GCandidate] = []
+            detail: list[dict[str, Any]] = []
+            for item in self.ranked:
+                sym = self.idx.symbols[item.symbol]
+                out.append(
+                    GCandidate(file=sym.file, symbol=sym.id.split("::", 1)[-1], score=item.score)
+                )
+                signals = {}
+                for name, ranking in rankings.items():
+                    rank = ranking.index(item.symbol) + 1 if item.symbol in ranking else None
+                    signals[name] = {
+                        "rank": rank,
+                        "contrib": round(1.0 / (RRF_K + rank), 6) if rank else 0.0,
+                    }
+                detail.append(
+                    {
+                        "file": sym.file,
+                        "symbol": sym.id.split("::", 1)[-1],
+                        "line": sym.start_line,
+                        "end_line": sym.end_line,
+                        "score": item.score,
+                        "signals": signals,
+                    }
+                )
+            self.events.append(f"localize (secours): {len(out)} candidats, reproduction échouée")
+            self.emit(
+                "localize_result",
+                candidates=detail,
+                failed=[],
+                passed=0,
+                sbfl=False,
+                fallback=True,
+            )
+            return out
+
+        return self._timed("localize", run)
+
     def _signal_breakdown(self, issue: str, coverage, failed, passed) -> list[dict[str, Any]]:
         """Pour l'affichage : rang et contribution RRF de chaque signal, par candidat retenu.
 
@@ -575,11 +645,38 @@ class RealSteps:
 
         return self._timed("explain", run)
 
+    def _patch_source(self, target: Path, cause: dict[str, Any]) -> str:
+        """Extraits du fichier fautif : fonction désignée + candidats du même fichier."""
+        rel = str(cause.get("file", ""))
+        text = target.read_text(encoding="utf-8", errors="replace")
+        spans: list[tuple[int, int]] = []
+        first_def = None
+        if self.idx is not None:
+            syms = [self.idx.symbols[i.symbol] for i in self.ranked if i.symbol in self.idx.symbols]
+            spans += [(x.start_line, x.end_line) for x in syms if x.file == rel]
+            line = cause.get("line")
+            hit = self.idx.symbol_at(rel, int(line)) if isinstance(line, int) else None
+            if hit is not None and hit.kind != "module":
+                spans.insert(0, (hit.start_line, hit.end_line))
+            defs = [
+                self.idx.symbols[i].start_line
+                for i in self.idx._by_file.get(rel, [])
+                if self.idx.symbols[i].kind != "module"
+            ]
+            first_def = min(defs) if defs else None
+        focus = cause.get("line") if isinstance(cause.get("line"), int) else None
+        return patch_source(text, spans, focus, first_def)
+
     def generate_patches(self, state: GraphState) -> list[Patch]:
         def run() -> list[Patch]:
             cause = state.get("root_cause") or {}
             target = self.repo / str(cause.get("file", ""))
-            source = _excerpt(target, limit=400) if target.is_file() else ""
+            if not target.is_file():
+                source = ""
+            elif not self.f3:
+                source = _excerpt(target, limit=400)
+            else:  # F3 (2) : fenêtres autour des fonctions localisées
+                source = self._patch_source(target, cause)
             try:
                 cands = generate_candidates(
                     self.llm,
@@ -692,6 +789,7 @@ def run_case(
     python: str | None = None,
     sandbox_factory: Callable[..., Any] | None = None,
     emitter: Emit | None = None,
+    f3: bool = True,
 ) -> tuple[dict[str, Any], RealSteps]:
     """Lance le graphe. Par défaut : case_dir/repo et case_dir/issue.txt (cas toybugs).
 
@@ -703,7 +801,9 @@ def run_case(
     emit("step_start", step="ingest")
     issue = (issue_file or Path(case_dir) / "issue.txt").read_text(encoding="utf-8")
     emit("step_end", step="ingest", seconds=0.0, chars=len(issue))
-    steps = RealSteps(repo, llm, python=python, sandbox_factory=sandbox_factory, emitter=emitter)
+    steps = RealSteps(
+        repo, llm, python=python, sandbox_factory=sandbox_factory, emitter=emitter, f3=f3
+    )
     graph = build_graph(steps)
     final = graph.invoke({"issue_text": issue, "repo_path": str(repo)}, {"recursion_limit": 80})
     final["candidates"] = [asdict(c) for c in final.get("candidates", [])]

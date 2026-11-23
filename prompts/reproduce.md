@@ -1,4 +1,4 @@
-# Nœud : reproduce (version 2)
+# Nœud : reproduce (version 3)
 
 Tu écris un test pytest qui reproduit le bug décrit dans l'issue ci-dessous.
 
@@ -9,7 +9,9 @@ Tu écris un test pytest qui reproduit le bug décrit dans l'issue ci-dessous.
   échoue sur le comportement décrit dans l'issue. Pas d'import cassé, pas de faute de syntaxe.
 - **Utilise uniquement l'API publique** : n'importe et n'accède jamais à un nom privé (préfixe `_`).
 - Un seul fichier, nommé `tests/test_repro_<court_nom>.py`.
-- Importe le code avec les chemins du dépôt (ex. `from pkg.module import fonction`).
+- Importe le code avec les chemins du dépôt (ex. `from pkg.module import fonction`). Si une section
+  « Chemin d'import réel » est donnée plus bas, recopie ces imports tels quels.
+- Si un test existant du module est donné plus bas, imite sa façon d'importer et de préparer les données.
 - N'écris pas de correctif. Ne modifie aucun fichier existant.
 
 ## Retour de l'essai précédent
