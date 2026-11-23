@@ -585,3 +585,6 @@ main .container > .card + .card { margin-top: var(--s2); }
 .attendu-ok { margin: 0 0 var(--s0); color: var(--ok); }
 .attendu-ok svg { vertical-align: -3px; }
 .loc-table td.num strong { font-size: var(--fs-md); }
+
+/* Valeur longue sur une seule ligne : ellipsis, texte complet au survol (attribut title) */
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

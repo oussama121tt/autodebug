@@ -799,7 +799,10 @@ def run_case(
     emit = emitter or noop
     repo = repo or Path(case_dir) / "repo"
     emit("step_start", step="ingest")
-    issue = (issue_file or Path(case_dir) / "issue.txt").read_text(encoding="utf-8")
+    if issue_file is None:  # issue.md (jouets v3) ou issue.txt (historiques)
+        md = Path(case_dir) / "issue.md"
+        issue_file = md if md.is_file() else Path(case_dir) / "issue.txt"
+    issue = issue_file.read_text(encoding="utf-8")
     emit("step_end", step="ingest", seconds=0.0, chars=len(issue))
     steps = RealSteps(
         repo, llm, python=python, sandbox_factory=sandbox_factory, emitter=emitter, f3=f3
