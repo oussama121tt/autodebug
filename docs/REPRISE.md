@@ -78,6 +78,25 @@ la passe « avant »). Les résultats des passes n'ont PAS été lus au moment d
   restantes. Arrêt propre à 08:00 chaque nuit. Les jouets sont trop peu nombreux pour trancher : la mesure
   qui compte est dev_easy.
 
+## 000000. Nuit 1 en cours : environnements invalides, redémarrages de llama-server (24/11/2026)
+
+Demande du chef de projet pour le résumé du matin ; outils prêts, lancés sur les données au fil de la nuit.
+- **Hypothèse** (dev_easy tiré du split `test`, invalides = tâches hors split `filtered`) : `python -m
+  eval.dev_easy_validity` compare par `instance_id` avec le parquet `filtered` de `data/raw` (celui du
+  harnais). **Constat à 23:31 : 40/40 tâches de dev_easy sont dans `filtered`, y compris les 2 invalides**
+  (`Delgan__loguru-1306`, `NREL__hescore-hpxml-117` : « installation échouée, rc 1 »). L'hypothèse ne tient
+  pas ; le split `test` n'est pas dans `data/raw` de cette copie (appartenance à `test` non re-vérifiée).
+  Explication probable (non vérifiée) : après le filtre `docker_image`, le split `test` (6 518 tâches) est
+  presque le split `filtered` (6 542).
+- **Seuil 25 %** : plus de 25 % d'invalides parmi les tâches traitées => `python -m eval.build_dev_easy_v2`
+  (40 tâches, mêmes critères, graine 42, source `filtered` seulement, hors 6 ensembles figés ET dev_easy,
+  tâches valides et passées de dev_easy réutilisées, plafond 3 par dépôt, refuse de réécrire un fichier
+  existant, SHA-256 dans `eval/results/dev_easy_v2_build.json`). dev_easy reste figé.
+- **llama-server** : `python -m eval.night_stats` compte les redémarrages (hors démarrage initial) et la RAM
+  libre mesurée juste avant chacun ; plus de 2 => « problème de mémoire » + proposition (contexte 16k,
+  `MEM_LIMIT` plus bas). Le message « injoignable » indique désormais la RAM (nuits à partir de la 2).
+- À 23:31 : 3 tâches traitées, 2 invalides ; 1 démarrage de llama-server, c'était le démarrage initial.
+
 ## 00000. DÉCISION POST HOC sur F3 (chef de projet, 23/11/2026 soir, APRÈS lecture des passes)
 
 **Cette décision n'appartient pas à la règle fixée avant les mesures** (§ 000) : elle la remplace pour la suite.
