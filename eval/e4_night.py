@@ -540,6 +540,8 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
         t1 = time.perf_counter()
         rec["harnais_install_rc"] = h.setup()
         rec["harnais_install_s"] = round(time.perf_counter() - t1, 1)
+        if rec["harnais_install_rc"]:  # diagnostic : fin du journal d'installation (F4)
+            rec["harnais_install_tail"] = getattr(h, "install_tail", "")
         ref = h.evaluate(task["patch"])
         vide = h.evaluate("")
         exclus = list(ref.get("p2p_echecs_tous") or [])
