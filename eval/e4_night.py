@@ -307,7 +307,7 @@ class Llama:
             self.restart(CTX_LOW)
             self.ctx_low = True
         elif not llama_ok():
-            log("llama-server injoignable : relance")
+            log(f"llama-server injoignable (RAM libre {ram} Mo) : relance")
             self.restart(CTX_LOW if self.ctx_low else 32768)
         return {"ram_libre_mo": ram, "contexte": CTX_LOW if self.ctx_low else 32768}
 

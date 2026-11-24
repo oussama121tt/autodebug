@@ -1,0 +1,220 @@
+{
+  "taches": 40,
+  "traitees": 3,
+  "invalides": 2,
+  "taux_invalides_parmi_traitees": 0.667,
+  "invalides_sur_40_si_taux_constant": 26.7,
+  "dans_filtered_total": 40,
+  "invalides_dans_filtered": 2,
+  "invalides_hors_filtered": [],
+  "dev_easy_v2_requis": true,
+  "seuil": 0.25,
+  "detail": [
+    {
+      "instance_id": "Delgan__loguru-1306",
+      "etat": "invalide",
+      "dans_filtered": true,
+      "cause": "installation échouée",
+      "install_rc": 1,
+      "install_tail": "non conservé (nuit 1 sans diagnostic)"
+    },
+    {
+      "instance_id": "Lucas-C__pre-commit-hooks-98",
+      "etat": "valide",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "NREL__hescore-hpxml-117",
+      "etat": "invalide",
+      "dans_filtered": true,
+      "cause": "installation échouée",
+      "install_rc": 1,
+      "install_tail": "non conservé (nuit 1 sans diagnostic)"
+    },
+    {
+      "instance_id": "PMEAL__porespy-809",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "alanmcruickshank__sqlfluff-262",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "astanin__python-tabulate-139",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "astanin__python-tabulate-76",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "canonical__charmcraft-1365",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "childsish__dynamic-yaml-31",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "cloud-custodian__cloud-custodian-5472",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "dhatim__python-license-check-75",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "dropbox__stone-131",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "fsspec__filesystem_spec-1622",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "googleapis__python-storage-382",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "hgrecco__pint-1087",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "hhm970__c10-games-tracker-project-161",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "iris-hep__func_adl-41",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "jdb78__pytorch-forecasting-1577",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "juju__python-libjuju-497",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "lark-parser__lark-1013",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "lincc-frameworks__nested-pandas-190",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "macbre__sql-metadata-387",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "nipreps__nibabies-351",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "numba__numba-5527",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "optuna__optuna-3545",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "ownaginatious__mixpanel-jql-18",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "palantir__python-jsonrpc-server-37",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "pydicom__pydicom-1256",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "pyvista__pyvista-6060",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "reframe-hpc__reframe-2581",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "simonsobs__ocs-332",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "spdx__tools-python-719",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "tobymao__sqlglot-1340",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "tobymao__sqlglot-4197",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "tobymao__sqlglot-4533",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "tophat__syrupy-710",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "ttu__ruuvitag-sensor-41",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "ucfopen__canvasapi-191",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "ucfopen__canvasapi-228",
+      "etat": "non traitée",
+      "dans_filtered": true
+    },
+    {
+      "instance_id": "zalando-stups__senza-397",
+      "etat": "non traitée",
+      "dans_filtered": true
+    }
+  ]
+}
