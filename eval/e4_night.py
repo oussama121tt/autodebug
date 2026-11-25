@@ -524,6 +524,44 @@ def has_image(cl, image: str) -> bool:
         return False
 
 
+def controle_environnement(h, task: dict) -> tuple[dict[str, Any], list[str]]:
+    """Contrôle sans LLM : patch de référence puis patch vide. Renvoie (champs du checkpoint,
+    PASS_TO_PASS en échec avec la référence)."""
+    from eval.swe_harness import resolu_ajuste
+
+    ref = h.evaluate(task["patch"])
+    vide = h.evaluate("")
+    exclus = list(ref.get("p2p_echecs_tous") or [])
+    ref_f2p_ok = (
+        bool(ref.get("f2p_total"))
+        and ref.get("f2p_passent") == ref.get("f2p_total")
+        and not ref.get("timed_out")
+    )
+    controle = {
+        "reference_resolu": bool(ref.get("resolu")),
+        "vide_resolu": bool(vide.get("resolu")),
+        "vide_resolu_ajuste": resolu_ajuste(vide, exclus),
+        "p2p_exclus": exclus[:50],
+        "n_p2p_exclus": len(exclus),
+        "reference_detail": {
+            k: ref.get(k)
+            for k in ("raison", "f2p_passent", "f2p_total", "p2p_passent", "p2p_total")
+        },
+    }
+    if ref.get("sortie_fin"):
+        controle["reference_sortie_fin"] = ref["sortie_fin"]
+    # Règle stricte : la référence passe tout. Règle ajustée : la référence passe tous les F2P
+    # (P2P en échec avec la référence exclus). Dans les deux cas, le vide ne résout pas.
+    champs = {
+        "controle": controle,
+        "env_strict_valide": bool(ref.get("resolu")) and not vide.get("resolu"),
+        "env_invalide": (
+            not ref_f2p_ok or bool(vide.get("resolu")) or controle["vide_resolu_ajuste"]
+        ),
+    }
+    return champs, exclus
+
+
 def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, nxt: str | None):
     from eval.swe_harness import SpecHarness, load_task, resolu_ajuste
 
@@ -554,35 +592,15 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
         rec["harnais_install_s"] = round(time.perf_counter() - t1, 1)
         if rec["harnais_install_rc"]:  # diagnostic : fin du journal d'installation (F4)
             rec["harnais_install_tail"] = getattr(h, "install_tail", "")
-        ref = h.evaluate(task["patch"])
-        vide = h.evaluate("")
-        exclus = list(ref.get("p2p_echecs_tous") or [])
-        ref_f2p_ok = (
-            bool(ref.get("f2p_total"))
-            and ref.get("f2p_passent") == ref.get("f2p_total")
-            and not ref.get("timed_out")
-        )
-        rec["controle"] = {
-            "reference_resolu": bool(ref.get("resolu")),
-            "vide_resolu": bool(vide.get("resolu")),
-            "vide_resolu_ajuste": resolu_ajuste(vide, exclus),
-            "p2p_exclus": exclus[:50],
-            "n_p2p_exclus": len(exclus),
-            "reference_detail": {
-                k: ref.get(k)
-                for k in ("raison", "f2p_passent", "f2p_total", "p2p_passent", "p2p_total")
-            },
-        }
-        # Règle stricte : la référence passe tout. Règle ajustée : la référence passe tous les
-        # F2P (P2P en échec avec la référence exclus). Dans les deux cas, le vide ne résout pas.
-        rec["env_strict_valide"] = bool(ref.get("resolu")) and not vide.get("resolu")
-        rec["env_invalide"] = (
-            not ref_f2p_ok or bool(vide.get("resolu")) or rec["controle"]["vide_resolu_ajuste"]
-        )
+        if h.install_note:
+            rec["harnais_install_note"] = h.install_note
+        champs, exclus = controle_environnement(h, task)
+        rec.update(champs)
         if rec["env_invalide"]:
             log(
-                f"{iid} : environnement invalide (référence {ref.get('resolu')}, "
-                f"vide {vide.get('resolu')}) ; agents non lancés"
+                f"{iid} : environnement invalide (référence "
+                f"{rec['controle']['reference_resolu']}, "
+                f"vide {rec['controle']['vide_resolu']}) ; agents non lancés"
             )
         else:
             for kind in AGENTS:
