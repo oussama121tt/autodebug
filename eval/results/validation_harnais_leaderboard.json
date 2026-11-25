@@ -1,0 +1,178 @@
+{
+ "scrapy__scrapy-7255": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 1,
+    "p2p_total": 1
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 38.2
+ },
+ "equinor__ert-12491": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 2,
+    "f2p_total": 2,
+    "p2p_passent": 61,
+    "p2p_total": 61
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 62.4
+ },
+ "vndee__llm-sandbox-101": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 2,
+    "f2p_total": 2,
+    "p2p_passent": 19,
+    "p2p_total": 19
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 40.3
+ },
+ "aeye-lab__pymovements-1408": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 10,
+    "p2p_total": 10
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 48.5
+ },
+ "DiamondLightSource__mx-bluesky-1519": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 2,
+    "f2p_total": 2,
+    "p2p_passent": 28,
+    "p2p_total": 28
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 46.5
+ },
+ "pyjanitor-devs__pyjanitor-1593": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 3,
+    "f2p_total": 3,
+    "p2p_passent": 34,
+    "p2p_total": 34
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 46.4
+ },
+ "scikit-rf__scikit-rf-1336": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 3,
+    "p2p_total": 3
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 43.7
+ },
+ "vyperlang__vyper-4801": {
+  "harnais_install_rc": 0,
+  "reseau_coupe": true,
+  "controle": {
+   "reference_resolu": true,
+   "vide_resolu": false,
+   "vide_resolu_ajuste": false,
+   "vide_f2p_passent": 0,
+   "p2p_exclus": [],
+   "n_p2p_exclus": 0,
+   "reference_detail": {
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 1,
+    "p2p_total": 1
+   }
+  },
+  "env_strict_valide": true,
+  "env_invalide": false,
+  "duree_s": 61.0
+ }
+}

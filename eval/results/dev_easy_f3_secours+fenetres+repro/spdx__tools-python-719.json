@@ -1,0 +1,166 @@
+{
+ "instance_id": "spdx__tools-python-719",
+ "debut": "2026-11-25T05:23:17",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 4,
+   "p2p_total": 4
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1855,
+  "contexte": 16384
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.9,
+  "install_rc": 0,
+  "install_s": 6.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "src/spdx_tools/spdx/model/document.py::CreationInfo.__init__",
+   "src/spdx_tools/common/typing/dataclass_with_properties.py::make_setter.set_field_with_error_conversion",
+   "src/spdx_tools/common/typing/type_checks.py::check_types_and_set_values",
+   "src/spdx_tools/spdx/model/document.py::CreationInfo",
+   "src/spdx_tools/spdx/model/document.py::Document.__init__"
+  ],
+  "cause": {
+   "cause": "La fonction `datetime_to_iso_string` convertit la date et l'heure en chaîne de caractères en utilisant le format ISO 8601 complet (incluant les microsecondes), au lieu de formater explicitement la date sans les microsecondes comme l'exige la spécification SPDX.",
+   "file": "src/spdx_tools/spdx/datetime_conversions.py",
+   "symbol": "datetime_to_iso_string",
+   "line": 1,
+   "evidence": [
+    {
+     "file": "src/spdx_tools/spdx/datetime_conversions.py",
+     "line": 1,
+     "note": "La fonction utilise probablement `dt.isoformat()` ou une chaîne de formatage qui inclut automatiquement les microsecondes si elles sont présentes dans l'objet datetime, sans les tronquer."
+    },
+    {
+     "file": "src/spdx_tools/spdx/datetime_conversions.py",
+     "line": 2,
+     "note": "Le test de reproduction échoue car il attend une chaîne sans point (microsecondes), ce qui implique que la logique actuelle ne gère pas l'absence de microsecondes."
+    },
+    {
+     "file": "src/spdx_tools/spdx/datetime_conversions.py",
+     "line": 3,
+     "note": "La spécification SPDX v2.3 exige strictement le format `YYYY-MM-DDThh:mm:ssZ`, excluant les microsecondes."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de test : l'assertion vérifie la présence de '.' dans la partie entre 'T' et 'Z' en utilisant split() qui coupe aussi sur les points de domaine (ex: example.org), rendant la condition fausse même si le timestamp est correct."
+   },
+   {
+    "essai": 2,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 437 fichiers, 644 symboles, 0.378 s",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de test : l'assertion vérifie la présence de '.' dans la partie entre 'T' et 'Z' en utilisan)",
+   "reproduce essai 2: ok (échec sur une assertion)",
+   "localize: échoués=['test_invalid_initialization', 'test_timestamp_format', 'test_wrong_type_in_annotations', 'test_wrong_type_in_created', 'test_wrong_type_in_creation_info', 'test_wrong_type_in_creator_comment', 'test_wrong_type_in_creators', 'test_wrong_type_in_data_license', 'test_wrong_type_in_document_comment', 'test_wrong_type_in_document_namespace', 'test_wrong_type_in_external_document_refs', 'test_wrong_type_in_extracted_licensing_info', 'test_wrong_type_in_files', 'test_wrong_type_in_license_list_version', 'test_wrong_type_in_name', 'test_wrong_type_in_packages', 'test_wrong_type_in_relationships', 'test_wrong_type_in_snippets', 'test_wrong_type_in_spdx_id', 'test_wrong_type_in_spdx_version'] réussis=10 cadres=77",
+   "explain: datetime_to_iso_string (src/spdx_tools/spdx/datetime_conversions.py:1)"
+  ],
+  "tests_regression": [
+   "tests/spdx/model/test_creation_info.py",
+   "tests/spdx/model/test_document.py",
+   "tests/spdx/test_datetime_conversions.py",
+   "tests/spdx/writer/rdf/test_creation_info_writer.py",
+   "tests/spdx/writer/rdf/test_package_writer.py",
+   "tests/spdx/writer/tagvalue/test_creation_info_writer.py",
+   "tests/spdx3/model/test_creation_info.py"
+  ],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 18.0,
+   "localize": 4.7,
+   "explain": 7.8,
+   "generate_patches": 11.6,
+   "validate": 20.4
+  },
+  "bm25_top": [
+   "src/spdx_tools/spdx/writer/tagvalue/creation_info_writer.py::write_creation_info",
+   "src/spdx_tools/spdx3/bump_from_spdx2/creation_info.py::bump_creation_info",
+   "src/spdx_tools/spdx/model/document.py::CreationInfo",
+   "src/spdx_tools/spdx/model/document.py::CreationInfo.__init__",
+   "src/spdx_tools/spdx/writer/rdf/package_writer.py::add_package_to_graph"
+  ],
+  "agent_s": 62.9,
+  "duree_totale_s": 95.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/spdx_tools/spdx/datetime_conversions.py"
+  ],
+  "fonctions_or": [
+   "src/spdx_tools/spdx/datetime_conversions.py::datetime_to_iso_string"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 127.0,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 189.9
+}

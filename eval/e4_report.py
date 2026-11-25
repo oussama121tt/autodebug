@@ -156,7 +156,14 @@ def a0_mode(r: dict) -> str:
     return quoi + (" ; timeout (budget de 20 min épuisé)" if timeout else "")
 
 
-def configure(ensemble: str, f3: str = "toutes") -> None:
+NOTE_INSTALLATION = (
+    "Installation du harnais : dev_easy a tourné avec l'ancienne procédure (dépendances "
+    "réinstallées), le final et l'ablation avec la nouvelle (seule « install », comme SWE-bench) : "
+    "les taux d'environnements valides ne sont pas directement comparables."
+)
+
+
+def configure(ensemble: str, f3: str = "toutes", loc: str = "complete") -> None:
     """Ensemble du rapport : « tuning » (défaut) ou « dev_easy » (F4, ensemble de développement)."""
     global SET_FILE, CK, OUT_JSON, OUT_MD, MENTION, CORRECTIFS, A_REFAIRE, TITRE
     if ensemble == "dev_easy":
@@ -171,14 +178,38 @@ def configure(ensemble: str, f3: str = "toutes") -> None:
         )
         CORRECTIFS, A_REFAIRE = [], {}
         TITRE = f"# F4 — A1 (F3 = {f3}, Qwen3.5-9B) sur dev_easy.txt ; A0 si lancé"
+    elif ensemble == "final":
+        SET_FILE = ROOT / "eval" / "sets" / "final.txt"
+        CK = ROOT / "eval" / "results" / "final"
+        OUT_JSON = ROOT / "eval" / "results" / "final.json"
+        OUT_MD = ROOT / "eval" / "results" / "final.md"
+        MENTION = (
+            "ÉVALUATION FINALE (final.txt, 80 tâches) : agent gelé (tag gel-agent), "
+            f"configuration F3 = {f3}."
+        )
+        CORRECTIFS, A_REFAIRE = [], {}
+        TITRE = "# Évaluation finale — A0 (mini-swe-agent) contre A1 gelé, final.txt, Qwen3.5-9B"
+    elif ensemble == "ablation":
+        SET_FILE = ROOT / "eval" / "sets" / "ablation.txt"
+        CK = ROOT / "eval" / "results" / f"ablation30_loc_{loc}"
+        OUT_JSON = ROOT / "eval" / "results" / f"ablation30_loc_{loc}.json"
+        OUT_MD = ROOT / "eval" / "results" / f"ablation30_loc_{loc}.md"
+        MENTION = (
+            "ABLATION RÉDUITE (30 premières tâches de ablation.txt) : A1 gelé, "
+            f"localisation = {loc} ; ne sert pas à publier un chiffre absolu."
+        )
+        CORRECTIFS, A_REFAIRE = [], {}
+        TITRE = f"# Ablation réduite — A1 gelé, localisation {loc}, 30 tâches de ablation.txt"
 
 
 TITRE = "# E4 — A0 (mini-swe-agent) contre A1 (autodebug), tuning.txt, Qwen3.5-9B"
 
 
-def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
-    configure(ensemble, f3)
+def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") -> int:
+    configure(ensemble, f3, loc)
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
+    if ensemble == "ablation":
+        ids = ids[:30]  # ablation réduite : 30 premières tâches, ordre du fichier
     recs = {}
     for i in ids:
         f = CK / f"{i}.json"
@@ -246,7 +277,13 @@ def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
         "env_valides": len(valid),
         "env_valides_strict": len(strict_set),
         "env_invalides": {
-            r["instance_id"]: INVALIDE_POURQUOI.get(r["instance_id"], "") for r in invalid
+            r["instance_id"]: INVALIDE_POURQUOI.get(r["instance_id"])
+            or (
+                f"erreur d'infrastructure : {r['erreur_infra'][:160]}"
+                if r.get("erreur_infra")
+                else ""
+            )
+            for r in invalid
         },
         "interrompues": interrompues,
         "a_refaire": a_refaire,
@@ -325,11 +362,19 @@ def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
         m = b["mcnemar"]
         return f"{m['paires']} paires, {m['a0_seul']} / {m['a1_seul']}, p = {m['p_exact']}"
 
+    tuning = CK.name == "tuning_a0_a1"
+    NOTE_A0 = [
+        "- **A0 : évaluations faussées** par un défaut du harnais (diff passé par `strip()`, "
+        "`git apply` rc 128). Comptées « non mesuré » tant que "
+        "`python -m uv run python -m eval.e4_reeval_a0` ne les a pas refaites (sans relancer "
+        "l'agent : les diffs sont dans les checkpoints).",
+    ]
     md = [
         TITRE,
         "",
         f"> **{MENTION}**",
         "",
+        *([] if tuning else [NOTE_INSTALLATION, ""]),
         "## Avancement",
         "",
         f"- Terminées : **{len(recs)}/{len(ids)}** (environnement valide : {len(valid)}, dont "
@@ -346,10 +391,7 @@ def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
         "PASS_TO_PASS passent ; tâches où la référence passe tout.",
         "- **Règle ajustée** : tous les FAIL_TO_PASS, et les PASS_TO_PASS qui passent avec la "
         "référence ici ; tâches où la référence passe tous les FAIL_TO_PASS.",
-        "- **A0 : évaluations faussées** par un défaut du harnais (diff passé par `strip()`, "
-        "`git apply` rc 128). Comptées « non mesuré » tant que "
-        "`python -m uv run python -m eval.e4_reeval_a0` ne les a pas refaites (sans relancer "
-        "l'agent : les diffs sont dans les checkpoints).",
+        *(NOTE_A0 if tuning else []),
         "",
         "| Mesure | Règle stricte | Règle ajustée |",
         "|---|---|---|",
@@ -367,8 +409,13 @@ def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
         f"| Acc@5 fichier | {summary['acc5_fichier_a1']} | {summary['acc5_fichier_bm25']} |",
         f"| Acc@5 fonction | {summary['acc5_fonction_a1']} | {summary['acc5_fonction_bm25']} |",
         "",
-        "Une tâche non reproduite n'a pas de candidats A1 : elle compte comme un échec de "
-        "localisation pour A1, pas pour BM25 (même index, même issue).",
+        (
+            "Une tâche non reproduite n'a pas de candidats A1 : elle compte comme un "
+            "échec de localisation pour A1, pas pour BM25 (même index, même issue)."
+            if tuning
+            else "Une tâche non reproduite a des candidats seulement avec la correction "
+            "« secours » (liste tirée de l'issue, sans exécuter de test)."
+        ),
         "",
         "## Causes d'échec",
         "",
@@ -424,7 +471,8 @@ def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
     md += ["", "## Environnements invalides", ""]
     for i, why in summary["env_invalides"].items():
         md.append(f"- **{i}** : {why or 'voir le checkpoint (controle)'}.")
-    md += [
+    md += []
+    notes_nuit = [
         "",
         "Diagnostics de la nuit (docs/e1_harnais.md) : lstmcpipe-399 et pypsa-964 dépendent de "
         "ressources externes disparues (nom de domaine qui ne se résout plus ; URL en 404) ; "
@@ -436,7 +484,9 @@ def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
         "| Correctif | Tâches à refaire |",
         "|---|---|",
     ]
-    md += [f"| {c} | {t} |" for c, t in CORRECTIFS]
+    if tuning:
+        md += notes_nuit
+        md += [f"| {c} | {t} |" for c, t in CORRECTIFS]
     OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     return 0
 

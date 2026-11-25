@@ -1,0 +1,149 @@
+{
+ "instance_id": "hgrecco__pint-1087",
+ "debut": "2026-11-25T00:29:12",
+ "pull_s": 170.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.4,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 149,
+   "p2p_total": 149
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 750,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 6.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "pint/numpy_func.py::implement_func",
+   "pint/numpy_func.py::implement_func.implementation",
+   "pint/util.py::SharedRegistryObject",
+   "pint/numpy_func.py::get_op_output_unit",
+   "pint/numpy_func.py::implement_consistent_units_by_argument"
+  ],
+  "cause": {
+   "cause": "La fonction `get_op_output_unit` calcule la puissance de l'unité en utilisant la taille totale de l'entrée (`size`) au lieu de la taille effective après réduction par `axis` ou filtrage par `where`, ce qui conduit à une sur-élévation de l'unité.",
+   "file": "pint/numpy_func.py",
+   "symbol": "get_op_output_unit",
+   "line": 134,
+   "evidence": [
+    {
+     "file": "pint/numpy_func.py",
+     "line": 134,
+     "note": "La fonction reçoit `size` (la taille totale de l'entrée) mais ne la corrige pas pour tenir compte des arguments `axis` ou `where` avant de calculer la puissance de l'unité."
+    },
+    {
+     "file": "pint/numpy_func.py",
+     "line": 186,
+     "note": "La logique 'size' utilise directement `first_input_units` élevé à la puissance de `size`, ignorant la réduction dimensionnelle."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 50 fichiers, 593 symboles, 0.247 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['tests/test_repro_prod_axis.py'] réussis=0 cadres=1",
+   "explain: get_op_output_unit (pint/numpy_func.py:134)"
+  ],
+  "tests_regression": [
+   "pint/testsuite/test_measurement.py",
+   "pint/testsuite/test_numpy_func.py",
+   "pint/testsuite/test_quantity.py",
+   "pint/testsuite/test_util.py"
+  ],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 7.1,
+   "localize": 3.9,
+   "explain": 6.1,
+   "generate_patches": 10.7,
+   "validate": 46.5
+  },
+  "bm25_top": [
+   "pint/numpy_func.py::implement_func",
+   "pint/numpy_func.py::implement_func.implementation",
+   "pint/util.py::SharedRegistryObject",
+   "pint/numpy_func.py::get_op_output_unit",
+   "pint/numpy_func.py::implement_consistent_units_by_argument"
+  ],
+  "agent_s": 74.5,
+  "duree_totale_s": 105.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pint/numpy_func.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 180.4,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 279.0
+}

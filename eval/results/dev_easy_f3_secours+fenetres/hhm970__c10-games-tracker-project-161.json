@@ -1,0 +1,182 @@
+{
+ "instance_id": "hhm970__c10-games-tracker-project-161",
+ "debut": "2026-11-25T00:32:13",
+ "pull_s": 263.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 47.0,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 3,
+   "f2p_total": 3,
+   "p2p_passent": 1,
+   "p2p_total": 1
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 985,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.4,
+  "install_rc": 0,
+  "install_s": 41.7,
+  "reseau_coupe": true,
+  "graph_status": "termine",
+  "reproduit": true,
+  "candidats": [
+   "pipeline/extract/epic/extract_epic.py::epic_extract_process",
+   "pipeline/extract/epic/extract_epic.py::handler",
+   "pipeline/extract/steam/steam_extract.py::handler",
+   "pipeline/extract/steam/steam_extract.py::grab_all_games_details",
+   "weekly_report/generate_report.py::StatsRetriever.num_games_unique_released"
+  ],
+  "cause": {
+   "cause": "La fonction `handler` de `extract_epic.py` appelle `environ` sans clé spécifique, alors que le test attend que la clé `'BASE_URL'` soit utilisée pour extraire l'URL unique, contrairement à `steam_extract.py` qui utilise explicitement `ENV[",
+   "file": "pipeline/extract/epic/extract_epic.py",
+   "symbol": "handler",
+   "line": 148,
+   "evidence": [
+    {
+     "file": "pipeline/extract/epic/extract_epic.py",
+     "line": 148,
+     "note": "La fonction appelle `environ` sans argument, empêchant l'extraction d'une URL unique via la clé 'BASE_URL' attendue par le test."
+    }
+   ]
+  },
+  "patch_selectionne": "greedy-t0",
+  "statut_patch": "vérifié par reproduction",
+  "edits": [
+   [
+    "pipeline/extract/epic/extract_epic.py",
+    "def handler(event: dict = None, context: dict = None) -> list:\n    \"\"\"\n    Handler function for epic extraction.\n    \"\"\"\n    games = epic_extract_process(environ)",
+    "def handler(event: dict = None, context: dict = None) -> list:\n    \"\"\"\n    Handler function for epic extraction.\n    \"\"\"\n    games = epic_extract_process({\"BASE_URL\": environ[\"BASE_URL\"]})"
+   ]
+  ],
+  "validations": [
+   {
+    "patch": "greedy-t0",
+    "passes_repro": true,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t0",
+    "passes_repro": true,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "select: greedy-t0",
+   "report: termine"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec provient d'une mauvaise configuration du test (utilisation incorrecte de `patch` sur `environ` qui retourne un objet MagicMock au lieu d'un dictionnaire), et non d'un problème de logique dans le code source lié à l'URL unique."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de résolution DNS (NameResolutionError) pour une URL fictive 'epic.example.com', ce qui indique un problème de test ou d'environnement plutôt que le bogue décrit (nommage unique de la variable). Le test ne valide pas la logique de changement de nom de variable."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec provient d'une mauvaise configuration du test (mocking incorrect de `environ.__getitem__`), et non d'un problème dans le code source lié à l'URL unique."
+   },
+   {
+    "essai": 2,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 20 fichiers, 77 symboles, 0.039 s",
+   "reproduce essai 1: juge rejette (L'échec provient d'une mauvaise configuration du test (utilisation incorrecte de `patch` sur `environ` qui retourne un o)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de résolution DNS (NameResolutionError) pour une URL fictive 'epic.example.com', ce qui indi)",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: juge rejette (L'échec provient d'une mauvaise configuration du test (mocking incorrect de `environ.__getitem__`), et non d'un problème)",
+   "reproduce essai 2: ok (échec sur une assertion)",
+   "localize: échoués=['test_epic_handler_unique_base_url'] réussis=4 cadres=2",
+   "explain: handler (pipeline/extract/epic/extract_epic.py:148)"
+  ],
+  "tests_regression": [
+   "pipeline/load/test_load.py"
+  ],
+  "durees_etapes": {
+   "index": 0.0,
+   "reproduce": 32.2,
+   "localize": 3.2,
+   "explain": 3.9,
+   "generate_patches": 5.8,
+   "validate": 15.6
+  },
+  "bm25_top": [
+   "pipeline/extract/epic/extract_epic.py::epic_extract_process",
+   "pipeline/extract/steam/steam_extract.py::handler",
+   "pipeline/extract/epic/extract_epic.py::handler",
+   "pipeline/extract/steam/steam_extract.py::grab_all_games_details",
+   "weekly_report/generate_report.py::StatsRetriever.num_games_unique_released"
+  ],
+  "agent_s": 60.8,
+  "duree_totale_s": 130.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "instance_id": "hhm970__c10-games-tracker-project-161",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider -W ignore::DeprecationWarning pipeline/extract/epic/test_epic.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 3,
+  "p2p_passent": 1,
+  "p2p_total": 1,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pipeline/extract/epic/extract_epic.py"
+  ],
+  "fonctions_or": [
+   "pipeline/extract/epic/extract_epic.py::get_games_data"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "patch retenu mais tests cachés en échec (FAIL_TO_PASS / PASS_TO_PASS)",
+ "duree_tache_s": 342.3,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 275.3
+}

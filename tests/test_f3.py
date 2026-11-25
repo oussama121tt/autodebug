@@ -202,3 +202,54 @@ def test_fonctionnalites_independantes():
     only_windows = RealSteps(TOY / "repo", _BadRepro(), f3="fenetres")
     assert only_windows.features == {"fenetres"} and only_windows.localize_fallback is None
     assert callable(RealSteps(TOY / "repo", _BadRepro(), f3="secours").localize_fallback)
+
+
+# ---------- ablation : localisation BM25 seule (désactivée par défaut) ----------
+
+
+def test_loc_par_defaut_complete_et_valeur_inconnue_refusee():
+    import pytest
+
+    assert RealSteps(TOY / "repo", _BadRepro()).loc == "complete"
+    assert RealSteps(TOY / "repo", _BadRepro(), loc="bm25").loc == "bm25"
+    with pytest.raises(ValueError):
+        RealSteps(TOY / "repo", _BadRepro(), loc="autre")
+
+
+GOOD_TEST = (
+    "from pkg.pagination import paginate\n\n\n"
+    "def test_p():\n    assert paginate(list(range(10)), 5, 1) == [0, 1, 2, 3, 4]\n"
+)
+
+
+class _GoodRepro:
+    """LLM scripté : un bon test de reproduction, une cause et un patch minimal."""
+
+    def generate(self, node, model, variables=None, **_):
+        if node == "reproduce":
+            return model(file="tests/test_repro_p.py", code=GOOD_TEST)
+        if node == "judge_repro":
+            return model(coherent=True, raison="ok")
+        if node == "explain":
+            return model(cause="borne", file="pkg/pagination.py", symbol="paginate", line=9)
+        edit = {"file": "pkg/pagination.py", "search": "page_size - 1\n", "replace": "page_size\n"}
+        return model(edits=[edit])
+
+
+def test_ablation_bm25_ne_lance_ni_pile_ni_sbfl(tmp_path):
+    em = EventEmitter(tmp_path / "e.jsonl")
+    final, steps = run_case(TOY, _GoodRepro(), emitter=em, loc="bm25")
+    loc = next(e for e in read_events(tmp_path / "e.jsonl") if e["kind"] == "localize_result")
+    assert loc["ablation"] == "bm25" and loc["sbfl"] is False and loc["failed"] == []
+    for c in loc["candidates"]:  # aucun signal de pile ni de SBFL
+        assert c["signals"]["pile"]["rank"] is None and c["signals"]["sbfl"]["rank"] is None
+        assert c["signals"]["bm25"]["rank"] is not None
+    assert final["candidates"][0]["symbol"] == "paginate" and steps.last_frames == []
+    assert final["selected"] == "greedy-t0"  # le reste du pipeline est inchangé
+
+
+def test_defaut_inchange_pile_et_sbfl_actives(tmp_path):
+    em = EventEmitter(tmp_path / "e.jsonl")
+    run_case(TOY, _GoodRepro(), emitter=em)  # loc par défaut
+    loc = next(e for e in read_events(tmp_path / "e.jsonl") if e["kind"] == "localize_result")
+    assert "ablation" not in loc and loc["sbfl"] is True

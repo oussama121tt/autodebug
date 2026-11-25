@@ -1,0 +1,151 @@
+{
+ "instance_id": "ttu__ruuvitag-sensor-41",
+ "debut": "2026-11-25T03:33:54",
+ "pull_s": 850.5,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 33.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 13,
+   "p2p_total": 13
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2419,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.4,
+  "install_rc": 0,
+  "install_s": 28.1,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor",
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor.convert_data",
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor._get_data_format_2and4",
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor._get_data_format_3",
+   "ruuvitag_sensor/ruuvitag.py::RuuviTag.update"
+  ],
+  "cause": {
+   "cause": "La fonction filtre les octets inférieurs à 128 pour reconstruire une chaîne ASCII, mais l'absence de NULLs de fin dans les données brutes de la FW 1.2.8 empêche la détection correcte du séparateur 'ruu.vi/#' ou 'r/' si la logique de recherche dépend de la longueur attendue ou si le filtrage altère la structure attendue du préfixe. Le mécanisme spécifique est le filtrage `int(x, 16) < 128` qui, combiné à l'absence de padding, peut rendre la recherche de la chaîne de délimitation échouée ou mal positionnée, retournant `None` au lieu des données.",
+   "file": "ruuvitag_sensor/ruuvi.py",
+   "symbol": "RuuviTagSensor._get_data_format_2and4",
+   "line": 175,
+   "evidence": [
+    {
+     "file": "ruuvitag_sensor/ruuvi.py",
+     "line": 175,
+     "note": "Le filtrage `int(x, 16) < 128` est appliqué sur les octets. Si les données brutes sont tronquées (sans NULLs), la reconstruction de la chaîne `data` peut être incomplète ou incorrecte, empêchant la recherche de 'ruu.vi/#' à la ligne suivante."
+    },
+    {
+     "file": "ruuvitag_sensor/ruuvi.py",
+     "line": 183,
+     "note": "La recherche `data.find('ruu.vi/#')` retourne -1 si la chaîne n'est pas trouvée en raison de la reconstruction erronée due au filtrage précédent, conduisant à un retour `None`."
+    },
+    {
+     "file": "ruuvitag_sensor/ruuvi.py",
+     "line": 189,
+     "note": "En cas d'échec de la recherche du séparateur, la fonction retourne `None`, ce qui fait échouer le test `if data is not None` dans `convert_data`."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 25 fichiers, 76 symboles, 0.034 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_ruuvifw_1_2_8_trimmed_nulls'] réussis=0 cadres=1",
+   "explain: RuuviTagSensor._get_data_format_2and4 (ruuvitag_sensor/ruuvi.py:175)"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.0,
+   "reproduce": 12.5,
+   "localize": 5.7,
+   "explain": 10.2,
+   "generate_patches": 22.2,
+   "validate": 46.1
+  },
+  "bm25_top": [
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor.convert_data",
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor",
+   "ruuvitag_sensor/ruuvitag.py::RuuviTag.update",
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor._get_data_format_2and4",
+   "ruuvitag_sensor/ruuvi_rx.py::RuuviTagReactive._data_update"
+  ],
+  "agent_s": 96.7,
+  "duree_totale_s": 150.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "ruuvitag_sensor/ruuvi.py"
+  ],
+  "fonctions_or": [
+   "ruuvitag_sensor/ruuvi.py::RuuviTagSensor._get_data_format_3"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 994.6,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 189.8
+}

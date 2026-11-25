@@ -3,6 +3,77 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
+## RÉSUMÉ DU MATIN (25/11/2026, mis à jour à 08:10)
+
+- **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
+  (2,5 %)**. Reste `tophat__syrupy-710` (le FAIL_TO_PASS passe sans patch). Leaderboard (format du
+  final), 8 tâches hors ensembles figés : 8/8 valides au sens strict.
+- **Trois défauts du harnais corrigés** avant le gel : installation (dépendances rejouées,
+  isolation de build coupée) ; parseur pytest (un échec pouvait compter comme réussite) ; **le
+  final et l'ablation n'étaient pas lisibles** (jeu leaderboard absent de `load_task`).
+- **Choix** : `secours,fenetres`. Toutes les tâches communes (25) : désignent `+repro` (reproductions
+  14 contre 13 ; résolu 1 et 1). Tâches en 32k dans les deux passes (12) : égalité (résolu 0 et 0 ;
+  reproductions 7 et 7) -> `secours,fenetres`. Divergence -> `secours,fenetres`.
+- **Gel** : tag `gel-agent` créé et poussé (commit `92875c4`, 07:59).
+- **Final** : lancé à 08:00, 32k imposé ; 0/80 terminées à 08:10. Temps restant : non mesuré
+  (extrapolation d'une seule tâche d'essai, 14 min : de l'ordre de 19 h), puis l'ablation.
+- **Incidents** : 04:56, llama-server relancé en 16k pendant la passe 2 (ma suite de tests tournait
+  en même temps : cause probable) ; 07:57, le rapport de mon essai a réécrit
+  `eval/results/tuning_a0_a1.*` (restauré depuis Git). Aucun incident dans le final à 08:10.
+- **RAM libre minimale** depuis 05:17 : 324 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
+  dépôt) présent sous 1 Go, retiré au-dessus de 3 Go. **Disque libre** : 197 Go.
+- **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
+
+## Journal de nuit (autonomie complète, à partir du 25/11/2026)
+
+Règles fixées par le chef de projet :
+- **Complément à la règle de choix** (la passe 2 a tourné en partie en 16k) : règle commitée sur
+  toutes les tâches valides communes, puis sensibilité sur les seules tâches dont les deux passes
+  ont tourné en 32k. Accord : cette configuration. Divergence : `secours,fenetres`. Les deux sont
+  rapportées (`eval/results/choix_configuration.md`).
+- **Final et ablation** : contexte 32k du début à la fin, aucun repli vers 16k ; llama-server
+  tombé = relance en 32k, incident noté, agent interrompu relancé (« reprise après incident »).
+- **Mémoire** : aucune suite de tests complète pendant une passe ; RAM libre < 1 Go : créer
+  `data/PAUSE_AUTRE_AGENT`, le supprimer au-dessus de 3 Go.
+- **Erreurs d'infrastructure** sur une tâche : une seule nouvelle tentative, puis marquée et la
+  file continue.
+- **Enchaînement** : passe 2 -> fusion f-harnais -> validation sans LLM (40) -> retrait du verrou
+  -> choix -> gel + tag -> nettoyage -> llama-server 32k -> final (80) -> ablation (30).
+
+### Entrées
+
+- **25/11 04:25** : diagnostic des environnements invalides ; correctif préparé sur la branche
+  `f-harnais` (worktree séparé, pour ne pas toucher aux fichiers lus par la passe 2). Verrou
+  temporaire `data/e4/ATTENTE_HARNAIS` + `tests/test_attente_harnais.py` (non commité).
+- **25/11 04:56** : incident, RAM libre 443 Mo, llama-server relancé en 16k pendant la passe 2.
+  Ma suite de tests complète tournait au même moment (cause probable, non certaine).
+- **25/11 05:15** : complément à la règle de choix écrit et commité avant la fin de la passe 2.
+- **25/11 05:45** : passe 2 terminée (40/40). Choix : toutes les tâches communes (25) désignent
+  `secours,fenetres,repro` (reproductions 14 contre 13, résolu 1 et 1) ; les seules tâches en 32k
+  (12) donnent l'égalité (résolu 0 et 0, reproductions 7 et 7), donc `secours,fenetres`.
+  Divergence : **`secours,fenetres`**. Journal LLM : aucun dépassement de contexte (plus gros
+  prompt 7 421 jetons).
+- **25/11 05:47** : f-harnais fusionnée ; validation sans LLM : 35/40 valides (15 invalides
+  avant, 5 après), avant la correction du parseur (`validation_harnais_avant_parseur.md`).
+- **25/11 06:17** : DÉFAUT du parseur : une ligne `FAILED x - message` n'était pas reconnue à
+  l'identique et la recherche par préfixe prenait un test voisin réussi (`x_autre`). Un échec
+  pouvait compter comme réussite. Corrigé (parseur de SWE-bench-fork : identifiant exact, XFAIL
+  réussi). Les « résolu » de dev_easy ont été mesurés avec l'ancien parseur (non re-mesurés) ; la
+  configuration choisie reste `secours,fenetres` tant que les tâches en 32k restent à égalité.
+- **25/11 06:19** : DÉFAUT bloquant trouvé avant le final : `final.txt` et `ablation.txt`
+  viennent de `nebius/SWE-rebench-leaderboard`, que `load_task` ne lisait pas (le final n'aurait
+  lancé aucune tâche), et `docker_image` y porte déjà `:latest`. Corrigé, et contrôlé sans LLM sur
+  8 tâches leaderboard HORS de tous les ensembles figés (`--echantillon-leaderboard 8`) : aucun
+  ensemble figé n'a été exécuté pour mettre le harnais au point.
+- **25/11 07:42** : revalidation avec le parseur corrigé : **dev_easy 39/40 valides (2,5 %
+  d'invalides ; 15/40 avant)**, seule restante `tophat__syrupy-710` (FAIL_TO_PASS qui passe sans
+  patch) ; leaderboard hors ensembles figés 8/8 valides au sens strict.
+- **25/11 07:57** : essai des deux agents (32k) sur une tâche leaderboard hors ensembles figés
+  (`vndee__llm-sandbox-101`) : A1 et A0 vont au bout, sans erreur d'infrastructure. Résultat non
+  conservé. Décision : verrou retiré, file relancée (choix, gel, nettoyage, final, ablation).
+- **25/11 07:59** : GEL (`gel-agent` poussé), images dev_easy supprimées (l'espace libre de
+  Windows ne bouge pas : disque virtuel de Podman) ; **08:00** final lancé.
+
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
 Travail en parallèle avec un second agent (worktree `..\autodebug-donnees`, branche `f-donnees` : jouets,
@@ -127,6 +198,20 @@ l'image. Sans arrêt horaire. Avant le lancement : `docs/analyse_prevue.md` doit
 `dev_easy_v2` (outils `eval.dev_easy_validity` et `eval.build_dev_easy_v2` gardés mais non utilisés), la passe
 « aucune » sur dev_easy, A0 sur dev_easy, la suite de F1 (réévaluation d'A0 sur tuning : 3/9 faites), U3 à U5 de
 l'interface.
+
+## 00000000. HARNAIS : installation alignée sur SWE-bench-fork (chef de projet, 25/11/2026)
+
+Infrastructure (hors `src/autodebug/` et `prompts/`), appliquée avant le gel et le final.
+
+- Seule `install` est rejouée dans l'image préconstruite (`eval.swe_harness.procedure_officielle`),
+  échec non bloquant ; `packages` / `pip_packages` / `requirements` ne sont plus réinstallés ;
+  isolation de build rétablie ; fichiers de données et supprimés non passés à pytest. La même
+  spécification sert aux conteneurs des agents.
+- VALIDITÉ d'une tâche : tous les FAIL_TO_PASS passent avec le patch de référence ET aucun ne
+  passe sans patch. Invalide : exclue sans remplacement, comptée dans le rapport.
+- Contrôle sans LLM : `python -m eval.valider_harnais` -> `eval/results/validation_harnais.md`.
+- **Non comparables** : dev_easy (ancienne installation) et le final (nouvelle) en taux
+  d'environnements valides. Le choix passe 1 / passe 2 reste valide : même ancienne installation.
 
 ## 000000. Nuit 1 en cours : environnements invalides, redémarrages de llama-server (24/11/2026)
 

@@ -1,0 +1,38 @@
+{
+ "instance_id": "pyvista__pyvista-6060",
+ "debut": "2026-11-25T05:18:36",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.5,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": true,
+  "p2p_exclus": [
+   "tests/core/test_dataset_filters.py::test_connectivity_all",
+   "tests/core/test_dataset_filters.py::test_connectivity_largest",
+   "tests/core/test_dataset_filters.py::test_connectivity_point_seed",
+   "tests/core/test_dataset_filters.py::test_connectivity_cell_seed",
+   "tests/core/test_dataset_filters.py::test_connectivity_closest_point",
+   "tests/core/test_dataset_filters.py::test_compute_boundary_mesh_quality"
+  ],
+  "n_p2p_exclus": 6,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 519,
+   "p2p_total": 525
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": true,
+ "cause_a1": "environnement invalide (référence non résolue)",
+ "duree_tache_s": 158.7,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 190.1
+}
