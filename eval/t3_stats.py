@@ -61,6 +61,20 @@ def charger(dossier: Path, modele: str) -> dict[str, dict[str, Any]]:
     return enregs
 
 
+def apparier(
+    donnees: dict[str, dict[str, dict[str, Any]]],
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """Mêmes tâches pour tous : retire, pour chaque modèle présent, toute tâche sans verdict
+    (erreur d'infrastructure ou pas encore faite) chez l'un d'eux."""
+    presents = [m for m, e in donnees.items() if e]
+    communes: set[str] = set()
+    if presents:
+        communes = set.intersection(
+            *({i for i, r in donnees[m].items() if "infra" not in r} for m in presents)
+        )
+    return {m: {i: r for i, r in e.items() if i in communes} for m, e in donnees.items()}
+
+
 def resume_modeles(donnees: dict[str, dict[str, dict[str, Any]]]) -> dict[str, Any]:
     resultats: dict[str, Any] = {}
     for modele in MODELES:
@@ -73,6 +87,7 @@ def resume_modeles(donnees: dict[str, dict[str, dict[str, Any]]]) -> dict[str, A
             "reussites": reussites,
             "taux": None if total == 0 else round(reussites / total, 4),
             "ic95_wilson": list(ic) if ic is not None else None,
+            "passent_v2_avant_juge": sum(bool(r.get("v2_ok")) for r in enregs.values()),
         }
     return resultats
 
@@ -80,14 +95,8 @@ def resume_modeles(donnees: dict[str, dict[str, dict[str, Any]]]) -> dict[str, A
 def mcnemar(base: dict[str, Any], lora: dict[str, Any]) -> dict[str, Any]:
     """McNemar exact bilatéral : b = base seul OK, c = LoRA seul OK."""
     communs = sorted(set(base) & set(lora))
-    b = sum(
-        bool(base[i].get("ok")) and not bool(lora[i].get("ok"))
-        for i in communs
-    )
-    c = sum(
-        not bool(base[i].get("ok")) and bool(lora[i].get("ok"))
-        for i in communs
-    )
+    b = sum(bool(base[i].get("ok")) and not bool(lora[i].get("ok")) for i in communs)
+    c = sum(not bool(base[i].get("ok")) and bool(lora[i].get("ok")) for i in communs)
     n = b + c
     if n == 0:
         p = 1.0
@@ -116,21 +125,19 @@ def markdown(resume: dict[str, Any], appareillage: dict[str, Any]) -> str:
     lignes = [
         "## T3' — reproduction seule sur dev_easy",
         "",
-        "Critère v2 de l'agent gelé, 3 essais au plus, température 0. "
-        "Taux = tests de reproduction validés / tâches évaluées.",
+        "Critère v2 de l'agent gelé, 3 essais au plus, température 0, juge 9B pour les trois "
+        "(en seconde passe). Taux = tests validés par v2 **et** le juge / tâches communes.",
         "",
-        "| Modèle | Tâches | Réussites | Taux | IC 95 % (Wilson) |",
-        "|---|---:|---:|---:|---|",
+        "| Modèle | Tâches | Passent v2 (avant juge) | Réussites | Taux | IC 95 % (Wilson) |",
+        "|---|---:|---:|---:|---:|---|",
     ]
     for modele in MODELES:
         r = resume[modele]
         ic = r["ic95_wilson"]
-        ic_txt = (
-            f"[{_cellule(ic[0])} ; {_cellule(ic[1])}]" if ic is not None else "non mesuré"
-        )
+        ic_txt = f"[{_cellule(ic[0])} ; {_cellule(ic[1])}]" if ic is not None else "non mesuré"
         lignes.append(
-            f"| {noms[modele]} | {_cellule(r['n'])} | {_cellule(r['reussites'])} "
-            f"| {_cellule(r['taux'])} | {ic_txt} |"
+            f"| {noms[modele]} | {_cellule(r['n'])} | {_cellule(r['passent_v2_avant_juge'])} "
+            f"| {_cellule(r['reussites'])} | {_cellule(r['taux'])} | {ic_txt} |"
         )
     lignes += [
         "",
@@ -141,7 +148,8 @@ def markdown(resume: dict[str, Any], appareillage: dict[str, Any]) -> str:
         f"- base échoué / LoRA réussi : **{appareillage['base_echec_lora_ok']}** ;",
         f"- p exact bilatéral : **{_cellule(appareillage['p_exact_bilateral'])}**.",
         "",
-        "Règle de succès écrite avant mesure : voir `docs/rapport/t3_section.md`.",
+        "Règle écrite avant mesure : succès si 2B + LoRA > 2B de base (McNemar rapporté) ; "
+        "la comparaison avec le 9B est descriptive.",
     ]
     return "\n".join(lignes) + "\n"
 
@@ -150,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     parseur = argparse.ArgumentParser(description=__doc__)
     parseur.add_argument("--out-dir", default=DATA, type=Path)
     args = parseur.parse_args(argv)
-    donnees = {m: charger(args.out_dir, m) for m in MODELES}
+    donnees = apparier({m: charger(args.out_dir, m) for m in MODELES})
     resume = resume_modeles(donnees)
     appareillage = mcnemar(donnees["2b"], donnees["2b-lora"])
     rapport = {

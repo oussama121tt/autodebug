@@ -195,3 +195,37 @@ décision du chef de projet.
 - **Limite** : l'anonymat porte sur la forme, pas sur le fond. Une explication qui cite un
   résultat d'exécution peut laisser deviner son origine.
 - Cette note remplace, pour le juge seulement, la mention « jamais pour le juge LLM ».
+
+### 25/11/2026 : T3', juge du 9B en seconde passe et prompt de reproduction « repro »
+
+Écrit avant toute mesure de T3' (aucun poids entraîné, aucune génération sur `dev_easy`).
+
+**Règle de succès, inchangée** (chef de projet, `docs/REPRISE.md`) : T3' est un succès si
+2B + LoRA > 2B de base (McNemar rapporté) ; la comparaison avec le 9B est descriptive. Le brouillon
+de `f-t3eval` ajoutait `p < 0,05` : cette condition n'a pas été retenue.
+
+**Écart 1 : jugement différé.**
+- **Agent gelé** : le juge est appelé à **chaque essai** qui passe la contrainte d'API publique et
+  le critère v2 ; son rejet déclenche l'essai suivant, avec sa raison en retour (3 essais au plus),
+  et le juge est le modèle qui écrit.
+- **T3'** : seul le modèle qui écrit change ; le juge est **toujours le 9B**. Deux serveurs ne
+  tiennent pas en VRAM : passe 1, génération et exécution (retour d'erreur de l'agent pour le JSON
+  invalide, l'API privée et le critère v2 ; le premier test qui passe v2 est retenu) ; passe 2, le
+  9B juge ce test (même prompt, mêmes variables, température 0). **Un rejet du juge est un échec,
+  sans nouvel essai.**
+- **Conséquence** : le retour du juge n'existe pour aucune des trois conditions, 9B compris. Les
+  taux ne sont pas comparables à ceux de l'agent et le sous-estiment probablement. Le nombre de
+  tests passant v2 avant le juge est rapporté à côté.
+- **Non retenu** : alterner les serveurs à chaque essai pour garder le retour du juge (jusqu'à six
+  passes, conteneurs recréés).
+
+**Écart 2 : contexte de reproduction.** L'évaluation utilise le contexte « repro » (chemins
+d'import et tests voisins), celui des exemples d'entraînement. L'agent gelé tourne en
+`secours,fenetres`, qui ne l'active pas. Le même prompt sert aux trois modèles.
+
+**Réglages communs** : température 0, 3 essais, contexte 32768, 1500 tokens de sortie,
+`enable_thinking: false` (rendu vérifié au démarrage de chaque serveur), mêmes options de
+llama-server, Q4_K_M. La base et le LoRA sont convertis des mêmes poids d'origine par la même
+chaîne. Un appel du composant par tâche (le graphe de l'agent peut le rappeler ; à température 0,
+non mesuré ici). Une erreur d'infrastructure (image, conteneur, serveur) est retentée une fois puis
+retirée **pour les trois modèles** ; IC de Wilson et McNemar portent sur les tâches communes.

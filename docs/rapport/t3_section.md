@@ -81,18 +81,21 @@ conservation du meilleur adaptateur. Commande GPU exacte et export GGUF en deux 
   est invalide selon `eval/results/validation_harnais.json`, soit **39 tâches**. Aucun résultat
   de `final` n'est ouvert ; les champs interdits (`patch`, `test_patch`, `FAIL_TO_PASS`,
   `PASS_TO_PASS`) ne franchissent pas `autodebug.task_spec.agent_view`.
-- **Fidélité** : prompt, contexte, contrainte d'API publique, critère v2, trois essais, retour
-  d'erreur et juge sont ceux de l'agent gelé, importés de `autodebug` en lecture seule
-  (`load_prompt`, `RealSteps`, `ReproTest`, `ReproJudge`, `classify_repro_v2` via
-  `RealSteps.reproduce`). Le drapeau F3 `repro` est le seul qui modifie le prompt de
-  reproduction ; il correspond exactement au prompt utilisé pour construire T3'.
-- **Modèles** : `--model 2b`, `2b-lora` ou `9b`, avec `--base-url` du `llama-server` local.
-  Les alias HTTP envoyés au serveur sont `qwen3.5-2b`, `qwen3.5-2b-lora` et `qwen3.5-9b` ;
-  `--model-name` permet de les remplacer. Pour `2b-lora`, le serveur doit charger l'adaptateur
-  avec `--lora` sous l'alias `qwen3.5-2b-lora`. Température 0, 3 essais au plus.
-- **Sortie et reprise** : `data/t3_eval/<modele>/resultats.jsonl`, une ligne JSON par tâche
-  (verdict, essais, test retenu, prompts, durée). Une tâche déjà présente est sautée sauf
-  `--force`.
+- **Même chaîne que l'agent gelé** : prompt, contrainte d'API publique, critère v2, trois essais et
+  retour d'erreur viennent de `RealSteps.reproduce`, importé en lecture seule. Le contexte est
+  « repro », celui des exemples d'entraînement ; l'agent gelé (`secours,fenetres`) ne l'active
+  pas.
+- **Seul l'auteur du test change** (2B, 2B + LoRA fusionné, 9B). Le juge est toujours le 9B, en
+  seconde passe : un rejet du juge est un échec, sans nouvel essai (écart,
+  `docs/analyse_prevue.md` § 6). Les taux ne sont pas ceux de l'agent.
+- **Réglages communs** : température 0, contexte 32768, 1500 tokens de sortie,
+  `enable_thinking: false`, Q4_K_M, mêmes options de llama-server ; base et LoRA convertis des
+  mêmes poids d'origine.
+- **Commandes** : `python -m eval.t3_eval generer`, puis `python -m eval.t3_eval juger`. Les trois
+  modèles passent tâche par tâche (une seule récupération d'image).
+- **Sortie et reprise** : `data/t3_eval/<modele>/generations.jsonl` (tests, sorties pytest) puis
+  `resultats.jsonl` (verdicts). Une tâche déjà présente est sautée. Une erreur d'infrastructure est
+  retentée une fois puis retirée pour les trois modèles.
 - **Test à blanc** : `python -m eval.t3_eval --dry-run` joue deux dépôts jouets
   (`bug_pagination`, `bug_none_name`) avec un faux client LLM et un bac à sable local, sans
   GPU, Podman ni llama-server. Aucune tâche de `dev_easy` n'est exécutée dans ce brouillon.
@@ -106,16 +109,10 @@ Le critère principal est le **taux de reproduction** (test validé selon le cri
 cohérent) sur les 39 tâches appariées. Le 9B sert de référence descriptive et n'entre pas dans
 la règle.
 
-Le LoRA 2B est déclaré **bénéfique** si et seulement si les deux conditions suivantes sont
-réunies :
-
-1. `taux(2b-lora) > taux(2b)` sur les tâches évaluées ;
-2. test de McNemar exact bilatéral `p < 0,05` sur les paires de tâches évaluées par les deux
-   modèles.
-
-Sinon, la conclusion est **« pas d'amélioration démontrée »**, sans interprétation des
-intervalles de confiance comme preuve d'équivalence. Les intervalles de Wilson sont rapportés
-pour information, et le nombre de tâches sans verdict est indiqué à côté des taux.
+Règle du chef de projet, écrite avant la mesure : **T3' est un succès si `taux(2b-lora) >
+taux(2b)`**, le test de McNemar exact bilatéral étant rapporté sur les tâches appariées. Une
+différence non significative est dite telle, et les intervalles de Wilson ne sont pas lus comme une
+preuve d'équivalence. Le nombre de tâches sans verdict est indiqué à côté des taux.
 
 ## 8. Résultats
 
