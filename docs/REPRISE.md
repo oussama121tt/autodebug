@@ -50,7 +50,10 @@ la comparaison avec le 9B est descriptive.
   avant la fin de l'ablation ; garde-fou disque 150 Go libres ;
 - `tmp_load.py` et `tmp_load.out` (origine inconnue) déplacés dans `data/archive_inconnus/`
   (hors Git), non supprimés ;
-- le pilotage reste dans la session ouverte le 25/11 après-midi.
+- le pilotage reste dans la session ouverte le 25/11 après-midi ;
+- version de référence : même top 5 que A1 (§ 7), pas de nouvel écart ; limite écrite dans le
+  rapport § 7 et `analyse_prevue.md` § 5. Variante BM25 seul : optionnelle, seulement s'il reste
+  du temps après l'évaluation de T3'.
 
 ## Journal de nuit (autonomie complète, à partir du 25/11/2026)
 
