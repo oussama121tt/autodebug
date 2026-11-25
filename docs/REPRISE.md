@@ -43,9 +43,14 @@ GPU/Podman à la fois, points d'étape courts.
 **Règle écrite avant la mesure** : T3' est un succès si 2B + LoRA > 2B de base (McNemar rapporté) ;
 la comparaison avec le 9B est descriptive.
 
-**À trancher avant le juge** : le kit (README, rapport § 7) dit que le patch de référence n'est
-jamais donné au juge LLM, alors que la grille note « cause » et « emplacement » par rapport à ce
-patch.
+**Décisions du 25/11 (chef de projet)** :
+- le juge reçoit le patch de référence (écart écrit avant la première note,
+  `docs/analyse_prevue.md` § 6 ; prompt figé `eval/explain_eval/juge_prompt.md`) ;
+- téléchargements T3' autorisés ; environnement séparé `training/.venv-ft` ; aucun calcul GPU
+  avant la fin de l'ablation ; garde-fou disque 150 Go libres ;
+- `tmp_load.py` et `tmp_load.out` (origine inconnue) déplacés dans `data/archive_inconnus/`
+  (hors Git), non supprimés ;
+- le pilotage reste dans la session ouverte le 25/11 après-midi.
 
 ## Journal de nuit (autonomie complète, à partir du 25/11/2026)
 

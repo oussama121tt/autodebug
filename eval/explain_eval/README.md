@@ -16,7 +16,7 @@ d'exécution**). Les sorties de référence sont produites plus tard par l'autre
    - `grille.md`, `index.html`, `manifeste.json` (empreintes, effectifs, ignorés).
 2. L'annotateur ouvre les pages HTML, note les quatre critères de 1 à 5, choisit une préférence
    A / B / égalité et exporte un CSV par fiche. Le patch de référence est visible pour lui,
-   jamais pour l'agent ni pour le juge LLM.
+   jamais pour l'agent.
 3. `score.py` désanonymise via `mapping.json`, calcule moyennes + IC 95 %, Wilcoxon apparié sur
    `A1 − référence`, kappa de Cohen pondéré entre annotateurs, kappa annotateur / juge quand le
    juge existe, et préférence globale.
@@ -52,7 +52,9 @@ l'accord humain / juge est **non mesuré**.
 - `mapping.json` n'est jamais copié dans les pages HTML ni dans les CSV d'annotation.
 - Les seules entrées de l'agent évalué sont l'issue et le top 5 des fonctions : ni
   `test_patch`, ni `FAIL_TO_PASS` / `PASS_TO_PASS`, ni résultat de run.
-- Le patch de référence n'est ouvert qu'à l'annotateur et au scoring local.
+- Le patch de référence n'est ouvert qu'à l'annotateur, au scoring local et, depuis le
+  25/11/2026, au juge LLM qui note après coup (écart : `docs/analyse_prevue.md` § 6 ; prompt
+  figé `juge_prompt.md`).
 - Statistiques en Python pur : ni scipy ni GPU ne sont nécessaires.
 
 ## État
