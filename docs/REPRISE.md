@@ -114,6 +114,9 @@ Règles fixées par le chef de projet :
   § 7), repli BM25 ; son **classement peut dépendre de l'exécution** (couverture, pile), même si
   aucune preuve d'exécution n'est donnée au modèle ; un seul appel, sans réessai ; code des
   fonctions pris dans un clone du dépôt public (pas de Podman).
+- **25/11 15:20** : `training/.venv-ft` installé (torch 2.11.0+cu128, transformers 5.24.1, peft
+  0.22.0, trl 1.18.2 ; `training/requirements-ft.lock`). Unsloth écarté (essai à blanc : il
+  remplacerait torch cu128). CUDA non vérifié (après l'ablation). Disque libre 165 Go.
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
