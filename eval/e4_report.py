@@ -156,6 +156,13 @@ def a0_mode(r: dict) -> str:
     return quoi + (" ; timeout (budget de 20 min épuisé)" if timeout else "")
 
 
+NOTE_INSTALLATION = (
+    "Installation du harnais : dev_easy a tourné avec l'ancienne procédure (dépendances "
+    "réinstallées), le final et l'ablation avec la nouvelle (seule « install », comme SWE-bench) : "
+    "les taux d'environnements valides ne sont pas directement comparables."
+)
+
+
 def configure(ensemble: str, f3: str = "toutes", loc: str = "complete") -> None:
     """Ensemble du rapport : « tuning » (défaut) ou « dev_easy » (F4, ensemble de développement)."""
     global SET_FILE, CK, OUT_JSON, OUT_MD, MENTION, CORRECTIFS, A_REFAIRE, TITRE
@@ -270,7 +277,13 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         "env_valides": len(valid),
         "env_valides_strict": len(strict_set),
         "env_invalides": {
-            r["instance_id"]: INVALIDE_POURQUOI.get(r["instance_id"], "") for r in invalid
+            r["instance_id"]: INVALIDE_POURQUOI.get(r["instance_id"])
+            or (
+                f"erreur d'infrastructure : {r['erreur_infra'][:160]}"
+                if r.get("erreur_infra")
+                else ""
+            )
+            for r in invalid
         },
         "interrompues": interrompues,
         "a_refaire": a_refaire,
@@ -361,6 +374,7 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         "",
         f"> **{MENTION}**",
         "",
+        *([] if tuning else [NOTE_INSTALLATION, ""]),
         "## Avancement",
         "",
         f"- Terminées : **{len(recs)}/{len(ids)}** (environnement valide : {len(valid)}, dont "

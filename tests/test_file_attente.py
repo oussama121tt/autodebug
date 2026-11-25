@@ -64,6 +64,7 @@ def preparer(monkeypatch, tmp_path, *, barrieres=(), gel_rc=0, config="secours,f
 
     monkeypatch.setattr(fa, "executer", executer)
     monkeypatch.setattr(fa, "barrieres", lambda: list(barrieres))
+    monkeypatch.setattr(fa, "gel_deja_fait", lambda config: False)
 
     def jusqu(config, expected, ensemble="dev_easy", agents="a1", extra=(), loc="complete"):
         vu["lancements"].append((config, ensemble, agents, tuple(extra), loc, len(expected)))
@@ -80,8 +81,10 @@ def test_chaine_complete_gel_puis_final_puis_ablation(monkeypatch, tmp_path):
     choix = next(i for i, c in enumerate(vu["cmds"]) if "eval.choisir_configuration" in c)
     assert choix < gel  # le gel suit le choix
     final, abl_complete, abl_bm25 = vu["lancements"]
-    assert final == ("secours,fenetres", "final", "a1,a0", ("--toujours-supprimer-images",),
+    assert final == ("secours,fenetres", "final", "a1,a0",
+                     ("--toujours-supprimer-images", "--ctx-fixe", "32768"),
                      "complete", 80)  # fmt: skip
+    assert all("--ctx-fixe" in x[3] for x in vu["lancements"])
     assert abl_complete[1] == "ablation" and abl_complete[4] == "complete" and abl_complete[5] == 30
     assert abl_bm25[4] == "bm25" and "--loc" in abl_bm25[3] and "bm25" in abl_bm25[3]
     assert all("--stop-at" not in str(x) for x in vu["lancements"])
@@ -102,3 +105,53 @@ def test_pas_de_gel_ni_de_final_si_une_barriere_echoue(monkeypatch, tmp_path):
 def test_pas_de_final_si_le_gel_echoue(monkeypatch, tmp_path):
     vu = preparer(monkeypatch, tmp_path, gel_rc=2)
     assert fa.etape_gel_et_evaluations() == 1 and vu["lancements"] == []
+
+
+def test_images_dev_easy_nettoyees_entre_le_gel_et_le_final(monkeypatch, tmp_path):
+    vu = preparer(monkeypatch, tmp_path)
+    assert fa.etape_gel_et_evaluations() == 0
+    noms = [" ".join(c) for c in vu["cmds"]]
+    gel = next(i for i, c in enumerate(noms) if "scripts.freeze_agent" in c)
+    menage = next(i for i, c in enumerate(noms) if "scripts.nettoyer_images dev_easy" in c)
+    assert gel < menage
+
+
+def test_reprise_apres_le_gel_sans_le_refaire(monkeypatch, tmp_path):
+    vu = preparer(monkeypatch, tmp_path)
+    monkeypatch.setattr(fa, "gel_deja_fait", lambda config: True)
+    assert fa.etape_gel_et_evaluations() == 0
+    assert not any("scripts.freeze_agent" in c for c in vu["cmds"])
+    assert [x[1] for x in vu["lancements"]] == ["final", "ablation", "ablation"]
+
+
+def test_nettoyage_ignore_les_images_absentes():
+    from scripts.nettoyer_images import supprimer
+
+    class Images:
+        def __init__(self):
+            self.presentes = {"a:latest"}
+
+        def get(self, nom):
+            if nom not in self.presentes:
+                raise KeyError(nom)
+
+        def remove(self, nom, force=False):
+            self.presentes.discard(nom)
+
+    class Client:
+        images = Images()
+
+    assert supprimer(Client(), ["a:latest", "b:latest"]) == (1, [])
+
+
+def test_final_incomplet_n_empeche_pas_l_ablation(monkeypatch, tmp_path):
+    vu = preparer(monkeypatch, tmp_path)
+    reel = fa.jusqu_a_complet
+
+    def jusqu(config, expected, ensemble="dev_easy", *a, **k):
+        reel(config, expected, ensemble, *a, **k)
+        return ensemble != "final"
+
+    monkeypatch.setattr(fa, "jusqu_a_complet", jusqu)
+    assert fa.etape_gel_et_evaluations() == 1
+    assert [x[1] for x in vu["lancements"]] == ["final", "ablation", "ablation"]

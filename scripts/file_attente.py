@@ -5,7 +5,8 @@
    besoin, puis lance la passe 2 (A1 --f3 secours,fenetres,repro) et la complète aussi.
 2. Choix de la configuration (règle écrite avant les passes : ``eval.choisir_configuration``).
 3. Barrières : ruff, pytest, 6 hash des ensembles figés, analyse_prevue.md commité.
-4. GEL : ``scripts.freeze_agent`` (manifeste, commit, tag ``gel-agent`` créé ET poussé).
+4. GEL : ``scripts.freeze_agent`` (manifeste, commit, tag ``gel-agent`` créé ET poussé), puis
+   suppression des images dev_easy. Si le gel est déjà fait et intact, il n'est pas refait.
 5. Évaluation finale sur final.txt (80) : A1 gelé puis A0, harnais strict et ajusté, image purgée.
 6. Ablation réduite : 30 premières tâches de ablation.txt, A1 gelé : localisation complète, BM25.
 
@@ -33,6 +34,7 @@ LOG = ROOT / "data" / "e4" / "e4.log"
 CHOIX = ROOT / "eval" / "results" / "choix_configuration.json"
 MAX_ESSAIS = 3
 ABLATION_N = 30
+CTX_FINAL = ("--ctx-fixe", "32768")  # un seul réglage du début à la fin, aucun repli 16k
 HASH_ENSEMBLES = {
     "tuning.txt": "8f69332b84f3c36f0fc8c9de732aa0cbe3a61fd8bd5559b4734d88a71fef5dee",
     "final.txt": "69657ffcf923feec6b44ec469153377c424d72f3835d40f2b0670004e3c2b7d4",
@@ -183,6 +185,16 @@ def barrieres() -> list[str]:
     return refus
 
 
+def gel_deja_fait(config: str) -> bool:
+    """Reprise après le gel : manifeste de la même configuration et fichiers gelés intacts."""
+    from scripts import freeze_agent as gel
+
+    if not gel.MANIFEST.exists():
+        return False
+    manifest = json.loads(gel.MANIFEST.read_text(encoding="utf-8"))
+    return manifest.get("configuration") == config and not gel.verifier(manifest)
+
+
 def etape_gel_et_evaluations() -> int:
     if executer([sys.executable, "-m", "eval.choisir_configuration"]) != 0 or not CHOIX.exists():
         log("file d'attente : choix de la configuration IMPOSSIBLE, ARRÊT (à examiner)")
@@ -194,26 +206,35 @@ def etape_gel_et_evaluations() -> int:
     if refus:
         log("file d'attente : barrières NON franchies (" + ", ".join(refus) + "), ARRÊT")
         return 1
-    if executer([sys.executable, "-m", "scripts.freeze_agent"]) != 0:
+    if gel_deja_fait(config):
+        log(f"file d'attente : gel déjà fait et intact (configuration {config})")
+    elif executer([sys.executable, "-m", "scripts.freeze_agent"]) == 0:
+        log(f"file d'attente : GEL effectué, tag gel-agent poussé, configuration {config}")
+    elif gel_deja_fait(config):  # manifeste écrit et intact : seul le tag ou le push a échoué
+        log("file d'attente : INCIDENT gel : manifeste intact mais tag ou push à vérifier")
+    else:
         log("file d'attente : GEL impossible (tag existant, fichiers gelés modifiés ?), ARRÊT")
         return 1
-    log(f"file d'attente : GEL effectué, tag gel-agent poussé, configuration {config}")
+    if executer([sys.executable, "-m", "scripts.nettoyer_images", "dev_easy"]) != 0:
+        log("file d'attente : nettoyage des images dev_easy en échec (non bloquant)")
     final = lire_ids(SETS / "final.txt")
     log(f"file d'attente : ÉVALUATION FINALE lancée ({len(final)} tâches, A1 gelé puis A0)")
-    extra = ("--toujours-supprimer-images",)
-    if not jusqu_a_complet(config, final, "final", "a1,a0", extra):
-        log("file d'attente : évaluation finale incomplète après 3 essais, ARRÊT (à examiner)")
-        return 1
-    log(f"file d'attente : ÉVALUATION FINALE TERMINÉE ({len(final)}/{len(final)})")
+    code = 0
+    extra = ("--toujours-supprimer-images", *CTX_FINAL)
+    if jusqu_a_complet(config, final, "final", "a1,a0", extra):
+        log(f"file d'attente : ÉVALUATION FINALE TERMINÉE ({len(final)}/{len(final)})")
+    else:  # l'ablation n'en dépend pas : on continue
+        log("file d'attente : évaluation finale INCOMPLÈTE après 3 essais (à examiner)")
+        code = 1
     ablation = lire_ids(SETS / "ablation.txt", ABLATION_N)
     for loc in ("complete", "bm25"):
         log(f"file d'attente : ablation réduite loc={loc} ({len(ablation)} tâches)")
-        opts = ("--limite", str(ABLATION_N), "--loc", loc)
+        opts = ("--limite", str(ABLATION_N), "--loc", loc, *CTX_FINAL)
         if not jusqu_a_complet(config, ablation, "ablation", "a1", opts, loc):
-            log(f"file d'attente : ablation loc={loc} incomplète, ARRÊT (à examiner)")
-            return 1
-    log("file d'attente : ablation réduite TERMINÉE ; file d'attente VIDE")
-    return 0
+            log(f"file d'attente : ablation loc={loc} INCOMPLÈTE (à examiner)")
+            code = 1
+    log("file d'attente : file d'attente VIDE" + (" (avec incomplets)" if code else ""))
+    return code
 
 
 def main() -> int:
