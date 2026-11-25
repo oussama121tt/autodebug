@@ -1,0 +1,194 @@
+{
+ "instance_id": "kubeflow__pipelines-13112",
+ "debut": "2026-11-25T08:53:53",
+ "pull_s": 92.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 7,
+   "f2p_total": 7,
+   "p2p_passent": 278,
+   "p2p_total": 278
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2293,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 14.6,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "sdk/python/kfp/dsl/tasks_group.py::ExitHandler",
+   "sdk/python/kfp/compiler/pipeline_spec_builder.py::create_pipeline_spec",
+   "sdk/python/kfp/dsl/component_decorator.py::component",
+   "sdk/python/kfp/compiler/compiler_utils.py::get_dependencies",
+   "sdk/python/kfp/dsl/graph_component.py::GraphComponent"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__version__'`) lors de la phase de collecte des tests, et non à l'échec de compilation du pipeline décrit dans l'issue. L'erreur de compilation (`KeyError: 'exit-handler-1'`) mentionnée dans l'issue n'est pas reproduite ici."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'erreur de compilation (KeyError) est cohérente avec le bogue décrit (problème de dépendance ExitHandler), mais le message d'erreur de la sortie du test (AttributeError: module 'kfp' has no attribute '__version__') indique une erreur d'importation ou de version du SDK qui empêche même l'exécution du test, rendant l'échec du test lui-même non pertinent pour valider le bogue spécifique de compilation."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__version__'`) lors de la phase de collecte des tests, et non à l'échec de compilation du pipeline décrit dans l'issue. L'issue concerne une `KeyError` lors de la compilation liée aux dépendances `ExitHandler`, mais le test fourni ne parvient même pas à charger le module KFP pour exécuter la compilation."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__version__'`) lors de la phase de collecte des tests, et non à l'échec de compilation du pipeline décrit dans l'issue. L'erreur de compilation (`KeyError: 'exit-handler-1'`) mentionnée dans l'issue est différente de celle observée dans le test."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'erreur de compilation (KeyError) est due à un changement interne dans la gestion des dépendances des ExitHandler, mais l'erreur de test (AttributeError: module 'kfp' has no attribute '__version__') est un bug de l'outil de test lui-même (SDK 2.4.0), pas du code du pipeline. De plus, le test fourni est trop simplifié pour reproduire la complexité du bogue original (chaine de dépendances multiples)."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'erreur de compilation (KeyError) est due à un problème interne de l'API KFP 2.4 (gestion des dépendances ExitHandler), mais l'erreur de test (AttributeError: module 'kfp' has no attribute '__version__') est une cause différente et indépendante (problème d'importation/versioning du SDK lui-même) qui empêche même le test de s'exécuter. L'échec du test ne correspond donc pas uniquement au bogue décrit."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__version__'`) lors de la collection des tests, et non à l'échec de compilation du pipeline décrit dans l'issue. L'erreur de compilation mentionnée dans l'issue (`KeyError: 'exit-handler-1'`) n'apparaît pas dans la sortie du test fourni."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'erreur de compilation (KeyError) est due à un problème interne de l'API SDK (absence de `kfp.__version__`), qui empêche même le chargement du module de test. Ce n'est pas le comportement attendu du compilateur face au code du pipeline, mais une erreur de construction du test lui-même."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'erreur de compilation (KeyError) est due à un problème interne de l'API KFP 2.4 (gestion des dépendances ExitHandler), mais l'échec du test de reproduction est causé par une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__version__'`) qui empêche même l'exécution du code. Ce n'est pas le même bogue."
+   }
+  ],
+  "evenements": [
+   "index: 1367 fichiers, 4076 symboles, 2.587 s",
+   "reproduce essai 1: juge rejette (L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__ver)",
+   "reproduce essai 2: juge rejette (L'erreur de compilation (KeyError) est cohérente avec le bogue décrit (problème de dépendance ExitHandler), mais le mess)",
+   "reproduce essai 3: juge rejette (L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__ver)",
+   "reproduce essai 1: juge rejette (L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__ver)",
+   "reproduce essai 2: juge rejette (L'erreur de compilation (KeyError) est due à un changement interne dans la gestion des dépendances des ExitHandler, mais)",
+   "reproduce essai 3: juge rejette (L'erreur de compilation (KeyError) est due à un problème interne de l'API KFP 2.4 (gestion des dépendances ExitHandler),)",
+   "reproduce essai 1: juge rejette (L'échec du test de reproduction est dû à une erreur d'importation (`AttributeError: module 'kfp' has no attribute '__ver)",
+   "reproduce essai 2: juge rejette (L'erreur de compilation (KeyError) est due à un problème interne de l'API SDK (absence de `kfp.__version__`), qui empêch)",
+   "reproduce essai 3: juge rejette (L'erreur de compilation (KeyError) est due à un problème interne de l'API KFP 2.4 (gestion des dépendances ExitHandler),)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 2.6,
+   "reproduce": 150.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "components/google-cloud/google_cloud_pipeline_components/v1/automl/tabular/split_materialized_data.py::split_materialized_data",
+   "sdk/python/kfp/compiler/pipeline_spec_builder.py::modify_task_for_ignore_upstream_failure",
+   "sdk/python/kfp/compiler/pipeline_spec_builder.py::create_pipeline_spec",
+   "sdk/python/kfp/dsl/structures.py::TaskSpec",
+   "sdk/python/kfp/compiler/compiler_utils.py::get_dependencies"
+  ],
+  "agent_s": 153.1,
+  "duree_totale_s": 200.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1087,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (33052 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/sdk/python/kfp/compiler/compiler_utils.py b/sdk/python/kfp/compiler/compiler_utils.py\nindex 6e99da5b6..238942add 100644\n--- a/sdk/python/kfp/compiler/compiler_utils.py\n+++ b/sdk/python/kfp/compiler/compiler_utils.py\n@@ -731,9 +731,17 @@ def get_dependencies(\n         all_channels = task.channel_inputs + task_condition_inputs\n         upstream_task_names.update(\n             {channel.task for channel in all_channels if channel.task})\n-        # dependent tasks is tasks on which .after was called and can only be the names of PipelineTasks, not TasksGroups\n-        upstream_task_names.update(\n-            {pipeline.tasks[after_task] for after_task in task.dependent_tasks})\n+        # dependent tasks is tasks on which .after was called. Can be either PipelineTasks or TasksGroups.\n+        # If the after_task is a task, look it up in pipeline.tasks. If it's a group, look it up in group_name_to_group.\n+        after_task_objects = []\n+        for after_task in task.dependent_tasks:\n+            if after_task in pipeline.tasks:\n+                after_task_objects.append(pipeline.tasks[after_task])\n+            elif after_task in group_name_to_group:\n+                after_task_objects.append(group_name_to_group[after_task])\n+            else:\n+                raise ValueError(f\"Task {task.name} has a dependency on non-existent task/group: {after_task}\")\n+        upstream_task_names.update(after_task_objects)\n \n         for upstream_task in upstream_task_names:\n \ndiff --git a/sdk/python/kfp/dsl/pipeline_task.py b/sdk/python/kfp/dsl/pipeline_task.py\nindex f9e194912..e1b95b06b 100644\n--- a/sdk/python/kfp/dsl/pipeline_task.py\n+++ b/sdk/python/kfp/dsl/pipeline_task.py\n@@ -686,7 +686,7 @@ class PipelineTask:\n         task be executed after other tasks finish completion.\n \n         Args:\n-            *tasks: Tasks after which this task should be executed.\n+            *tasks: Tasks or task groups after which this task should be executed.\n \n         Returns:\n             Self return to allow chained setting calls.\n",
+  "agent_s": 337.5,
+  "duree_totale_s": 370.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "kubeflow__pipelines-13112",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider sdk/python/kfp/compiler/compiler_test.py sdk/python/kfp/dsl/pipeline_task_test.py sdk/python/kfp/compiler/compiler_test.py sdk/python/kfp/dsl/pipeline_task_test.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 3,
+  "f2p_total": 7,
+  "p2p_passent": 278,
+  "p2p_total": 278,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sdk/python/kfp/compiler/compiler_utils.py",
+   "sdk/python/kfp/dsl/pipeline_task.py"
+  ],
+  "fonctions_or": [
+   "sdk/python/kfp/compiler/compiler_utils.py::get_dependencies",
+   "sdk/python/kfp/dsl/pipeline_task.py::PipelineTask.after"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 637.9,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 184.4
+}

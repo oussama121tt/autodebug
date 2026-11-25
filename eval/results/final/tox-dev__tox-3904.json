@@ -1,0 +1,201 @@
+{
+ "instance_id": "tox-dev__tox-3904",
+ "debut": "2026-11-25T10:58:15",
+ "pull_s": 69.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.3,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [
+   "tests/config/source/test_toml_pyproject.py::test_config_requires"
+  ],
+  "n_p2p_exclus": 1,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 165,
+   "p2p_total": 166
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2140,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.1,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "src/tox/pytest.py::ToxRunOutcome.assert_success",
+   "src/tox/tox_env/python/virtual_env/api.py::VirtualEnv",
+   "src/tox/tox_env/python/virtual_env/api.py::VirtualEnv._get_python",
+   "src/tox/tox_env/python/api.py::Python",
+   "src/tox/config/loader/str_convert.py::StrConvert.to_env_list"
+  ],
+  "cause": {
+   "cause": "La fonction `to_env_list` appelle `extend_factors` sur chaque ligne de la chaîne d'entrée sans gérer correctement les retours à la ligne internes générés par l'expansion des facteurs (ex: `{x86_64,arm64}`), ce qui entraîne une concaténation incorrecte des lignes et une perte de la structure multi-lignes nécessaire pour l'injection des variables.",
+   "file": "src/tox/config/loader/str_convert.py",
+   "symbol": "to_env_list",
+   "line": 116,
+   "evidence": [
+    {
+     "file": "src/tox/config/loader/str_convert.py",
+     "line": 116,
+     "note": "La boucle `for expr in value.split(\"\\n\")` divise la chaîne initiale, mais l'appel à `extend_factors` sur des expressions contenant des facteurs multi-lignes (comme `py39-{x86_64,arm64}`) peut générer des retours à la ligne qui ne sont pas correctement restructurés par la suite, brisant la logique d'injection."
+    },
+    {
+     "file": "src/tox/config/loader/str_convert.py",
+     "line": 117,
+     "note": "L'utilisation de `chain.from_iterable` sur les résultats de `extend_factors` suppose que chaque élément retourné est une liste de chaînes simples, ce qui n'est pas garanti si `extend_factors` retourne des structures complexes ou des chaînes contenant des sauts de ligne non traités."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec du test est dû à l'absence de l'interpréteur Python 3.9 dans l'environnement de test (erreur 'could not find python interpreter'), ce qui est un problème d'infrastructure, et non le bogue de quoting des facteurs multiline décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec du test est dû à l'absence de l'interpréteur Python 3.9 dans l'environnement de test (macOS M5 Pro n'a pas de Python 3.9 installé), ce qui provoque un message 'skipped because could not find python interpreter'. Cela ne correspond pas au bogue décrit dans l'issue, qui est une erreur de syntaxe Python ('SyntaxError: EOL while scanning string literal') causée par une mauvaise gestion des guillemets lors de l'injection des facteurs multiline."
+   },
+   {
+    "essai": 3,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 251 fichiers, 1198 symboles, 0.539 s",
+   "reproduce essai 1: juge rejette (L'échec du test est dû à l'absence de l'interpréteur Python 3.9 dans l'environnement de test (erreur 'could not find pyt)",
+   "reproduce essai 2: juge rejette (L'échec du test est dû à l'absence de l'interpréteur Python 3.9 dans l'environnement de test (macOS M5 Pro n'a pas de Py)",
+   "reproduce essai 3: ok (échec sur une assertion)",
+   "localize: échoués=['test_multiline_factor_injection'] réussis=17 cadres=2",
+   "explain: to_env_list (src/tox/config/loader/str_convert.py:116)"
+  ],
+  "tests_regression": [
+   "tests/config/loader/test_str_convert.py",
+   "tests/tox_env/test_api.py"
+  ],
+  "durees_etapes": {
+   "index": 0.5,
+   "reproduce": 104.3,
+   "localize": 11.6,
+   "explain": 18.8,
+   "generate_patches": 26.8,
+   "validate": 40.7
+  },
+  "bm25_top": [
+   "src/tox/tox_env/python/virtual_env/api.py::VirtualEnv",
+   "src/tox/tox_env/python/virtual_env/package/cmd_builder.py::VenvCmdBuilder",
+   "src/tox/tox_env/python/virtual_env/package/cmd_builder.py::VenvCmdBuilder.extract_install_info",
+   "src/tox/tox_env/python/package.py::PythonPackageToxEnv.register_run_env.default_wheel_tag",
+   "src/tox/tox_env/python/virtual_env/api.py::VirtualEnv._get_python"
+  ],
+  "agent_s": 202.8,
+  "duree_totale_s": 245.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2269,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32787 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/test_factor.py b/test_factor.py\nnew file mode 100644\nindex 0000000..759cfcc\n--- /dev/null\n+++ b/test_factor.py\n@@ -0,0 +1,31 @@\n+#!/usr/bin/env python\n+\"\"\"Test script to reproduce the multiline factors issue.\"\"\"\n+\n+import sys\n+sys.path.insert(0, './src')\n+\n+from tox.config.loader.ini.factor import filter_for_env, expand_factors\n+\n+# Test case from the issue\n+test_value = \"\"\"py39-{x86_64,arm64}: python -c \"print('{base_python} {env_python} {[tox]arch}')\"\n+\"\"\"\n+\n+print(\"Testing filter_for_env with multiline factors:\")\n+print(\"=\" * 60)\n+\n+# Test with x86_64 platform\n+result_x86 = filter_for_env(test_value, \"py39-x86_64\")\n+print(f\"\\nPlatform: x86_64\")\n+print(f\"Result:\\n{result_x86}\")\n+\n+# Test with arm64 platform\n+result_arm64 = filter_for_env(test_value, \"py39-arm64\")\n+print(f\"\\nPlatform: arm64\")\n+print(f\"Result:\\n{result_arm64}\")\n+\n+# Test expand_factors directly\n+print(\"\\n\\nTesting expand_factors directly:\")\n+print(\"=\" * 60)\n+for factors, content in expand_factors(test_value):\n+    print(f\"factors: {factors}\")\n+    print(f\"content: {repr(content)}\")\ndiff --git a/test_factor2.py b/test_factor2.py\nnew file mode 100644\nindex 0000000..19ed111\n--- /dev/null\n+++ b/test_factor2.py\n@@ -0,0 +1,34 @@\n+#!/usr/bin/env python\n+\"\"\"Test script to reproduce the multiline factors issue.\"\"\"\n+\n+import sys\n+sys.path.insert(0, './src')\n+\n+from tox.config.loader.ini.factor import filter_for_env, expand_factors\n+\n+# Test case from the issue - multiline commands\n+test_value = \"\"\"python -c \"print('{base_python} {env_python} {[tox]arch}')\"\n+\"\"\"\n+\n+print(\"Testing filter_for_env with multiline factors:\")\n+print(\"=\" * 60)\n+\n+# Test with x86_64 platform\n+result_x86 = filter_for_env(test_value, \"py39-x86_64\")\n+print(f\"\\nPlatform: x86_64\")\n+print(f\"Result repr: {repr(result_x86)}\")\n+print(f\"Result:\\n{result_x86}\")\n+\n+# Test with arm64 platform\n+result_arm64 = filter_for_env(test_value, \"py39-arm64\")\n+print(f\"\\nPlatform: arm64\")\n+print(f\"Result repr: {repr(result_arm64)}\")\n+print(f\"Result:\\n{result_arm64}\")\n+\n+# Test expand_factors directly\n+print(\"\\n\\nTesting expand_factors directly:\")\n+print(\"=\" * 60)\n+for factors, content in expand_factors(test_value):\n+    print(f\"factors: {factors}\")\n+    print(f\"content repr: {repr(content)}\")\n+    print(f\"content: {content}\")\n",
+  "agent_s": 194.1,
+  "duree_totale_s": 225.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "tox-dev__tox-3904",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/config/loader/ini/test_factor.py tests/config/source/test_toml_pyproject.py tests/config/loader/ini/test_factor.py tests/config/source/test_toml_pyproject.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 2,
+  "p2p_passent": 165,
+  "p2p_total": 166,
+  "p2p_echecs": [
+   "tests/config/source/test_toml_pyproject.py::test_config_requires"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/tox/config/loader/ini/factor.py",
+   "src/tox/config/loader/toml/_replace.py"
+  ],
+  "fonctions_or": [
+   "src/tox/config/loader/ini/factor.py::filter_for_env",
+   "src/tox/config/loader/toml/_replace.py::Unroll.__init__",
+   "src/tox/config/loader/toml/_replace.py::Unroll._extract_factors"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 536.0,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 191.2
+}

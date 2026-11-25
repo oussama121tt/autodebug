@@ -3,7 +3,7 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
-## RÉSUMÉ DU MATIN (25/11/2026, mis à jour à 08:10)
+## RÉSUMÉ DU MATIN (25/11/2026, mis à jour à 12:23)
 
 - **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
   (2,5 %)**. Reste `tophat__syrupy-710` (le FAIL_TO_PASS passe sans patch). Leaderboard (format du
@@ -15,13 +15,15 @@
   14 contre 13 ; résolu 1 et 1). Tâches en 32k dans les deux passes (12) : égalité (résolu 0 et 0 ;
   reproductions 7 et 7) -> `secours,fenetres`. Divergence -> `secours,fenetres`.
 - **Gel** : tag `gel-agent` créé et poussé (commit `92875c4`, 07:59).
-- **Final** : lancé à 08:00, 32k imposé ; 0/80 terminées à 08:10. Temps restant : non mesuré
-  (extrapolation d'une seule tâche d'essai, 14 min : de l'ordre de 19 h), puis l'ablation.
-- **Incidents** : 04:56, llama-server relancé en 16k pendant la passe 2 (ma suite de tests tournait
-  en même temps : cause probable) ; 07:57, le rapport de mon essai a réécrit
-  `eval/results/tuning_a0_a1.*` (restauré depuis Git). Aucun incident dans le final à 08:10.
-- **RAM libre minimale** depuis 05:17 : 324 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
-  dépôt) présent sous 1 Go, retiré au-dessus de 3 Go. **Disque libre** : 197 Go.
+- **Final** (point de 12:23) : **20/80** terminées, 32k vérifié. Environ 13 min par tâche
+  (08:00 -> 12:22) ; temps restant estimé environ 13 h, soit vers 01:30 le 26/11, puis l'ablation
+  (durée non mesurée).
+- **Incidents** : aucun dans le final à 12:23 (0 reprise, 0 erreur d'infrastructure, 0 environnement
+  invalide sur 20). Avant le final : 04:56, llama-server relancé en 16k pendant la passe 2 (ma suite
+  de tests tournait en même temps : cause probable) ; 07:57, le rapport de mon essai a réécrit
+  `eval/results/tuning_a0_a1.*` (restauré depuis Git).
+- **RAM libre minimale** depuis 05:17 : 149 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
+  dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 8 pauses. **Disque libre** : 193 Go.
 - **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
 
 ## Journal de nuit (autonomie complète, à partir du 25/11/2026)
@@ -73,6 +75,8 @@ Règles fixées par le chef de projet :
   conservé. Décision : verrou retiré, file relancée (choix, gel, nettoyage, final, ablation).
 - **25/11 07:59** : GEL (`gel-agent` poussé), images dev_easy supprimées (l'espace libre de
   Windows ne bouge pas : disque virtuel de Podman) ; **08:00** final lancé.
+- **25/11 12:23** : point d'étape du final : 20/80, aucun incident, 32k, RAM minimale 149 Mo.
+  Décision : aucune intervention, la file continue.
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
