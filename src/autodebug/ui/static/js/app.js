@@ -79,6 +79,20 @@
       if (t) { ev.preventDefault(); ev.stopPropagation(); }
     }, true);
 
+    // Nouvelle analyse : n'afficher que les champs de la source choisie.
+    var sources = document.querySelectorAll('input[name="source"]');
+    function syncSource() {
+      var checked = document.querySelector('input[name="source"]:checked');
+      var value = checked ? checked.value : "toy";
+      document.querySelectorAll("[data-source-panel]").forEach(function (panel) {
+        panel.hidden = panel.getAttribute("data-source-panel") !== value;
+      });
+    }
+    if (sources.length) {
+      sources.forEach(function (radio) { radio.addEventListener("change", syncSource); });
+      syncSource();
+    }
+
     // Nouvelle analyse : le choix d'un bug jouet pré-remplit l'issue, sauf si elle a été modifiée.
     var caseSelect = document.querySelector("select[data-issue-target]");
     if (caseSelect) {

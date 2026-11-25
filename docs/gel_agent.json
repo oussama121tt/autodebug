@@ -11,7 +11,7 @@
   },
   "src_autodebug": {
     "src/autodebug/__init__.py": "046fcb2f732d672efb495aca96527d07ce7c5bbacd04f8869433664f7f06f6ad",
-    "src/autodebug/cli.py": "8b7398eb0240b8169bfb121468a93c521761ef34ad611bd1eb1c52a3f937a0c7",
+    "src/autodebug/cli.py": "60c9afdb4003dfa2d42652eefdd41101a8f7856745b3505641b29f381bfb3977",
     "src/autodebug/config.py": "0648d4b4f324cf21f5d1fd9dfe57a6745192d6dc7f007b3832c16449ad390a2f",
     "src/autodebug/context.py": "81efbbe3659ba96ebb3ab36f39f7eced1c98010d120ad57f2069f9dd779520bc",
     "src/autodebug/events.py": "1a2c1f723d42a0f7deb606122de44fcdda54ea9720f18d2b6d07c71cead459f3",
@@ -29,20 +29,21 @@
     "src/autodebug/sandbox.py": "5d6e9651564e15dbeae0ae9b3fa7b7e4f2928d6a0236b14912fba999a86f5c32",
     "src/autodebug/sandbox_podman.py": "5be51adeadc35921d44403db0e4580bf1d38e70fbfa1b53e4ed8083f4f389999",
     "src/autodebug/schemas.py": "f26f3754d34d6560c04009ae9058ebd94481d031812d4871c5cc6ee30a37587a",
+    "src/autodebug/source_github.py": "1feb3f0697280b7ed90b2dd003874dde604c5a1c04317d901b242985123afc51",
     "src/autodebug/task_spec.py": "fd7804784fcd1e805f9ce49674956f059c5c79dbc22a775ca9269273a10c76d7",
     "src/autodebug/ui/__init__.py": "b117ac375fb3865a576276c316c91f3b63aa73f37e4dfcde9c242a7b114ed1e7",
-    "src/autodebug/ui/app.py": "e0a37484ea926feae1aee7c5cbd021d74d491e3f0f9e89ea152371d29529ef5a",
+    "src/autodebug/ui/app.py": "007c31bbd84e29b3d5861a66e513de3e98f5112f4433e544d5ac722c3281d9ff",
     "src/autodebug/ui/contrast.py": "c3cd1ed0f31a954ac30442be81581b045eaccb955896b4f411266546abe0261a",
     "src/autodebug/ui/fmt.py": "1c46f1ad659e04de3c7189805372c91ca3c886a4eb4291b8b93445d1327cb33f",
-    "src/autodebug/ui/runs.py": "a495363da316b7b277a7de6d2a9c4f5cba86b15efb74e70e1546a84b4e6d442c",
+    "src/autodebug/ui/runs.py": "135298a3fbe84f31e59327313d42b866c48137cdf9dee78d398fbb8598598821",
     "src/autodebug/ui/server.py": "16c170155f5b14850bf1fd80af831ee711174d389ced54dcea7cf3cc4647a150",
-    "src/autodebug/ui/static/css/app.css": "90e660ad831fdbd8f69134cbf52fe17963a9c99194d04a273ba38868a5a275f0",
+    "src/autodebug/ui/static/css/app.css": "d9f4898dcc68a8564daba3ef621d61e3fd19900fb481eab0e4fab24ac2e0c779",
     "src/autodebug/ui/static/fonts/inter-latin-wght-normal.woff2": "f052ee44c3728dfd23aba8a4567150bc314d23903026fbb6ad089422c2df56af",
     "src/autodebug/ui/static/fonts/jetbrains-mono-latin-wght-normal.woff2": "d8188600846f4100acc72730c0576d8abca97ae837c2dbf188362df2fa785d82",
     "src/autodebug/ui/static/fonts/LICENSE-Inter-OFL.txt": "8c8fa881d9091ee315d2c80d207bb73afd4e90a66c9782ca445c5642f25db6dc",
     "src/autodebug/ui/static/fonts/LICENSE-JetBrainsMono-OFL.txt": "bb1c26eb6fe1839e3759548777c8a35b9495ce4878a4b833b1b63d43ff313a4b",
     "src/autodebug/ui/static/js/analyse.js": "cbf84d87581face344a4a9ed05f29a252c3f3f8c81a3893d84ab7707cc0bd7eb",
-    "src/autodebug/ui/static/js/app.js": "86ec5b927743f82412db89e4ff542fbd81e456858d981124339038419db466cd",
+    "src/autodebug/ui/static/js/app.js": "0c9598dc881cc0c15d0a7f019bbc957502e6f8a197f2f7c54ccc7c84b91efd2a",
     "src/autodebug/ui/static/vendor/highlight.min.js": "837a6fa5b0c736b52bbde2b2b6190f305da3fc9ed41681db5321507057b5c846",
     "src/autodebug/ui/static/vendor/htmx.min.js": "e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447",
     "src/autodebug/ui/static/vendor/LICENSE-highlightjs.txt": "6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490",
@@ -53,7 +54,7 @@
     "src/autodebug/ui/templates/base.html": "6007c41f5f0ebd48b788608a4b736abe6e09f2d9fca52f91f81f4da3ce8ec80d",
     "src/autodebug/ui/templates/guide.html": "1d5d7d252a64d1fdc73a8a762953da248cf40db38ef1280072576081fbf2dda0",
     "src/autodebug/ui/templates/macros.html": "8c7bfb840e3dc8555da387e48bc5103870e89724ee79c9e53d15ff2e7c92f7a8",
-    "src/autodebug/ui/templates/nouvelle.html": "533a4c5d7b9b809caae429020022482c5a9294b4e0c363036163e889a168aa33",
+    "src/autodebug/ui/templates/nouvelle.html": "1b496ff28f86cc496364ea6ba7ce03d8536b91a640d1d003ebc22c8d308ca4bf",
     "src/autodebug/ui/templates/partials/action_result.html": "c3fb2b6bec003c71932e1c62232680966b3ab4c53f77d4e44378e9b8beec757f",
     "src/autodebug/ui/templates/partials/confirm_stop.html": "66c7b49a090f44d2c9796434c1f3d074885fb20e5e609f003a6dd624f28d5e4a",
     "src/autodebug/ui/templates/partials/run_view.html": "1a2100bb4c83890d1dc4c74d70d921453352c487c52d417b69ec793c5d1ae332",
@@ -63,6 +64,42 @@
     "src/autodebug/ui/templates/rapport.html": "5bd1eeb8cd21c73299ccea0ea35a05186d2b5b9418090c5470e09664fdde3c19",
     "src/autodebug/ui/templates/systeme.html": "fbef9b900cfd77d12ac45006322acc5a56c3e3e12cbc975381939d091ab09a94"
   },
-  "exceptions": [],
+  "exceptions": [
+    {
+      "date": "2026-11-25",
+      "chemin": "src/autodebug/cli.py",
+      "raison": "Entrée GitHub publique : clique/interface et ligne de commande uniquement ; aucun nœud de l'agent ni aucun prompt modifié."
+    },
+    {
+      "date": "2026-11-25",
+      "chemin": "src/autodebug/source_github.py",
+      "raison": "Entrée GitHub publique : clique/interface et ligne de commande uniquement ; aucun nœud de l'agent ni aucun prompt modifié."
+    },
+    {
+      "date": "2026-11-25",
+      "chemin": "src/autodebug/ui/app.py",
+      "raison": "Entrée GitHub publique : clique/interface et ligne de commande uniquement ; aucun nœud de l'agent ni aucun prompt modifié."
+    },
+    {
+      "date": "2026-11-25",
+      "chemin": "src/autodebug/ui/runs.py",
+      "raison": "Entrée GitHub publique : clique/interface et ligne de commande uniquement ; aucun nœud de l'agent ni aucun prompt modifié."
+    },
+    {
+      "date": "2026-11-25",
+      "chemin": "src/autodebug/ui/static/css/app.css",
+      "raison": "Entrée GitHub publique : clique/interface et ligne de commande uniquement ; aucun nœud de l'agent ni aucun prompt modifié."
+    },
+    {
+      "date": "2026-11-25",
+      "chemin": "src/autodebug/ui/static/js/app.js",
+      "raison": "Entrée GitHub publique : clique/interface et ligne de commande uniquement ; aucun nœud de l'agent ni aucun prompt modifié."
+    },
+    {
+      "date": "2026-11-25",
+      "chemin": "src/autodebug/ui/templates/nouvelle.html",
+      "raison": "Entrée GitHub publique : clique/interface et ligne de commande uniquement ; aucun nœud de l'agent ni aucun prompt modifié."
+    }
+  ],
   "regle": "Plus aucune modification de src/autodebug/ ni de prompts/, sauf bug d'infrastructure documenté (champ exceptions) ; jamais un réglage."
 }

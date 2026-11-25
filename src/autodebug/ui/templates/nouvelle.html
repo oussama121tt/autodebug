@@ -16,12 +16,14 @@
       <legend>Source</legend>
       <div class="choices">
         <label class="choice"><input type="radio" name="source" value="toy" checked> Bug jouet</label>
-        <span class="choice is-soon" aria-disabled="true"><input type="radio" disabled> Dépôt local <span class="soon">bientôt</span></span>
+        <label class="choice"><input type="radio" name="source" value="local"> Dossier local</label>
+        <label class="choice"><input type="radio" name="source" value="github"> Lien GitHub</label>
         <span class="choice is-soon" aria-disabled="true"><input type="radio" disabled> Tâche de tuning.txt <span class="soon">bientôt</span></span>
       </div>
+      <span class="hint">Deux entrées au choix pour un dépôt : dossier local ou lien GitHub public.</span>
     </fieldset>
 
-    <div class="field">
+    <div class="field" data-source-panel="toy">
       <label for="case">Bug jouet</label>
       <select id="case" name="case" class="select" data-issue-target="#issue">
         {% for c in cases %}<option value="{{ c.name }}" data-issue="{{ c.issue }}">{{ c.name }} — {{ c.title }}</option>{% endfor %}
@@ -29,10 +31,28 @@
       <span class="hint">Petit dépôt Python avec un bug connu ; l'agent ne voit que le dépôt et l'issue.</span>
     </div>
 
+    <div class="field" data-source-panel="local" hidden>
+      <label for="path">Dossier du dépôt</label>
+      <input id="path" name="path" class="input" placeholder="C:\chemin\vers\depot" autocomplete="off">
+      <span class="hint">Dossier local existant : le pipeline reçoit exactement ce dossier.</span>
+    </div>
+
+    <div class="field" data-source-panel="github" hidden>
+      <label for="url">URL GitHub publique</label>
+      <input id="url" name="url" class="input" placeholder="https://github.com/proprietaire/depot" autocomplete="off">
+      <span class="hint">Format accepté : https://github.com/&lt;propriétaire&gt;/&lt;dépôt&gt;. Aucun jeton, aucun dépôt privé.</span>
+    </div>
+
+    <div class="field" data-source-panel="github" hidden>
+      <label for="ref">Branche, tag ou commit (facultatif)</label>
+      <input id="ref" name="ref" class="input" placeholder="main, v1.2.3 ou SHA" autocomplete="off">
+      <span class="hint">Laisse vide pour cloner la branche par défaut en superficiel.</span>
+    </div>
+
     <div class="field">
-      <label for="issue">Issue</label>
+      <label for="issue">Description du bug</label>
       <textarea id="issue" name="issue" class="textarea textarea-tall" spellcheck="false">{{ cases[0].issue if cases else "" }}</textarea>
-      <span class="hint">Pré-remplie avec l'issue du bug choisi ; vous pouvez la modifier avant de lancer.</span>
+      <span class="hint">Pré-remplie pour le bug jouet ; modifiable dans tous les cas.</span>
     </div>
 
     <div class="row">

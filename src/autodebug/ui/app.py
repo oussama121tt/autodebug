@@ -194,7 +194,30 @@ def create_app(dev: bool = False, manager: runs.RunManager | None = None) -> Fas
             msg = "llama-server ne répond pas : démarrez-le depuis l'écran Système."
             return page(request, "partials/action_result.html", result=system.Probe(False, msg))
         model = model_name(llm.data.get("model")) or "inconnu"
-        run, err = mgr.start_toy(form.get("case", ""), form.get("issue", ""), model)
+        source = form.get("source", "toy")
+        if source == "toy":  # comportement historique, inchangé
+            run, err = mgr.start_toy(form.get("case", ""), form.get("issue", ""), model)
+        elif source in {"local", "github"}:
+            from autodebug.source_github import GitHubInputError, clone, resolve_repo
+
+            try:
+                if source == "local":
+                    repo = resolve_repo(path=form.get("path", ""))
+                    url = ref = None
+                else:
+                    cloned = await run_in_threadpool(
+                        clone, form.get("url", ""), ref=form.get("ref") or None
+                    )
+                    repo, url, ref = cloned.path, cloned.url, cloned.ref
+            except GitHubInputError as exc:
+                return page(
+                    request, "partials/action_result.html", result=system.Probe(False, str(exc))
+                )
+            run, err = mgr.start_repo(
+                repo, form.get("issue", ""), model, source=source, url=url, ref=ref
+            )
+        else:
+            run, err = None, f"source inconnue : {source}"
         if run is None:
             return page(request, "partials/action_result.html", result=system.Probe(False, err))
         resp = HTMLResponse("")
