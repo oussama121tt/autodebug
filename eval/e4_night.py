@@ -727,6 +727,9 @@ def main() -> int:
     if today8 < dt.datetime.now():
         today8 += dt.timedelta(days=1)
     ap.add_argument("--stop-at", default=today8.strftime("%Y-%m-%d %H:%M"))
+    ap.add_argument(
+        "--sans-arret", action="store_true", help="file d'attente continue : aucun arrêt horaire"
+    )
     a = ap.parse_args()
     ENSEMBLE = a.ensemble
     from autodebug.pipeline import parse_f3
@@ -742,7 +745,12 @@ def main() -> int:
         kind, iid = a.child
         WORK.mkdir(parents=True, exist_ok=True)
         return child_a0(iid) if kind == "a0" else child_a1(iid)
-    return parent(a.only, dt.datetime.strptime(a.stop_at, "%Y-%m-%d %H:%M"))
+    stop_at = (
+        dt.datetime(2099, 12, 31, 23, 59)
+        if a.sans_arret
+        else dt.datetime.strptime(a.stop_at, "%Y-%m-%d %H:%M")
+    )
+    return parent(a.only, stop_at)
 
 
 if __name__ == "__main__":

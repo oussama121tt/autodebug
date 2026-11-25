@@ -78,6 +78,54 @@ la passe « avant »). Les résultats des passes n'ont PAS été lus au moment d
   restantes. Arrêt propre à 08:00 chaque nuit. Les jouets sont trop peu nombreux pour trancher : la mesure
   qui compte est dev_easy.
 
+## 0000000. CADENCE CONTINUE, RÈGLE DE CHOIX, GEL DE L'AGENT, ÉVALUATION FINALE (chef de projet, 25/11/2026)
+
+**Changement de cadence** : plus d'arrêt à 08:00, plus de « nuits ». Une FILE D'ATTENTE CONTINUE, 24 h/24, chaque
+calcul enchaîné sur le précédent (`scripts/file_attente.py`, sans `--stop-at` : `e4_night --sans-arret`).
+Garde-fous inchangés : ensembles figés (6 hash), anti-fuite, **un seul consommateur Podman / GPU à la fois**,
+checkpoints et reprise, garde-fou disque (arrêt propre sous 30 Go, images gardées au-dessus de 100 Go libres),
+**pas de fusion dans `main` sans feu vert**.
+
+### RÈGLE DE CHOIX de la configuration (écrite et commitée le 25/11/2026, ~03:10, AVANT la fin des deux passes)
+
+Au moment de l'écriture : passe 1 (`secours,fenetres`) à 32/40 tâches, passe 2 (`secours,fenetres,repro`) pas
+commencée. **J'avais déjà vu des chiffres intermédiaires de la passe 1 (11 tâches valides sur 17 traitées,
+0 résolue)** ; la règle ci-dessous ne dépend pas d'eux et ne peut pas être ajustée après coup.
+- Comparaison sur les tâches de `dev_easy` **valides dans les DEUX passes** (environnement valide : même
+  tâche, mêmes critères).
+- **Critère 1** : nombre de tâches résolues (règle stricte), la plus grande valeur gagne.
+- **À égalité, critère 2** : nombre de reproductions réussies.
+- **Toujours à égalité : `secours,fenetres`** (la plus simple).
+- **McNemar** (tâche par tâche, exact) est rapporté mais **ne décide pas** (effectif trop petit).
+- Code de la règle : `eval/choisir_configuration.py` (sortie `eval/results/choix_configuration.json`).
+
+### GEL DES PROMPTS ET DE L'AGENT (dès que la configuration est choisie)
+Tag Git `gel-agent` (annoté : configuration choisie + SHA-256 des fichiers de `prompts/`), manifeste
+`docs/gel_agent.json` (SHA-256 de chaque fichier de `prompts/` et de `src/autodebug/`) et garde-fou
+`tests/test_gel_agent.py` : il échoue si un de ces fichiers change. **Plus aucune modification de `src/autodebug/`
+ni de `prompts/` ensuite, sauf bug d'infrastructure documenté (jamais un réglage)** ; une telle exception met à
+jour le manifeste avec la raison écrite dans `docs/gel_agent.json` (champ `exceptions`). La configuration
+gelée est passée explicitement (`--f3`) et enregistrée dans chaque checkpoint.
+
+### ÉVALUATION FINALE (`eval/sets/final.txt`, 80 tâches)
+Pour chaque tâche : pull → A1 (configuration gelée) → A0 → harnais (strict et ajusté) → suppression de
+l'image. Sans arrêt horaire. Avant le lancement : `docs/analyse_prevue.md` doit être commité et le SHA-256 de
+`final.txt` doit valoir `69657ffc…c2b7d4`. **Aucun commentaire sur les résultats avant la fin des 80 tâches**
+(points d'étape : avancement, temps restant, incidents, toutes les 20 tâches).
+
+### SUITE
+- **Ablation réduite** : 30 premières tâches de `eval/sets/ablation.txt` (ordre du fichier) ; A1 gelé SANS pile
+  d'appels ni SBFL (localisation BM25 seule) contre A1 gelé complet, mêmes 30 tâches (interrupteur
+  `AUTODEBUG_LOC=bm25`, ajouté AVANT le gel, désactivé par défaut).
+- **En parallèle (CPU seulement, sans Podman ni llama-server)** : localisation BM25 seule sur
+  `eval/sets/mined_pairs.jsonl`, ventilée par nombre de fichiers modifiés (1 / 2 à 5 / 6 et plus).
+- **Points d'étape** : fin de chaque passe dev_easy, gel, puis toutes les 20 tâches du final.
+
+### ABANDONNÉS (25/11/2026)
+`dev_easy_v2` (outils `eval.dev_easy_validity` et `eval.build_dev_easy_v2` gardés mais non utilisés), la passe
+« aucune » sur dev_easy, A0 sur dev_easy, la suite de F1 (réévaluation d'A0 sur tuning : 3/9 faites), U3 à U5 de
+l'interface.
+
 ## 000000. Nuit 1 en cours : environnements invalides, redémarrages de llama-server (24/11/2026)
 
 Demande du chef de projet pour le résumé du matin ; outils prêts, lancés sur les données au fil de la nuit.
