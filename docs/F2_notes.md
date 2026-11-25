@@ -360,3 +360,77 @@ par Git) et le paquet CPU `tokenizers` installé dans l'environnement local uniq
 `pyproject.toml` et `uv.lock` restent inchangés. Le comptage de tokens est fait sur CPU avec ce
 tokenizer, pas estimé. Script reproductible : `python -m training.audit_t3_sources --all-smith`,
 sortie `data/ft/source_audit.json` (données locales, non versionnées).
+
+## 8. T3' — FT2 / FT3, méthode
+
+### 8.1 Construction des exemples (FT2)
+
+`python -m training.build_t3_data --target-smith 2000 --target-rebench 1000` :
+
+- **SWE-smith-py** : pour chaque miroir `swesmith/*` admissible, clone léger de la branche par défaut
+  (ces miroirs sont des instantanés sans historique : le hash court du nom désigne le commit amont,
+  pas un commit du miroir), extraction de la fonction de test visée par
+  `FAIL_TO_PASS` dans le dépôt miroir via l'AST Python, en conservant les imports complets du
+  fichier et en réémettant les méthodes de test dans une classe `TestRepro`. Les clones sont supprimés après extraction de chaque dépôt.
+- **SWE-rebench** : même clone au `base_commit` de la tâche ; le test cible est extrait du
+  `test_patch` appliqué en mémoire au fichier du dépôt, pour les fonctions dont le nom figure dans
+  `FAIL_TO_PASS`. Aucune exécution de test n'est faite.
+- **Entrée** : le template exact de `prompts/reproduce.md` avec `feedback = (aucun)`, l'issue, le
+  contexte produit par `autodebug.context.reproduction_context` à partir des **5** premiers symboles
+  de `RepoIndex(..., exclude_tests=True)` (BM25 v4, importé en lecture seule), les chemins d'import
+  réels et 1 à 2 tests existants du module.
+- **Sortie** : `{"file":"tests/test_repro_<nom>.py","code":"…"}`, sans commentaire ajouté. Un test
+  est rejeté s'il utilise une API privée (même contrôle que l'agent), s'il neParse pas, ou s'il fait
+  moins de 5 ou plus de 60 lignes (contrôle fait dans `extract_test`). Le prompt est compté avec le tokenizer Qwen3.5-2B sur CPU et
+  rejeté à partir de 6 000 tokens ; l'issue doit faire au moins 20 mots ; les doublons sont retirés
+  par empreinte du couple (prompt, sortie). Plafond de 40 exemples par dépôt pour chaque source.
+- **Découpage** : tri des dépôts uniques, mélange avec la graine 42, 10 % des dépôts en validation,
+  90 % en entraînement ; aucun dépôt n'apparaît dans les deux fichiers.
+
+### 8.2 Entraînement (FT3)
+
+`training/train_lora_2b.py` charge Qwen3.5-2B en bf16 avec Unsloth (repli `transformers` + PEFT ;
+voie TRL optionnelle `--trainer trl`), applique LoRA `r=16`, `alpha=32`, `dropout=0.05`, et masque
+tous les tokens du prompt par `-100` : la perte ne porte que sur la sortie JSON. Valeurs par défaut :
+`lr=2e-4`, 2 époques, contexte 6 144, batch effectif 16 (`per_device_batch=1`, `grad_accum=16`),
+gradient checkpointing. Une évaluation sur la validation est faite à chaque demi-époque ; le meilleur
+adaptateur est sauvegardé dans `adapter_best`. L'export GGUF `Q4_K_M` passe par
+`convert_hf_to_gguf.py` de llama.cpp après fusion de l'adaptateur ; il nécessite la machine GPU et
+n'est **pas mesuré** ici.
+
+Test à blanc CPU (peu de pas, modèle jouet, sans GPU/Podman/llama-server) :
+
+```
+python -m training.train_lora_2b --dry-run --backend peft --max-steps 2 \
+  --model hf-internal-testing/tiny-random-LlamaForCausalLM \
+  --train-file data/ft/dryrun/t3_train.jsonl --val-file data/ft/dryrun/t3_val.jsonl \
+  --out-dir training/out_dryrun --per-device-batch 1 --grad-accum 1
+```
+
+Commande GPU exacte (à lancer sur la machine GPU, pas ici) :
+
+```
+python -m training.train_lora_2b --model Qwen/Qwen3.5-2B \
+  --train-file data/ft/t3_train.jsonl --val-file data/ft/t3_val.jsonl \
+  --out-dir training/out_t3 --epochs 2 --lr 2e-4 --lora-r 16 --lora-alpha 32 \
+  --lora-dropout 0.05 --max-length 6144 --per-device-batch 1 --grad-accum 16 \
+  --llama-cpp-dir /chemin/llama.cpp
+```
+
+### 8.3 Résultats FT2 / FT3
+
+FT2 — essai à échelle réduite (`--target-smith 3 --target-rebench 3`, dossier local
+`data/ft/dryrun3/`) : 3 exemples SWE-smith et 3 SWE-rebench produits ; prompts de 1 866 à 2 606
+tokens mesurés avec le tokenizer Qwen3.5-2B, sorties de 65 à 314 tokens. Les rejets observés sont
+des accès/imports privés et des tests inextractibles. La génération complète (2 000 + 1 000) est
+en cours ; les effectifs définitifs et les SHA-256 seront consignés ci-dessous après achèvement.
+
+FT3 — test à blanc CPU réussi (2 pas, `hf-internal-testing/tiny-random-LlamaForCausalLM`,
+`torch 2.5.1+cpu`, `transformers 4.51.3`, `peft 0.15.2`, backend PEFT, contexte réduit à 256
+tokens au lieu de 6 144 pour l'essai) : perte de validation 10,374825 puis 10,374668,
+adaptateur `training/out_dryrun/adapter_best` sauvegardé, rapport `train_report.json`. Le
+meilleur adaptateur est bien sélectionné ; l'export GGUF reste « non mesuré » sur CPU. Les
+dépendances CPU ont été installées dans `.venv` uniquement, sans modifier `pyproject.toml` ni
+`uv.lock`.
+
+`[FT2 définitif à compléter : effectifs, tokens, dépôts, SHA-256]`
