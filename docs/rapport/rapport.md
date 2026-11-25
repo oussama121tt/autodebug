@@ -276,13 +276,15 @@ script : [`eval/loc_pairs.py`](../../eval/loc_pairs.py). Résultats complets dan
 McNemar exact p = 1,0000. Acc@5 : 3 et 3, p = 1,0000. MRR : Δ (v4 − v1) = −0,0022, IC 95 %
 apparié [−0,0136 ; 0,0095]. Les deux variantes sont équivalentes sur ces 399 paires.
 
-**Ventilation par nombre de fichiers `.py` de la PR.**
+**Ventilation par nombre de fichiers `.py` de la PR.** IC 95 % par bootstrap (2 000
+rééchantillonnages, graine 42), calculés par tranche ; les tranches sont descriptives et aucune
+comparaison de significativité n'est faite entre elles.
 
-| Fichiers | n | v1 Acc@1 | v1 Acc@5 | v1 MRR | v4 Acc@1 | v4 Acc@5 | v4 MRR |
+| Fichiers | n | v1 Acc@1 [IC 95 %] | v1 Acc@5 [IC 95 %] | v1 MRR [IC 95 %] | v4 Acc@1 [IC 95 %] | v4 Acc@5 [IC 95 %] | v4 MRR [IC 95 %] |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 147 | 0,5646 | 0,7891 | 0,6656 | 0,5714 | 0,7891 | 0,6676 |
-| 2 à 5 | 177 | 0,6215 | 0,8249 | 0,7087 | 0,5932 | 0,8249 | 0,6936 |
-| ≥ 6 | 75 | 0,5733 | 0,8800 | 0,7010 | 0,6133 | 0,8800 | 0,7209 |
+| 1 | 147 | 0,5646 [0,4830 ; 0,6463] | 0,7891 [0,7279 ; 0,8505] | 0,6656 [0,6031 ; 0,7312] | 0,5714 [0,4898 ; 0,6531] | 0,7891 [0,7279 ; 0,8505] | 0,6676 [0,6046 ; 0,7329] |
+| 2 à 5 | 177 | 0,6215 [0,5537 ; 0,6894] | 0,8249 [0,7684 ; 0,8757] | 0,7087 [0,6526 ; 0,7648] | 0,5932 [0,5254 ; 0,6667] | 0,8249 [0,7684 ; 0,8757] | 0,6936 [0,6370 ; 0,7483] |
+| 6 et plus | 75 | 0,5733 [0,4667 ; 0,6803] | 0,8800 [0,8000 ; 0,9467] | 0,7010 [0,6170 ; 0,7826] | 0,6133 [0,5063 ; 0,7200] | 0,8800 [0,8000 ; 0,9467] | 0,7209 [0,6378 ; 0,8016] |
 
 Une paire est exclue : `mjarlund/agentd#issue-48` (dépôt introuvable sur GitHub). 23 cibles n'ont
 aucun symbole indexé dans les deux variantes et sont comptées comme échecs (rang infini, RR nul).

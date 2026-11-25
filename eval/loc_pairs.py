@@ -510,6 +510,13 @@ def _variant_summary(
     return out
 
 
+def _bucket_variant_summary(
+    rows: list[dict[str, Any]], name: str, *, resamples: int = BOOTSTRAP
+) -> dict[str, Any]:
+    summary = _variant_summary(rows, name, resamples=resamples)
+    return {m: summary[m] for m in ("acc1", "acc1_ic95", "acc5", "acc5_ic95", "rr", "rr_ic95")}
+
+
 def _comparison(records: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for metric in ("acc1", "acc5"):
@@ -567,14 +574,8 @@ def write_report(*, resamples: int = BOOTSTRAP) -> dict[str, Any]:
         "ventilation_n_fichiers": {
             key: {
                 "n": len(rows),
-                "v1": {
-                    m: _variant_summary(rows, "v1", resamples=resamples)[m]
-                    for m in ("acc1", "acc5", "rr")
-                },
-                "v4": {
-                    m: _variant_summary(rows, "v4", resamples=resamples)[m]
-                    for m in ("acc1", "acc5", "rr")
-                },
+                "v1": _bucket_variant_summary(rows, "v1", resamples=resamples),
+                "v4": _bucket_variant_summary(rows, "v4", resamples=resamples),
             }
             for key, rows in sorted(buckets.items())
         },
@@ -601,6 +602,10 @@ def _fmt(value: Any) -> str:
 
 def _ci(value: list[float] | None) -> str:
     return "non mesuré" if value is None else f"[{value[0]:.4f} ; {value[1]:.4f}]"
+
+
+def _fmt_ci(value: Any, ci: list[float] | None) -> str:
+    return f"{_fmt(value)} {_ci(ci)}"
 
 
 def _markdown(report: dict[str, Any]) -> str:
@@ -647,15 +652,18 @@ def _markdown(report: dict[str, Any]) -> str:
         "",
         "## Ventilation par nombre de fichiers `.py` de la PR",
         "",
-        "| Fichiers | n | v1 Acc@1 | v1 Acc@5 | v1 MRR | v4 Acc@1 | v4 Acc@5 | v4 MRR |",
+        "| Fichiers | n | v1 Acc@1 [IC 95 %] | v1 Acc@5 [IC 95 %] | v1 MRR [IC 95 %] "
+        "| v4 Acc@1 [IC 95 %] | v4 Acc@5 [IC 95 %] | v4 MRR [IC 95 %] |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for key, rows in report["ventilation_n_fichiers"].items():
-        lines.append(
-            f"| {key} | {rows['n']} | {_fmt(rows['v1']['acc1'])} | {_fmt(rows['v1']['acc5'])} "
-            f"| {_fmt(rows['v1']['rr'])} | {_fmt(rows['v4']['acc1'])} | {_fmt(rows['v4']['acc5'])} "
-            f"| {_fmt(rows['v4']['rr'])} |"
-        )
+        cells = [key, str(rows["n"])]
+        for name in ("v1", "v4"):
+            cells.extend(
+                _fmt_ci(rows[name][m], rows[name][f"{m}_ic95"])
+                for m in ("acc1", "acc5", "rr")
+            )
+        lines.append("| " + " | ".join(cells) + " |")
     lines += [
         "",
         "## Temps et exclusions",
@@ -680,8 +688,7 @@ def _markdown(report: dict[str, Any]) -> str:
         "que le dépôt soit en cause.",
         "- Les paires sont récentes (392 issues sur 400 datent de novembre 2026) : biais temporel "
         "connu, aucune inférence sur l'évolution des dépôts.",
-        "- Les trois paires dont le dépôt est introuvable ou trop gros sont exclues, jamais "
-        "comptées comme échecs.",
+        "- La paire dont le dépôt est introuvable est exclue, jamais comptée comme échec.",
         "",
     ]
     return "\n".join(lines)
