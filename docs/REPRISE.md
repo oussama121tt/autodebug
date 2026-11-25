@@ -119,6 +119,24 @@ serveur du 2B** avant l'évaluation.
 rôle de `convert_lora_to_gguf.py`, présent en b12599, non essayé). Seule la version **fusionnée en
 Q4_K_M** est gardée ; l'adaptateur reste au format PEFT (`training/out_t3/adapter_best`).
 
+**Évaluation (`f-t3eval` fusionnée, corrigée avant toute mesure, ~17:25)** : juge 9B fixe en
+seconde passe ; règle de succès du chef de projet rétablie (le brouillon ajoutait `p < 0,05`) ;
+écarts dans `docs/analyse_prevue.md` § 6. Aussi corrigés : images non téléchargées ou serveur
+injoignable comptés comme échecs du modèle ; `max_tokens` 1024 au lieu des 1500 de l'agent ; images
+jamais retirées. 5 tests et l'essai à blanc passent (CPU).
+
+**Étapes après l'ablation (une tâche GPU/Podman à la fois, aucun autre llama-server avant la fin du
+final : sa relance arrête tous les `llama-server.exe`)** :
+1. arrêter le llama-server du port 8080 ; vérifier CUDA dans `training/.venv-ft` ;
+2. essai de fumée (`--max-steps` faible, `--model data/llm/hf/Qwen3.5-2B`), puis entraînement et
+   export (`--llama-cpp-dir data/tools/llama-cpp-src/llama.cpp-b12599 --quantize-bin
+   data/tools/llama-cpp/llama-quantize.exe`) ;
+3. convertir **la base** par la même chaîne vers `training/out_t3/qwen3.5-2b-base-q4_k_m.gguf` ;
+4. `training.check_gabarit` sur le serveur du 2B ;
+5. `eval.t3_eval generer`, `juger`, `eval.t3_stats` ; copier courbes, rapport et statistiques dans
+   `eval/results/t3/`. Les images `dev_easy` sont à retélécharger (environ 3,5 Go chacune sur
+   disque d'après les deux présentes ; durée non mesurée).
+
 **Téléchargements** : ordre inversé, poids Qwen3.5-2B avant le reste du juge (7,5 / 12,1 Go à
 16:46), toujours à 300 Ko/s. Pour rester au-dessus de 150 Go libres, les intermédiaires créés par
 T3' (modèle fusionné, GGUF f16) seront supprimés après quantification ; ils sont reproductibles.
