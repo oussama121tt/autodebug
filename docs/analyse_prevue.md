@@ -167,3 +167,27 @@ montrer les confusions possibles ; aucun effet causal n'en sera déduit.
 - Les ensembles `final` et `ablation` restent petits (80 et 60) : les IC seront larges et les
   sous-groupes fins non concluants.
 - Aucune conclusion sur un dépôt isolé ni sur un mois isolé.
+
+## 6. Écarts au protocole
+
+### 25/11/2026 : le juge LLM des explications reçoit le patch de référence
+
+Écrit avant toute note du juge (aucune explication de référence produite à cette date), sur
+décision du chef de projet.
+
+- **Avant** : le kit (`eval/explain_eval/README.md`, rapport § 7) réservait le patch de référence
+  aux annotateurs humains ; le juge LLM ne le recevait pas.
+- **Après** : le juge (`gpt-oss-20b`, GGUF MXFP4 épinglé dans `assets.lock`) reçoit le patch.
+- **Raison** : « cause correcte » et « emplacement correct » ne peuvent pas être notés sans
+  référence. Le juge note après coup ; il est sans effet sur l'agent.
+- **Garde-fous** :
+  - le juge lit `paires.jsonl` seulement, jamais `mapping.json` : il ne sait pas quel système a
+    produit quelle explication ;
+  - ordre A/B tiré au hasard par `build_kit.py`, graine **42**, notée dans `manifeste.json` ;
+  - même prompt pour toutes les paires, `eval/explain_eval/juge_prompt.md`, figé avant la
+    première note : SHA-256 (fins de ligne LF) `4fb7a072166b6711430da89a32327285a705bdc3512f3a3519e49136030de958` ;
+  - réglages identiques pour toutes les paires : température 0, graine 42 ; issue coupée à
+    6 000 caractères et patch à 12 000, de la même façon pour A et B.
+- **Limite** : l'anonymat porte sur la forme, pas sur le fond. Une explication qui cite un
+  résultat d'exécution peut laisser deviner son origine.
+- Cette note remplace, pour le juge seulement, la mention « jamais pour le juge LLM ».
