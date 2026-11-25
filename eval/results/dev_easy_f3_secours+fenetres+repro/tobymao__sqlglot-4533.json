@@ -1,0 +1,153 @@
+{
+ "instance_id": "tobymao__sqlglot-4533",
+ "debut": "2026-11-25T05:31:02",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 20.4,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 38,
+   "p2p_total": 38
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1670,
+  "contexte": 16384
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 14.9,
+  "install_rc": 0,
+  "install_s": 20.5,
+  "reseau_coupe": true,
+  "graph_status": "termine",
+  "reproduit": true,
+  "candidats": [
+   "sqlglot/__init__.py::transpile",
+   "sqlglot/parser.py::Parser.raise_error",
+   "sqlglot/parser.py::Parser._match_r_paren",
+   "sqlglot/parser.py::Parser._parse_statement",
+   "sqlglot/parser.py::Parser._parse"
+  ],
+  "cause": {
+   "cause": "Le tokenizer de la dialecte MySQL ne reconnaît pas le mot-clé 'SERIAL' comme un type de données valide, ce qui empêche le parser d'identifier correctement la définition de la colonne et de consommer le token 'SERIAL'.",
+   "file": "sqlglot/dialects/mysql.py",
+   "symbol": "MySQL.Tokenizer",
+   "line": 1,
+   "evidence": []
+  },
+  "patch_selectionne": "greedy-t0",
+  "statut_patch": "vérifié par reproduction",
+  "edits": [
+   [
+    "sqlglot/dialects/mysql.py",
+    "            \"MEDIUMINT\": TokenType.MEDIUMINT,\n            \"MEMBER OF\": TokenType.MEMBER_OF,\n            \"SEPARATOR\": TokenType.SEPARATOR,\n            \"START\": TokenType.BEGIN,",
+    "            \"MEDIUMINT\": TokenType.MEDIUMINT,\n            \"MEMBER OF\": TokenType.MEMBER_OF,\n            \"SEPARATOR\": TokenType.SEPARATOR,\n            \"SERIAL\": TokenType.SERIAL,\n            \"START\": TokenType.BEGIN,"
+   ]
+  ],
+  "validations": [
+   {
+    "patch": "greedy-t0",
+    "passes_repro": true,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t0",
+    "passes_repro": true,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "select: greedy-t0",
+   "report: termine"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 123 fichiers, 3050 symboles, 1.256 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_serial_mysql'] réussis=63 cadres=12",
+   "explain: MySQL.Tokenizer (sqlglot/dialects/mysql.py:1)"
+  ],
+  "tests_regression": [
+   "tests/dialects/test_athena.py",
+   "tests/dialects/test_mysql.py",
+   "tests/dialects/test_prql.py",
+   "tests/test_parser.py"
+  ],
+  "durees_etapes": {
+   "index": 1.3,
+   "reproduce": 7.8,
+   "localize": 77.1,
+   "explain": 3.5,
+   "generate_patches": 37.5,
+   "validate": 13.7
+  },
+  "bm25_top": [
+   "sqlglot/parser.py::Parser.__init__",
+   "sqlglot/parser.py::Parser._parse",
+   "sqlglot/parser.py::Parser._parse_statement",
+   "sqlglot/parser.py::Parser.raise_error",
+   "sqlglot/__init__.py::transpile"
+  ],
+  "agent_s": 141.0,
+  "duree_totale_s": 190.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "instance_id": "tobymao__sqlglot-4533",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider -W ignore::DeprecationWarning tests/dialects/test_mysql.py",
+  "test_rc": 0,
+  "timed_out": false,
+  "resolu": true,
+  "f2p_passent": 1,
+  "f2p_total": 1,
+  "p2p_passent": 38,
+  "p2p_total": 38,
+  "p2p_echecs": [],
+  "resolu_ajuste": true
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sqlglot/dialects/mysql.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "résolu",
+ "duree_tache_s": 253.5,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 189.5
+}

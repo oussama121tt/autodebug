@@ -1,0 +1,152 @@
+{
+ "instance_id": "astanin__python-tabulate-139",
+ "debut": "2026-11-25T04:28:32",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 107,
+   "p2p_total": 107
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3029,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 6.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "tabulate.py::_align_header",
+   "tabulate.py::_normalize_tabular_data",
+   "tabulate.py::_expand_numparse",
+   "tabulate.py::_format_table",
+   "tabulate.py::tabulate"
+  ],
+  "cause": {
+   "cause": "Lorsque les données sont vides, la logique de normalisation ne génère pas de liste de headers valide (vide ou dérivée des clés), ce qui force le formatage à interpréter la chaîne 'firstrow' comme une seule ligne de données à aligner caractère par caractère au lieu de la traiter comme un titre.",
+   "file": "tabulate.py",
+   "symbol": "_normalize_tabular_data",
+   "line": 1047,
+   "evidence": [
+    {
+     "file": "tabulate.py",
+     "line": 1047,
+     "note": "Début de la fonction qui transforme les données. Pour une liste vide [], elle ne retourne pas de headers explicites, laissant la logique ultérieure traiter 'firstrow' comme une donnée brute."
+    },
+    {
+     "file": "tabulate.py",
+     "line": 1150,
+     "note": "Logique de traitement de `headers='firstrow'`. Si les données sont vides, cette branche peut échouer à extraire correctement les headers, laissant la chaîne originale intacte."
+    },
+    {
+     "file": "tabulate.py",
+     "line": 1820,
+     "note": "Dans `_format_table`, `padded_headers` reçoit la chaîne 'firstrow'. Sans headers valides définis précédemment, cette chaîne est traitée comme une seule ligne de contenu à padding, causant l'affichage caractère par caractère."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 11 fichiers, 65 symboles, 0.062 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_empty_data_with_firstrow'] réussis=0 cadres=1",
+   "explain: _normalize_tabular_data (tabulate.py:1047)"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.1,
+   "reproduce": 6.3,
+   "localize": 3.3,
+   "explain": 7.7,
+   "generate_patches": 32.8,
+   "validate": 31.0
+  },
+  "bm25_top": [
+   "tabulate.py::_CustomTextWrap._handle_long_word",
+   "tabulate.py::_main",
+   "tabulate.py::_normalize_tabular_data",
+   "tabulate.py::_CustomTextWrap._wrap_chunks",
+   "tabulate.py::_prepend_row_index"
+  ],
+  "agent_s": 81.1,
+  "duree_totale_s": 115.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "tabulate.py"
+  ],
+  "fonctions_or": [
+   "tabulate.py::_normalize_tabular_data"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 146.3,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 198.4
+}
