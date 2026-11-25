@@ -100,7 +100,8 @@ commencée. **J'avais déjà vu des chiffres intermédiaires de la passe 1 (11 t
 - Code de la règle : `eval/choisir_configuration.py` (sortie `eval/results/choix_configuration.json`).
 
 ### GEL DES PROMPTS ET DE L'AGENT (dès que la configuration est choisie)
-Tag Git `gel-agent` (annoté : configuration choisie + SHA-256 des fichiers de `prompts/`), manifeste
+Tag Git `gel-agent` (annoté : configuration choisie + SHA-256 des fichiers de `prompts/`), **créé ET poussé
+dès que la configuration est choisie** (l'autre agent attend ce tag pour démarrer l'étiquetage), manifeste
 `docs/gel_agent.json` (SHA-256 de chaque fichier de `prompts/` et de `src/autodebug/`) et garde-fou
 `tests/test_gel_agent.py` : il échoue si un de ces fichiers change. **Plus aucune modification de `src/autodebug/`
 ni de `prompts/` ensuite, sauf bug d'infrastructure documenté (jamais un réglage)** ; une telle exception met à
@@ -117,8 +118,9 @@ l'image. Sans arrêt horaire. Avant le lancement : `docs/analyse_prevue.md` doit
 - **Ablation réduite** : 30 premières tâches de `eval/sets/ablation.txt` (ordre du fichier) ; A1 gelé SANS pile
   d'appels ni SBFL (localisation BM25 seule) contre A1 gelé complet, mêmes 30 tâches (interrupteur
   `AUTODEBUG_LOC=bm25`, ajouté AVANT le gel, désactivé par défaut).
-- **En parallèle (CPU seulement, sans Podman ni llama-server)** : localisation BM25 seule sur
-  `eval/sets/mined_pairs.jsonl`, ventilée par nombre de fichiers modifiés (1 / 2 à 5 / 6 et plus).
+- **Analyses de localisation sur `eval/sets/mined_pairs.jsonl`** (BM25 seul, ventilées par nombre de fichiers
+  modifiés) : **confiées à l'autre agent** (worktree `..utodebug-donnees`, branche `f-analyse`) le 25/11 ;
+  **retirées de ma file**.
 - **Points d'étape** : fin de chaque passe dev_easy, gel, puis toutes les 20 tâches du final.
 
 ### ABANDONNÉS (25/11/2026)
