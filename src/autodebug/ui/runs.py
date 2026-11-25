@@ -487,6 +487,7 @@ class RunManager:
         self._lock = threading.Lock()
         self.runs: dict[str, Run] = {}
         self._worker = worker or _toy_worker
+        self._explicit_worker = worker is not None
 
     def active(self) -> Run | None:
         return next((r for r in self.runs.values() if r.alive()), None)
@@ -516,6 +517,58 @@ class RunManager:
             run.thread = threading.Thread(
                 target=self._worker,
                 args=(run, TOYBUGS_DIR / case, model, emitter),
+                name=f"analyse-{run_id}",
+                daemon=True,
+            )
+            self.runs[run_id] = run
+            run.thread.start()
+            return run, ""
+
+    def start_repo(
+        self,
+        repo: Path,
+        issue: str,
+        model: str,
+        *,
+        source: str = "local",
+        url: str | None = None,
+        ref: str | None = None,
+    ) -> tuple[Run | None, str]:
+        """Analyse d'un dossier local ou d'un lien GitHub déjà cloné en dossier local."""
+        if source not in {"local", "github"}:
+            return None, f"source inconnue : {source}"
+        if not repo.is_dir():
+            return None, f"dossier introuvable : {repo}"
+        if not issue.strip():
+            return None, "le texte de l'issue est vide"
+        with self._lock:
+            if self.active() is not None:
+                return None, "une analyse est déjà en cours : attendez sa fin ou arrêtez-la"
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            slug = re.sub(r"[^a-z0-9-]", "-", repo.name.lower())[:40]
+            run_id = f"{stamp}-{slug}"
+            path = self.root / run_id
+            path.mkdir(parents=True, exist_ok=False)
+            (path / "issue.txt").write_text(issue, encoding="utf-8", newline="\n")
+            meta = {
+                "source": source,
+                "repo": str(repo),
+                "url": url,
+                "ref": ref,
+                "model": model,
+                "id": run_id,
+            }
+            (path / "meta.json").write_text(
+                json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n"
+            )
+            run = Run(run_id, path)
+            emitter = EventEmitter(run.events_path, cancel=run.cancel)
+            run.emitter = emitter
+            emitter("run_start", source=source, model=model, issue=issue, repo=str(repo))
+            worker = self._worker if self._explicit_worker else _repo_worker
+            run.thread = threading.Thread(
+                target=worker,
+                args=(run, repo, model, emitter),
                 name=f"analyse-{run_id}",
                 daemon=True,
             )
@@ -566,5 +619,30 @@ def _toy_worker(run: Run, case_dir: Path, model: str, emitter: EventEmitter) -> 
     except AnalysisCancelled:
         _finish(run, emitter, "arrete")
     except Exception as exc:  # l'interface doit toujours voir une fin d'analyse
+        emitter("error", message=f"{type(exc).__name__} : {exc}")
+        _finish(run, emitter, "erreur")
+
+
+def _repo_worker(run: Run, repo: Path, model: str, emitter: EventEmitter) -> None:
+    """Analyse d'un dossier local ou cloné : même pipeline, sans oracle ni patch de référence."""
+    from autodebug.llm import LLMClient, LLMConfig
+    from autodebug.pipeline import run_case
+
+    llm = LLMClient(
+        LLMConfig(base_url=LLM_URL, model=model, max_tokens=1500, timeout_s=900),
+        log_path=run.dir / "llm.jsonl",
+    )
+    try:
+        if not llm.health():
+            emitter("error", message=f"llama-server ne répond pas sur {LLM_URL}")
+            _finish(run, emitter, "erreur")
+            return
+        final, _steps = run_case(
+            run.dir, llm, repo=repo, issue_file=run.dir / "issue.txt", emitter=emitter
+        )
+        _finish(run, emitter, str(final.get("status") or "termine"), final.get("statut_patch"))
+    except AnalysisCancelled:
+        _finish(run, emitter, "arrete")
+    except Exception as exc:
         emitter("error", message=f"{type(exc).__name__} : {exc}")
         _finish(run, emitter, "erreur")
