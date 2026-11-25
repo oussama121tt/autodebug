@@ -1,0 +1,193 @@
+{
+ "instance_id": "youssofal__mtplx-21",
+ "debut": "2026-11-25T08:01:01",
+ "pull_s": 378.4,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 25.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 5,
+   "p2p_total": 5
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3072,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 14.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator",
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator._tool_deltas_if_complete",
+   "mtplx/server/openai.py::_parse_generated_tool_calls",
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.feed",
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.finish"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _ToolAwareContentStreamTranslator"
+   }
+  ],
+  "evenements": [
+   "index: 150 fichiers, 1842 symboles, 1.181 s",
+   "reproduce essai 1: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 2: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 3: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 1: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 2: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 3: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 1: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 2: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "reproduce essai 3: rejet (import d'un nom privé : _ToolAwareContentStreamTranslator)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.2,
+   "reproduce": 26.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator",
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.feed",
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator._tool_deltas_if_complete",
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.finish",
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.__init__"
+  ],
+  "agent_s": 27.2,
+  "duree_totale_s": 70.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2251,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 66,
+  "diff": "diff --git a/mtplx/server/openai.py b/mtplx/server/openai.py\nindex 002afe8..18bb36b 100644\n--- a/mtplx/server/openai.py\n+++ b/mtplx/server/openai.py\n@@ -1049,6 +1049,10 @@ _TOOL_PARAMETER_BLOCK_RE = re.compile(\n     r\"<parameter=([^>\\s]+)>\\s*(.*?)\\s*</parameter>\",\n     re.IGNORECASE | re.DOTALL,\n )\n+_TOOL_PATH_BLOCK_RE = re.compile(\n+    r\"<path>(.*?)</path>\",\n+    re.IGNORECASE | re.DOTALL,\n+)\n \n \n def _tool_protocol_error(message: str) -> HTTPException:\n@@ -1200,6 +1204,14 @@ def _parse_xml_tool_call(block: str) -> tuple[str, Any] | None:\n             )\n         arguments[param_name] = _decode_tool_parameter_value(param_match.group(2))\n         consumed.append(param_match.span())\n+    for path_match in _TOOL_PATH_BLOCK_RE.finditer(body):\n+        path_name = path_match.group(1).strip()\n+        if not path_name:\n+            raise _tool_protocol_error(\n+                f\"tool '{name}' contains an empty path name\"\n+            )\n+        arguments[path_name] = path_match.group(1).strip()\n+        consumed.append(path_match.span())\n     if consumed:\n         residue_parts: list[str] = []\n         cursor = 0\n@@ -1225,14 +1237,14 @@ def _parse_generated_tool_calls(\n     if not tools:\n         return None\n     lowered = text.lower()\n-    if \"<tool_call\" not in lowered and \"</tool_call>\" not in lowered:\n+    if \"<tool_call>\" not in lowered and \"</tool_call>\" not in lowered:\n         return None\n     blocks = list(_TOOL_CALL_BLOCK_RE.finditer(text))\n     if not blocks:\n-        raise _tool_protocol_error(\"unclosed <tool_call> block\")\n+        raise _tool_protocol_error(\"unclosed <tool_call>> block\")\n     residue = _TOOL_CALL_BLOCK_RE.sub(\"\", text)\n-    if \"<tool_call\" in residue.lower() or \"</tool_call>\" in residue.lower():\n-        raise _tool_protocol_error(\"nested or unmatched <tool_call> block\")\n+    if \"<tool_call>\" in residue.lower() or \"</tool_call>\" in residue.lower():\n+        raise _tool_protocol_error(\"nested or unmatched <tool_call>> block\")\n     known = {name for tool in tools if (name := _tool_spec_name(tool))}\n     calls: list[dict[str, Any]] = []\n     for index, block_match in enumerate(blocks):\n@@ -1299,7 +1311,7 @@ def _stream_tool_call_deltas(\n class _ToolAwareContentStreamTranslator:\n     \"\"\"Translate streamed assistant text into OpenAI tool-call deltas when needed.\"\"\"\n \n-    _START_MARKER = \"<tool_call\"\n+    _START_MARKER = \"<tool_call>\"\n \n     def __init__(\n         self,\n@@ -1324,7 +1336,21 @@ class _ToolAwareContentStreamTranslator:\n         if field != \"content\" or self._mode == \"passthrough\":\n             return [{field: text}]\n         if self._mode == \"content\":\n-            return [{\"content\": text}]\n+            # Re-check for tool call markers in content mode\n+            self._pending += text\n+            stripped = self._pending.lstrip()\n+            if not stripped:\n+                return []\n+            lowered = stripped.lower()\n+            if lowered.startswith(self._START_MARKER):\n+                self._mode = \"tool\"\n+                return self._tool_deltas_if_complete(final=False)\n+            if self._START_MARKER.startswith(lowered):\n+                return []\n+            # Emit content only if no tool markers found\n+            content = self._pending\n+            self._pending = \"\"\n+            return [{\"content\": content}]\n         if self._mode == \"done\":\n             self._trailing += text\n             return []\n",
+  "agent_s": 588.5,
+  "duree_totale_s": 610.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "youssofal__mtplx-21",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_tool_aware_stream_translator.py tests/test_tool_aware_stream_translator.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 2,
+  "f2p_total": 4,
+  "p2p_passent": 5,
+  "p2p_total": 5,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "mtplx/server/openai.py"
+  ],
+  "fonctions_or": [
+   "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.feed"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1121.9,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 197.0
+}

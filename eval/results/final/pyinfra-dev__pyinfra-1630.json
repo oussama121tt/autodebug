@@ -1,0 +1,196 @@
+{
+ "instance_id": "pyinfra-dev__pyinfra-1630",
+ "debut": "2026-11-25T12:10:33",
+ "pull_s": 95.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 7,
+   "f2p_total": 7,
+   "p2p_passent": 4,
+   "p2p_total": 4
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2115,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.6,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/pyinfra/connectors/sshuserclient/client.py::SSHClient.parse_config",
+   "src/pyinfra/connectors/ssh.py::SSHConnector.make_paramiko_kwargs",
+   "src/pyinfra/connectors/ssh.py::SSHConnector._connect",
+   "src/pyinfra/connectors/ssh.py::SSHConnector._retry_paramiko_agent_keys",
+   "src/pyinfra/local.py::include"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de test (nom de fonction inexistant `get_ssh_config` dans le module), et non au comportement du code face au bogue décrit."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de test (nom de fonction incorrecte `get_ssh_config` qui n'existe pas dans le module), et non au comportement du code vis-à-vis du bogue décrit."
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   }
+  ],
+  "evenements": [
+   "index: 234 fichiers, 1421 symboles, 0.478 s",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5570)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de test (nom de fonction inexistant `get_ssh_config` dans le module), et non au comportement)",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de test (nom de fonction incorrecte `get_ssh_config` qui n'existe pas dans le module), et no)",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : no tests ran",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : no tests ran",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.5,
+   "reproduce": 232.3,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/pyinfra/connectors/sshuserclient/client.py::SSHClient.parse_config",
+   "src/pyinfra/connectors/ssh.py::SSHConnector.make_paramiko_kwargs",
+   "src/pyinfra/connectors/ssh.py::SSHConnector._connect",
+   "src/pyinfra/connectors/ssh.py::SSHConnector._retry_paramiko_agent_keys",
+   "src/pyinfra/local.py::include"
+  ],
+  "agent_s": 232.8,
+  "duree_totale_s": 275.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2623,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 57,
+  "diff": "diff --git a/fix_ssh.py b/fix_ssh.py\nnew file mode 100644\nindex 00000000..d4d63ddd\n--- /dev/null\n+++ b/fix_ssh.py\n@@ -0,0 +1,41 @@\n+import re\n+\n+# Read the file\n+with open('src/pyinfra/connectors/ssh.py', 'r') as f:\n+    content = f.read()\n+\n+# Add ssh_identity_agent to ConnectorData TypedDict\n+# Find the line with ssh_forward_agent: bool and add after it\n+old_typeddict = \"\"\"    ssh_forward_agent: bool\n+\n+    ssh_config_file: str\"\"\"\n+new_typeddict = \"\"\"    ssh_forward_agent: bool\n+    ssh_identity_agent: str\n+\n+    ssh_config_file: str\"\"\"\n+\n+content = content.replace(old_typeddict, new_typeddict)\n+\n+# Add ssh_identity_agent to connector_data_meta\n+old_meta = '''    \"ssh_forward_agent\": DataMeta(\n+        \"Whether to enable SSH forward agent\",\n+        False,\n+    ),\n+    \"ssh_config_file\": DataMeta(\"SSH config filename\"),'''\n+new_meta = '''    \"ssh_forward_agent\": DataMeta(\n+        \"Whether to enable SSH forward agent\",\n+        False,\n+    ),\n+    \"ssh_identity_agent\": DataMeta(\n+        \"SSH agent socket path from IdentityAgent config directive\",\n+        None,\n+    ),\n+    \"ssh_config_file\": DataMeta(\"SSH config filename\"),'''\n+\n+content = content.replace(old_meta, new_meta)\n+\n+# Write the file back\n+with open('src/pyinfra/connectors/ssh.py', 'w') as f:\n+    f.write(content)\n+\n+print(\"Successfully updated ssh.py\")\ndiff --git a/fix_sshuserclient.py b/fix_sshuserclient.py\nnew file mode 100644\nindex 00000000..d73ebc22\n--- /dev/null\n+++ b/fix_sshuserclient.py\n@@ -0,0 +1,29 @@\n+import re\n+\n+# Read the file\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'r') as f:\n+    content = f.read()\n+\n+# Add identityagent handling after identityfile handling\n+old_code = '''        if \"identityfile\" in host_config:\n+            cfg[\"key_filename\"] = host_config[\"identityfile\"]\n+\n+        if \"port\" in host_config:'''\n+new_code = '''        if \"identityfile\" in host_config:\n+            cfg[\"key_filename\"] = host_config[\"identityfile\"]\n+\n+        if \"identityagent\" in host_config:\n+            # Handle IdentityAgent directive - skip if set to \"none\"\n+            identity_agent = host_config[\"identityagent\"]\n+            if identity_agent and identity_agent.lower() != \"none\":\n+                cfg[\"identityagent\"] = identity_agent\n+\n+        if \"port\" in host_config:'''\n+\n+content = content.replace(old_code, new_code)\n+\n+# Write the file back\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'w') as f:\n+    f.write(content)\n+\n+print(\"Successfully updated sshuserclient/client.py\")\ndiff --git a/fix_sshuserclient2.py b/fix_sshuserclient2.py\nnew file mode 100644\nindex 00000000..c0c10a9b\n--- /dev/null\n+++ b/fix_sshuserclient2.py\n@@ -0,0 +1,84 @@\n+import re\n+\n+# Read the file\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'r') as f:\n+    content = f.read()\n+\n+# Add a method to create a custom agent with a specific socket path\n+# Add it after the get_ssh_config function\n+old_get_ssh_config = '''@memoize\n+def get_ssh_config(user_config_file=None):\n+    logger.debug(\"Loading SSH config: %s\", user_config_file)\n+\n+    if user_config_file is None:\n+        user_config_file = path.expanduser(\"~/.ssh/config\")\n+\n+    if path.exists(user_config_file):\n+        with open(user_config_file, encoding=\"utf-8\") as f:\n+            ssh_config = SSHConfig()\n+            ssh_config.parse(f)\n+            return ssh_config'''\n+\n+new_get_ssh_config = '''@memoize\n+def get_ssh_config(user_config_file=None):\n+    logger.debug(\"Loading SSH config: %s\", user_config_file)\n+\n+    if user_config_file is None:\n+        user_config_file = path.expanduser(\"~/.ssh/config\")\n+\n+    if path.exists(user_config_file):\n+        with open(user_config_file, encoding=\"utf-8\") as f:\n+            ssh_config = SSHConfig()\n+            ssh_config.parse(f)\n+            return ssh_config\n+\n+\n+def get_agent_connection(agent_socket=None):\n+    \"\"\"\n+    Returns an SSH agent connection object, or None if none were found/supported.\n+    \n+    If agent_socket is provided, it will be used directly. Otherwise, the standard\n+    SSH_AUTH_SOCK environment variable is checked.\n+    \"\"\"\n+    import socket\n+    import os\n+    import sys\n+    \n+    if agent_socket is not None:\n+        # Use the provided socket path\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(agent_socket)\n+            return conn\n+        except Exception:\n+            # Socket doesn't exist or is not accessible\n+            return None\n+    elif (\"SSH_AUTH_SOCK\" in os.environ) and (sys.platform != \"win32\"):\n+        # Use the standard SSH_AUTH_SOCK environment variable\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(os.environ[\"SSH_AUTH_SOCK\"])\n+            return conn\n+        except Exception:\n+            # probably a dangling env var: the ssh agent is gone\n+            return\n+    elif sys.platform == \"win32\":\n+        from . import win_pageant, win_openssh\n+\n+        conn = None\n+        if win_pageant.can_talk_to_agent():\n+            conn = win_pageant.PageantConnection()\n+        elif win_openssh.can_talk_to_agent():\n+            conn = win_openssh.OpenSSHAgentConnection()\n+        return conn\n+    else:\n+        # no agent support\n+        return'''\n+\n+content = content.replace(old_get_ssh_config, new_get_ssh_config)\n+\n+# Write the file back\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'w') as f:\n+    f.write(content)\n+\n+print(\"Successfully updated sshuserclient/client.py - added get_agent_connection\")\ndiff --git a/fix_sshuserclient3.py b/fix_sshuserclient3.py\nnew file mode 100644\nindex 00000000..a5137dd3\n--- /dev/null\n+++ b/fix_sshuserclient3.py\n@@ -0,0 +1,70 @@\n+# Read the file\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'r') as f:\n+    content = f.read()\n+\n+# Add a method to create a custom agent with a specific socket path\n+# Add it after the get_agent_connection function\n+old_get_agent_connection = '''@memoize\n+def get_host_keys(filenames):'''\n+\n+new_get_agent_connection = '''@memoize\n+def get_host_keys(filenames):\n+\n+\n+def get_agent(agent_socket=None):\n+    \"\"\"\n+    Returns an Agent object that connects to the specified SSH agent socket.\n+    \n+    If agent_socket is provided, it will be used directly. Otherwise, the standard\n+    SSH_AUTH_SOCK environment variable is checked.\n+    \"\"\"\n+    from paramiko.agent import AgentSSH\n+    import socket\n+    import os\n+    import sys\n+    \n+    if agent_socket is not None:\n+        # Use the provided socket path\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(agent_socket)\n+            agent = AgentSSH()\n+            agent._connect(conn)\n+            return agent\n+        except Exception:\n+            # Socket doesn't exist or is not accessible\n+            return None\n+    elif (\"SSH_AUTH_SOCK\" in os.environ) and (sys.platform != \"win32\"):\n+        # Use the standard SSH_AUTH_SOCK environment variable\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(os.environ[\"SSH_AUTH_SOCK\"])\n+            agent = AgentSSH()\n+            agent._connect(conn)\n+            return agent\n+        except Exception:\n+            # probably a dangling env var: the ssh agent is gone\n+            return None\n+    elif sys.platform == \"win32\":\n+        from . import win_pageant, win_openssh\n+\n+        conn = None\n+        if win_pageant.can_talk_to_agent():\n+            conn = win_pageant.PageantConnection()\n+        elif win_openssh.can_talk_to_agent():\n+            conn = win_openssh.OpenSSHAgentConnection()\n+        agent = AgentSSH()\n+        if conn:\n+            agent._connect(conn)\n+        return agent\n+    else:\n+        # no agent support\n+        return None'''\n+\n+content = content.replace(old_get_agent_connection, new_get_agent_connection)\n+\n+# Write the file back\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'w') as f:\n+    f.write(content)\n+\n+print(\"Successfully updated sshuserclient/client.py - added get_agent\")\ndiff --git a/fix_sshuserclient4.py b/fix_sshuserclient4.py\nnew file mode 100644\nindex 00000000..29972a76\n--- /dev/null\n+++ b/fix_sshuserclient4.py\n@@ -0,0 +1,38 @@\n+# Read the file\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'r') as f:\n+    content = f.read()\n+\n+# Modify the connect method to handle identityagent\n+old_connect = '''        if _pyinfra_ssh_paramiko_connect_kwargs:\n+            config.update(_pyinfra_ssh_paramiko_connect_kwargs)\n+\n+        self._ssh_config = config\n+        super().connect(hostname, **config)'''\n+\n+new_connect = '''        if _pyinfra_ssh_paramiko_connect_kwargs:\n+            config.update(_pyinfra_ssh_paramiko_connect_kwargs)\n+\n+        # Handle IdentityAgent - if specified, use a custom agent\n+        identity_agent = config.get(\"identityagent\")\n+        if identity_agent:\n+            # Remove identityagent from config as it's not a paramiko parameter\n+            config.pop(\"identityagent\", None)\n+            # Create a custom agent with the specified socket\n+            agent = get_agent(agent_socket=identity_agent)\n+            if agent:\n+                # Get keys from the custom agent and add them to config\n+                agent_keys = agent.get_keys()\n+                if agent_keys:\n+                    # Add agent keys to config for authentication\n+                    config[\"agent_keys\"] = agent_keys\n+\n+        self._ssh_config = config\n+        super().connect(hostname, **config)'''\n+\n+content = content.replace(old_connect, new_connect)\n+\n+# Write the file back\n+with open('src/pyinfra/connectors/sshuserclient/client.py', 'w') as f:\n+    f.write(content)\n+\n+print(\"Successfully updated sshuserclient/client.py - modified connect method\")\ndiff --git a/src/pyinfra/connectors/ssh.py b/src/pyinfra/connectors/ssh.py\nindex 17a32403..a5f59d8f 100644\n--- a/src/pyinfra/connectors/ssh.py\n+++ b/src/pyinfra/connectors/ssh.py\n@@ -44,6 +44,7 @@ class ConnectorData(TypedDict):\n     ssh_allow_agent: bool\n     ssh_look_for_keys: bool\n     ssh_forward_agent: bool\n+    ssh_identity_agent: str\n \n     ssh_config_file: str\n     ssh_known_hosts_file: str\n@@ -76,6 +77,10 @@ connector_data_meta: dict[str, DataMeta] = {\n         \"Whether to enable SSH forward agent\",\n         False,\n     ),\n+    \"ssh_identity_agent\": DataMeta(\n+        \"SSH agent socket path from IdentityAgent config directive\",\n+        None,\n+    ),\n     \"ssh_config_file\": DataMeta(\"SSH config filename\"),\n     \"ssh_known_hosts_file\": DataMeta(\"SSH known_hosts filename\"),\n     \"ssh_strict_host_key_checking\": DataMeta(\ndiff --git a/src/pyinfra/connectors/sshuserclient/client.py b/src/pyinfra/connectors/sshuserclient/client.py\nindex 3bd7de22..66556bc3 100644\n--- a/src/pyinfra/connectors/sshuserclient/client.py\n+++ b/src/pyinfra/connectors/sshuserclient/client.py\n@@ -119,8 +119,102 @@ def get_ssh_config(user_config_file=None):\n             return ssh_config\n \n \n+def get_agent_connection(agent_socket=None):\n+    \"\"\"\n+    Returns an SSH agent connection object, or None if none were found/supported.\n+    \n+    If agent_socket is provided, it will be used directly. Otherwise, the standard\n+    SSH_AUTH_SOCK environment variable is checked.\n+    \"\"\"\n+    import socket\n+    import os\n+    import sys\n+    \n+    if agent_socket is not None:\n+        # Use the provided socket path\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(agent_socket)\n+            return conn\n+        except Exception:\n+            # Socket doesn't exist or is not accessible\n+            return None\n+    elif (\"SSH_AUTH_SOCK\" in os.environ) and (sys.platform != \"win32\"):\n+        # Use the standard SSH_AUTH_SOCK environment variable\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(os.environ[\"SSH_AUTH_SOCK\"])\n+            return conn\n+        except Exception:\n+            # probably a dangling env var: the ssh agent is gone\n+            return\n+    elif sys.platform == \"win32\":\n+        from . import win_pageant, win_openssh\n+\n+        conn = None\n+        if win_pageant.can_talk_to_agent():\n+            conn = win_pageant.PageantConnection()\n+        elif win_openssh.can_talk_to_agent():\n+            conn = win_openssh.OpenSSHAgentConnection()\n+        return conn\n+    else:\n+        # no agent support\n+        return\n+\n+\n @memoize\n def get_host_keys(filenames):\n+\n+\n+def get_agent(agent_socket=None):\n+    \"\"\"\n+    Returns an Agent object that connects to the specified SSH agent socket.\n+    \n+    If agent_socket is provided, it will be used directly. Otherwise, the standard\n+    SSH_AUTH_SOCK environment variable is checked.\n+    \"\"\"\n+    from paramiko.agent import AgentSSH\n+    import socket\n+    import os\n+    import sys\n+    \n+    if agent_socket is not None:\n+        # Use the provided socket path\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(agent_socket)\n+            agent = AgentSSH()\n+            agent._connect(conn)\n+            return agent\n+        except Exception:\n+            # Socket doesn't exist or is not accessible\n+            return None\n+    elif (\"SSH_AUTH_SOCK\" in os.environ) and (sys.platform != \"win32\"):\n+        # Use the standard SSH_AUTH_SOCK environment variable\n+        try:\n+            conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n+            conn.connect(os.environ[\"SSH_AUTH_SOCK\"])\n+            agent = AgentSSH()\n+            agent._connect(conn)\n+            return agent\n+        except Exception:\n+            # probably a dangling env var: the ssh agent is gone\n+            return None\n+    elif sys.platform == \"win32\":\n+        from . import win_pageant, win_openssh\n+\n+        conn = None\n+        if win_pageant.can_talk_to_agent():\n+            conn = win_pageant.PageantConnection()\n+        elif win_openssh.can_talk_to_agent():\n+            conn = win_openssh.OpenSSHAgentConnection()\n+        agent = AgentSSH()\n+        if conn:\n+            agent._connect(conn)\n+        return agent\n+    else:\n+        # no agent support\n+        return None\n     \"\"\"\n     Load host keys from one or more files.\n \n@@ -187,6 +281,20 @@ class SSHClient(ParamikoClient):\n         if _pyinfra_ssh_paramiko_connect_kwargs:\n             config.update(_pyinfra_ssh_paramiko_connect_kwargs)\n \n+        # Handle IdentityAgent - if specified, use a custom agent\n+        identity_agent = config.get(\"identityagent\")\n+        if identity_agent:\n+            # Remove identityagent from config as it's not a paramiko parameter\n+            config.pop(\"identityagent\", None)\n+            # Create a custom agent with the specified socket\n+            agent = get_agent(agent_socket=identity_agent)\n+            if agent:\n+                # Get keys from the custom agent and add them to config\n+                agent_keys = agent.get_keys()\n+                if agent_keys:\n+                    # Add agent keys to config for authentication\n+                    config[\"agent_keys\"] = agent_keys\n+\n         self._ssh_config = config\n         super().connect(hostname, **config)\n \n@@ -263,6 +371,12 @@ class SSHClient(ParamikoClient):\n         if \"identityfile\" in host_config:\n             cfg[\"key_filename\"] = host_config[\"identityfile\"]\n \n+        if \"identityagent\" in host_config:\n+            # Handle IdentityAgent directive - skip if set to \"none\"\n+            identity_agent = host_config[\"identityagent\"]\n+            if identity_agent and identity_agent.lower() != \"none\":\n+                cfg[\"identityagent\"] = identity_agent\n+\n         if \"port\" in host_config:\n             cfg[\"port\"] = int(host_config[\"port\"])\n \ndiff --git a/test_identity_agent.py b/test_identity_agent.py\nnew file mode 100644\nindex 00000000..809f9a11\n--- /dev/null\n+++ b/test_identity_agent.py\n@@ -0,0 +1,51 @@\n+#!/usr/bin/env python3\n+\"\"\"Test script to verify IdentityAgent support in pyinfra SSH connector.\"\"\"\n+\n+import tempfile\n+import os\n+from pathlib import Path\n+\n+# Create a test SSH config with IdentityAgent\n+ssh_config_content = \"\"\"\n+Host test-host\n+    HostName localhost\n+    User testuser\n+    IdentityAgent /tmp/test-agent.sock\n+\"\"\"\n+\n+# Create a temporary SSH config file\n+with tempfile.NamedTemporaryFile(mode='w', suffix='.config', delete=False) as f:\n+    f.write(ssh_config_content)\n+    ssh_config_path = f.name\n+\n+print(f\"Created test SSH config at: {ssh_config_path}\")\n+print(f\"Content:\\n{ssh_config_content}\")\n+\n+# Test parsing the config\n+from pyinfra.connectors.sshuserclient.config import SSHConfig\n+\n+try:\n+    with open(ssh_config_path, 'r') as f:\n+        ssh_config = SSHConfig()\n+        ssh_config.parse(f)\n+    \n+    if ssh_config:\n+        host_config = ssh_config.lookup(\"test-host\")\n+        print(f\"\\nParsed config for 'test-host':\")\n+        print(f\"  HostName: {host_config.get('hostname')}\")\n+        print(f\"  User: {host_config.get('user')}\")\n+        print(f\"  IdentityAgent: {host_config.get('identityagent')}\")\n+        \n+        # Check if identityagent is being parsed\n+        if 'identityagent' in host_config:\n+            print(\"\\n✓ IdentityAgent is being parsed from SSH config\")\n+        else:\n+            print(\"\\n✗ IdentityAgent is NOT being parsed from SSH config\")\n+    else:\n+        print(\"Failed to load SSH config\")\n+except Exception as e:\n+    print(f\"Error: {e}\")\n+finally:\n+    os.unlink(ssh_config_path)\n+\n+print(\"\\nTest complete.\")\n",
+  "agent_s": 331.0,
+  "duree_totale_s": 360.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pyinfra-dev__pyinfra-1630",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_connectors/test_sshuserclient.py tests/test_connectors/test_sshuserclient.py",
+  "test_rc": 2,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 7,
+  "p2p_passent": 0,
+  "p2p_total": 4,
+  "p2p_echecs": [
+   "tests/test_connectors/test_sshuserclient.py::TestSSHUserConfig::test_include_loop_ssh_config",
+   "tests/test_connectors/test_sshuserclient.py::TestSSHUserConfig::test_invalid_ssh_config",
+   "tests/test_connectors/test_sshuserclient.py::TestSSHUserConfig::test_missing_hostkey",
+   "tests/test_connectors/test_sshuserclient.py::TestSSHUserConfig::test_test_paramiko_connect_kwargs"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/pyinfra/connectors/ssh.py",
+   "src/pyinfra/connectors/sshuserclient/client.py"
+  ],
+  "fonctions_or": [
+   "src/pyinfra/connectors/ssh.py::SSHConnector._retry_paramiko_agent_keys",
+   "src/pyinfra/connectors/sshuserclient/client.py::SSHClient.connect",
+   "src/pyinfra/connectors/sshuserclient/client.py::SSHClient.parse_config"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 695.8,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 193.5
+}

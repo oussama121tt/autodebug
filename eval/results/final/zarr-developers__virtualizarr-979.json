@@ -1,0 +1,192 @@
+{
+ "instance_id": "zarr-developers__virtualizarr-979",
+ "debut": "2026-11-25T10:46:33",
+ "pull_s": 139.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.2,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 3,
+   "f2p_total": 3,
+   "p2p_passent": 10,
+   "p2p_total": 10
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2099,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "virtualizarr/xarray.py::open_virtual_dataset",
+   "virtualizarr/accessor.py::_VirtualiZarrDatasetAccessor.to_kerchunk",
+   "virtualizarr/xarray.py::open_virtual_datatree",
+   "virtualizarr/writers/icechunk.py::virtual_dataset_to_icechunk",
+   "virtualizarr/writers/icechunk.py::virtual_datatree_to_icechunk"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue de lecture des données en ligne décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue de lecture des données en ligne décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue de lecture des données en ligne décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue de lecture des données en ligne décrit dans l'issue."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue de lecture des données en ligne décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue de lecture des données en ligne décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue de lecture des données en ligne décrit dans l'issue."
+   }
+  ],
+  "evenements": [
+   "index: 79 fichiers, 327 symboles, 0.219 s",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue )",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue )",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue )",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue )",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue )",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue )",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de syntaxe dans la création de la variable xarray (dimensions incorrectes), et non au bogue )",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 75.4,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "virtualizarr/xarray.py::open_virtual_datatree",
+   "virtualizarr/writers/icechunk.py::virtual_dataset_to_icechunk",
+   "virtualizarr/writers/icechunk.py::virtual_datatree_to_icechunk",
+   "virtualizarr/parsers/kerchunk/parquet.py::_FsspecFSFromFilepath",
+   "virtualizarr/accessor.py::_VirtualiZarrDatasetAccessor"
+  ],
+  "agent_s": 75.6,
+  "duree_totale_s": 115.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1517,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32982 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/test_issue.py b/test_issue.py\nnew file mode 100644\nindex 0000000..d138f76\n--- /dev/null\n+++ b/test_issue.py\n@@ -0,0 +1,10 @@\n+import base64\n+import numpy as np\n+\n+# Test decoding base64 data\n+inlined_data = \"base64:AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAA=\"\n+# Remove the \"base64:\" prefix\n+data_part = inlined_data.split(\"base64:\")[1]\n+decoded = base64.b64decode(data_part)\n+print(f\"Decoded bytes: {decoded}\")\n+print(f\"Decoded as int: {int.from_bytes(decoded, 'little')}\")\ndiff --git a/virtualizarr/parsers/kerchunk/translator.py b/virtualizarr/parsers/kerchunk/translator.py\nindex aea14a3..4ddf429 100644\n--- a/virtualizarr/parsers/kerchunk/translator.py\n+++ b/virtualizarr/parsers/kerchunk/translator.py\n@@ -206,7 +206,7 @@ def manifestarray_from_kerchunk_refs(\n \n \n def manifest_from_kerchunk_chunk_dict(\n-    kerchunk_chunk_dict: dict[ChunkKey, str | tuple[str] | tuple[str, int, int]],\n+    kerchunk_chunk_dict: dict[ChunkKey, str | bytes | tuple[str] | tuple[str, int, int]],\n     fs_root: str | None = None,\n     shape: tuple[int, ...] | None = None,\n ) -> ChunkManifest:\n@@ -214,12 +214,12 @@ def manifest_from_kerchunk_chunk_dict(\n \n     chunk_entries: dict[ChunkKey, ChunkEntry] = {}\n     for k, v in kerchunk_chunk_dict.items():\n-        if isinstance(v, (str, bytes)):\n+        if isinstance(v, bytes):\n             raise NotImplementedError(\n                 \"Reading inlined reference data is currently not supported.\"\n                 \"See https://github.com/zarr-developers/VirtualiZarr/issues/489\",\n             )\n-        elif not isinstance(v, (tuple, list)):\n+        elif not isinstance(v, (tuple, list, str)):\n             raise TypeError(f\"Unexpected type {type(v)} for chunk value: {v}\")\n \n         chunk_entries[k] = chunkentry_from_kerchunk(v, fs_root=fs_root)\n@@ -227,13 +227,15 @@ def manifest_from_kerchunk_chunk_dict(\n \n \n def chunkentry_from_kerchunk(\n-    path_and_byte_range_info: tuple[str] | tuple[str, int, int],\n+    path_and_byte_range_info: str | tuple[str] | tuple[str, int, int],\n     fs_root: str | None = None,\n ) -> ChunkEntry:\n     \"\"\"Create a single validated ChunkEntry object from whatever kerchunk contains under that chunk key.\"\"\"\n     from upath import UPath\n \n-    if not isinstance(path_and_byte_range_info, list):\n+    if isinstance(path_and_byte_range_info, str):\n+        path_and_byte_range_info = [path_and_byte_range_info]\n+    elif not isinstance(path_and_byte_range_info, list):\n         raise TypeError(\n             f\"Malformed Kerchunk chunk reference found. Expected JSON to deserialize to a list, but got type {type(path_and_byte_range_info)}\"\n         )\n",
+  "agent_s": 501.7,
+  "duree_totale_s": 525.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "zarr-developers__virtualizarr-979",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider virtualizarr/tests/test_parsers/test_kerchunk.py virtualizarr/tests/test_parsers/test_kerchunk.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 3,
+  "p2p_passent": 10,
+  "p2p_total": 10,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "virtualizarr/parsers/kerchunk/translator.py"
+  ],
+  "fonctions_or": [
+   "virtualizarr/parsers/kerchunk/translator.py::manifest_from_kerchunk_chunk_dict"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 700.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 191.2
+}

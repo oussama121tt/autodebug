@@ -1,0 +1,183 @@
+{
+ "instance_id": "schemathesis__schemathesis-3933",
+ "debut": "2026-11-25T11:36:52",
+ "pull_s": 111.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 96,
+   "p2p_total": 96
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1404,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.6,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/schemathesis/checks.py::not_a_server_error",
+   "src/schemathesis/pytest/plugin.py::pytest_exception_interact",
+   "src/schemathesis/specs/openapi/checks.py::_string_type_mutation_becomes_valid_after_serialization",
+   "src/schemathesis/core/failures.py::AcceptedNegativeData",
+   "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : schemathesis.config._checks"
+   }
+  ],
+  "evenements": [
+   "index: 515 fichiers, 3257 symboles, 2.022 s",
+   "reproduce essai 1: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 2: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 3: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 1: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 2: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 3: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 1: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 2: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "reproduce essai 3: rejet (import depuis un module privé : schemathesis.config._checks)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 2.0,
+   "reproduce": 58.6,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/schemathesis/checks.py::not_a_server_error",
+   "src/schemathesis/pytest/plugin.py::pytest_exception_interact",
+   "src/schemathesis/specs/openapi/checks.py::_string_type_mutation_becomes_valid_after_serialization",
+   "src/schemathesis/core/failures.py::AcceptedNegativeData",
+   "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability"
+  ],
+  "agent_s": 60.7,
+  "duree_totale_s": 105.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1913,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32836 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 150.8,
+  "duree_totale_s": 175.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/schemathesis/specs/openapi/checks.py"
+  ],
+  "fonctions_or": [
+   "src/schemathesis/specs/openapi/checks.py::_single_element_array_becomes_valid_after_serialization",
+   "src/schemathesis/specs/openapi/checks.py::_string_type_mutation_becomes_valid_after_serialization"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 338.4,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 191.9
+}
