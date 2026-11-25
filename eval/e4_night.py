@@ -85,6 +85,8 @@ MEM_LIMIT = "3g"
 RAM_MIN_MB = 500
 CTX_LOW = 16384
 LLAMA_URL = "http://127.0.0.1:8080/health"
+PROPS_URL = "http://127.0.0.1:8080/props"
+CTX_FIXE: int | None = None  # --ctx-fixe : un seul contexte, aucun repli (final, ablation)
 
 
 def log(msg: str) -> None:
@@ -279,8 +281,23 @@ def llama_ok() -> bool:
         return False
 
 
+def llama_ctx(essais: int = 3) -> int | None:
+    """Contexte réellement servi (/props), None si le serveur ne répond pas."""
+    import urllib.request
+
+    for n in range(essais):
+        try:
+            with urllib.request.urlopen(PROPS_URL, timeout=10) as r:
+                return int(json.load(r)["default_generation_settings"]["n_ctx"])
+        except Exception:
+            if n + 1 < essais:
+                time.sleep(5)
+    return None
+
+
 class Llama:
-    """Suivi de llama-server : relance en contexte 16k si la RAM libre passe sous 500 Mo."""
+    """Suivi de llama-server : relance en contexte 16k si la RAM libre passe sous 500 Mo, sauf
+    contexte fixé (``CTX_FIXE``) : alors toujours ce contexte, aucun repli."""
 
     def __init__(self) -> None:
         self.ctx_low = False
@@ -312,8 +329,23 @@ class Llama:
                 return
         raise RuntimeError("llama-server ne redémarre pas")
 
+    def preparer(self) -> None:
+        """Avant la première tâche d'un run à contexte fixé (pas un incident)."""
+        if CTX_FIXE and llama_ctx() != CTX_FIXE:
+            log(f"llama-server mis en contexte {CTX_FIXE} avant la première tâche")
+            self.restart(CTX_FIXE)
+
     def ensure(self) -> dict:
         ram = free_ram_mb()
+        if CTX_FIXE:
+            ctx = llama_ctx()
+            if ctx != CTX_FIXE:
+                etat = "injoignable" if ctx is None else f"en contexte {ctx}"
+                log(f"INCIDENT llama-server {etat} (RAM libre {ram} Mo) : relance en {CTX_FIXE}")
+                self.restart(CTX_FIXE)
+                if llama_ctx() != CTX_FIXE:
+                    raise RuntimeError(f"llama-server ne sert pas le contexte {CTX_FIXE}")
+            return {"ram_libre_mo": ram, "contexte": CTX_FIXE}
         if ram < RAM_MIN_MB and not self.ctx_low:
             log(f"RAM libre {ram} Mo < {RAM_MIN_MB} : llama-server relancé en contexte {CTX_LOW}")
             self.restart(CTX_LOW)
@@ -492,6 +524,39 @@ def first_cause_a1(rec: dict) -> str:
     return "patch retenu mais tests cachés en échec (FAIL_TO_PASS / PASS_TO_PASS)"
 
 
+def motif_incident(kind: str, res: dict) -> str | None:
+    """Agent interrompu par l'infrastructure (à relancer une fois), sinon None."""
+    if CTX_FIXE and llama_ctx() != CTX_FIXE:
+        return "llama-server tombé pendant l'agent"
+    if res.get("rc_processus") not in (0, None) and not res.get("arrete"):
+        return "processus de l'agent interrompu (code non nul)"
+    return None
+
+
+def lancer_agent(kind: str, iid: str, deadline: dt.datetime, llama, cl) -> tuple[dict, dict]:
+    """Lance l'agent, avec UNE reprise après incident d'infrastructure."""
+    premier = None
+    for essai in (1, 2):
+        remove_container(cl, f"e4-{kind}-{slug(iid)}")
+        info = llama.ensure()
+        log(f"{iid} : {kind.upper()} (RAM libre {info['ram_libre_mo']} Mo)")
+        res = run_child(kind, iid, deadline)
+        if kind == "a0" and res.get("arrete") and not res.get("diff"):
+            res["diff"] = recover_a0_diff(cl, iid)
+        remove_container(cl, f"e4-{kind}-{slug(iid)}")
+        motif = motif_incident(kind, res)
+        if motif is None:
+            break
+        premier = premier or motif
+        suite = "reprise après incident" if essai == 1 else "second échec"
+        log(f"INCIDENT {iid} : {kind.upper()}, {motif} ({suite})")
+    if premier:
+        res["reprise_apres_incident"] = premier
+    if motif:
+        res["erreur_infra"] = f"{kind.upper()} : {motif} (deux essais)"
+    return res, info
+
+
 class Prefetch:
     """Précharge l'image de la tâche suivante en arrière-plan."""
 
@@ -613,12 +678,9 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
                 if dt.datetime.now() >= deadline:
                     rec["interrompu"] = True
                     return rec
-                rec[f"llm_{kind}"] = llama.ensure()
-                log(f"{iid} : {kind.upper()} (RAM libre {rec[f'llm_{kind}']['ram_libre_mo']} Mo)")
-                res = run_child(kind, iid, deadline)
-                if kind == "a0" and res.get("arrete") and not res.get("diff"):
-                    res["diff"] = recover_a0_diff(cl, iid)
-                remove_container(cl, f"e4-{kind}-{slug(iid)}")
+                res, rec[f"llm_{kind}"] = lancer_agent(kind, iid, deadline, llama, cl)
+                if res.get("erreur_infra"):  # tâche marquée, exclue ; la file continue
+                    rec.update(erreur_infra=res["erreur_infra"], env_invalide=True)
                 rec[kind] = res
                 if res.get("arrete") == "échéance du run":
                     rec["interrompu"] = True
@@ -668,6 +730,29 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
     return rec
 
 
+def tache_avec_reprise(calcul, iid: str, pause_s: float = 30.0) -> dict:
+    """Erreur d'infrastructure sur une tâche (pull, conteneur, API) : une seule nouvelle
+    tentative, puis la tâche est marquée « erreur d'infrastructure » et la file continue."""
+    erreur = ""
+    for essai in (1, 2):
+        try:
+            rec = calcul()
+            if erreur:
+                rec["reprise_apres_incident"] = erreur
+            return rec
+        except Exception as exc:
+            erreur = f"{type(exc).__name__}: {str(exc)[:300]}"
+            log(f"{iid} : erreur d'infrastructure (essai {essai}/2) {erreur[:200]}")
+            if essai == 1:
+                time.sleep(pause_s)
+    return {
+        "instance_id": iid,
+        "erreur_infra": erreur,
+        "env_invalide": True,
+        "cause_a1": "erreur d'infrastructure du run",
+    }
+
+
 def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
     if LIMITE:
@@ -697,6 +782,8 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
         f"arrêt à {stop_at:%Y-%m-%d %H:%M}"
     )
     llama = Llama()
+    if todo:
+        llama.preparer()
     prefetch = Prefetch()
     durations: list[float] = []
     for n, iid in enumerate(todo, start=1):
@@ -708,16 +795,9 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
             break
         nxt = todo[n] if n < len(todo) else None
         log(f"[{n}/{len(todo)}] {iid}")
-        try:
-            rec = run_task(iid, stop_at, llama, prefetch, nxt)
-        except Exception as exc:
-            log(f"{iid} : erreur d'infrastructure {type(exc).__name__}: {str(exc)[:200]}")
-            rec = {
-                "instance_id": iid,
-                "erreur_infra": f"{type(exc).__name__}: {str(exc)[:300]}",
-                "env_invalide": True,
-                "cause_a1": "erreur d'infrastructure du run",
-            }
+        rec = tache_avec_reprise(
+            lambda i=iid, n_=nxt: run_task(i, stop_at, llama, prefetch, n_), iid
+        )
         if rec.get("interrompu"):
             log(f"{iid} : interrompue par l'échéance (non comptée, à refaire à la reprise)")
             (WORK / f"{iid}.interrompu.json").write_text(
@@ -745,13 +825,19 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
 
 
 def main() -> int:
-    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO, F3, LOC, LIMITE
+    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO, F3, LOC, LIMITE, CTX_FIXE
     ap = argparse.ArgumentParser()
     ap.add_argument("--child", nargs=2, metavar=("KIND", "ID"))
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--ensemble", choices=sorted(ENSEMBLES), default="tuning")
     ap.add_argument("--loc", choices=("complete", "bm25"), default="complete")
     ap.add_argument("--limite", type=int, default=None, help="N premières tâches de l'ensemble")
+    ap.add_argument(
+        "--ctx-fixe",
+        type=int,
+        default=None,
+        help="contexte llama-server imposé, sans repli (final, ablation : 32768)",
+    )
     ap.add_argument(
         "--toujours-supprimer-images",
         action="store_true",
@@ -778,6 +864,7 @@ def main() -> int:
     )
     a = ap.parse_args()
     ENSEMBLE = a.ensemble
+    CTX_FIXE = a.ctx_fixe
     from autodebug.pipeline import parse_f3
 
     parse_f3(a.f3)  # refuse tout de suite un nom de fonctionnalité inconnu

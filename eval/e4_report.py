@@ -277,7 +277,13 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         "env_valides": len(valid),
         "env_valides_strict": len(strict_set),
         "env_invalides": {
-            r["instance_id"]: INVALIDE_POURQUOI.get(r["instance_id"], "") for r in invalid
+            r["instance_id"]: INVALIDE_POURQUOI.get(r["instance_id"])
+            or (
+                f"erreur d'infrastructure : {r['erreur_infra'][:160]}"
+                if r.get("erreur_infra")
+                else ""
+            )
+            for r in invalid
         },
         "interrompues": interrompues,
         "a_refaire": a_refaire,
