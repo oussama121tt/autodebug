@@ -17,7 +17,7 @@
 - **Suite** : f-ftdata fusionnée, format d'entraînement contrôlé ; poids 2B en téléchargement
   (400 Mo sur 4,55 Go à 17:08), puis le reste du juge.
 
-## RÉSUMÉ DU MATIN (25/11/2026, mis à jour à 12:23)
+## RÉSUMÉ DU MATIN (25/11/2026, mis à jour à 17:10)
 
 - **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
   (2,5 %)**. Reste `tophat__syrupy-710` (le FAIL_TO_PASS passe sans patch). Leaderboard (format du
@@ -29,15 +29,17 @@
   14 contre 13 ; résolu 1 et 1). Tâches en 32k dans les deux passes (12) : égalité (résolu 0 et 0 ;
   reproductions 7 et 7) -> `secours,fenetres`. Divergence -> `secours,fenetres`.
 - **Gel** : tag `gel-agent` créé et poussé (commit `92875c4`, 07:59).
-- **Final** (point de 12:23) : **20/80** terminées, 32k vérifié. Environ 13 min par tâche
-  (08:00 -> 12:22) ; temps restant estimé environ 13 h, soit vers 01:30 le 26/11, puis l'ablation
-  (durée non mesurée).
-- **Incidents** : aucun dans le final à 12:23 (0 reprise, 0 erreur d'infrastructure, 0 environnement
-  invalide sur 20). Avant le final : 04:56, llama-server relancé en 16k pendant la passe 2 (ma suite
-  de tests tournait en même temps : cause probable) ; 07:57, le rapport de mon essai a réécrit
-  `eval/results/tuning_a0_a1.*` (restauré depuis Git).
-- **RAM libre minimale** depuis 05:17 : 149 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
-  dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 8 pauses. **Disque libre** : 193 Go.
+- **Final** (point de 17:10) : **40/80** terminées, 32k vérifié. Environ 14 min par tâche
+  (12:22 -> 17:08) ; temps restant estimé 9 à 9 h 30, soit vers 02:15-02:40 le 26/11, puis
+  l'ablation (durée non mesurée).
+- **Incidents** : aucun dans le final à 17:10 (0 reprise, 0 erreur d'infrastructure) ; 1
+  environnement invalide sur 40. Avant le final : 04:56, llama-server relancé en 16k pendant la
+  passe 2 (ma suite de tests tournait en même temps : cause probable) ; 07:57, le rapport de mon
+  essai a réécrit `eval/results/tuning_a0_a1.*` (restauré depuis Git).
+- **RAM libre minimale** depuis 05:17 : 121 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
+  dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 22 pauses. **Disque libre** : 164 Go (193 Go à
+  12:23 ; les images sont bien supprimées après chaque tâche, seule celle en cours est présente ;
+  cause probable : le disque virtuel de Podman, qui ne rétrécit pas, non vérifiée).
 - **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
 
 ## File ajoutée le 25/11 (après l'ablation réduite) : explications et T3'
@@ -183,6 +185,8 @@ Règles fixées par le chef de projet :
 - **25/11 15:20** : `training/.venv-ft` installé (torch 2.11.0+cu128, transformers 5.24.1, peft
   0.22.0, trl 1.18.2 ; `training/requirements-ft.lock`). Unsloth écarté (essai à blanc : il
   remplacerait torch cu128). CUDA non vérifié (après l'ablation). Disque libre 165 Go.
+- **25/11 17:10** : point d'étape du final : 40/80, aucun incident, 1 environnement invalide,
+  RAM minimale 121 Mo, disque libre 164 Go. Décision : aucune intervention, la file continue.
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
