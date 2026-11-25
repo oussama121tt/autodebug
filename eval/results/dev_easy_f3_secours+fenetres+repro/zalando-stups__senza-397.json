@@ -1,0 +1,151 @@
+{
+ "instance_id": "zalando-stups__senza-397",
+ "debut": "2026-11-25T05:42:20",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 22.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 4,
+   "p2p_total": 4
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2833,
+  "contexte": 16384
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 22.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "senza/traffic.py::calculate_new_weights",
+   "senza/subcommands/root.py::check_senza_version",
+   "senza/error_handling.py::HandleExceptions",
+   "senza/traffic.py::print_traffic_changes",
+   "senza/traffic.py::set_new_weights"
+  ],
+  "cause": {
+   "cause": "La construction de la commande de mise à jour utilise la variable `cmd` qui est définie avec `pip` (sans le `3`) dans les deux branches conditionnelles (`if __file__.startswith('/home')` et `else`), alors que le README spécifie `pip3`.",
+   "file": "senza/subcommands/root.py",
+   "symbol": "check_senza_version",
+   "line": 99,
+   "evidence": [
+    {
+     "file": "senza/subcommands/root.py",
+     "line": 99,
+     "note": "Définition de la commande avec 'pip' au lieu de 'pip3' pour l'installation utilisateur."
+    },
+    {
+     "file": "senza/subcommands/root.py",
+     "line": 102,
+     "note": "Définition de la commande avec 'pip' au lieu de 'pip3' pour l'installation système (sudo)."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 75 fichiers, 336 symboles, 0.193 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_check_senza_version_uses_pip3', 'test_dns_import', 'test_unknown_error_show_stacktrace', 'test_yaml_error'] réussis=22 cadres=5",
+   "explain: check_senza_version (senza/subcommands/root.py:99)"
+  ],
+  "tests_regression": [
+   "tests/test_error_handling.py",
+   "tests/test_subcommands/test_root.py",
+   "tests/test_traffic.py"
+  ],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 11.4,
+   "localize": 8.7,
+   "explain": 5.5,
+   "generate_patches": 12.0,
+   "validate": 43.8
+  },
+  "bm25_top": [
+   "senza/subcommands/root.py::check_senza_version",
+   "senza/error_handling.py::HandleExceptions",
+   "senza/error_handling.py::HandleExceptions.__call__",
+   "senza/components/taupage_auto_scaling_group.py::check_docker_image_exists",
+   "senza/subcommands/root.py::get_latest_version_from_pypi"
+  ],
+  "agent_s": 81.6,
+  "duree_totale_s": 130.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "senza/subcommands/root.py"
+  ],
+  "fonctions_or": [
+   "senza/subcommands/root.py::check_senza_version"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 184.5,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 189.4
+}

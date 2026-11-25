@@ -1,0 +1,158 @@
+{
+ "instance_id": "tobymao__sqlglot-4197",
+ "debut": "2026-11-25T05:28:32",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 20.3,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 7,
+   "p2p_total": 7
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1780,
+  "contexte": 16384
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 13.8,
+  "install_rc": 0,
+  "install_s": 20.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "sqlglot/__init__.py::parse_one",
+   "benchmarks/bench.py::diff",
+   "sqlglot/optimizer/normalize_identifiers.py::normalize_identifiers",
+   "sqlglot/diff.py::ChangeDistiller.diff",
+   "sqlglot/expressions.py::Expression.assert_is"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   }
+  ],
+  "evenements": [
+   "index: 123 fichiers, 2935 symboles, 0.994 s",
+   "reproduce essai 1: erreur du test lui-même : no tests ran",
+   "reproduce essai 2: erreur du test lui-même : no tests ran",
+   "reproduce essai 3: erreur du test lui-même : no tests ran",
+   "reproduce essai 1: erreur du test lui-même : no tests ran",
+   "reproduce essai 2: erreur du test lui-même : no tests ran",
+   "reproduce essai 3: erreur du test lui-même : no tests ran",
+   "reproduce essai 1: erreur du test lui-même : no tests ran",
+   "reproduce essai 2: erreur du test lui-même : no tests ran",
+   "reproduce essai 3: erreur du test lui-même : no tests ran",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.0,
+   "reproduce": 48.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "sqlglot/optimizer/normalize_identifiers.py::normalize_identifiers",
+   "sqlglot/expressions.py::Expression.assert_is",
+   "sqlglot/optimizer/simplify.py::connector_depth",
+   "sqlglot/expressions.py::Query.union",
+   "sqlglot/expressions.py::Query.intersect"
+  ],
+  "agent_s": 49.1,
+  "duree_totale_s": 100.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sqlglot/diff.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 149.7,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 189.9
+}

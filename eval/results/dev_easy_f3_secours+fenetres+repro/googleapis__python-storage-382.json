@@ -1,0 +1,160 @@
+{
+ "instance_id": "googleapis__python-storage-382",
+ "debut": "2026-11-25T04:42:15",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 7.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 12,
+   "f2p_total": 12,
+   "p2p_passent": 65,
+   "p2p_total": 65
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1831,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 6.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "google/cloud/storage/bucket.py::Bucket.generate_signed_url",
+   "google/cloud/storage/blob.py::Blob.generate_signed_url",
+   "google/cloud/storage/_signing.py::get_signed_query_params_v2",
+   "google/cloud/storage/client.py::Client",
+   "google/cloud/storage/client.py::Client.generate_signed_post_policy_v4"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : google.cloud.storage._signing"
+   }
+  ],
+  "evenements": [
+   "index: 51 fichiers, 427 symboles, 0.362 s",
+   "reproduce essai 1: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 2: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 3: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 1: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 2: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 3: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 1: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 2: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "reproduce essai 3: rejet (import depuis un module privé : google.cloud.storage._signing)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 65.6,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "google/cloud/storage/_signing.py::get_signed_query_params_v2",
+   "google/cloud/storage/client.py::Client.generate_signed_post_policy_v4",
+   "google/cloud/storage/bucket.py::Bucket.generate_upload_policy",
+   "google/cloud/storage/_signing.py::generate_signed_url_v2",
+   "google/cloud/storage/bucket.py::Bucket.generate_signed_url"
+  ],
+  "agent_s": 65.9,
+  "duree_totale_s": 100.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "google/cloud/storage/_signing.py"
+  ],
+  "fonctions_or": [
+   "google/cloud/storage/_signing.py::get_signed_query_params_v2"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 132.9,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 196.4
+}
