@@ -526,7 +526,12 @@ def has_image(cl, image: str) -> bool:
 
 def controle_environnement(h, task: dict) -> tuple[dict[str, Any], list[str]]:
     """Contrôle sans LLM : patch de référence puis patch vide. Renvoie (champs du checkpoint,
-    PASS_TO_PASS en échec avec la référence)."""
+    PASS_TO_PASS en échec avec la référence).
+
+    Tâche VALIDE (chef de projet, 25/11/2026) : tous les FAIL_TO_PASS passent avec le patch de
+    référence ET aucun ne passe sans patch. Sinon un environnement cassé (ou un test qui passe
+    déjà) serait compté contre les agents : la tâche est exclue.
+    """
     from eval.swe_harness import resolu_ajuste
 
     ref = h.evaluate(task["patch"])
@@ -541,6 +546,8 @@ def controle_environnement(h, task: dict) -> tuple[dict[str, Any], list[str]]:
         "reference_resolu": bool(ref.get("resolu")),
         "vide_resolu": bool(vide.get("resolu")),
         "vide_resolu_ajuste": resolu_ajuste(vide, exclus),
+        # aucun statut lu sans patch (ex. import d'un symbole absent) = FAIL_TO_PASS en échec
+        "vide_f2p_passent": int(vide.get("f2p_passent") or 0),
         "p2p_exclus": exclus[:50],
         "n_p2p_exclus": len(exclus),
         "reference_detail": {
@@ -550,14 +557,13 @@ def controle_environnement(h, task: dict) -> tuple[dict[str, Any], list[str]]:
     }
     if ref.get("sortie_fin"):
         controle["reference_sortie_fin"] = ref["sortie_fin"]
-    # Règle stricte : la référence passe tout. Règle ajustée : la référence passe tous les F2P
-    # (P2P en échec avec la référence exclus). Dans les deux cas, le vide ne résout pas.
+    # Strict : en plus, la référence passe aussi tous les PASS_TO_PASS. Ajusté : les P2P en
+    # échec avec la référence sont exclus.
+    invalide = not ref_f2p_ok or controle["vide_f2p_passent"] > 0
     champs = {
         "controle": controle,
-        "env_strict_valide": bool(ref.get("resolu")) and not vide.get("resolu"),
-        "env_invalide": (
-            not ref_f2p_ok or bool(vide.get("resolu")) or controle["vide_resolu_ajuste"]
-        ),
+        "env_strict_valide": not invalide and bool(ref.get("resolu")),
+        "env_invalide": invalide,
     }
     return champs, exclus
 

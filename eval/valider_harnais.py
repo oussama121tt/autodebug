@@ -60,8 +60,12 @@ def markdown(r: dict, lignes: dict[str, dict]) -> str:
     md = [
         "# Validation du harnais corrigé sur dev_easy (sans LLM)",
         "",
-        "Critère : patch de référence -> résolu (tous les FAIL_TO_PASS ; PASS_TO_PASS en échec",
-        "avec la référence exclus), patch vide -> non résolu.",
+        "Critère de validité : tous les FAIL_TO_PASS passent avec le patch de référence ET aucun",
+        "ne passe sans patch (PASS_TO_PASS en échec avec la référence exclus ; « strict » : aucun",
+        "à exclure).",
+        "",
+        "dev_easy a tourné avec l'ancienne installation, le final tourne avec la nouvelle : les",
+        "taux d'environnements valides des deux ne sont pas directement comparables.",
         "",
         f"- tâches mesurées : {r['mesurees']}/{r['total']}",
         f"- valides : {r['valides']} (règle stricte : {r['valides_stricts']})",
@@ -69,19 +73,19 @@ def markdown(r: dict, lignes: dict[str, dict]) -> str:
         f"- récupérées (invalides avec l'ancien harnais) : {len(r['recuperees'])}",
         f"- nouvelles invalides (valides avec l'ancien harnais) : {len(r['nouvelles_invalides'])}",
         "",
-        "| Tâche | Avant | Après | Référence F2P | Référence P2P | Vide résolu | Raison |",
+        "| Tâche | Avant | Après | Référence F2P | Référence P2P | F2P sans patch | Raison |",
         "|---|---|---|---|---|---|---|",
     ]
     for iid, row in lignes.items():
         c = row.get("controle") or {}
         d = c.get("reference_detail") or {}
-        vide = c.get("vide_resolu") or c.get("vide_resolu_ajuste")
+        vide = c.get("vide_f2p_passent")
         md.append(
             f"| {iid} | {'invalide' if row.get('avant_invalide') else 'valide'} "
             f"| {'invalide' if row.get('env_invalide', True) else 'valide'} "
             f"| {d.get('f2p_passent')}/{d.get('f2p_total')} "
             f"| {d.get('p2p_passent')}/{d.get('p2p_total')} "
-            f"| {'oui' if vide else 'non'} "
+            f"| {'non mesuré' if vide is None else vide} "
             f"| {row.get('erreur') or d.get('raison') or ''} |"
         )
     return "\n".join(md) + "\n"
