@@ -3,6 +3,11 @@
 La perte est calculée **uniquement sur la sortie** (`prompt` masqué par -100). Évaluation sur la
 validation à chaque demi-époque, sauvegarde du meilleur adaptateur, export GGUF Q4_K_M.
 
+Chaque exemple est mis au format de la conversation servie à l'inférence (gabarit du tokenizer,
+raisonnement désactivé, comme ``autodebug.llm``). Sorties : ``pertes.jsonl`` (courbes
+d'entraînement et de validation) et ``train_report.json`` (débit, durée, pic de VRAM). La fusion
+exporte le **meilleur** adaptateur, pas celui du dernier pas.
+
 Lancement GPU (à faire sur la machine GPU, jamais ici) :
     python -m training.train_lora_2b \
         --model Qwen/Qwen3.5-2B \
@@ -23,10 +28,12 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -39,26 +46,41 @@ from torch.utils.data import DataLoader, Dataset  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer, get_linear_schedule_with_warmup  # noqa: E402
 
 
+def encoder_prompt(tok: Any, prompt: str) -> list[int]:
+    """Tokens du prompt tel que llama-server le présente au modèle (sans réflexion)."""
+    if tok.chat_template is None:  # modèle jouet du test à blanc seulement
+        return tok.encode(prompt, add_special_tokens=True)
+    texte = tok.apply_chat_template(
+        [{"role": "user", "content": prompt}],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    return tok.encode(texte, add_special_tokens=False)
+
+
 class ReproDataset(Dataset):
-    """Paires prompt / complétion, avec masquage du prompt pour la perte."""
+    """Paires prompt / complétion, avec masquage du prompt pour la perte.
+
+    Un exemple plus long que ``max_length`` est écarté et compté, jamais tronqué.
+    """
 
     def __init__(self, path: Path, tok: Any, max_length: int, limit: int | None = None) -> None:
         self.items: list[tuple[list[int], list[int]]] = []
+        self.trop_longs = 0
         eos = tok.eos_token_id if tok.eos_token_id is not None and tok.eos_token_id >= 0 else 0
-        rows = 0
         with path.open("r", encoding="utf-8") as fh:
             for line in fh:
                 if not line.strip():
                     continue
                 row = json.loads(line)
-                prompt = tok.encode(row["prompt"], add_special_tokens=True)
-                fin = tok.encode(row["completion"], add_special_tokens=False)
-                fin = [*fin, eos][: max_length - len(prompt)]
-                if not fin or len(prompt) + len(fin) > max_length:
+                prompt = encoder_prompt(tok, row["prompt"])
+                fin = [*tok.encode(row["completion"], add_special_tokens=False), eos]
+                if len(prompt) + len(fin) > max_length:
+                    self.trop_longs += 1
                     continue
                 self.items.append((prompt + fin, [-100] * len(prompt) + fin))
-                rows += 1
-                if limit is not None and rows >= limit:
+                if limit is not None and len(self.items) >= limit:
                     break
 
     def __len__(self) -> int:
@@ -117,11 +139,17 @@ def build_model(args: argparse.Namespace, tok: Any, backend: str) -> tuple[Any, 
         return model, "unsloth"
     from peft import LoraConfig, get_peft_model
 
-    base = AutoModelForCausalLM.from_pretrained(
+    base, info = AutoModelForCausalLM.from_pretrained(
         args.model,
-        torch_dtype=dtype,
-        device_map="cpu" if args.dry_run else "auto",
+        dtype=dtype,
+        device_map="cpu",  # déplacé ensuite en entier : pas de déport silencieux sur CPU
+        output_loading_info=True,
     )
+    manquants = sorted(info["missing_keys"])
+    if manquants:
+        raise SystemExit(
+            f"{len(manquants)} poids non chargés (ex. {manquants[:3]}) : le modèle serait aléatoire"
+        )
     config = LoraConfig(
         r=args.lora_r,
         lora_alpha=args.lora_alpha,
@@ -180,20 +208,42 @@ def train_manual(
     sched = get_linear_schedule_with_warmup(
         opt, num_warmup_steps=min(2, total_steps // 10), num_training_steps=total_steps
     )
+    cuda = device.type == "cuda"
+    if cuda:
+        torch.cuda.reset_peak_memory_stats()
+    journal = out / "pertes.jsonl"
+    journal.write_text("", encoding="utf-8")
+
+    def noter(ligne: dict[str, Any]) -> None:
+        with journal.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(ligne) + "\n")
+        print(ligne, flush=True)
+
+    def pic_vram() -> float | None:
+        return round(torch.cuda.max_memory_reserved() / 1e9, 2) if cuda else None
+
     historique: list[dict[str, Any]] = []
+    initiale = evaluate(model, val, device)
+    noter({"pas": 0, "perte_validation": round(initiale, 6)})
     meilleur = float("inf")
-    step = 0
-    accum = 0
-    arrete = False
+    step, accum, tokens = 0, 0, 0
+    pertes: list[float] = []
+    duree_train = 0.0
+    t0 = time.perf_counter()
     for _epoch in range(args.epochs):
-        if arrete:
+        if step >= total_steps:
             break
+        restants = len(train)
         for batch in train:
+            restants -= 1
+            tokens += int(batch["attention_mask"].sum())
             batch = {k: v.to(device) for k, v in batch.items()}
             sortie = model(**batch)
             (sortie.loss / args.grad_accum).backward()
+            pertes.append(float(sortie.loss.item()))
             accum += 1
-            if accum < args.grad_accum:
+            # Le dernier lot incomplet de l'époque fait aussi un pas.
+            if accum < args.grad_accum and restants:
                 continue
             torch.nn.utils.clip_grad_norm_((p for p in model.parameters() if p.requires_grad), 1.0)
             opt.step()
@@ -201,24 +251,54 @@ def train_manual(
             opt.zero_grad(set_to_none=True)
             step += 1
             accum = 0
-            if step % half == 0 or step == total_steps:
+            fin_demi = step % half == 0 or step == total_steps
+            if step % 5 == 0 or fin_demi:
+                ecoule = duree_train + time.perf_counter() - t0
+                noter(
+                    {
+                        "pas": step,
+                        "total": total_steps,
+                        "perte_entrainement": round(sum(pertes) / len(pertes), 6),
+                        "tokens_par_s": round(tokens / ecoule, 1),
+                        "duree_s": round(ecoule, 1),
+                        "pic_vram_go": pic_vram(),
+                    }
+                )
+                pertes = []
+            if fin_demi:
+                duree_train += time.perf_counter() - t0
                 loss_val = evaluate(model, val, device)
-                ligne = {
-                    "pas": step,
-                    "demi_epoque": round(step / max(1, half) / 2, 2),
-                    "perte_validation": round(loss_val, 6),
-                }
+                ligne = {"pas": step, "perte_validation": round(loss_val, 6)}
                 historique.append(ligne)
-                print("validation", ligne, flush=True)
+                noter(ligne)
                 if loss_val < meilleur:
                     meilleur = loss_val
                     best = out / "adapter_best"
                     model.save_pretrained(best)
                     tok.save_pretrained(best)
+                t0 = time.perf_counter()
             if step >= total_steps:
-                arrete = True
                 break
-    return {"historique": historique, "meilleure_perte_validation": meilleur, "pas": step}
+    duree_train += time.perf_counter() - t0
+    return {
+        "perte_validation_initiale": round(initiale, 6),
+        "historique": historique,
+        "meilleure_perte_validation": meilleur,
+        "pas": step,
+        "tokens_entrainement": tokens,
+        "duree_entrainement_s": round(duree_train, 1),
+        "tokens_par_s": round(tokens / duree_train, 1) if duree_train else None,
+        "pic_vram_reservee_go": pic_vram(),
+        "pic_vram_allouee_go": round(torch.cuda.max_memory_allocated() / 1e9, 2) if cuda else None,
+    }
+
+
+def recharger_meilleur(model: Any, adapter: Path) -> None:
+    """Remet dans le modèle les poids du meilleur adaptateur (sur CPU) avant la fusion."""
+    from peft import load_peft_weights, set_peft_model_state_dict
+
+    model.to("cpu")
+    set_peft_model_state_dict(model, load_peft_weights(str(adapter), device="cpu"))
 
 
 def train_trl(
@@ -270,12 +350,13 @@ def export_gguf(adapter: Path, merged: Path, out: Path, args: argparse.Namespace
     if not script.is_file():
         raise SystemExit(f"convert_hf_to_gguf.py introuvable dans {racine}")
     quantificateurs = (
+        args.quantize_bin,
         racine / "build" / "bin" / "llama-quantize.exe",
         racine / "build" / "bin" / "llama-quantize",
         racine / "llama-quantize.exe",
         racine / "llama-quantize",
     )
-    quantificateur = next((p for p in quantificateurs if p.is_file()), None)
+    quantificateur = next((p for p in quantificateurs if p and p.is_file()), None)
     if quantificateur is None:
         raise SystemExit(f"llama-quantize introuvable sous {racine} (compiler llama.cpp)")
     intermediaire = out / "qwen3.5-2b-t3-f16.gguf"
@@ -294,6 +375,12 @@ def export_gguf(adapter: Path, merged: Path, out: Path, args: argparse.Namespace
     )
     subprocess.run([str(quantificateur), str(intermediaire), str(cible), "Q4_K_M"], check=True)
     return str(cible)
+
+
+def relatif(chemin: Path | str) -> str:
+    """Chemin relatif au dépôt quand c'est possible (le rapport est publié)."""
+    racine = str(REPO_ROOT) + os.sep
+    return str(chemin).removeprefix(racine).replace(os.sep, "/")
 
 
 def main() -> None:
@@ -317,6 +404,7 @@ def main() -> None:
     ap.add_argument("--limit-train", type=int, default=None)
     ap.add_argument("--limit-val", type=int, default=None)
     ap.add_argument("--llama-cpp-dir", type=Path, default=None)
+    ap.add_argument("--quantize-bin", type=Path, default=None, help="llama-quantize déjà compilé")
     args = ap.parse_args()
 
     random.seed(42)
@@ -331,7 +419,11 @@ def main() -> None:
         tok.pad_token_id = 0
     train_ds = ReproDataset(args.train_file, tok, args.max_length, args.limit_train)
     val_ds = ReproDataset(args.val_file, tok, args.max_length, args.limit_val)
-    print(f"Jeu d'entraînement : {len(train_ds)} ; validation : {len(val_ds)}", flush=True)
+    print(
+        f"Jeu d'entraînement : {len(train_ds)} (écartés, trop longs : {train_ds.trop_longs}) ; "
+        f"validation : {len(val_ds)} (écartés : {val_ds.trop_longs})",
+        flush=True,
+    )
     if not len(train_ds) or not len(val_ds):
         raise SystemExit("Jeu vide : vérifier data/ft/t3_train.jsonl et t3_val.jsonl")
 
@@ -358,6 +450,8 @@ def main() -> None:
         device = torch.device("cpu" if args.dry_run or not torch.cuda.is_available() else "cuda")
         print(f"Backend={backend_reel}, device={device}", flush=True)
         resultat = train_manual(model, tok, train_loader, val_loader, args, out, device)
+    if backend_reel == "peft":
+        recharger_meilleur(model, out / "adapter_best")
 
     merged = out / "merged"
     modele_a_fusionner = model
@@ -386,10 +480,16 @@ def main() -> None:
             "gradient_checkpointing": True,
             "perte": "completion_only",
         },
+        "exemples": {
+            "entrainement": len(train_ds),
+            "entrainement_trop_longs": train_ds.trop_longs,
+            "validation": len(val_ds),
+            "validation_trop_longs": val_ds.trop_longs,
+        },
         "resultat": resultat,
-        "adaptateur": str(out / "adapter_best"),
-        "fusion": str(merged),
-        "gguf_q4_k_m": gguf,
+        "adaptateur": relatif(out / "adapter_best"),
+        "fusion": relatif(merged),
+        "gguf_q4_k_m": relatif(gguf),
         "dry_run": args.dry_run,
     }
     (out / "train_report.json").write_text(

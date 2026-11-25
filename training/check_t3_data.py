@@ -91,9 +91,7 @@ def _prompt_gele(ex: dict[str, Any], tmp: Path) -> tuple[str, str, list[str]]:
     tests = [t for t in tests[:SBFL_MAX_TEST_FILES] if t not in _interdits(ex)]
 
     context = reproduction_context(base, top, dst, tests)
-    prompt = load_prompt(
-        "reproduce", {"issue": issue, "context": context, "feedback": "(aucun)"}
-    )
+    prompt = load_prompt("reproduce", {"issue": issue, "context": context, "feedback": "(aucun)"})
     return prompt, commit, tests
 
 
@@ -135,9 +133,7 @@ def verifie(
     rng = random.Random(20261125)
     smith = [ex for ex in total if ex["source"] == "swe_smith_py"]
     rebench = [ex for ex in total if ex["source"] == "swe_rebench"]
-    echantillon = rng.sample(smith, min(5, len(smith))) + rng.sample(
-        rebench, min(5, len(rebench))
-    )
+    echantillon = rng.sample(smith, min(5, len(smith))) + rng.sample(rebench, min(5, len(rebench)))
     bases = _base_commits_rebench(echantillon)
     details: list[dict[str, Any]] = []
     try:
