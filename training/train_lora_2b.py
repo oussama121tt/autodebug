@@ -262,17 +262,37 @@ def train_trl(
 
 
 def export_gguf(adapter: Path, merged: Path, out: Path, args: argparse.Namespace) -> str:
-    """Export Q4_K_M ; nécessite llama.cpp côté GPU (convert_hf_to_gguf.py)."""
+    """Export Q4_K_M en deux phases : GGUF F16 puis `llama-quantize` (llama.cpp)."""
     if args.dry_run or not args.llama_cpp_dir:
         return "non mesuré : export GGUF non exécuté sans llama.cpp / sur CPU"
-    script = Path(args.llama_cpp_dir) / "convert_hf_to_gguf.py"
+    racine = Path(args.llama_cpp_dir)
+    script = racine / "convert_hf_to_gguf.py"
     if not script.is_file():
-        raise SystemExit(f"convert_hf_to_gguf.py introuvable dans {args.llama_cpp_dir}")
+        raise SystemExit(f"convert_hf_to_gguf.py introuvable dans {racine}")
+    quantificateurs = (
+        racine / "build" / "bin" / "llama-quantize.exe",
+        racine / "build" / "bin" / "llama-quantize",
+        racine / "llama-quantize.exe",
+        racine / "llama-quantize",
+    )
+    quantificateur = next((p for p in quantificateurs if p.is_file()), None)
+    if quantificateur is None:
+        raise SystemExit(f"llama-quantize introuvable sous {racine} (compiler llama.cpp)")
+    intermediaire = out / "qwen3.5-2b-t3-f16.gguf"
     cible = out / "qwen3.5-2b-t3-q4_k_m.gguf"
     subprocess.run(
-        [sys.executable, str(script), str(merged), "--outfile", str(cible), "--outtype", "q4_k_m"],
+        [
+            sys.executable,
+            str(script),
+            str(merged),
+            "--outfile",
+            str(intermediaire),
+            "--outtype",
+            "f16",
+        ],
         check=True,
     )
+    subprocess.run([str(quantificateur), str(intermediaire), str(cible), "Q4_K_M"], check=True)
     return str(cible)
 
 
