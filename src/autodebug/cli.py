@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-import tempfile
 from pathlib import Path
 
 from autodebug import __version__
@@ -79,53 +78,6 @@ def cmd_e2e(args: argparse.Namespace) -> int:
     return 0 if final.get("status") == "termine" else 1
 
 
-def cmd_run(args: argparse.Namespace, *, client=None, runner=None) -> int:
-    """Analyse un dossier local (--repo-path) ou un dépôt GitHub public (--repo-url)."""
-    from autodebug.pipeline import render_markdown
-    from autodebug.source_github import GitHubInputError, resolve_repo
-
-    if args.issue_file:
-        issue = Path(args.issue_file).read_text(encoding="utf-8")
-    else:
-        issue = args.issue or ""
-    if not issue.strip():
-        print("description du bug vide : passer --issue ou --issue-file")
-        return 2
-    try:
-        repo = resolve_repo(path=args.repo_path, url=args.repo_url, ref=args.ref)
-    except GitHubInputError as exc:
-        print(f"entrée refusée : {exc}")
-        return 2
-    if client is None:
-        from autodebug.llm import LLMClient, LLMConfig
-        from autodebug.pipeline import ReplayClient
-
-        if args.replay:
-            client = ReplayClient(Path(args.replay))
-        else:
-            client = LLMClient(
-                LLMConfig(base_url=args.url, model=args.model, max_tokens=1500, timeout_s=900),
-                log_path=Path(args.journal) if args.journal else None,
-            )
-    if runner is None:
-        from autodebug.pipeline import run_case
-
-        runner = run_case
-    print(f"analyse : dossier local {repo} (source : {'github' if args.repo_url else 'local'})")
-    with tempfile.TemporaryDirectory(prefix="autodebug-input-") as tmp:
-        case_dir = Path(tmp)
-        issue_file = case_dir / "issue.txt"
-        issue_file.write_text(issue, encoding="utf-8", newline="\n")
-        final, steps = runner(case_dir, client, repo=repo, issue_file=issue_file)
-    print(f"statut : {final.get('status')}")
-    if args.out:
-        out = Path(args.out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(render_markdown(repo.name, final, steps), encoding="utf-8", newline="\n")
-        print(f"rapport : {out}")
-    return 0 if final.get("status") == "termine" else 1
-
-
 def cmd_ui(args: argparse.Namespace) -> int:
     from autodebug.ui.server import HostRefused, check_host, run
 
@@ -181,23 +133,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="option v4 (localisation) : exclut symboles et fichiers de test (sinon tests gardés)",
     )
     p_search.set_defaults(func=cmd_search)
-
-    p_run = sub.add_parser("run", help="analyser un dossier local ou un dépôt GitHub public")
-    source = p_run.add_mutually_exclusive_group(required=True)
-    source.add_argument("--repo-path", help="dossier local du dépôt (option a)")
-    source.add_argument(
-        "--repo-url",
-        help="URL GitHub publique https://github.com/<propriétaire>/<dépôt> (option b)",
-    )
-    p_run.add_argument("--ref", help="branche, tag ou commit optionnel (avec --repo-url)")
-    p_run.add_argument("--issue", help="description du bug")
-    p_run.add_argument("--issue-file", help="description du bug lue dans un fichier")
-    p_run.add_argument("--url", default="http://127.0.0.1:8080", help="serveur llama-server")
-    p_run.add_argument("--model", default="qwen3.5-9b", help="nom envoyé à llama-server")
-    p_run.add_argument("--journal", help="journal JSONL des appels LLM")
-    p_run.add_argument("--replay", help="rejoue ce journal sans LLM")
-    p_run.add_argument("--out", help="rapport Markdown")
-    p_run.set_defaults(func=cmd_run)
 
     p_ui = sub.add_parser("ui", help="interface graphique locale (http://127.0.0.1:8765)")
     p_ui.add_argument("--port", type=int, default=8765, help="port d'écoute (défaut 8765)")

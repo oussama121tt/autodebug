@@ -1,17 +1,20 @@
-"""Entrée « lien GitHub public » : clone superficiel converti en dossier local.
+"""Entrée « lien GitHub public » : clone superficiel converti en dossier local git autosuffisant.
 
-Le pipeline ne connaît qu'un dossier : qu'il vienne de ``--repo-path`` ou de
-``--repo-url``, il reçoit le même type de chemin. Ce module ne modifie aucun nœud ni
-aucun prompt de l'agent gelé.
+Cette couche est **hors** de ``src/autodebug/`` : elle n'est donc pas couverte par le gel
+``gel-agent``. Le pipeline reçoit un dossier local, exactement comme avec un chemin donné
+par l'utilisateur. Aucun nœud ni prompt de l'agent n'est modifié.
 
 Règles :
-- URL strictement ``https://github.com/<propriétaire>/<dépôt>`` (avec ``.git`` et ``/``
-  finaux acceptés) ; aucun jeton, identifiant, port, requête ni fragment ;
+- URL strictement ``https://github.com/<propriétaire>/<dépôt>`` (``.git`` et ``/`` finaux
+  acceptés) ; aucun jeton, identifiant, port, requête ni fragment ;
 - clone ``git clone --depth 1`` ; avec ``ref`` : branche/tag d'abord, puis commit par
   ``fetch --depth 1`` ;
-- dépôt refusé au-delà de 500 Mo (mesure du contenu cloné) ;
-- ``.git`` supprimé après le clone (pas d'historique dans le dossier de travail) ;
-- nettoyage complet en cas d'échec ; aucun clone laissé à moitié fait.
+- dépôt refusé au-delà de 500 Mo (mesure du contenu cloné, historique exclu) ;
+- l'historique du clone est **remplacé** par ``git init`` + un commit initial : le backend
+  Podman utilise ``git apply`` et ``git checkout -- .`` / ``git clean -fd`` pour appliquer
+  les patchs et remettre à zéro entre candidats ;
+- un dossier local sans ``.git`` reçoit le même commit initial ;
+- nettoyage complet en cas d'échec.
 
 ``clone_fn`` et ``git_fn`` sont injectables pour les tests : aucun test unitaire n'accède
 au réseau.
@@ -36,10 +39,11 @@ TIMEOUT_S = 600
 INPUTS_DIR = DATA_DIR / "inputs"
 _URL_RE = re.compile(r"^/([A-Za-z0-9][A-Za-z0-9_.-]*)/([A-Za-z0-9][A-Za-z0-9_.-]*?)(?:\.git)?/?$")
 _REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$")
+_IDENTITE = ("-c", "user.name=autodebug", "-c", "user.email=autodebug@localhost.invalid")
 
 
 class GitHubInputError(ValueError):
-    """URL, référence, clone ou taille refusé."""
+    """URL, référence, clone, taille ou historique local refusé."""
 
 
 @dataclass(frozen=True)
@@ -95,7 +99,7 @@ def validate_ref(ref: str | None) -> str | None:
 def _dir_size(root: Path) -> int:
     total = 0
     for path in root.rglob("*"):
-        if path.is_file() and not path.is_symlink():
+        if path.is_file() and not path.is_symlink() and ".git" not in path.parts:
             total += path.stat().st_size
     return total
 
@@ -172,6 +176,40 @@ def _git_clone(url: str, ref: str | None, dest: Path, git=None) -> str | None:
     return _commit_of(dest, run)
 
 
+def _initialiser_historique(root: Path, git=None) -> None:
+    """Remplace tout historique présent par un dépôt git local avec un seul commit initial."""
+    run = git or _git
+    git_dir = root / ".git"
+    if git_dir.exists():
+        _rmtree(git_dir)
+        if git_dir.exists():
+            raise GitHubInputError(f"impossible de supprimer l'historique : {git_dir}")
+    etapes = (
+        ["init", "-q"],
+        ["add", "-A"],
+        [*(_IDENTITE), "commit", "-q", "-m", "import initial"],
+    )
+    for args in etapes:
+        res = run(args, root)
+        if res.returncode != 0:
+            raise GitHubInputError(
+                f"historique local impossible ({args[0]}) : {res.stderr.strip()[:300]}"
+            )
+    if not git_dir.is_dir():
+        raise GitHubInputError("git init n'a pas créé de dépôt")
+
+
+def ensure_git_repo(path: str | Path, *, git=None) -> bool:
+    """Crée un commit initial si le dossier local n'a pas de ``.git`` ; renvoie True si créé."""
+    root = Path(path).expanduser().resolve()
+    if not root.is_dir():
+        raise GitHubInputError(f"dossier introuvable : {root}")
+    if (root / ".git").exists():
+        return False
+    _initialiser_historique(root, git)
+    return True
+
+
 def _destination(root: Path, owner: str, repo: str) -> Path:
     base = f"{owner}-{repo}"
     candidate = root / base
@@ -190,11 +228,7 @@ def clone(
     clone_fn=None,
     git_fn=None,
 ) -> CloneResult:
-    """Clone ``url`` dans ``data/inputs/<propriétaire>-<dépôt>/`` et valide la taille.
-
-    ``clone_fn(url, ref, dest)`` remplace le clone réel (tests hors réseau) ; ``git_fn``
-    remplace ``_git`` pour la lecture du commit. Les deux sont optionnels.
-    """
+    """Clone ``url`` dans ``data/inputs/<propriétaire>-<dépôt>/`` et valide la taille."""
     owner, repo = parse_github_url(url)
     ref = validate_ref(ref)
     root = Path(dest_root) if dest_root is not None else INPUTS_DIR
@@ -216,11 +250,7 @@ def clone(
             raise GitHubInputError(
                 f"dépôt trop volumineux : {size} octets (limite {MAX_BYTES} octets)"
             )
-        git_dir = tmp / ".git"
-        if git_dir.exists():
-            _rmtree(git_dir)
-            if git_dir.exists():
-                raise GitHubInputError(f"impossible de supprimer l'historique : {git_dir}")
+        _initialiser_historique(tmp, git_fn)
         tmp.rename(dest)
         return CloneResult(dest, owner, repo, url.strip(), ref, size, commit)
     except Exception:
@@ -248,5 +278,6 @@ def resolve_repo(
         local = Path(path).expanduser().resolve()
         if not local.is_dir():
             raise GitHubInputError(f"dossier introuvable : {local}")
+        ensure_git_repo(local, git=git_fn)
         return local
     return clone(str(url), ref=ref, dest_root=dest_root, clone_fn=clone_fn, git_fn=git_fn).path

@@ -1,4 +1,4 @@
-"""Entrée GitHub : validation, clone injecté, taille et nettoyage — sans réseau."""
+"""Entrée GitHub : validation, clone injecté, historique local et nettoyage — sans réseau."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from autodebug import source_github as sg
+from autodebug_entree import source_github as sg
 
 
 class FakeProc:
@@ -15,6 +15,16 @@ class FakeProc:
         self.returncode = returncode
         self.stdout = stdout
         self.stderr = stderr
+
+
+def _nb_commits(path: Path) -> int:
+    res = subprocess.run(
+        ["git", "-C", str(path), "rev-list", "--count", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return int(res.stdout.strip())
 
 
 def _fake_clone(url, ref, dest):
@@ -78,7 +88,7 @@ def test_ref_acceptee_ou_absente():
     )
 
 
-def test_clone_faux_depot_local(tmp_path):
+def test_clone_faux_depot_local_devient_git(tmp_path):
     result = sg.clone(
         "https://github.com/proprietaire/depot",
         dest_root=tmp_path,
@@ -86,12 +96,13 @@ def test_clone_faux_depot_local(tmp_path):
     )
     assert result.path == tmp_path / "proprietaire-depot"
     assert (result.path / "pkg" / "mod.py").is_file()
-    assert not (result.path / ".git").exists()
+    assert (result.path / ".git").is_dir()
+    assert _nb_commits(result.path) == 1
     assert result.size_bytes > 0
     assert result.owner == "proprietaire" and result.repo == "depot"
 
 
-def test_historique_git_en_lecture_seule_est_supprime(tmp_path):
+def test_historique_git_en_lecture_seule_est_remplace(tmp_path):
     def avec_git(url, ref, dest):
         dest.mkdir(parents=True)
         (dest / "mod.py").write_text("x = 1\n", encoding="utf-8")
@@ -102,8 +113,9 @@ def test_historique_git_en_lecture_seule_est_supprime(tmp_path):
         return dest
 
     result = sg.clone("https://github.com/a/b", dest_root=tmp_path, clone_fn=avec_git)
-    assert not (result.path / ".git").exists()
-    assert (result.path / "mod.py").is_file()
+    assert not (result.path / ".git" / "objects" / "pack" / "objet").exists()
+    assert (result.path / ".git").is_dir()
+    assert _nb_commits(result.path) == 1
 
 
 def test_clone_nom_occupe_pas_ecrase(tmp_path):
@@ -136,39 +148,50 @@ def test_echec_clone_nettoie(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
-def test_git_clone_superficiel_sans_jeton(tmp_path, monkeypatch):
-    calls: list[list[str]] = []
-
+def _git_fake(calls, *, echec_branche=False):
     def git(args, cwd=None):
         calls.append(list(args))
+        dest = cwd or (
+            Path(args[-1]) if args and args[0] in {"clone", "init"} and cwd is None else None
+        )
         if args[0] == "clone":
-            dest = cwd or Path(args[-1])
+            dest = Path(args[-1])
+            if "--branch" in args and echec_branche:
+                return FakeProc(returncode=128, stderr="branche introuvable")
             dest.mkdir(parents=True, exist_ok=True)
+            (dest / ".git").mkdir(exist_ok=True)
             (dest / "mod.py").write_text("x = 1\n", encoding="utf-8")
+        elif args[0] == "init" and dest is not None:
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / ".git").mkdir(exist_ok=True)
+        elif args[0] in {"fetch", "checkout"} and cwd is not None:
+            (cwd / "mod.py").write_text("x = 1\n", encoding="utf-8")
         return FakeProc(stdout="0123456789abcdef\n")
 
+    return git
+
+
+def test_git_clone_superficiel_sans_jeton(tmp_path, monkeypatch):
+    calls = []
     monkeypatch.setenv("GIT_ASKPASS", "secret")
-    result = sg.clone("https://github.com/a/b", dest_root=tmp_path, git_fn=git)
+    result = sg.clone(
+        "https://github.com/a/b", dest_root=tmp_path, git_fn=_git_fake(calls)
+    )
     assert "--depth" in calls[0] and "1" in calls[0] and "--branch" not in calls[0]
     assert "--" in calls[0] and "https://github.com/a/b" in calls[0]
+    assert any(c[0] == "-c" and "commit" in c and "import initial" in c for c in calls)
     assert result.commit == "0123456789abcdef"
     env = sg._git_env()
     assert env["GIT_TERMINAL_PROMPT"] == "0" and "GIT_ASKPASS" not in env
 
 
 def test_ref_branche_puis_repli_commit(tmp_path):
-    calls: list[list[str]] = []
-
-    def git(args, cwd=None):
-        calls.append(list(args))
-        if args[0] == "clone" and "--branch" in args:
-            return FakeProc(returncode=128, stderr="branche introuvable")
-        if args[0] in {"checkout", "fetch"} and cwd is not None:
-            (cwd / "mod.py").write_text("x = 1\n", encoding="utf-8")
-        return FakeProc(stdout="abcdef0123456789\n")
-
+    calls = []
     result = sg.clone(
-        "https://github.com/a/b", ref="main", dest_root=tmp_path, git_fn=git
+        "https://github.com/a/b",
+        ref="main",
+        dest_root=tmp_path,
+        git_fn=_git_fake(calls, echec_branche=True),
     )
     assert calls[0][4:6] == ["--branch", "main"]
     assert any(c[:2] == ["fetch", "--depth"] for c in calls)
@@ -185,10 +208,23 @@ def test_timeout_git_refuse(monkeypatch):
         sg._git(["clone", "--depth", "1", "https://github.com/a/b"])
 
 
+def test_dossier_local_sans_git_recoit_un_commit_initial(tmp_path):
+    depot = tmp_path / "depot"
+    depot.mkdir()
+    (depot / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    assert not (depot / ".git").exists()
+    assert sg.ensure_git_repo(depot) is True
+    assert (depot / ".git").is_dir() and _nb_commits(depot) == 1
+    assert sg.ensure_git_repo(depot) is False
+    assert _nb_commits(depot) == 1  # un dépôt existant n'est pas réécrit
+
+
 def test_resolve_repo_local_inchange(tmp_path):
     dossier = tmp_path / "depot"
     dossier.mkdir()
+    (dossier / "mod.py").write_text("x = 1\n", encoding="utf-8")
     assert sg.resolve_repo(path=dossier) == dossier.resolve()
+    assert _nb_commits(dossier) == 1
     with pytest.raises(sg.GitHubInputError):
         sg.resolve_repo(path=tmp_path / "absent")
     with pytest.raises(sg.GitHubInputError, match="vide"):
@@ -204,6 +240,7 @@ def test_resolve_repo_github_rend_un_dossier_local(tmp_path):
         url="https://github.com/a/b", dest_root=tmp_path, clone_fn=_fake_clone
     )
     assert repo.is_dir() and repo == tmp_path / "a-b"
+    assert (repo / ".git").is_dir()
 
 
 def test_environnement_git_sans_askpass_ni_ssh(monkeypatch):

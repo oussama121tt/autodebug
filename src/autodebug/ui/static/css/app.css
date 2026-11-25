@@ -364,7 +364,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs); }
 .step--wait .step-name { color: var(--text-2); }
 
 /* ---------- Formulaires ---------- */
-[hidden] { display: none !important; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-weight: 550; }
 .field .hint { font-size: var(--fs-sm); color: var(--text-2); }
