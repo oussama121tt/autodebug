@@ -1,0 +1,214 @@
+"""Entrée GitHub : validation, clone injecté, taille et nettoyage — sans réseau."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from autodebug import source_github as sg
+
+
+class FakeProc:
+    def __init__(self, returncode: int = 0, stdout: str = "", stderr: str = "") -> None:
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+
+
+def _fake_clone(url, ref, dest):
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "pkg").mkdir()
+    (dest / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (dest / "pkg" / "mod.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    return dest
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://github.com/proprietaire/depot",
+        "https://github.com/proprietaire/depot.git",
+        "https://github.com/proprietaire/depot/",
+        " https://github.com/proprietaire/depot ",
+    ],
+)
+def test_url_valide(url):
+    assert sg.parse_github_url(url) == ("proprietaire", "depot")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "",
+        "http://github.com/a/b",
+        "https://github.com.evil.test/a/b",
+        "git@github.com:a/b.git",
+        "ssh://git@github.com/a/b",
+        "https://user:token@github.com/a/b",
+        "https://github.com:443/a/b",
+        "https://github.com:abc/a/b",
+        "https://github.com/a/b?token=x",
+        "https://github.com/a/b#frag",
+        "https://github.com/a",
+        "https://github.com/a/b/c",
+        "https://github.com/a/b/../../c",
+        "https://gitlab.com/a/b",
+    ],
+)
+def test_url_refusee_sans_acces_reseau(url):
+    with pytest.raises(sg.GitHubInputError):
+        sg.parse_github_url(url)
+
+
+@pytest.mark.parametrize("ref", ["../x", "a b", "-o", "x;rm", "a@{b}", "x\ny", "a/..", "a."])
+def test_ref_refusee(ref):
+    with pytest.raises(sg.GitHubInputError):
+        sg.validate_ref(ref)
+
+
+def test_ref_acceptee_ou_absente():
+    assert sg.validate_ref(None) is None
+    assert sg.validate_ref("  ") is None
+    assert sg.validate_ref("main") == "main"
+    assert sg.validate_ref("feature/Correctif") == "feature/Correctif"
+    assert sg.validate_ref("a1b2c3d4e5f60718293a4b5c6d7e8f9012345678") == (
+        "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+    )
+
+
+def test_clone_faux_depot_local(tmp_path):
+    result = sg.clone(
+        "https://github.com/proprietaire/depot",
+        dest_root=tmp_path,
+        clone_fn=_fake_clone,
+    )
+    assert result.path == tmp_path / "proprietaire-depot"
+    assert (result.path / "pkg" / "mod.py").is_file()
+    assert not (result.path / ".git").exists()
+    assert result.size_bytes > 0
+    assert result.owner == "proprietaire" and result.repo == "depot"
+
+
+def test_historique_git_en_lecture_seule_est_supprime(tmp_path):
+    def avec_git(url, ref, dest):
+        dest.mkdir(parents=True)
+        (dest / "mod.py").write_text("x = 1\n", encoding="utf-8")
+        objet = dest / ".git" / "objects" / "pack" / "objet"
+        objet.parent.mkdir(parents=True)
+        objet.write_bytes(b"binaire")
+        objet.chmod(0o444)  # objets Git en lecture seule sur Windows
+        return dest
+
+    result = sg.clone("https://github.com/a/b", dest_root=tmp_path, clone_fn=avec_git)
+    assert not (result.path / ".git").exists()
+    assert (result.path / "mod.py").is_file()
+
+
+def test_clone_nom_occupe_pas_ecrase(tmp_path):
+    sg.clone("https://github.com/a/b", dest_root=tmp_path, clone_fn=_fake_clone)
+    second = sg.clone("https://github.com/a/b", dest_root=tmp_path, clone_fn=_fake_clone)
+    assert second.path.name == "a-b-2"
+
+
+def test_clone_refuse_gros_depot_et_nettoie(tmp_path, monkeypatch):
+    monkeypatch.setattr(sg, "MAX_BYTES", 10)
+
+    def gros(url, ref, dest):
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / "gros.bin").write_bytes(b"x" * 100)
+        return dest
+
+    with pytest.raises(sg.GitHubInputError, match="trop volumineux"):
+        sg.clone("https://github.com/a/b", dest_root=tmp_path, clone_fn=gros)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_echec_clone_nettoie(tmp_path):
+    def cassé(url, ref, dest):
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / "partiel.txt").write_text("x", encoding="utf-8")
+        raise RuntimeError("clone interrompu")
+
+    with pytest.raises(RuntimeError, match="clone interrompu"):
+        sg.clone("https://github.com/a/b", dest_root=tmp_path, clone_fn=cassé)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_git_clone_superficiel_sans_jeton(tmp_path, monkeypatch):
+    calls: list[list[str]] = []
+
+    def git(args, cwd=None):
+        calls.append(list(args))
+        if args[0] == "clone":
+            dest = cwd or Path(args[-1])
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / "mod.py").write_text("x = 1\n", encoding="utf-8")
+        return FakeProc(stdout="0123456789abcdef\n")
+
+    monkeypatch.setenv("GIT_ASKPASS", "secret")
+    result = sg.clone("https://github.com/a/b", dest_root=tmp_path, git_fn=git)
+    assert "--depth" in calls[0] and "1" in calls[0] and "--branch" not in calls[0]
+    assert "--" in calls[0] and "https://github.com/a/b" in calls[0]
+    assert result.commit == "0123456789abcdef"
+    env = sg._git_env()
+    assert env["GIT_TERMINAL_PROMPT"] == "0" and "GIT_ASKPASS" not in env
+
+
+def test_ref_branche_puis_repli_commit(tmp_path):
+    calls: list[list[str]] = []
+
+    def git(args, cwd=None):
+        calls.append(list(args))
+        if args[0] == "clone" and "--branch" in args:
+            return FakeProc(returncode=128, stderr="branche introuvable")
+        if args[0] in {"checkout", "fetch"} and cwd is not None:
+            (cwd / "mod.py").write_text("x = 1\n", encoding="utf-8")
+        return FakeProc(stdout="abcdef0123456789\n")
+
+    result = sg.clone(
+        "https://github.com/a/b", ref="main", dest_root=tmp_path, git_fn=git
+    )
+    assert calls[0][4:6] == ["--branch", "main"]
+    assert any(c[:2] == ["fetch", "--depth"] for c in calls)
+    assert any(c[:2] == ["checkout", "--detach"] for c in calls)
+    assert result.ref == "main"
+
+
+def test_timeout_git_refuse(monkeypatch):
+    def lent(*a, **k):
+        raise subprocess.TimeoutExpired(["git"], 1)
+
+    monkeypatch.setattr(sg.subprocess, "run", lent)
+    with pytest.raises(sg.GitHubInputError, match="dépassé"):
+        sg._git(["clone", "--depth", "1", "https://github.com/a/b"])
+
+
+def test_resolve_repo_local_inchange(tmp_path):
+    dossier = tmp_path / "depot"
+    dossier.mkdir()
+    assert sg.resolve_repo(path=dossier) == dossier.resolve()
+    with pytest.raises(sg.GitHubInputError):
+        sg.resolve_repo(path=tmp_path / "absent")
+    with pytest.raises(sg.GitHubInputError, match="vide"):
+        sg.resolve_repo(path="   ")
+    with pytest.raises(sg.GitHubInputError):
+        sg.resolve_repo()
+    with pytest.raises(sg.GitHubInputError):
+        sg.resolve_repo(path=dossier, url="https://github.com/a/b")
+
+
+def test_resolve_repo_github_rend_un_dossier_local(tmp_path):
+    repo = sg.resolve_repo(
+        url="https://github.com/a/b", dest_root=tmp_path, clone_fn=_fake_clone
+    )
+    assert repo.is_dir() and repo == tmp_path / "a-b"
+
+
+def test_environnement_git_sans_askpass_ni_ssh(monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "jeton")
+    monkeypatch.setenv("SSH_AUTH_SOCK", "/tmp/ssh")
+    env = sg._git_env()
+    assert "GITHUB_TOKEN" in env  # simple variable d'environnement, jamais mise dans l'URL
+    assert "SSH_AUTH_SOCK" not in env
