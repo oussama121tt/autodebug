@@ -432,18 +432,51 @@ python -m training.train_lora_2b --model Qwen/Qwen3.5-2B \
 
 ### 8.3 Résultats FT2 / FT3
 
-FT2 — essai à échelle réduite (`--target-smith 3 --target-rebench 3`, dossier local
-`data/ft/dryrun3/`) : 3 exemples SWE-smith et 3 SWE-rebench produits ; prompts de 1 866 à 2 606
-tokens mesurés avec le tokenizer Qwen3.5-2B, sorties de 65 à 314 tokens. Les rejets observés sont
-des accès/imports privés et des tests inextractibles. La génération complète (2 000 + 1 000) est
-en cours ; les effectifs définitifs et les SHA-256 seront consignés ci-dessous après achèvement.
+FT2 — génération complète terminée avec
+`python -m training.build_t3_data` : **3 000 exemples**, répartis en 2 796 entraînement et
+204 validation. Par source : SWE-smith 1 886 + 114, SWE-rebench 910 + 90. Les 193 dépôts amont
+sont répartis en 174 dépôts d'entraînement et 19 de validation, sans chevauchement ; 2 092
+fonctions de test cibles distinctes, chaque cible apparaissant au plus 3 fois.
+
+Tokens mesurés avec le tokenizer Qwen3.5-2B sur CPU : prompt entraînement moyenne 1 855,43,
+médiane 1 801,5, p95 2 599,25, min 762, max 5 843 ; prompt validation moyenne 1 841,28,
+médiane 1 798,5, p95 2 512,05, min 729, max 4 186 (aucun prompt n'atteint 6 000). Sortie
+entraînement moyenne 239,34, médiane 200, p95 529,25, min 43, max 1 183 ; sortie validation
+moyenne 282,21, médiane 239, p95 605,1, min 67, max 874.
+
+SHA-256 : `t3_train.jsonl` =
+`b10054ce892920f0db2d06faa3b2b6f266a1d88c5b162336a9f8c5e0e4e8587d` ;
+`t3_val.jsonl` =
+`c6d6bbbe44c7a63039f81a30790b9d4f3f963a98560002fca18535692427ff22`.
+Statistiques complètes dans `data/ft/t3_stats.json` (données locales, non versionnées).
+
+Contrôles demandés (`python -m training.check_t3_data`, rapport local
+`data/ft/t3_checks.json`, résultat global **OK**) :
+
+- fuite du test cible : **0 / 3 000** exemples concernés, nom et corps normalisés absents de
+  l'entrée ; les tests existants sont choisis hors `FAIL_TO_PASS` ;
+- version avec le bug : **10 / 10** exemples vérifiés (5 SWE-smith miroir figé, 5 SWE-rebench au
+  `base_commit`), commits conformes et tests existants hors `FAIL_TO_PASS` dans 10 / 10 cas ;
+- cibles répétées : occurrence maximale **3**, **0** cible au-delà de 3 et **0** cible commune
+  entre train et validation ;
+- exclusions : **0** intersection sur 252 dépôts/miroirs du jeu, avec `final` (80 identifiants),
+  `ablation` (60), `compare` (20), `tuning` (20), `dev_easy` (40), `loc200` (200), `synth60`
+  (15) et `mined_pairs` (400) ;
+- format : **5 / 5** entrées identiques octet pour octet à celles de
+  `autodebug.llm.load_prompt("reproduce", ...)` importé en lecture seule ;
+- les tests cibles ne sont pas réexécutés : **non vérifié par exécution** (on ne vérifie pas
+  qu'ils échouent sur le code bogué).
+
+Les principaux motifs de rejet sont l'en-tête trop long (35 455), l'absence du test dans le
+fichier (52 133), les imports privés (8 983 + 3 146 + 189), les attributs privés (2 114), les
+tests inextractibles (2 265), les cibles trop répétées (1 812), les dépôts pleins (1 414) et les
+fuites cible (68 noms cibles + 193 autres noms `FAIL_TO_PASS`).
 
 FT3 — test à blanc CPU réussi (2 pas, `hf-internal-testing/tiny-random-LlamaForCausalLM`,
 `torch 2.5.1+cpu`, `transformers 4.51.3`, `peft 0.15.2`, backend PEFT, contexte réduit à 256
 tokens au lieu de 6 144 pour l'essai) : perte de validation 10,374825 puis 10,374668,
 adaptateur `training/out_dryrun/adapter_best` sauvegardé, rapport `train_report.json`. Le
-meilleur adaptateur est bien sélectionné ; l'export GGUF reste « non mesuré » sur CPU. Les
-dépendances CPU ont été installées dans `.venv` uniquement, sans modifier `pyproject.toml` ni
-`uv.lock`.
-
-`[FT2 définitif à compléter : effectifs, tokens, dépôts, SHA-256]`
+meilleur adaptateur est bien sélectionné ; l'export GGUF Q4_K_M est documenté en deux phases
+(`convert_hf_to_gguf.py --outtype f16` puis `llama-quantize ... Q4_K_M`) et reste « non mesuré »
+sur CPU. Les dépendances CPU ont été installées dans `.venv` uniquement, sans modifier
+`pyproject.toml` ni `uv.lock`.
