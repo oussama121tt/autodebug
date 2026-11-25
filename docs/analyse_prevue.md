@@ -167,6 +167,10 @@ montrer les confusions possibles ; aucun effet causal n'en sera déduit.
 - Les ensembles `final` et `ablation` restent petits (80 et 60) : les IC seront larges et les
   sous-groupes fins non concluants.
 - Aucune conclusion sur un dépôt isolé ni sur un mois isolé.
+- Explications (ajouté le 25/11/2026, avant toute explication de référence et toute note) :
+  « Le top 5 donné à la version de référence est classé en partie avec l'exécution (SBFL) ; la
+  comparaison mesure seulement l'apport des preuves d'exécution DANS le prompt d'explication, et
+  sous-estime probablement l'apport total du système. »
 
 ## 6. Écarts au protocole
 

@@ -507,6 +507,15 @@ humain / juge dès que les notes du juge LLM existent. Tant qu'elles n'existent 
 humain / juge est **non mesuré**. Les comparaisons par critère ne sont pas corrigées pour la
 multiplicité et restent descriptives.
 
+**Limites.**
+
+- « Le top 5 donné à la version de référence est classé en partie avec l'exécution (SBFL) ; la
+  comparaison mesure seulement l'apport des preuves d'exécution DANS le prompt d'explication, et
+  sous-estime probablement l'apport total du système. »
+- Depuis le 25/11/2026, le juge LLM reçoit lui aussi le patch de référence, pour une notation
+  après coup (écart au protocole : [`docs/analyse_prevue.md`](../analyse_prevue.md) § 6) ; il ne
+  sait pas quel système a produit quelle fiche.
+
 ### 7.4 État du test
 
 Test fonctionnel sur `dev_easy` uniquement : 14 rapports avec fiche A1 appariés à des explications
