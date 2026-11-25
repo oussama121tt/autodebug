@@ -1,0 +1,182 @@
+{
+ "instance_id": "astronomy-commons__hats-648",
+ "debut": "2026-11-25T16:49:13",
+ "pull_s": 416.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 70.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 15,
+   "f2p_total": 15,
+   "p2p_passent": 0,
+   "p2p_total": 0
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1922,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.8,
+  "install_rc": 0,
+  "install_s": 64.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/hats/catalog/partition_info.py::PartitionInfo.calculate_fractional_coverage",
+   "src/hats/io/skymap.py::read_skymap",
+   "src/hats/io/validation.py::_is_valid_catalog_strict",
+   "src/hats/catalog/partition_info.py::PartitionInfo",
+   "src/hats/io/file_io/file_io.py::read_parquet_file_to_pandas"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 98 fichiers, 304 symboles, 0.233 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 61.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/hats/catalog/partition_info.py::PartitionInfo.calculate_fractional_coverage",
+   "src/hats/io/validation.py::_is_valid_catalog_strict",
+   "src/hats/catalog/partition_info.py::PartitionInfo",
+   "src/hats/io/skymap.py::read_skymap",
+   "src/hats/io/file_io/file_io.py::read_parquet_file_to_pandas"
+  ],
+  "agent_s": 61.2,
+  "duree_totale_s": 155.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 3328,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 54.0,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 18,
+  "diff": "",
+  "agent_s": 145.5,
+  "duree_totale_s": 215.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/hats/io/__init__.py",
+   "src/hats/io/skymap.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 467.5,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 163.6
+}

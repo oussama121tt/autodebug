@@ -1,0 +1,187 @@
+{
+ "instance_id": "apache__iceberg-python-3295",
+ "debut": "2026-11-25T16:57:04",
+ "pull_s": 259.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 7,
+   "f2p_total": 7,
+   "p2p_passent": 164,
+   "p2p_total": 164
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3506,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 19.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "pyiceberg/utils/singleton.py::Singleton",
+   "pyiceberg/expressions/__init__.py::And.__init__",
+   "pyiceberg/utils/singleton.py::Singleton.__deepcopy__",
+   "pyiceberg/expressions/__init__.py::And",
+   "pyiceberg/expressions/__init__.py::And.__new__"
+  ],
+  "cause": {
+   "cause": "La méthode __new__ de la classe And exige des arguments positionnels obligatoires (left et right), mais la méthode __deepcopy__ de Pydantic v2 (héritée via BaseModel) appelle cls.__new__(cls) sans aucun argument pour reconstruire l'instance.",
+   "file": "pyiceberg/expressions/__init__.py",
+   "symbol": "And.__new__",
+   "line": 313,
+   "evidence": [
+    {
+     "file": "pyiceberg/expressions/__init__.py",
+     "line": 313,
+     "note": "Définition de __new__ exigeant 'left' et 'right' comme arguments obligatoires."
+    },
+    {
+     "file": "pyiceberg/expressions/__init__.py",
+     "line": 323,
+     "note": "Le flux de contrôle termine par 'return super().__new__(cls)', qui échoue car les arguments requis n'ont pas été fournis par l'appel de Pydantic."
+    },
+    {
+     "file": "pyiceberg/expressions/__init__.py",
+     "line": 309,
+     "note": "Le __init__ tente de contourner le problème en appelant super().__init__, mais cela ne sauve pas l'instance créée par __new__ sans args."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 187 fichiers, 11633 symboles, 3.736 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_deepcopy_and_expression'] réussis=104 cadres=3",
+   "explain: And.__new__ (pyiceberg/expressions/__init__.py:313)"
+  ],
+  "tests_regression": [
+   "tests/expressions/test_visitors.py",
+   "tests/test_typedef.py",
+   "tests/utils/test_config.py",
+   "tests/utils/test_singleton.py"
+  ],
+  "durees_etapes": {
+   "index": 3.7,
+   "reproduce": 7.7,
+   "localize": 8.7,
+   "explain": 7.5,
+   "generate_patches": 20.0,
+   "validate": 31.9
+  },
+  "bm25_top": [
+   "pyiceberg/utils/singleton.py::Singleton.__deepcopy__",
+   "pyiceberg/utils/singleton.py::Singleton",
+   "pyiceberg/typedef.py::IcebergBaseModel",
+   "pyiceberg/typedef.py::IcebergRootModel",
+   "pyiceberg/expressions/visitors.py::expression_to_plain_format"
+  ],
+  "agent_s": 79.5,
+  "duree_totale_s": 125.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1854,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (34693 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/fix_deepcopy.py b/fix_deepcopy.py\nnew file mode 100644\nindex 00000000..1b7fcc9e\n--- /dev/null\n+++ b/fix_deepcopy.py\n@@ -0,0 +1,60 @@\n+import re\n+\n+# Read the file\n+with open('pyiceberg/expressions/__init__.py', 'r') as f:\n+    lines = f.readlines()\n+\n+# Add pydantic import\n+for i, line in enumerate(lines):\n+    if 'from pydantic import ConfigDict, Field, SerializeAsAny, model_validator' in line:\n+        lines[i] = 'import pydantic\\n' + line\n+        break\n+\n+# Define the __deepcopy__ method\n+deepcopy_method = '''    def __deepcopy__(self, memo: dict[int, Any] | None = None) -> Self:\n+        \"\"\"Returns a deep copy of the expression.\"\"\"\n+        cls = type(self)\n+        m = object.__new__(cls)\n+        _object_setattr(m, \"__dict__\", deepcopy(self.__dict__, memo=memo))\n+        _object_setattr(m, \"__pydantic_extra__\", deepcopy(self.__pydantic_extra__, memo=memo))\n+        # This next line doesn't need a deepcopy because __pydantic_fields_set__ is a set[str],\n+        # and attempting a deepcopy would be marginally slower.\n+        _object_setattr(m, \"__pydantic_fields_set__\", copy(self.__pydantic_fields_set__))\n+\n+        if not hasattr(self, \"__pydantic_private__\") or self.__pydantic_private__ is None:\n+            _object_setattr(m, \"__pydantic_private__\", None)\n+        else:\n+            _object_setattr(\n+                m,\n+                \"__pydantic_private__\",\n+                deepcopy({k: v for k, v in self.__pydantic_private__.items() if v is not pydantic_core.PydanticUndefined}, memo=memo),\n+            )\n+\n+        return m\n+\n+'''\n+\n+# Find and insert __deepcopy__ before __getnewargs__ in And class (around line 347)\n+for i, line in enumerate(lines):\n+    if i > 300 and i < 360 and 'def __getnewargs__(self) -> tuple[BooleanExpression, BooleanExpression]:' in line:\n+        # Insert before this line\n+        lines.insert(i, deepcopy_method)\n+        break\n+\n+# Find and insert __deepcopy__ before __getnewargs__ in Or class (around line 399)\n+for i, line in enumerate(lines):\n+    if i > 380 and i < 420 and 'def __getnewargs__(self) -> tuple[BooleanExpression, BooleanExpression]:' in line:\n+        lines.insert(i, deepcopy_method)\n+        break\n+\n+# Find and insert __deepcopy__ before __getnewargs__ in Not class (around line 441)\n+for i, line in enumerate(lines):\n+    if i > 420 and i < 460 and 'def __getnewargs__(self) -> tuple[BooleanExpression]:' in line:\n+        lines.insert(i, deepcopy_method)\n+        break\n+\n+# Write the file\n+with open('pyiceberg/expressions/__init__.py', 'w') as f:\n+    f.writelines(lines)\n+\n+print(\"Done!\")\ndiff --git a/pyiceberg/expressions/__init__.py b/pyiceberg/expressions/__init__.py\nindex 3910a146..dd935c75 100644\n--- a/pyiceberg/expressions/__init__.py\n+++ b/pyiceberg/expressions/__init__.py\n@@ -23,7 +23,10 @@ from functools import cached_property\n from typing import Any, TypeAlias\n from typing import Literal as TypingLiteral\n \n+import pydantic\n from pydantic import ConfigDict, Field, SerializeAsAny, model_validator\n+from copy import copy, deepcopy\n+from pydantic._internal._model_construction import object_setattr\n from pydantic_core.core_schema import ValidatorFunctionWrapHandler\n \n from pyiceberg.expressions.literals import AboveMax, BelowMin, Literal, literal\n@@ -339,6 +342,27 @@ class And(BooleanExpression):\n         # De Morgan's law: not (A and B) = (not A) or (not B)\n         return Or(~self.left, ~self.right)\n \n+    def __deepcopy__(self, memo: dict[int, Any] | None = None) -> Self:\n+        \"\"\"Returns a deep copy of the expression.\"\"\"\n+        cls = type(self)\n+        m = object.__new__(cls)\n+        object_setattr(m, \"__dict__\", deepcopy(self.__dict__, memo=memo))\n+        object_setattr(m, \"__pydantic_extra__\", deepcopy(self.__pydantic_extra__, memo=memo))\n+        # This next line doesn't need a deepcopy because __pydantic_fields_set__ is a set[str],\n+        # and attempting a deepcopy would be marginally slower.\n+        object_setattr(m, \"__pydantic_fields_set__\", copy(self.__pydantic_fields_set__))\n+\n+        if not hasattr(self, \"__pydantic_private__\") or self.__pydantic_private__ is None:\n+            object_setattr(m, \"__pydantic_private__\", None)\n+        else:\n+            object_setattr(\n+                m,\n+                \"__pydantic_private__\",\n+                deepcopy({k: v for k, v in self.__pydantic_private__.items() if v is not pydantic_core.PydanticUndefined}, memo=memo),\n+            )\n+\n+        return m\n+\n     def __getnewargs__(self) -> tuple[BooleanExpression, BooleanExpression]:\n         \"\"\"Pickle the And class.\"\"\"\n         return (self.left, self.right)\n@@ -386,6 +410,27 @@ class Or(BooleanExpression):\n         # De Morgan's law: not (A or B) = (not A) and (not B)\n         return And(~self.left, ~self.right)\n \n+    def __deepcopy__(self, memo: dict[int, Any] | None = None) -> Self:\n+        \"\"\"Returns a deep copy of the expression.\"\"\"\n+        cls = type(self)\n+        m = object.__new__(cls)\n+        object_setattr(m, \"__dict__\", deepcopy(self.__dict__, memo=memo))\n+        object_setattr(m, \"__pydantic_extra__\", deepcopy(self.__pydantic_extra__, memo=memo))\n+        # This next line doesn't need a deepcopy because __pydantic_fields_set__ is a set[str],\n+        # and attempting a deepcopy would be marginally slower.\n+        object_setattr(m, \"__pydantic_fields_set__\", copy(self.__pydantic_fields_set__))\n+\n+        if not hasattr(self, \"__pydantic_private__\") or self.__pydantic_private__ is None:\n+            object_setattr(m, \"__pydantic_private__\", None)\n+        else:\n+            object_setattr(\n+                m,\n+                \"__pydantic_private__\",\n+                deepcopy({k: v for k, v in self.__pydantic_private__.items() if v is not pydantic_core.PydanticUndefined}, memo=memo),\n+            )\n+\n+        return m\n+\n     def __getnewargs__(self) -> tuple[BooleanExpression, BooleanExpression]:\n         \"\"\"Pickle the Or class.\"\"\"\n         return (self.left, self.right)\n@@ -428,6 +473,27 @@ class Not(BooleanExpression):\n         \"\"\"Transform the Expression into its negated version.\"\"\"\n         return self.child\n \n+    def __deepcopy__(self, memo: dict[int, Any] | None = None) -> Self:\n+        \"\"\"Returns a deep copy of the expression.\"\"\"\n+        cls = type(self)\n+        m = object.__new__(cls)\n+        object_setattr(m, \"__dict__\", deepcopy(self.__dict__, memo=memo))\n+        object_setattr(m, \"__pydantic_extra__\", deepcopy(self.__pydantic_extra__, memo=memo))\n+        # This next line doesn't need a deepcopy because __pydantic_fields_set__ is a set[str],\n+        # and attempting a deepcopy would be marginally slower.\n+        object_setattr(m, \"__pydantic_fields_set__\", copy(self.__pydantic_fields_set__))\n+\n+        if not hasattr(self, \"__pydantic_private__\") or self.__pydantic_private__ is None:\n+            object_setattr(m, \"__pydantic_private__\", None)\n+        else:\n+            object_setattr(\n+                m,\n+                \"__pydantic_private__\",\n+                deepcopy({k: v for k, v in self.__pydantic_private__.items() if v is not pydantic_core.PydanticUndefined}, memo=memo),\n+            )\n+\n+        return m\n+\n     def __getnewargs__(self) -> tuple[BooleanExpression]:\n         \"\"\"Pickle the Not class.\"\"\"\n         return (self.child,)\ndiff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 00000000..de99fb32\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,40 @@\n+import copy\n+from pyiceberg.expressions import And, Or, Not, EqualTo\n+\n+# Test And\n+print(\"Testing And...\")\n+try:\n+    expr = And(EqualTo(\"x\", 1), EqualTo(\"y\", 2))\n+    copied = copy.deepcopy(expr)\n+    print(f\"  Success: {copied}\")\n+except TypeError as e:\n+    print(f\"  Error: {e}\")\n+\n+# Test Or\n+print(\"Testing Or...\")\n+try:\n+    expr = Or(EqualTo(\"x\", 1), EqualTo(\"y\", 2))\n+    copied = copy.deepcopy(expr)\n+    print(f\"  Success: {copied}\")\n+except TypeError as e:\n+    print(f\"  Error: {e}\")\n+\n+# Test Not\n+print(\"Testing Not...\")\n+try:\n+    expr = Not(EqualTo(\"x\", 1))\n+    copied = copy.deepcopy(expr)\n+    print(f\"  Success: {copied}\")\n+except TypeError as e:\n+    print(f\"  Error: {e}\")\n+\n+# Test nested\n+print(\"Testing nested And...\")\n+try:\n+    expr = And(EqualTo(\"x\", 1), And(EqualTo(\"y\", 2), EqualTo(\"z\", 3)))\n+    copied = copy.deepcopy(expr)\n+    print(f\"  Success: {copied}\")\n+except TypeError as e:\n+    print(f\"  Error: {e}\")\n+\n+print(\"Done!\")\ndiff --git a/test_deepcopy.py b/test_deepcopy.py\nnew file mode 100644\nindex 00000000..99abdea4\n--- /dev/null\n+++ b/test_deepcopy.py\n@@ -0,0 +1,74 @@\n+import copy\n+from pyiceberg.expressions import And, Or, Not, EqualTo\n+\n+# Test 1: Verify deep copy creates independent copies (different instances)\n+print(\"Test 1: Verify deep copy creates independent copies\")\n+expr = And(EqualTo(\"x\", 1), EqualTo(\"y\", 2))\n+copied = copy.deepcopy(expr)\n+assert expr is not copied, \"Deep copy should be a different instance\"\n+assert expr.left is not copied.left, \"Deep copy should have different left child\"\n+assert expr.right is not copied.right, \"Deep copy should have different right child\"\n+print(\"  PASSED\")\n+\n+# Test 2: Verify equality after deep copy\n+print(\"Test 2: Verify equality after deep copy\")\n+expr = And(EqualTo(\"x\", 1), EqualTo(\"y\", 2))\n+copied = copy.deepcopy(expr)\n+assert expr == copied, \"Deep copy should be equal to original\"\n+print(\"  PASSED\")\n+\n+# Test 3: Test Or\n+print(\"Test 3: Test Or\")\n+expr = Or(EqualTo(\"x\", 1), EqualTo(\"y\", 2))\n+copied = copy.deepcopy(expr)\n+assert expr == copied, \"Or deep copy should be equal to original\"\n+print(\"  PASSED\")\n+\n+# Test 4: Test Not\n+print(\"Test 4: Test Not\")\n+expr = Not(EqualTo(\"x\", 1))\n+copied = copy.deepcopy(expr)\n+assert expr == copied, \"Not deep copy should be equal to original\"\n+print(\"  PASSED\")\n+\n+# Test 5: Test deeply nested expressions\n+print(\"Test 5: Test deeply nested expressions\")\n+expr = And(\n+    And(EqualTo(\"x\", 1), And(EqualTo(\"y\", 2), EqualTo(\"z\", 3))),\n+    Or(EqualTo(\"a\", 4), EqualTo(\"b\", 5))\n+)\n+copied = copy.deepcopy(expr)\n+assert expr == copied, \"Nested deep copy should be equal to original\"\n+print(\"  PASSED\")\n+\n+# Test 6: Test with Not wrapping And\n+print(\"Test 6: Test with Not wrapping And\")\n+expr = Not(And(EqualTo(\"x\", 1), EqualTo(\"y\", 2)))\n+copied = copy.deepcopy(expr)\n+assert expr == copied, \"Not(And) deep copy should be equal to original\"\n+print(\"  PASSED\")\n+\n+# Test 7: Test with Or wrapping Not\n+print(\"Test 7: Test with Or wrapping Not\")\n+expr = Or(Not(EqualTo(\"x\", 1)), Not(EqualTo(\"y\", 2)))\n+copied = copy.deepcopy(expr)\n+assert expr == copied, \"Or(Not) deep copy should be equal to original\"\n+print(\"  PASSED\")\n+\n+# Test 8: Test with multiple Not\n+print(\"Test 8: Test with multiple Not\")\n+expr = Not(Not(EqualTo(\"x\", 1)))\n+copied = copy.deepcopy(expr)\n+assert expr == copied, \"Multiple Not deep copy should be equal to original\"\n+print(\"  PASSED\")\n+\n+# Test 9: Test that memoization works (same object returned for same id)\n+print(\"Test 9: Test memoization\")\n+expr = And(EqualTo(\"x\", 1), EqualTo(\"y\", 2))\n+memo = {}\n+copied1 = copy.deepcopy(expr, memo)\n+copied2 = copy.deepcopy(expr, memo)\n+assert copied1 is copied2, \"Memoization should return same object\"\n+print(\"  PASSED\")\n+\n+print(\"\\nAll tests passed!\")\n",
+  "agent_s": 447.2,
+  "duree_totale_s": 475.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "apache__iceberg-python-3295",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/expressions/test_expressions.py tests/expressions/test_expressions.py",
+  "test_rc": 0,
+  "timed_out": false,
+  "resolu": true,
+  "f2p_passent": 7,
+  "f2p_total": 7,
+  "p2p_passent": 164,
+  "p2p_total": 164,
+  "p2p_echecs": [],
+  "resolu_ajuste": true
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pyiceberg/expressions/__init__.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 670.1,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 163.7
+}

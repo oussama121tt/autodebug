@@ -1,0 +1,201 @@
+{
+ "instance_id": "geopython__pygeoapi-2338",
+ "debut": "2026-11-25T14:47:45",
+ "pull_s": 1636.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 39.2,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [
+   "tests/other/test_util.py::test_prefetcher",
+   "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+   "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]"
+  ],
+  "n_p2p_exclus": 3,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 5,
+   "f2p_total": 5,
+   "p2p_passent": 37,
+   "p2p_total": 40
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1600,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.1,
+  "install_rc": 0,
+  "install_s": 36.9,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pygeoapi/process/manager/postgresql.py::PostgreSQLManager",
+   "pygeoapi/process/manager/tinydb_.py::TinyDBManager",
+   "pygeoapi/api/processes.py::get_jobs",
+   "pygeoapi/process/manager/postgresql.py::PostgreSQLManager.get_jobs",
+   "pygeoapi/process/manager/tinydb_.py::TinyDBManager.get_jobs"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._engine"
+   }
+  ],
+  "evenements": [
+   "index: 163 fichiers, 922 symboles, 0.585 s",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._engine)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._engine)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.6,
+   "reproduce": 77.4,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pygeoapi/api/processes.py::get_jobs",
+   "pygeoapi/process/manager/postgresql.py::PostgreSQLManager.get_jobs",
+   "pygeoapi/process/manager/tinydb_.py::TinyDBManager.get_jobs",
+   "pygeoapi/api/processes.py::delete_job",
+   "pygeoapi/process/manager/base.py::BaseManager._execute_handler_sync"
+  ],
+  "agent_s": 78.1,
+  "duree_totale_s": 145.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2106,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (34193 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/pygeoapi/process/manager/postgresql.py b/pygeoapi/process/manager/postgresql.py\nindex 05dc408..3b6015b 100644\n--- a/pygeoapi/process/manager/postgresql.py\n+++ b/pygeoapi/process/manager/postgresql.py\n@@ -133,7 +133,23 @@ class PostgreSQLManager(BaseManager):\n                 column = getattr(self.table_model, 'status')\n                 results = results.filter(column == status.value)\n \n-            jobs = [r.__dict__ for r in results.all()]\n+            jobs = []\n+            for r in results.all():\n+                job_dict = {\n+                    'type': r.type,\n+                    'identifier': r.identifier,\n+                    'process_id': r.process_id,\n+                    'created': r.created,\n+                    'started': r.started,\n+                    'finished': r.finished,\n+                    'updated': r.updated,\n+                    'status': r.status,\n+                    'location': r.location,\n+                    'mimetype': r.mimetype,\n+                    'message': r.message,\n+                    'progress': r.progress\n+                }\n+                jobs.append(job_dict)\n             return {\n                 'jobs': jobs,\n                 'numberMatched': len(jobs)\n",
+  "agent_s": 439.7,
+  "duree_totale_s": 475.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "geopython__pygeoapi-2338",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/other/test_util.py tests/other/test_util.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 5,
+  "p2p_passent": 37,
+  "p2p_total": 40,
+  "p2p_echecs": [
+   "tests/other/test_util.py::test_prefetcher",
+   "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-False-True]",
+   "tests/other/test_util.py::test_is_request_allowed[https://pygeoapi.io-True-True]"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pygeoapi/util.py"
+  ],
+  "fonctions_or": [
+   "pygeoapi/util.py::format_datetime",
+   "pygeoapi/util.py::format_duration"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 3439.8,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 165.1
+}
