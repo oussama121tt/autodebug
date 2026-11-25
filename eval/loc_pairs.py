@@ -247,7 +247,7 @@ def evaluate(index: RepoIndex, gold: list[str], query: str) -> dict[str, Any]:
     }
 
 
-def measure_pair(clone: Path, pair: dict[str, Any]) -> dict[str, Any]:
+def measure_pair(clone: Path, pair: dict[str, Any], *, use_cache: bool = True) -> dict[str, Any]:
     gold = gold_files(pair)
     query = " ".join(
         part for part in (pair.get("issue_title") or "", pair.get("issue_body") or "") if part
@@ -256,7 +256,7 @@ def measure_pair(clone: Path, pair: dict[str, Any]) -> dict[str, Any]:
     for name, exclude_tests in (("v1", False), ("v4", True)):
         index = RepoIndex(
             clone,
-            cache_dir=index_cache_dir(),
+            cache_dir=index_cache_dir() if use_cache else None,
             module_fallback=False,
             exclude_tests=exclude_tests,
         )
@@ -299,6 +299,28 @@ def append_checkpoint(record: dict[str, Any]) -> None:
         os.fsync(handle.fileno())
 
 
+def discard_recent_invalid_cache(seconds: float = 900.0) -> int:
+    """Supprime les fichiers de cache récemment écrits et illisibles (écriture interrompue)."""
+    cache = index_cache_dir()
+    if not cache.is_dir():
+        return 0
+    cutoff = time.time() - seconds
+    removed = 0
+    for path in cache.glob("*.json"):
+        try:
+            if path.stat().st_mtime < cutoff:
+                continue
+            json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+            else:
+                removed += 1
+    return removed
+
+
 def _excluded(pair: dict[str, Any], raison: str) -> dict[str, Any]:
     return {
         "pair_id": pair["pair_id"],
@@ -316,6 +338,7 @@ def run(
     min_free_gb: float = MIN_FREE_GB,
     max_py_files: int = MAX_PY_FILES,
     retry_excluded: bool = False,
+    use_cache: bool = True,
 ) -> None:
     pairs = [
         json.loads(line) for line in PAIRS_PATH.read_text(encoding="utf-8").splitlines() if line
@@ -335,6 +358,7 @@ def run(
     )
     low = set_low_priority()
     print(f"priorité basse : {'oui' if low else 'non disponible'}", flush=True)
+    _rm_tree(CLONES_DIR)
 
     started = time.perf_counter()
     for number, pair in enumerate(pending, start=1):
@@ -366,7 +390,14 @@ def run(
                 continue
             p0 = time.perf_counter()
             sparse_checkout(clone, commit)
-            variants = measure_pair(clone, pair)
+            cache_disabled = False
+            try:
+                variants = measure_pair(clone, pair, use_cache=use_cache)
+            except (UnicodeError, ValueError):
+                # Un fichier source peut contenir un surrogate isolé : l'écriture du cache échoue.
+                discard_recent_invalid_cache()
+                variants = measure_pair(clone, pair, use_cache=False)
+                cache_disabled = True
             seconds = round(time.perf_counter() - p0, 2)
             record = {
                 "pair_id": pair["pair_id"],
@@ -378,6 +409,7 @@ def run(
                 "py_files_commit": count,
                 "v1": variants["v1"],
                 "v4": variants["v4"],
+                "cache_desactive": cache_disabled,
                 "date": now_iso(),
             }
             append_checkpoint(record)
@@ -387,9 +419,19 @@ def run(
                 f"({seconds} s, {time.perf_counter() - started:.0f} s cumulés)",
                 flush=True,
             )
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
+        except (
+            subprocess.CalledProcessError,
+            subprocess.TimeoutExpired,
+            OSError,
+            UnicodeError,
+            ValueError,
+        ) as exc:
             stderr = getattr(exc, "stderr", "") or str(exc)
-            reason = _reason_from_error(stderr)
+            reason = (
+                "erreur d'encodage du cache (surrogate isolé)"
+                if isinstance(exc, UnicodeError)
+                else _reason_from_error(stderr)
+            )
             append_checkpoint(_excluded(pair, reason))
             print(f"[{number}/{len(pending)}] {pair['pair_id']} : {reason}", flush=True)
         finally:
@@ -477,8 +519,8 @@ def _comparison(records: list[dict[str, Any]]) -> dict[str, Any]:
     left = [float(r["v1"]["rr"]) for r in records]
     right = [float(r["v4"]["rr"]) for r in records]
     out["mrr"] = {
-        "delta_v4_moins_v1": round(_mean(left) - _mean(right), 4),
-        "ic95_apparie": paired_delta_ci(left, right),
+        "delta_v4_moins_v1": round(_mean(right) - _mean(left), 4),
+        "ic95_apparie": paired_delta_ci(right, left),
     }
     return out
 
@@ -681,6 +723,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--retry-excluded", action="store_true", help="réessayer les paires exclues"
     )
+    parser.add_argument(
+        "--no-cache", action="store_true", help="ne pas lire ni écrire le cache d'index"
+    )
     parser.add_argument("--min-free-gb", type=float, default=MIN_FREE_GB)
     parser.add_argument("--max-py-files", type=int, default=MAX_PY_FILES)
     parser.add_argument("--bootstrap", type=int, default=BOOTSTRAP)
@@ -693,6 +738,7 @@ def main(argv: list[str] | None = None) -> int:
             min_free_gb=args.min_free_gb,
             max_py_files=args.max_py_files,
             retry_excluded=args.retry_excluded,
+            use_cache=not args.no_cache,
         )
         return 0
     report = write_report(resamples=args.bootstrap)

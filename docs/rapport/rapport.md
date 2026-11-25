@@ -2,13 +2,25 @@
 
 **Agent de débogage autonome pour Python, 100 % local**
 
-Date : 25 novembre 2026. Branche : `f-analyse`. Périmètre : rapport, localisation sur les paires
-minées, étiquetage différé. Les mesures de l'agent sur `final.txt` et `ablation.txt` ne sont pas
-encore disponibles ; leurs emplacements sont marqués `[À COMPLÉTER : …]`.
+Date : 25 novembre 2026. Branche : `f-analyse`. Périmètre : rapport, mesure de localisation sur les
+400 paires minées et étiquetage de `final` / `ablation`. Les mesures de l'agent sur `final.txt` et
+`ablation.txt` ne sont pas encore disponibles ; leurs emplacements restent marqués
+`[À COMPLÉTER : …]`.
 
 Convention de lecture : un chiffre est toujours accompagné de sa source et de son effectif. Ce qui
 n'a pas été mesuré est écrit « non mesuré », jamais estimé. Les ensembles de `eval/sets/` sont figés :
-leurs six SHA-256 ont été vérifiés le 25 novembre 2026 avant ce rapport.
+leurs huit SHA-256 ont été revérifiés le 25 novembre 2026 avant la clôture.
+
+### Résumé de cette session (R / L / T)
+
+- **R** — le rapport rassemble les résultats déjà mesurés et leurs sources ; aucune valeur n'est
+  inventée pour les passes encore en attente. Voir les sections 5 à 8.
+- **L** — mesure terminée sur 399 des 400 paires minées (1 dépôt introuvable, exclu) : v1 et v4
+  sont équivalents en Acc@1, Acc@5 et MRR. Voir la section 5.1 et
+  [`eval/results/loc_pairs/loc_pairs.md`](../../eval/results/loc_pairs/loc_pairs.md).
+- **T** — 140 étiquettes figées après confirmation du tag `gel-agent` : 80 `final`, 60 `ablation`,
+  une passe manuelle déterministe, accord inter-passes et accord humain « non mesurés ». Voir
+  la section 6.3 et [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl).
 
 ---
 
@@ -201,12 +213,20 @@ contre A1 gelé sans pile d'appels ni SBFL (localisation BM25 seule), avec l'int
 
 ### 4.4 Étiquetage différé
 
-L'étiquetage des tâches de `final` et `ablation` (nature, famille, étendue) suit
-[`docs/analyse_prevue.md`](../analyse_prevue.md), § 1 et 2 : LLM local à température 0, deux passes
-indépendantes (graine 42), désaccords marqués « à vérifier », échantillon humain de 30 tâches par
-ensemble, relecture complète si le taux d'erreur dépasse 10 %. Il ne commence qu'après le tag
-`gel-agent`, créé et poussé par l'agent d'évaluation. Les étiquettes ne sont jamais injectées dans
-le contexte de l'agent évalué.
+L'étiquetage des tâches de `final` et `ablation` (nature, famille, étendue) suit les définitions de
+[`docs/analyse_prevue.md`](../analyse_prevue.md), § 1 : nature, 12 familles plus `non classable`, et
+règles d'étendue. Le tag `gel-agent` a été confirmé sur `origin` (`ce6fcc4a…`) avant le début de
+l'étiquetage. Les étiquettes ne sont jamais injectées dans le contexte de l'agent évalué.
+
+**Écart au protocole de méthode (§ 2 du plan), daté du 25 novembre 2026.** Le plan prévoyait un LLM
+local en deux passes indépendantes. Cette mission interdit `llama-server` et les sous-agents étaient
+indisponibles (quota atteint) : une **passe manuelle déterministe** a été appliquée, avec la même
+entrée que le proposeur prévu (`problem_statement`, patch de référence, chemins modifiés) et sans
+`test_patch`, listes `FAIL_TO_PASS` / `PASS_TO_PASS` ni résultat de run. Les deux passes, les
+désaccords inter-passes et la relecture humaine n'ont pas eu lieu : ils sont rapportés
+« non mesurés », pas comme un accord de 100 %. L'échantillon de 30 tâches par ensemble a été tiré
+(graine 42) mais non relu ; la règle de relecture complète au-delà de 10 % d'erreur n'a donc pas pu
+être déclenchée. Voir la section 6.3 et [`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md).
 
 ---
 
@@ -242,18 +262,39 @@ Comparaison `tuning` (19 tâches) / `loc200` (199 tâches), v1 : Acc@1 −15,2 p
 MRR −10,4 points ([`docs/avancement.md`](../avancement.md), § 3bis). Les chiffres sur 19 tâches
 étaient optimistes ; seuls ceux sur 199 tâches, avec IC, font foi.
 
-**Paires minées (400)** — mesure en cours d'exécution au moment de la rédaction. Protocole et
-script : [`eval/loc_pairs.py`](../../eval/loc_pairs.py). Résultats à reporter dans
+**Paires minées (400)** — mesure **terminée** : 399 paires mesurées, 1 paire exclue. Protocole et
+script : [`eval/loc_pairs.py`](../../eval/loc_pairs.py). Résultats complets dans
 [`eval/results/loc_pairs/loc_pairs.json`](../../eval/results/loc_pairs/loc_pairs.json) et
 [`loc_pairs.md`](../../eval/results/loc_pairs/loc_pairs.md).
 
 | Variante | n | Acc@1 | IC 95 % | Acc@5 | IC 95 % | MRR | IC 95 % |
 |---|---:|---:|---|---:|---|---:|---|
-| v1 | `[À COMPLÉTER : n mesuré]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` |
-| v4 | `[À COMPLÉTER : n mesuré]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` |
+| v1 | 399 | 0,5915 | [0,5439 ; 0,6391] | 0,8221 | [0,7845 ; 0,8571] | 0,6914 | [0,6542 ; 0,7289] |
+| v4 | 399 | 0,5890 | [0,5439 ; 0,6341] | 0,8221 | [0,7845 ; 0,8596] | 0,6892 | [0,6527 ; 0,7257] |
 
-`[À COMPLÉTER : McNemar v1/v4 pour Acc@1 et Acc@5, Δ MRR apparié, ventilation par nombre de fichiers
-modifiés (1 / 2–5 / ≥ 6), nombre de paires exclues et raisons.]`
+**Comparaison v1 / v4 (paires appariées, n = 399).** Acc@1 : 9 paires où v1 seul, 8 où v4 seul,
+McNemar exact p = 1,0000. Acc@5 : 3 et 3, p = 1,0000. MRR : Δ (v4 − v1) = −0,0022, IC 95 %
+apparié [−0,0136 ; 0,0095]. Les deux variantes sont équivalentes sur ces 399 paires.
+
+**Ventilation par nombre de fichiers `.py` de la PR.**
+
+| Fichiers | n | v1 Acc@1 | v1 Acc@5 | v1 MRR | v4 Acc@1 | v4 Acc@5 | v4 MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 147 | 0,5646 | 0,7891 | 0,6656 | 0,5714 | 0,7891 | 0,6676 |
+| 2 à 5 | 177 | 0,6215 | 0,8249 | 0,7087 | 0,5932 | 0,8249 | 0,6936 |
+| ≥ 6 | 75 | 0,5733 | 0,8800 | 0,7010 | 0,6133 | 0,8800 | 0,7209 |
+
+Une paire est exclue : `mjarlund/agentd#issue-48` (dépôt introuvable sur GitHub). 23 cibles n'ont
+aucun symbole indexé dans les deux variantes et sont comptées comme échecs (rang infini, RR nul).
+Durée cumulée des 399 paires : 6 668 s ; médiane 5,3 s par paire (indexation v1 + v4 comprises,
+cache d'index partagé). Source : [`eval/results/loc_pairs/loc_pairs.json`](../../eval/results/loc_pairs/loc_pairs.json)
+et [`loc_pairs.md`](../../eval/results/loc_pairs/loc_pairs.md).
+
+Lecture : l'exclusion des tests du corpus BM25 (v4) ne change rien de mesurable sur ces paires
+récentes et variées ; le résultat confirme celui de `loc200` (v4 ≥ v1 d'un demi-point en Acc@5, sans
+significativité). La localisation est meilleure ici (Acc@1 0,59 contre 0,43 sur `loc200`), sans
+qu'on puisse attribuer la différence à une cause unique : les issues sont plus récentes et plus
+détaillées, et les cibles sont connues par construction.
 
 ### 5.2 Harnais et bac à sable
 
@@ -355,14 +396,15 @@ test faux 2, patch faux 3. Aucune tâche n'atteint l'évaluation du patch.
 
 ## 6. Analyse pré-enregistrée de `final` et `ablation` — à compléter
 
-État au 25 novembre 2026 : le tag `gel-agent` **n'existe pas encore** sur origin (vérifié par
-`git fetch --tags` et `git tag --list`). La file d'attente continue de l'agent d'évaluation n'a pas
-fini de choisir la configuration ; aucune lecture de `final.txt`, `ablation.txt` ni de leurs
-résultats détaillés n'a été faite pour ce rapport. Les chiffres intermédiaires de `dev_easy` ne sont
-pas des résultats publiables et ne sont pas repris ici.
+État au 25 novembre 2026 : le tag `gel-agent` est **confirmé sur `origin`** (`ce6fcc4a8875…`). Les
+étiquettes T sont figées et hashées (section 6.3), mais la file d'attente de l'agent d'évaluation
+n'a pas terminé les passes : les résultats détaillés de `final.txt` et `ablation.txt` ne sont pas
+encore lus pour ce rapport. Les chiffres intermédiaires de `dev_easy` ne sont pas des résultats
+publiables et ne sont pas repris ici.
 
-Les tableaux ci-dessous seront remplis **après** la fin des passes, sans changer les règles ni les
-sous-groupes. Toute métrique ajoutée après coup sera marquée « exploratoire ».
+Les tableaux 6.1 et 6.2 et les croisements de la section 6.3 seront remplis **après** la fin des
+passes, sans changer les règles ni les sous-groupes. Toute métrique ajoutée après coup sera marquée
+« exploratoire ».
 
 ### 6.1 Évaluation finale A1 / A0 (`final.txt`, 80 tâches)
 
@@ -393,13 +435,39 @@ différentes, aucune inférence absolue depuis l'ablation.
 
 ### 6.3 Sous-groupes et étiquettes
 
-`[À COMPLÉTER : tableaux par nature, famille, étendue, source, mois, dépôt, taille du patch, nombre
-de FAIL_TO_PASS, présence d'un test_patch ; effectifs et taux, sans test pour les sous-groupes de
-moins de 10 tâches.]`
+**Étiquetage T — terminé le 25 novembre 2026.** [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl)
+contient 140 lignes : 80 `final` et 60 `ablation`, intersection vide. Chaque ligne porte `ensemble`,
+`source` (`SWE-rebench-leaderboard`), `nature`, `famille`, `etendue`, `justification`, `confiance`,
+`version_prompt`, `date`, `passes` et `accord_inter_passes`. La passe est unique et manuelle
+(`passes: "unique (manuelle)"`) ; le champ d'accord est « non mesuré (une seule passe ; pas de
+deuxième passe LLM, pas de relecture humaine) ». Aucune étiquette n'a été communiquée à l'agent
+évalué ni injectée dans son contexte.
 
-`[À COMPLÉTER : taux d'accord humain sur l'échantillon de 30 tâches par ensemble (graine 42),
-désaccords entre les deux passes LLM, taux de « non classable », SHA-256 des fichiers d'étiquettes
-avant ouverture des résultats.]`
+| Ventilation des 140 étiquettes | Effectifs |
+|---|---:|
+| Nature | bug 109 ; fonctionnalité 31 |
+| Famille | API mal utilisée 33 ; None ou vide 7 ; borne 3 ; condition 32 ; constante ou calcul 4 ; exception inattendue 1 ; flottants ou dates 3 ; gestion d'erreur 12 ; mauvaise valeur de retour 1 ; état mutable 12 ; texte/encodage/regex 14 ; types et conversions 18 ; **non classable 0** |
+| Étendue | 1 ligne 1 ; 1 fonction 25 ; plusieurs fonctions 32 ; plusieurs fichiers 82 |
+| Confiance | haute 124 ; moyenne 16 ; faible 0 |
+
+[`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md) est le tirage
+stratifié par ensemble et nature proposée, **graine 42**, 30 tâches par ensemble : `final`/bug 22,
+`final`/fonctionnalité 8, `ablation`/bug 25, `ablation`/fonctionnalité 5. Il est **tiré mais non
+relu** : le taux d'accord humain est « non mesuré », comme l'accord entre les deux passes LLM prévues.
+Aucun cas `non classable` ne figurait dans l'échantillon.
+
+SHA-256 consignés avant l'ouverture des résultats (aussi dans [`docs/F2_notes.md`](../F2_notes.md), § 6) :
+
+| Fichier | SHA-256 |
+|---|---|
+| `eval/labels/labels.jsonl` | `f9731097c8b78f4b6e70465a74229a60bc936a34ecf25f7ca153695104f06486` |
+| `eval/labels/echantillon_humain.md` | `5a9efad897b6e493abcd75d01b6e5f9ba4c66635132c7b4d7a7d975b898ac2b9` |
+| `data/analysis/labels_final.json` (local, non versionné) | `07248242b4cad34f3717b50543195db30fb150288518e7b7ea877714a00553c0` |
+| `data/analysis/labels_ablation.json` (local, non versionné) | `118314cac74d9f27210fa1a3fb162cbcc84154a3966a3111d6b6df0c994862a2` |
+
+`[À COMPLÉTER après les passes : tableaux par nature, famille, étendue, source, mois, dépôt, taille
+du patch, nombre de FAIL_TO_PASS, présence d'un test_patch ; effectifs et taux, sans test pour les
+sous-groupes de moins de 10 tâches.]`
 
 ---
 
@@ -423,9 +491,11 @@ avant ouverture des résultats.]`
 6. **Jouets et `synth60`** : les jouets sont synthétiques et peu nombreux ; `synth60` est un pilote
    défectueux (7 issues incohérentes sur 15, un seul dépôt). Aucun des deux ne représente les vrais
    bugs.
-7. **Étiquettes LLM** : elles seront imparfaites même après vérification humaine ; le taux d'accord
-   sera publié et la relecture étendue si l'erreur dépasse 10 %. Les familles et l'étendue décrivent
-   le patch, pas sa difficulté.
+7. **Étiquettes T** : une seule passe manuelle déterministe remplace le LLM local en deux passes ;
+   l'accord inter-passes et l'accord humain sont « non mesurés » (échantillon tiré mais non relu),
+   et la règle de relecture à plus de 10 % d'erreur n'a pas été déclenchée. Les étiquettes peuvent
+   donc contenir des erreurs non détectées. Les familles et l'étendue décrivent le patch, pas sa
+   difficulté.
 8. **Anti-fuite** : elle est testée pour A1, mais repose sur la séparation des processus et sur la
    liste des champs exposés ; une fuite par les prompts ou par un journal n'est pas mesurée ici.
 9. **Matériel et outils** : une seule machine Windows, un seul GPU 8 Go, Podman rootful. Les temps
@@ -451,6 +521,11 @@ avant ouverture des résultats.]`
   de vrais bugs.
 - Le pilote `synth60` ne produit aucun patch validé (0/15) et est classé défectueux ; il ne sert plus
   à régler l'agent.
+- Sur les 400 paires minées, 399 sont mesurées : Acc@1 0,5915 [0,5439 ; 0,6391], Acc@5 0,8221
+  [0,7845 ; 0,8571], MRR 0,6914 [0,6542 ; 0,7289] en v1 ; v4 est équivalent (McNemar p = 1,0000
+  pour Acc@1 et Acc@5). Une paire est exclue pour dépôt introuvable.
+- Les 140 étiquettes T sont figées et hashées ; l'échantillon stratifié de 60 tâches est tiré mais
+  non relu, et les accords inter-passes / humain restent « non mesurés ».
 
 ### 8.2 Ce qui n'est pas encore établi
 
@@ -458,31 +533,29 @@ avant ouverture des résultats.]`
   l'ensemble est partiel (12/20) et A0 n'est pas mesuré. Aucune conclusion A0/A1 n'est possible.
 - L'effet des corrections F3 sur `dev_easy` : la file d'attente continue n'a pas fini ; les
   chiffres intermédiaires ne sont pas publiables.
-- Les résultats sur `final.txt` (80 tâches) et l'ablation réduite (30 tâches) : sections 6.1 et 6.2
-  restent `[À COMPLÉTER]`.
-- L'étiquetage nature / famille / étendue : bloqué tant que le tag `gel-agent` n'est pas poussé.
+- Les résultats sur `final.txt` (80 tâches) et l'ablation réduite (30 tâches) : les sections 6.1,
+  6.2 et les croisements de la 6.3 restent `[À COMPLÉTER]` tant que les passes ne sont pas terminées.
+- La fiabilité des étiquettes T : une seule passe manuelle, sans relecture de l'échantillon ; les
+  accords inter-passes et humain ne sont pas mesurés.
 
 ### 8.3 Prochaines étapes
 
-1. Terminer la mesure de localisation sur les 400 paires minées (`eval/loc_pairs.py`), remplir le
-   tableau de la section 5.1 et publier les exclusions.
-2. Attendre le tag `gel-agent` ; alors seulement, étiqueter `final.txt` et les 30 tâches de
-   l'ablation, figer et hasher les étiquettes avant d'ouvrir les résultats.
-3. Laisser l'agent d'évaluation terminer la file continue (configuration gelée, `final`, ablation),
+1. Laisser l'agent d'évaluation terminer la file continue (configuration gelée, `final`, ablation),
    sans lire ses résultats détaillés avant la fin.
-4. Remplir les sections 6.1 à 6.3 avec les taux, IC de Wilson, McNemar et sous-groupes prévus ;
-   marquer toute analyse ajoutée après coup comme exploratoire.
-5. Décider, sur ces chiffres seulement, de la suite : consolidation du pipeline, recherche dense,
+2. Remplir les sections 6.1, 6.2 et les croisements de la section 6.3 avec les taux, IC de Wilson,
+   McNemar et sous-groupes prévus, en croisant avec `eval/labels/labels.jsonl` ; marquer toute
+   analyse ajoutée après coup comme exploratoire.
+3. Décider, sur ces chiffres seulement, de la suite : consolidation du pipeline, recherche dense,
    ou arrêt de l'axe « agent » au profit de la localisation.
 
 ### 8.4 État des livrables de cette session
 
 | Livrable | État | Emplacement |
 |---|---|---|
-| Rapport de projet | rédigé, résultats finaux en attente | `docs/rapport/rapport.md` |
-| Mesure de localisation sur 400 paires | script écrit, mesure en cours | `eval/loc_pairs.py`, `eval/results/loc_pairs/` |
-| Étiquettes `final` / `ablation` | bloqué par l'absence du tag `gel-agent` | `eval/labels/` (à créer) |
-| Ensembles figés | inchangés, 6 SHA-256 vérifiés | `eval/sets/` |
+| Rapport de projet | rédigé et clos pour R / L / T ; résultats agent en attente | [`docs/rapport/rapport.md`](rapport.md) |
+| Mesure de localisation sur 400 paires | terminée : 399 mesurées, 1 exclue ; `ruff` passe | [`eval/loc_pairs.py`](../../eval/loc_pairs.py), [`eval/results/loc_pairs/loc_pairs.json`](../../eval/results/loc_pairs/loc_pairs.json) |
+| Étiquettes `final` / `ablation` | terminées : 140 étiquettes, 80 / 60 ; échantillon tiré non relu | [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl), [`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md) |
+| Ensembles figés | inchangés, 8 SHA-256 revérifiés | [`eval/sets/`](../../eval/sets/) |
 
 ---
 
@@ -498,3 +571,8 @@ avant ouverture des résultats.]`
 - [`docs/t4_podman.md`](../t4_podman.md) — bac à sable Podman.
 - [`eval/results/`](../../eval/results/) — JSON et Markdown de toutes les mesures citées.
 - [`eval/loc_pairs.py`](../../eval/loc_pairs.py) — protocole et code de la mesure sur 400 paires.
+- [`eval/results/loc_pairs/loc_pairs.md`](../../eval/results/loc_pairs/loc_pairs.md) — rapport L,
+  avec le détail des 399 paires et de l'exclusion.
+- [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl) — 140 étiquettes T figées.
+- [`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md) — échantillon
+  stratifié, graine 42, non relu.
