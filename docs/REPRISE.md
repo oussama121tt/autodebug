@@ -106,6 +106,11 @@ Règles fixées par le chef de projet :
 - **25/11 14:00** : file ajoutée (explications, T3'). `f-analyse` fusionnée ; `score.py` et
   `loc_pairs.py` reformatés (ruff, barrière de relance de la file) ; juge épinglé et
   téléchargement lancé. Aucun fichier gelé modifié.
+- **25/11 14:10** : scripts des explications écrits, non lancés (`baseline_explain.py`,
+  `juge.py`). Choix à connaître : le top 5 est celui de la localisation de A1 (kit et rapport
+  § 7), repli BM25 ; son **classement peut dépendre de l'exécution** (couverture, pile), même si
+  aucune preuve d'exécution n'est donnée au modèle ; un seul appel, sans réessai ; code des
+  fonctions pris dans un clone du dépôt public (pas de Podman).
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
