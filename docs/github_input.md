@@ -1,16 +1,19 @@
 # Entrée dépôt : dossier local ou lien GitHub public
 
-Cette branche ajoute **une étape d'entrée**, avant le pipeline. Elle ne modifie aucun nœud
-de l'agent ni aucun prompt (tag `gel-agent`). Dans les deux cas, le pipeline reçoit un
-**dossier local existant** et continue exactement comme avant.
+Cette branche ajoute **une étape d'entrée**, avant le pipeline. Elle vit dans
+`src/autodebug_entree/`, **hors du périmètre gelé** (`prompts/` et `src/autodebug/`).
+Aucun nœud de l'agent ni aucun prompt n'est modifié : `git diff gel-agent -- <fichiers du
+manifeste>` est vide. Dans les deux cas, le pipeline reçoit un **dossier local existant**
+et continue exactement comme avant.
 
 ## Deux entrées au choix
 
 ### (a) Dossier local
 
 Comportement historique inchangé : l'utilisateur donne un chemin de dossier et une
-description du bug. `resolve_repo(path=...)` vérifie seulement que le dossier existe,
-puis le transmet tel quel à `run_case(..., repo=...)`.
+description du bug. `resolve_repo(path=...)` vérifie que le dossier existe, puis le
+transmet tel quel à `run_case(..., repo=...)`. Si le dossier n'a pas de `.git`, la couche
+d'entrée y crée un dépôt avec un seul commit initial (voir « Historique local »).
 
 ### (b) Lien GitHub public
 
@@ -26,9 +29,8 @@ https://github.com/<propriétaire>/<dépôt>
   tag d'abord, puis repli par `git fetch --depth 1` pour une empreinte de commit ;
 - dépôt cloné dans `data/inputs/<propriétaire>-<dépôt>/` (ou un suffixe `-2`, `-3`… si
   le nom existe déjà) ;
-- le dossier `.git` est supprimé après le clone : le pipeline ne reçoit qu'un dossier
-  de travail local ;
-- limite de 500 Mo sur le contenu cloné ; au-delà, le clone est refusé et supprimé ;
+- limite de 500 Mo sur le contenu cloné, historique distant exclu ; au-delà, le clone est
+  refusé et supprimé ;
 - en cas d'échec (URL invalide, référence introuvable, clone interrompu, taille excessive),
   aucun dossier partiel n'est laissé ;
 - aucun jeton, mot de passe, identifiant, port, requête ou fragment n'est accepté dans
@@ -38,42 +40,68 @@ https://github.com/<propriétaire>/<dépôt>
 Le clone est une **étape d'entrée** : aucune information du dépôt n'est envoyée à un
 service externe, aucun prompt n'est changé, et l'analyse rejoint le pipeline local.
 
+## Historique local : pourquoi un `git init`
+
+Le bac à sable **local** (`autodebug.sandbox.LocalSandbox`) copie le dépôt et utilise des
+instantanés par empreinte : il n'a pas besoin de git. La validation locale
+(`repair.validate_patch`) applique des éditions SEARCH/REPLACE, pas `git apply`.
+
+Le bac à sable **Podman**, lui, en a besoin : `PodmanSandbox.apply_patch` utilise
+`git apply`, et `reset()` / `podman_task._Lease` utilisent `git checkout -- .` et
+`git clean -fd` pour appliquer les patchs et remettre le dépôt à zéro entre candidats.
+`copy_repo_to_host` retire volontairement `.git` pour l'indexation seulement.
+
+La couche d'entrée garantit donc un dépôt git minimal dans les deux cas :
+
+- après le clone, l'historique du dépôt distant est remplacé par `git init` + un commit
+  initial `import initial` (aucune histoire, aucun secret, aucun `remote`) ;
+- pour un dossier local sans `.git`, le même commit initial est créé ;
+- un dossier local qui possède déjà un `.git` n'est jamais réécrit.
+
+Les nœuds de l'agent et les prompts restent intacts.
+
 ## Interface
 
-Nouvelle analyse propose trois modes : « Bug jouet » (comportement d'origine),
-« Dossier local » et « Lien GitHub ». Le sélecteur n'affiche que les champs utiles :
+La commande `autodebug-entree ui` (ou `python -m autodebug_entree.cli ui`) lance le serveur
+historique avec `create_app` remplacé par la couche d'entrée. « Nouvelle analyse » propose
+trois modes : « Bug jouet » (comportement d'origine), « Dossier local » et « Lien GitHub ».
+Le sélecteur n'affiche que les champs utiles :
 
 - `Dossier local` : champ chemin + description du bug ;
 - `Lien GitHub` : champ URL + référence facultative + description du bug.
 
-Le clone GitHub est exécuté hors de la boucle événementielle FastAPI. Une fois terminé,
-`RunManager.start_repo` démarre exactement le même `run_case` que pour un dossier local.
-Le mode jouet n'appelle ni le résolveur ni le clone.
+Le template et les fichiers CSS/JS de ces champs sont dans `src/autodebug_entree/ui/` ;
+aucun fichier gelé n'est touché. Le clone GitHub est exécuté hors de la boucle
+événementielle FastAPI. Une fois terminé, `EntryRunManager.start_repo` démarre exactement le
+même `run_case` que pour un dossier local. Le mode jouet n'appelle ni le résolveur ni le
+clone.
 
 ## Ligne de commande
 
 ```bash
 # option (a) : dossier local existant
-.venv/Scripts/python.exe -m autodebug.cli run --repo-path C:\chemin\vers\depot --issue "description du bug"
+.venv/Scripts/python.exe -m autodebug_entree.cli run --repo-path C:\chemin\vers\depot --issue "description du bug"
 
 # option (b) : dépôt public GitHub, branche par défaut
-.venv/Scripts/python.exe -m autodebug.cli run --repo-url https://github.com/proprietaire/depot --issue "description du bug"
+.venv/Scripts/python.exe -m autodebug_entree.cli run --repo-url https://github.com/proprietaire/depot --issue "description du bug"
 
 # option (b) avec branche, tag ou commit
-.venv/Scripts/python.exe -m autodebug.cli run --repo-url https://github.com/proprietaire/depot --ref main --issue "description du bug"
+.venv/Scripts/python.exe -m autodebug_entree.cli run --repo-url https://github.com/proprietaire/depot --ref main --issue "description du bug"
 
 # sans LLM : rejeu d'un journal, ou sortie vers un rapport Markdown
-.venv/Scripts/python.exe -m autodebug.cli run --repo-path . --issue "bug" --replay journal.jsonl --out rapport.md
+.venv/Scripts/python.exe -m autodebug_entree.cli run --repo-path . --issue "bug" --replay journal.jsonl --out rapport.md
 ```
 
-`--repo-path` et `--repo-url` sont mutuellement exclusifs et obligatoires. `--ref`
-n'a de sens qu'avec `--repo-url`. Les commandes existantes (`index`, `search`, `e2e`,
-`ui`) gardent leurs arguments positionnels et leur comportement.
+`--repo-path` et `--repo-url` sont mutuellement exclusifs et obligatoires. `--ref` n'a de
+sens qu'avec `--repo-url`. Les commandes historiques (`index`, `search`, `e2e`,
+`--version`) sont déléguées à `autodebug.cli` sans modification. Le script installable
+`autodebug-entree` pointe sur la même couche.
 
 ## Environnement : ce qui est réutilisé, ce qui est supporté
 
-Aucune dépendance Python ni image Podman supplémentaire n'est introduite. Le clone
-utilise le `git` déjà présent sur la machine. L'analyse réutilise la logique existante :
+Aucune dépendance Python ni image Podman supplémentaire n'est introduite. Le clone et le
+commit initial utilisent le `git` déjà présent sur la machine. L'analyse réutilise la
+logique existante :
 
 - mêmes dépendances du projet ;
 - même image Podman de la tâche, même installation (`packages`, `pip_packages`, `install`) ;
@@ -98,8 +126,9 @@ espaces ou des options Git, et dépôt nécessitant un environnement système di
 ## Tests
 
 Les tests unitaires n'utilisent ni réseau, ni Podman, ni LLM : le clone est injecté
-(`clone_fn`, `git_fn`) et le client/pipelines sont de faux objets. Ils couvrent la
-validation d'URL et de référence, le clone superficiel, la limite de taille, le
-nettoyage, les deux entrées dans l'interface et la CLI, ainsi que la non-régression
-du mode jouet / dossier local. Un seul vrai clone public minuscule peut être fait
-manuellement en fin de travail, puis le dossier cloné est supprimé.
+(`clone_fn`, `git_fn`), le client/pipelines sont de faux objets, et `git init` est local.
+Ils couvrent la validation d'URL et de référence, le clone superficiel, la limite de
+taille, le nettoyage, le commit initial, les deux entrées dans l'interface et la CLI, la
+non-régression du mode jouet, et un faux client qui applique un patch puis remet à zéro
+sur un dossier sans historique initial. Un seul vrai clone public minuscule peut être
+fait manuellement en fin de travail, puis le dossier cloné est supprimé.
