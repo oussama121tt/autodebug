@@ -321,3 +321,162 @@ Contrôles : 140 lignes uniques, 80 `final` + 60 `ablation`, intersection vide ;
 fonctionnalité 31 ; `non classable` 0. Échantillon stratifié graine 42 : 30 par ensemble, tiré mais
 non relu. Les fichiers `data/analysis/*.json` restent locaux (répertoire `data/` ignoré) ; seuls
 les deux livrables sous `eval/labels/` sont versionnés.
+
+## 7. T3' — FT1, sources et licences (branche `f-ftdata`, 25 novembre 2026)
+
+Objectif : apprendre à Qwen3.5-2B à écrire **un seul** test pytest de reproduction, au format JSON
+exact du nœud `reproduce` de l'agent gelé (`prompts/reproduce.md`, lu sans modification). Aucun GPU,
+aucun `llama-server`, aucun Podman, aucune lecture des patchs ou des résultats de `final`.
+
+### 7.1 Licences vérifiées
+
+| Ressource | Licence | Preuve |
+|---|---|---|
+| `SWE-bench/SWE-smith-py` (Hugging Face) | **MIT** | `cardData.license = "mit"` et tag `license:mit`, API HF `.../api/datasets/SWE-bench/SWE-smith-py` |
+| `nebius/SWE-rebench` (Hugging Face) | **CC BY 4.0** | `cardData.license = "cc-by-4.0"` et tag `license:cc-by-4.0`, API HF `.../api/datasets/nebius/SWE-rebench` |
+| `Qwen/Qwen3.5-2B` (tokenizer uniquement) | **Apache 2.0** | tag HF `license:apache-2.0`, API HF `.../api/models/Qwen/Qwen3.5-2B` |
+
+Attribution à conserver dans toute diffusion des données dérivées : SWE-smith (MIT), SWE-rebench
+(CC BY 4.0, Nebius), Qwen3.5-2B (Apache 2.0). Les dépôts miroirs `swesmith/*` portent en plus leur
+propre licence amont (ex. `oauthlib/oauthlib` en BSD-3-Clause) : la licence du miroir n'a **pas**
+été relevée pour les 117 dépôts retenus (non mesuré).
+
+### 7.2 Exclusion par dépôt
+
+Règle appliquée avant toute extraction : est exclu **tout dépôt** apparaissant dans `final.txt`,
+`ablation.txt`, `compare.txt`, `tuning.txt`, `dev_easy.txt`, `loc200.txt` ou `mined_pairs.jsonl`,
+même si seule une autre tâche de ce dépôt y figure. Le nom de tâche `owner__repo-123` est converti
+en `owner/repo` ; pour SWE-smith, le miroir `swesmith/owner__repo.<sha>` est ramené à son dépôt
+amont `owner/repo`. Seules les listes d'identifiants ont été lues, jamais les patchs/résultats.
+
+| Source | Méthode | Effectif mesuré |
+|---|---|---|
+| Ensembles figés | lignes lues (80 + 60 + 20 + 20 + 40 + 200 + 400) | **582 dépôts uniques exclus** |
+| SWE-smith-py | 11 shards `data/train-*.parquet` (révision épinglée HF) | 50 908 lignes, 131 miroirs ; 10 830 lignes exclues par dépôt amont, **117 miroirs restants**, 40 078 avec `FAIL_TO_PASS`, 30 815 avec une issue ≥ 20 mots |
+| SWE-rebench | split `test` complet déjà dans `data/raw/`, métadonnées `data/inventory_full/` | 6 518 tâches éligibles, toutes créées **avant le 2026-03-02** ; 2 403 exclues par dépôt, **4 115 retenues** dans 1 581 dépôts |
+
+Le tokenizer Qwen3.5-2B a été téléchargé (4 fichiers, `data/raw/Qwen__Qwen3.5-2B-tokenizer/`, ignoré
+par Git) et le paquet CPU `tokenizers` installé dans l'environnement local uniquement :
+`pyproject.toml` et `uv.lock` restent inchangés. Le comptage de tokens est fait sur CPU avec ce
+tokenizer, pas estimé. Script reproductible : `python -m training.audit_t3_sources --all-smith`,
+sortie `data/ft/source_audit.json` (données locales, non versionnées).
+
+## 8. T3' — FT2 / FT3, méthode
+
+### 8.1 Construction des exemples (FT2)
+
+`python -m training.build_t3_data --target-smith 2000 --target-rebench 1000` :
+
+- **SWE-smith-py** : pour chaque miroir `swesmith/*` admissible, clone léger de la branche par défaut
+  (ces miroirs sont des instantanés sans historique : le hash court du nom désigne le commit amont,
+  pas un commit du miroir), extraction de la fonction de test visée par
+  `FAIL_TO_PASS` dans le dépôt miroir via l'AST Python, en conservant les imports complets du
+  fichier et en réémettant les méthodes de test dans une classe `TestRepro`. Les clones sont
+  supprimés après extraction de chaque dépôt.
+- **SWE-rebench** : même clone au `base_commit` de la tâche ; le test cible est extrait du
+  `test_patch` appliqué en mémoire au fichier du dépôt, pour les fonctions dont le nom figure dans
+  `FAIL_TO_PASS`. Aucune exécution de test n'est faite.
+- **Entrée** : le template exact de `prompts/reproduce.md` avec `feedback = (aucun)`, l'issue, le
+  contexte produit par `autodebug.context.reproduction_context` à partir des **3** premiers symboles
+  de `RepoIndex(..., exclude_tests=True)` (BM25 v4, importé en lecture seule), les chemins d'import
+  réels et 1 à 2 tests existants du module. Les fichiers de tests figurant dans `FAIL_TO_PASS`
+  sont exclus de cette liste ; le nom et le corps normalisés du test cible sont vérifiés absents
+  de l'entrée, sinon l'exemple est retiré. Le top BM25 et les tests existants sont toujours pris
+  sur la version **avec le bug** : branche par défaut du miroir pour SWE-smith, `base_commit` de
+  l'instance pour SWE-rebench (un clone distinct par commit).
+- **Sortie** : `{"file":"tests/test_repro_<nom>.py","code":"…"}`, sans commentaire ajouté. Un test
+  est rejeté s'il utilise une API privée (même contrôle que l'agent), si sa syntaxe est invalide,
+  ou s'il fait moins de 5 ou plus de 60 lignes (contrôle fait dans `extract_test`). Le prompt est
+  compté avec le tokenizer Qwen3.5-2B sur CPU et rejeté à partir de 6 000 tokens ; l'issue doit
+  faire au moins 20 mots ; les doublons sont retirés
+  par empreinte du couple (prompt, sortie). Plafond de 40 exemples par dépôt pour chaque source et
+  de 3 occurrences par fonction de test cible sur l'ensemble du jeu.
+- **Découpage** : tri des dépôts uniques, mélange avec la graine 42, 10 % des dépôts en validation,
+  90 % en entraînement ; aucun dépôt n'apparaît dans les deux fichiers. Les dépôts partageant une
+  même cible forment une composante indissociable, pour qu'aucune cible du train n'apparaisse en
+  validation.
+- **Contrôles** : `python -m training.check_t3_data` (six points demandés, rapport
+  `data/ft/t3_checks.json`). Les tests cibles ne sont pas réexécutés : « non vérifié par
+  exécution ».
+
+### 8.2 Entraînement (FT3)
+
+`training/train_lora_2b.py` charge Qwen3.5-2B en bf16 avec Unsloth (repli `transformers` + PEFT ;
+voie TRL optionnelle `--trainer trl`), applique LoRA `r=16`, `alpha=32`, `dropout=0.05`, et masque
+tous les tokens du prompt par `-100` : la perte ne porte que sur la sortie JSON. Valeurs par défaut :
+`lr=2e-4`, 2 époques, contexte 6 144, batch effectif 16 (`per_device_batch=1`, `grad_accum=16`),
+gradient checkpointing. Une évaluation sur la validation est faite à chaque demi-époque ; le meilleur
+adaptateur est sauvegardé dans `adapter_best`. L'export GGUF `Q4_K_M` se fait en deux phases :
+`convert_hf_to_gguf.py --outtype f16` sur le modèle fusionné, puis `llama-quantize ... Q4_K_M`
+(binaire compilé de llama.cpp). Il nécessite la machine GPU et n'est **pas mesuré** ici.
+
+Test à blanc CPU (peu de pas, modèle jouet, sans GPU/Podman/llama-server) :
+
+```
+python -m training.train_lora_2b --dry-run --backend peft --max-steps 2 \
+  --model hf-internal-testing/tiny-random-LlamaForCausalLM \
+  --train-file data/ft/dryrun_model/t3_train.jsonl \
+  --val-file data/ft/dryrun_model/t3_val.jsonl \
+  --out-dir training/out_dryrun --per-device-batch 1 --grad-accum 1 --max-length 256
+```
+
+Commande GPU exacte (à lancer sur la machine GPU, pas ici) :
+
+```
+python -m training.train_lora_2b --model Qwen/Qwen3.5-2B \
+  --train-file data/ft/t3_train.jsonl --val-file data/ft/t3_val.jsonl \
+  --out-dir training/out_t3 --epochs 2 --lr 2e-4 --lora-r 16 --lora-alpha 32 \
+  --lora-dropout 0.05 --max-length 6144 --per-device-batch 1 --grad-accum 16 \
+  --llama-cpp-dir /chemin/llama.cpp
+```
+
+### 8.3 Résultats FT2 / FT3
+
+FT2 — génération complète terminée avec
+`python -m training.build_t3_data` : **3 000 exemples**, répartis en 2 796 entraînement et
+204 validation. Par source : SWE-smith 1 886 + 114, SWE-rebench 910 + 90. Les 193 dépôts amont
+sont répartis en 174 dépôts d'entraînement et 19 de validation, sans chevauchement ; 2 092
+fonctions de test cibles distinctes, chaque cible apparaissant au plus 3 fois.
+
+Tokens mesurés avec le tokenizer Qwen3.5-2B sur CPU : prompt entraînement moyenne 1 855,43,
+médiane 1 801,5, p95 2 599,25, min 762, max 5 843 ; prompt validation moyenne 1 841,28,
+médiane 1 798,5, p95 2 512,05, min 729, max 4 186 (aucun prompt n'atteint 6 000). Sortie
+entraînement moyenne 239,34, médiane 200, p95 529,25, min 43, max 1 183 ; sortie validation
+moyenne 282,21, médiane 239, p95 605,1, min 67, max 874.
+
+SHA-256 : `t3_train.jsonl` =
+`b10054ce892920f0db2d06faa3b2b6f266a1d88c5b162336a9f8c5e0e4e8587d` ;
+`t3_val.jsonl` =
+`c6d6bbbe44c7a63039f81a30790b9d4f3f963a98560002fca18535692427ff22`.
+Statistiques complètes dans `data/ft/t3_stats.json` (données locales, non versionnées).
+
+Contrôles demandés (`python -m training.check_t3_data`, rapport local
+`data/ft/t3_checks.json`, résultat global **OK**) :
+
+- fuite du test cible : **0 / 3 000** exemples concernés, nom et corps normalisés absents de
+  l'entrée ; les tests existants sont choisis hors `FAIL_TO_PASS` ;
+- version avec le bug : **10 / 10** exemples vérifiés (5 SWE-smith miroir figé, 5 SWE-rebench au
+  `base_commit`), commits conformes et tests existants hors `FAIL_TO_PASS` dans 10 / 10 cas ;
+- cibles répétées : occurrence maximale **3**, **0** cible au-delà de 3 et **0** cible commune
+  entre train et validation ;
+- exclusions : **0** intersection sur 252 dépôts/miroirs du jeu, avec `final` (80 identifiants),
+  `ablation` (60), `compare` (20), `tuning` (20), `dev_easy` (40), `loc200` (200), `synth60`
+  (15) et `mined_pairs` (400) ;
+- format : **5 / 5** entrées identiques octet pour octet à celles de
+  `autodebug.llm.load_prompt("reproduce", ...)` importé en lecture seule ;
+- les tests cibles ne sont pas réexécutés : **non vérifié par exécution** (on ne vérifie pas
+  qu'ils échouent sur le code bogué).
+
+Les principaux motifs de rejet sont l'en-tête trop long (35 455), l'absence du test dans le
+fichier (52 133), les imports privés (8 983 + 3 146 + 189), les attributs privés (2 114), les
+tests inextractibles (2 265), les cibles trop répétées (1 812), les dépôts pleins (1 414) et les
+fuites cible (68 noms cibles + 193 autres noms `FAIL_TO_PASS`).
+
+FT3 — test à blanc CPU réussi (2 pas, `hf-internal-testing/tiny-random-LlamaForCausalLM`,
+`torch 2.5.1+cpu`, `transformers 4.51.3`, `peft 0.15.2`, backend PEFT, contexte réduit à 256
+tokens au lieu de 6 144 pour l'essai) : perte de validation 10,374825 puis 10,374668,
+adaptateur `training/out_dryrun/adapter_best` sauvegardé, rapport `train_report.json`. Le
+meilleur adaptateur est bien sélectionné ; l'export GGUF Q4_K_M est documenté en deux phases
+(`convert_hf_to_gguf.py --outtype f16` puis `llama-quantize ... Q4_K_M`) et reste « non mesuré »
+sur CPU. Les dépendances CPU ont été installées dans `.venv` uniquement, sans modifier
+`pyproject.toml` ni `uv.lock`.
