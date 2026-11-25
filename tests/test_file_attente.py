@@ -64,6 +64,7 @@ def preparer(monkeypatch, tmp_path, *, barrieres=(), gel_rc=0, config="secours,f
 
     monkeypatch.setattr(fa, "executer", executer)
     monkeypatch.setattr(fa, "barrieres", lambda: list(barrieres))
+    monkeypatch.setattr(fa, "gel_deja_fait", lambda config: False)
 
     def jusqu(config, expected, ensemble="dev_easy", agents="a1", extra=(), loc="complete"):
         vu["lancements"].append((config, ensemble, agents, tuple(extra), loc, len(expected)))
@@ -102,3 +103,40 @@ def test_pas_de_gel_ni_de_final_si_une_barriere_echoue(monkeypatch, tmp_path):
 def test_pas_de_final_si_le_gel_echoue(monkeypatch, tmp_path):
     vu = preparer(monkeypatch, tmp_path, gel_rc=2)
     assert fa.etape_gel_et_evaluations() == 1 and vu["lancements"] == []
+
+
+def test_images_dev_easy_nettoyees_entre_le_gel_et_le_final(monkeypatch, tmp_path):
+    vu = preparer(monkeypatch, tmp_path)
+    assert fa.etape_gel_et_evaluations() == 0
+    noms = [" ".join(c) for c in vu["cmds"]]
+    gel = next(i for i, c in enumerate(noms) if "scripts.freeze_agent" in c)
+    menage = next(i for i, c in enumerate(noms) if "scripts.nettoyer_images dev_easy" in c)
+    assert gel < menage
+
+
+def test_reprise_apres_le_gel_sans_le_refaire(monkeypatch, tmp_path):
+    vu = preparer(monkeypatch, tmp_path)
+    monkeypatch.setattr(fa, "gel_deja_fait", lambda config: True)
+    assert fa.etape_gel_et_evaluations() == 0
+    assert not any("scripts.freeze_agent" in c for c in vu["cmds"])
+    assert [x[1] for x in vu["lancements"]] == ["final", "ablation", "ablation"]
+
+
+def test_nettoyage_ignore_les_images_absentes():
+    from scripts.nettoyer_images import supprimer
+
+    class Images:
+        def __init__(self):
+            self.presentes = {"a:latest"}
+
+        def get(self, nom):
+            if nom not in self.presentes:
+                raise KeyError(nom)
+
+        def remove(self, nom, force=False):
+            self.presentes.discard(nom)
+
+    class Client:
+        images = Images()
+
+    assert supprimer(Client(), ["a:latest", "b:latest"]) == (1, [])
