@@ -4,7 +4,8 @@ Pour chaque actif : version épinglée (révision Hugging Face ou build GitHub),
 avant le téléchargement, SHA-256 vérifié après. Un fichier dont le hash diffère est supprimé et
 le script s'arrête. Téléchargement avec curl.exe (reprise possible), jamais Invoke-WebRequest.
 
-Groupes : n1 (binaire llama.cpp + runtime CUDA, GGUF 2B), n2 (9B, 35B-A3B), embed (embedding).
+Groupes : n1 (binaire llama.cpp + runtime CUDA, GGUF 2B), n2 (9B, 35B-A3B), embed (embedding),
+juge (gpt-oss-20b).
 Par défaut : n1 seulement.
 
 Usage :
@@ -29,7 +30,7 @@ from autodebug.config import DATA_DIR
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "assets.lock"
 # Les destinations du lock sont relatives à AUTODEBUG_DATA_DIR (hors OneDrive).
-GROUPES = ("n1", "n2", "embed")
+GROUPES = ("n1", "n2", "embed", "juge")
 CHUNK = 1024 * 1024
 
 

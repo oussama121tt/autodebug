@@ -300,9 +300,9 @@ def kappa(a: list[int], b: list[int], *, pondere: bool = True) -> dict[str, Any]
         return 1.0 - ((x - y) / 4.0) ** 2
 
     observe = sum(poids(x, y) * v for (x, y), v in matrice.items()) / n
-    attendu = sum(
-        poids(x, y) * total_a[x] * total_b[y] for x in categories for y in categories
-    ) / (n * n)
+    attendu = sum(poids(x, y) * total_a[x] * total_b[y] for x in categories for y in categories) / (
+        n * n
+    )
     denom = 1.0 - attendu
     value = (observe - attendu) / denom if denom > 1e-12 else None
     return {
