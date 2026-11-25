@@ -1,0 +1,186 @@
+{
+ "instance_id": "agronholm__anyio-1134",
+ "debut": "2026-11-25T18:31:14",
+ "pull_s": 80.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 36,
+   "p2p_total": 36
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3353,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/anyio/to_process.py::process_worker",
+   "src/anyio/streams/tls.py::TLSListener.handle_handshake_error",
+   "src/anyio/_core/_exceptions.py::NoEventLoopError",
+   "src/anyio/streams/tls.py::TLSListener",
+   "src/anyio/_core/_sockets.py::notify_closing"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : SyntaxError"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unterminated string literal (detected at line 24))"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : SyntaxError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : SyntaxError"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unterminated string literal (detected at line 24))"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : SyntaxError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : SyntaxError"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unterminated string literal (detected at line 24))"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : SyntaxError"
+   }
+  ],
+  "evenements": [
+   "index: 72 fichiers, 1150 symboles, 0.329 s",
+   "reproduce essai 1: erreur du test lui-même : SyntaxError",
+   "reproduce essai 2: rejet (syntaxe invalide (unterminated string literal (detected at line 24)))",
+   "reproduce essai 3: erreur du test lui-même : SyntaxError",
+   "reproduce essai 1: erreur du test lui-même : SyntaxError",
+   "reproduce essai 2: rejet (syntaxe invalide (unterminated string literal (detected at line 24)))",
+   "reproduce essai 3: erreur du test lui-même : SyntaxError",
+   "reproduce essai 1: erreur du test lui-même : SyntaxError",
+   "reproduce essai 2: rejet (syntaxe invalide (unterminated string literal (detected at line 24)))",
+   "reproduce essai 3: erreur du test lui-même : SyntaxError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 102.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/anyio/to_process.py::process_worker",
+   "src/anyio/streams/tls.py::TLSListener.handle_handshake_error",
+   "src/anyio/_core/_exceptions.py::NoEventLoopError",
+   "src/anyio/streams/tls.py::TLSListener",
+   "src/anyio/_core/_sockets.py::notify_closing"
+  ],
+  "agent_s": 102.8,
+  "duree_totale_s": 150.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1385,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 57,
+  "diff": "diff --git a/fix.patch b/fix.patch\nnew file mode 100644\nindex 0000000..f7eec1f\n--- /dev/null\n+++ b/fix.patch\n@@ -0,0 +1,24 @@\n+--- a/src/anyio/to_process.py\n++++ b/src/anyio/to_process.py\n+@@ -235,11 +235,17 @@ def process_worker() -> None:\n+                     # Load the parent's main module but as __mp_main__ instead of\n+                     # __main__ (like multiprocessing does) to avoid infinite recursion\n+                     try:\n+-                        spec = spec_from_file_location(\"__mp_main__\", main_module_path)\n+-                        if spec and spec.loader:\n+-                            main = module_from_spec(spec)\n+-                            spec.loader.exec_module(main)\n+-                            sys.modules[\"__main__\"] = main\n++                        spec = spec_from_file_location(\"__mp_main__\", main_module_path)\n++                        if spec and spec.loader:\n++                            main = module_from_spec(spec)\n++                            spec.loader.exec_module(main)\n++                            sys.modules[\"__main__\"] = main\n++                        elif spec is None:\n++                            # If spec is None (e.g., when running from an entry point),\n++                            # create a basic __main__ module to avoid ModuleNotFoundError\n++                            main = types.ModuleType(\"__main__\")\n++                            sys.modules[\"__main__\"] = main\n+                     except BaseException as exc:\n+                         exception = exc\n+         try:\ndiff --git a/src/anyio/to_process.py b/src/anyio/to_process.py\nindex b289234..0448f14 100644\n--- a/src/anyio/to_process.py\n+++ b/src/anyio/to_process.py\n@@ -240,6 +240,12 @@ def process_worker() -> None:\n                             main = module_from_spec(spec)\n                             spec.loader.exec_module(main)\n                             sys.modules[\"__main__\"] = main\n+                        elif spec is None:\n+                            # If spec is None (e.g., when running from an entry point),\n+                            # create a basic __main__ module to avoid ModuleNotFoundError\n+                            import types\n+                            main = types.ModuleType(\"__main__\")\n+                            sys.modules[\"__main__\"] = main\n                     except BaseException as exc:\n                         exception = exc\n         try:\ndiff --git a/test_repro/pyproject.toml b/test_repro/pyproject.toml\nnew file mode 100644\nindex 0000000..af4985f\n--- /dev/null\n+++ b/test_repro/pyproject.toml\n@@ -0,0 +1,7 @@\n+[project]\n+name = \"test-repro\"\n+version = \"0.1.0\"\n+requires-python = \">=3.11\"\n+\n+[project.scripts]\n+test-entry = \"test_repro:main\"\ndiff --git a/test_repro/test_repro.py b/test_repro/test_repro.py\nnew file mode 100644\nindex 0000000..a6b455a\n--- /dev/null\n+++ b/test_repro/test_repro.py\n@@ -0,0 +1,23 @@\n+import anyio\n+\n+async def worker_function():\n+    # Check if __main__ module exists and has basic attributes\n+    import sys\n+    main_module = sys.modules['__main__']\n+    print(f\"__main__ module: {main_module}\")\n+    print(f\"__main__ module __name__: {main_module.__name__}\")\n+    print(f\"__main__ module __file__: {getattr(main_module, '__file__', 'NO __file__')}\")\n+    print(f\"__main__ module __spec__: {getattr(main_module, '__spec__', 'NO __spec__')}\")\n+    \n+    # Verify that __main__ module can be imported (this is what dill needs)\n+    import __main__\n+    print(\"Successfully imported __main__\")\n+    \n+    return \"success\"\n+\n+def main():\n+    result = anyio.run(worker_function)\n+    print(f\"Result: {result}\")\n+\n+if __name__ == \"__main__\":\n+    main()\ndiff --git a/tests/test_to_process.py b/tests/test_to_process.py\nindex 0b8d014..d93223c 100644\n--- a/tests/test_to_process.py\n+++ b/tests/test_to_process.py\n@@ -128,3 +128,35 @@ async def test_nonexistent_main_module(\n     script_path.touch()\n     monkeypatch.setattr(\"__main__.__file__\", str(script_path / \"__main__.py\"))\n     await to_process.run_sync(os.getpid)\n+\n+\n+async def test_entry_point_main_module(monkeypatch: MonkeyPatch) -> None:\n+    \"\"\"\n+    Test that worker process creation works when running from an entry point.\n+    Regression test for issue where spec_from_file_location returns None for\n+    paths that don't end in .py or .pyc.\n+    \"\"\"\n+    # Simulate an entry point scenario where __file__ doesn't end in .py\n+    monkeypatch.setattr(\"__main__.__file__\", \"/path/to/entry_point\")\n+    await to_process.run_sync(os.getpid)\n+\n+\n+async def test_entry_point_main_module_has_module(monkeypatch: MonkeyPatch) -> None:\n+    \"\"\"\n+    Test that the __main__ module is properly set up in the worker process\n+    when running from an entry point (where spec_from_file_location returns None).\n+    \"\"\"\n+    # Simulate an entry point scenario where __file__ doesn't end in .py\n+    monkeypatch.setattr(\"__main__.__file__\", \"/path/to/entry_point\")\n+    \n+    async def check_main_module():\n+        import sys\n+        main_module = sys.modules['__main__']\n+        # Verify that __main__ module exists and has basic attributes\n+        assert main_module is not None\n+        assert main_module.__name__ == \"__main__\"\n+        # Verify that we can import __main__ (this is what dill needs)\n+        import __main__\n+        return \"success\"\n+    \n+    return await check_main_module()\n",
+  "agent_s": 341.8,
+  "duree_totale_s": 370.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "agronholm__anyio-1134",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 1,
+  "resolu": false,
+  "raison": "test_patch non applicable",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/anyio/to_process.py"
+  ],
+  "fonctions_or": [
+   "src/anyio/to_process.py::process_worker"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 588.5,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 174.2
+}

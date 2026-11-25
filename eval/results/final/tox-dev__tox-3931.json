@@ -1,0 +1,194 @@
+{
+ "instance_id": "tox-dev__tox-3931",
+ "debut": "2026-11-25T18:41:03",
+ "pull_s": 156.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 39.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 2,
+   "p2p_total": 2
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2660,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "src/tox/session/cmd/schema.py::gen_schema",
+   "src/tox/config/main.py::Config.get_env",
+   "src/tox/config/sets.py::EnvConfigSet",
+   "src/tox/config/sets.py::EnvConfigSet.register_config",
+   "src/tox/session/env_select.py::CliEnv"
+  ],
+  "cause": {
+   "cause": "La fonction `gen_schema` génère le schéma JSON en utilisant uniquement les métadonnées de configuration (`_get_schema`) qui ne capturent pas la logique de validation dynamique implémentée dans `EnvConfigSet.register_config` acceptant les listes.",
+   "file": "src/tox/session/cmd/schema.py",
+   "symbol": "gen_schema",
+   "line": 35,
+   "evidence": [
+    {
+     "file": "src/tox/session/cmd/schema.py",
+     "line": 35,
+     "note": "Début de la fonction qui génère le schéma en s'appuyant sur `state.conf.core` et `_get_schema`, ignorant la logique de validation des listes."
+    },
+    {
+     "file": "src/tox/config/sets.py",
+     "line": 290,
+     "note": "La fonction `set_env_factory` contient explicitement une condition `isinstance(raw, list)` permettant d'accepter des tableaux, logique absente du schéma généré."
+    },
+    {
+     "file": "src/tox/config/sets.py",
+     "line": 291,
+     "note": "La validation des éléments de la liste (`all(isinstance(e, dict)...)`) confirme que la structure attendue inclut des listes, contrairement au schéma actuel."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide ('(' was never closed)"
+   },
+   {
+    "essai": 2,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 258 fichiers, 1226 symboles, 0.546 s",
+   "reproduce essai 1: rejet (syntaxe invalide ('(' was never closed))",
+   "reproduce essai 2: ok (échec sur une assertion)",
+   "localize: échoués=['test_schema_env_deps_accepts_array'] réussis=85 cadres=1",
+   "explain: gen_schema (src/tox/session/cmd/schema.py:35)"
+  ],
+  "tests_regression": [
+   "tests/session/cmd/test_schema.py",
+   "tests/session/test_env_select.py"
+  ],
+  "durees_etapes": {
+   "index": 0.5,
+   "reproduce": 18.0,
+   "localize": 9.5,
+   "explain": 9.1,
+   "generate_patches": 19.5,
+   "validate": 41.3
+  },
+  "bm25_top": [
+   "src/tox/session/cmd/schema.py::gen_schema",
+   "tools/generate_manpage.py::_static_sections",
+   "src/tox/tox_env/python/package.py::PythonPackageToxEnv.register_run_env.default_wheel_tag",
+   "src/tox/tox_env/python/package.py::PythonPackageToxEnv.register_run_env",
+   "src/tox/session/env_select.py::CliEnv"
+  ],
+  "agent_s": 97.9,
+  "duree_totale_s": 145.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2278,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 56,
+  "diff": "diff --git a/src/tox/session/cmd/schema.py b/src/tox/session/cmd/schema.py\nindex 8160434..24b42c3 100644\n--- a/src/tox/session/cmd/schema.py\n+++ b/src/tox/session/cmd/schema.py\n@@ -214,10 +214,20 @@ def _process_type(of_type: typing.Any) -> dict[str, typing.Any]:  # noqa: C901,\n         str,\n         packaging.version.Version,\n         packaging.requirements.Requirement,\n-        tox.tox_env.python.pip.req_file.PythonDeps,\n         tox.tox_env.python.pip.req_file.PythonConstraints,\n     }:\n         return {\"type\": \"string\"}\n+    if of_type is tox.tox_env.python.pip.req_file.PythonDeps:\n+        # PythonDeps accepts str | list[str] | list[Requirement]\n+        return {\n+            \"oneOf\": [\n+                {\"type\": \"string\"},\n+                {\n+                    \"type\": \"array\",\n+                    \"items\": {\"type\": \"string\"}\n+                }\n+            ]\n+        }\n     if typing.get_origin(of_type) is typing.Union or isinstance(of_type, UnionType):\n         types = [x for x in typing.get_args(of_type) if x is not type(None)]\n         if len(types) == 1:\ndiff --git a/src/tox/tox.schema.json b/src/tox/tox.schema.json\nindex e2b5b38..e1e8a7a 100644\n--- a/src/tox/tox.schema.json\n+++ b/src/tox/tox.schema.json\n@@ -400,8 +400,18 @@\n           \"deprecated\": true\n         },\n         \"deps\": {\n-          \"type\": \"string\",\n-          \"description\": \"python dependencies with optional version specifiers, as specified by PEP-440\"\n+          \"description\": \"python dependencies with optional version specifiers, as specified by PEP-440\",\n+          \"oneOf\": [\n+            {\n+              \"type\": \"string\"\n+            },\n+            {\n+              \"type\": \"array\",\n+              \"items\": {\n+                \"type\": \"string\"\n+              }\n+            }\n+          ]\n         },\n         \"dependency_groups\": {\n           \"type\": \"array\",\n@@ -553,7 +563,9 @@\n               \"type\": \"boolean\"\n             }\n           },\n-          \"required\": [\"replace\"],\n+          \"required\": [\n+            \"replace\"\n+          ],\n           \"additionalProperties\": false\n         },\n         {\n@@ -585,14 +597,19 @@\n               \"type\": \"boolean\"\n             }\n           },\n-          \"required\": [\"replace\", \"of\"],\n+          \"required\": [\n+            \"replace\",\n+            \"of\"\n+          ],\n           \"additionalProperties\": false\n         }\n       ]\n     },\n     \"factor_range_dict\": {\n       \"type\": \"object\",\n-      \"required\": [\"prefix\"],\n+      \"required\": [\n+        \"prefix\"\n+      ],\n       \"properties\": {\n         \"prefix\": {\n           \"type\": \"string\"\n@@ -612,7 +629,9 @@\n       \"minProperties\": 1,\n       \"maxProperties\": 1,\n       \"not\": {\n-        \"required\": [\"prefix\"]\n+        \"required\": [\n+          \"prefix\"\n+        ]\n       },\n       \"additionalProperties\": {\n         \"type\": \"array\",\n@@ -645,7 +664,9 @@\n         },\n         {\n           \"type\": \"object\",\n-          \"required\": [\"product\"],\n+          \"required\": [\n+            \"product\"\n+          ],\n           \"properties\": {\n             \"product\": {\n               \"type\": \"array\",\n@@ -673,4 +694,4 @@\n       ]\n     }\n   }\n-}\n+}\n\\ No newline at end of file\n",
+  "agent_s": 261.4,
+  "duree_totale_s": 290.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "tox-dev__tox-3931",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/session/cmd/test_schema.py tests/session/cmd/test_schema.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 2,
+  "p2p_total": 2,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/tox/session/cmd/schema.py"
+  ],
+  "fonctions_or": [
+   "src/tox/session/cmd/schema.py::_process_type"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 511.9,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 174.0
+}

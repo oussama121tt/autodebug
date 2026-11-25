@@ -1,0 +1,213 @@
+{
+ "instance_id": "pandas-dev__pandas-64797",
+ "debut": "2026-11-25T19:26:55",
+ "pull_s": 333.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 2001,
+   "p2p_total": 2001
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2153,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 13.8,
+  "install_rc": 0,
+  "install_s": 19.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pandas/core/indexes/base.py::Index._can_use_libjoin",
+   "pandas/core/indexes/base.py::Index._get_join_target",
+   "pandas/core/indexes/multi.py::MultiIndex._get_codes_for_sorting",
+   "pandas/core/indexes/multi.py::MultiIndex.remove_unused_levels",
+   "pandas/core/indexes/base.py::Index._union"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un module privé : pandas._testing"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un module privé : pandas._testing"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un module privé : pandas._testing"
+   }
+  ],
+  "evenements": [
+   "index: 1511 fichiers, 9402 symboles, 8.164 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: rejet (import d'un module privé : pandas._testing)",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: rejet (import d'un module privé : pandas._testing)",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: rejet (import d'un module privé : pandas._testing)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 8.2,
+   "reproduce": 46.7,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pandas/core/indexes/base.py::Index._can_use_libjoin",
+   "pandas/core/indexes/base.py::Index._get_join_target",
+   "pandas/core/indexes/multi.py::MultiIndex._get_codes_for_sorting",
+   "pandas/core/indexes/multi.py::MultiIndex.remove_unused_levels",
+   "pandas/core/indexes/base.py::Index._union"
+  ],
+  "agent_s": 54.9,
+  "duree_totale_s": 105.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2540,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32796 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/pandas/core/indexes/base.py b/pandas/core/indexes/base.py\nindex 26026faaaf..1230fa3287 100644\n--- a/pandas/core/indexes/base.py\n+++ b/pandas/core/indexes/base.py\n@@ -5098,7 +5098,7 @@ class Index(IndexOpsMixin, PandasObject):\n             # operates on codes, mismatched category order leads to incorrect\n             # results. GH#55335\n             return False\n-        return not isinstance(self, (ABCIntervalIndex, ABCMultiIndex))\n+        return not isinstance(self, (ABCIntervalIndex, ABCMultiIndex, ABCRangeIndex))\n \n     # --------------------------------------------------------------------\n     # Uncategorized Methods\n",
+  "agent_s": 452.4,
+  "duree_totale_s": 475.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pandas-dev__pandas-64797",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider pandas/tests/indexes/categorical/test_setops.py pandas/tests/indexes/ranges/test_join.py pandas/tests/indexes/test_setops.py pandas/tests/indexes/categorical/test_setops.py pandas/tests/indexes/ranges/test_join.py pandas/tests/indexes/test_setops.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 1,
+  "f2p_total": 2,
+  "p2p_passent": 1987,
+  "p2p_total": 2001,
+  "p2p_echecs": [
+   "pandas/tests/indexes/ranges/test_join.py::TestJoin::test_join_self[inner]",
+   "pandas/tests/indexes/ranges/test_join.py::TestJoin::test_join_self[outer]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[RangeIndex-left1-right1-expected1-None-None-left]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[RangeIndex-left4-right4-expected4-None-None-right]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[RangeIndex-left7-right7-expected7-None-None-inner]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[RangeIndex-left10-right10-expected10-None-None-outer]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[<lambda>-left1-right1-expected1-None-None-left]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[<lambda>-left3-right3-expected3-expected_lidx3-None-right]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[<lambda>-left4-right4-expected4-None-None-right]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[<lambda>-left5-right5-expected5-expected_lidx5-None-right]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[<lambda>-left7-right7-expected7-None-None-inner]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_preserves_rangeindex[<lambda>-left10-right10-expected10-None-None-outer]",
+   "pandas/tests/indexes/ranges/test_join.py::test_join_rangeindex_self",
+   "pandas/tests/indexes/test_setops.py::test_union_rangeindex_sort_true"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pandas/core/indexes/base.py",
+   "pandas/core/indexes/range.py"
+  ],
+  "fonctions_or": [
+   "pandas/core/indexes/base.py::Index._can_use_libjoin",
+   "pandas/core/indexes/base.py::Index._get_join_target",
+   "pandas/core/indexes/base.py::Index._join_monotonic",
+   "pandas/core/indexes/base.py::Index._union",
+   "pandas/core/indexes/base.py::Index.join",
+   "pandas/core/indexes/range.py::RangeIndex._join_monotonic"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 642.4,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 173.3
+}
