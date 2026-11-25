@@ -3,6 +3,31 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
+## Journal de nuit (autonomie complète, à partir du 25/11/2026)
+
+Règles fixées par le chef de projet :
+- **Complément à la règle de choix** (la passe 2 a tourné en partie en 16k) : règle commitée sur
+  toutes les tâches valides communes, puis sensibilité sur les seules tâches dont les deux passes
+  ont tourné en 32k. Accord : cette configuration. Divergence : `secours,fenetres`. Les deux sont
+  rapportées (`eval/results/choix_configuration.md`).
+- **Final et ablation** : contexte 32k du début à la fin, aucun repli vers 16k ; llama-server
+  tombé = relance en 32k, incident noté, agent interrompu relancé (« reprise après incident »).
+- **Mémoire** : aucune suite de tests complète pendant une passe ; RAM libre < 1 Go : créer
+  `data/PAUSE_AUTRE_AGENT`, le supprimer au-dessus de 3 Go.
+- **Erreurs d'infrastructure** sur une tâche : une seule nouvelle tentative, puis marquée et la
+  file continue.
+- **Enchaînement** : passe 2 -> fusion f-harnais -> validation sans LLM (40) -> retrait du verrou
+  -> choix -> gel + tag -> nettoyage -> llama-server 32k -> final (80) -> ablation (30).
+
+### Entrées
+
+- **25/11 04:25** : diagnostic des environnements invalides ; correctif préparé sur la branche
+  `f-harnais` (worktree séparé, pour ne pas toucher aux fichiers lus par la passe 2). Verrou
+  temporaire `data/e4/ATTENTE_HARNAIS` + `tests/test_attente_harnais.py` (non commité).
+- **25/11 04:56** : incident, RAM libre 443 Mo, llama-server relancé en 16k pendant la passe 2.
+  Ma suite de tests complète tournait au même moment (cause probable, non certaine).
+- **25/11 05:15** : complément à la règle de choix écrit et commité avant la fin de la passe 2.
+
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
 Travail en parallèle avec un second agent (worktree `..\autodebug-donnees`, branche `f-donnees` : jouets,

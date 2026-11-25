@@ -7,6 +7,11 @@ Règle (commitée le 25/11/2026, avant la fin des deux passes de dev_easy) :
 - toujours à égalité : ``secours,fenetres`` (la plus simple) ;
 - McNemar (exact, par tâche) est rapporté mais ne décide pas.
 
+Complément (25/11/2026, commité avant la fin de la passe 2, dont une partie a tourné en contexte
+16k) : la règle est appliquée (1) à toutes les tâches valides communes, puis (2) en analyse de
+sensibilité aux seules tâches dont les DEUX passes ont tourné en 32k. Même configuration : on la
+prend. Divergence : ``secours,fenetres``. Les deux analyses sont rapportées.
+
 Passe A = ``secours,fenetres`` ; passe B = ``secours,fenetres,repro``.
 
 Usage : python -m eval.choisir_configuration
@@ -56,25 +61,73 @@ def decider(res: dict) -> dict:
     }
 
 
+CTX_PLEIN = 32768
+
+
+def en_contexte_plein(a: dict, b: dict) -> tuple[dict, dict]:
+    """Garde les tâches dont les DEUX passes ont lancé A1 avec un contexte de 32k."""
+
+    def plein(rec: dict) -> bool:
+        return (rec.get("llm_a1") or {}).get("contexte") == CTX_PLEIN
+
+    ids = [i for i in a if i in b and plein(a[i]) and plein(b[i])]
+    return {i: a[i] for i in ids}, {i: b[i] for i in ids}
+
+
+def trancher(principale: dict, sensibilite: dict) -> dict:
+    """Combine les deux décisions : accord -> cette configuration ; divergence -> la simple."""
+    p, s = principale["configuration_choisie"], sensibilite["configuration_choisie"]
+    if p == s:
+        return {**principale, "accord": True}
+    return {
+        **principale,
+        "configuration_choisie": CONFIG_A,
+        "critere_decisif": "analyses divergentes (toutes tâches / 32k seul) : secours,fenetres",
+        "accord": False,
+    }
+
+
+def lignes_analyse(titre: str, d: dict) -> list[str]:
+    return [
+        f"## {titre}",
+        "",
+        f"- Tâches valides dans les deux passes : **{d['paires']}**.",
+        f"- Résolu strict : `{CONFIG_A}` = {d['resolu_strict'][CONFIG_A]} ; "
+        f"`{CONFIG_B}` = {d['resolu_strict'][CONFIG_B]}.",
+        f"- Reproductions : `{CONFIG_A}` = {d['reproductions'][CONFIG_A]} ; "
+        f"`{CONFIG_B}` = {d['reproductions'][CONFIG_B]}.",
+        f"- McNemar (rapporté, ne décide pas) : {d['mcnemar_resolu_strict']}.",
+        f"- Désigne : `{d['configuration_choisie']}` ({d['critere_decisif']}).",
+        "",
+    ]
+
+
 def main() -> int:
-    res = compare(load(CONFIG_A), load(CONFIG_B))
-    out = {"A": CONFIG_A, "B": CONFIG_B, **decider(res), "comparaison_complete": res["mesures"]}
+    a, b = load(CONFIG_A), load(CONFIG_B)
+    res = compare(a, b)
+    principale = decider(res)
+    sensibilite = decider(compare(*en_contexte_plein(a, b)))
+    out = {
+        "A": CONFIG_A,
+        "B": CONFIG_B,
+        **trancher(principale, sensibilite),
+        "analyse_principale": principale,
+        "analyse_32k": sensibilite,
+        "comparaison_complete": res["mesures"],
+    }
     (RES / "choix_configuration.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
+    accord = "analyses concordantes" if out["accord"] else "analyses divergentes"
     md = [
-        "# Choix de la configuration F3 (règle du 25/11/2026)",
+        "# Choix de la configuration F3 (règle du 25/11/2026 et son complément 16k / 32k)",
         "",
         "> ENSEMBLE DE DÉVELOPPEMENT (dev_easy) : choix de réglage.",
         "",
-        f"- Tâches valides dans les deux passes : **{out['paires']}**.",
-        f"- Résolu strict : `{CONFIG_A}` = {out['resolu_strict'][CONFIG_A]} ; "
-        f"`{CONFIG_B}` = {out['resolu_strict'][CONFIG_B]}.",
-        f"- Reproductions : `{CONFIG_A}` = {out['reproductions'][CONFIG_A]} ; "
-        f"`{CONFIG_B}` = {out['reproductions'][CONFIG_B]}.",
-        f"- McNemar (rapporté, ne décide pas) : {out['mcnemar_resolu_strict']}.",
-        "",
-        f"**Configuration choisie : `{out['configuration_choisie']}`** ({out['critere_decisif']}).",
+        *lignes_analyse("Toutes les tâches valides communes", principale),
+        *lignes_analyse("Sensibilité : tâches en 32k dans les deux passes", sensibilite),
+        f"**Configuration choisie : `{out['configuration_choisie']}`** "
+        f"({out['critere_decisif']} ; {accord}).",
     ]
     (RES / "choix_configuration.md").write_text(
         "\n".join(md) + "\n", encoding="utf-8", newline="\n"
