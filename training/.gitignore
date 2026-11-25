@@ -1,0 +1,3 @@
+# Sorties locales des essais FT2/FT3 (jamais versionnées)
+out_*/
+_debug_*.py

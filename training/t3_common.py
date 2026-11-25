@@ -15,6 +15,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import textwrap
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -127,40 +128,44 @@ def rm_tree(path: Path) -> None:
         shutil.rmtree(path, onerror=retry)
 
 
+def _default_branch(url: str, cwd: Path) -> str:
+    sortie = _git(["ls-remote", "--symref", url, "HEAD"], cwd=cwd, output=True)
+    m = re.search(r"^ref:\s+refs/heads/(\S+)\s+HEAD$", sortie, re.MULTILINE)
+    return m.group(1) if m else "main"
+
+
 def clone_at(repo: str, commit: str | None, dst: Path) -> None:
-    """Clone léger d'un seul commit, puis matérialise uniquement les fichiers ``.py``."""
+    """Clone léger d'un commit (ou de la branche par défaut), fichiers ``.py`` seulement.
+
+    Les miroirs SWE-smith ne conservent qu'un instantané (`Initial commit`) : le hash court
+    du nom du miroir désigne le commit amont, pas un commit du miroir. On y clone donc la
+    branche par défaut. Pour SWE-rebench, le commit complet est réellement disponible.
+    """
     rm_tree(dst)
     dst.parent.mkdir(parents=True, exist_ok=True)
     url = f"https://github.com/{repo}.git"
     dst.mkdir()
-    ref = commit or "HEAD"
     _git(["init", "-q"], cwd=dst)
     _git(["remote", "add", "origin", url], cwd=dst)
+    branche = None if commit else _default_branch(url, dst)
+    ref = commit or branche
+    fetch = [
+        "-c",
+        "protocol.version=2",
+        "fetch",
+        "--depth",
+        "1",
+        "--filter=blob:none",
+        "--quiet",
+        "origin",
+        ref,
+    ]
     try:
-        _git(
-            [
-                "-c",
-                "protocol.version=2",
-                "fetch",
-                "--depth",
-                "1",
-                "--filter=blob:none",
-                "--quiet",
-                "origin",
-                ref,
-            ],
-            cwd=dst,
-        )
-        checkout = ref
+        _git(fetch, cwd=dst)
+        checkout = "FETCH_HEAD" if commit else f"origin/{branche}"
     except subprocess.CalledProcessError:
         _git(["fetch", "--filter=blob:none", "--quiet", "origin"], cwd=dst)
-        if commit is None:
-            ref = _git(
-                ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], cwd=dst, output=True
-            ).strip()
-            checkout = f"origin/{ref}"
-        else:
-            checkout = commit
+        checkout = "FETCH_HEAD" if commit else f"origin/{branche}"
     _git(["sparse-checkout", "init", "--no-cone"], cwd=dst)
     (dst / ".git" / "info" / "sparse-checkout").write_text("*.py\n", encoding="utf-8", newline="\n")
     try:
@@ -170,75 +175,115 @@ def clone_at(repo: str, commit: str | None, dst: Path) -> None:
         _git(["checkout", "-q", "-f", checkout], cwd=dst)
 
 
-# ---------- extraction tree-sitter ----------
+# ---------- extraction AST des tests (fichiers pytest autonomes) ----------
 
 
-def _parser() -> Any:
-    import tree_sitter as ts
-    import tree_sitter_python as tsp
-
-    return ts.Parser(ts.Language(tsp.language()))
+def _source(noeud: ast.AST, text: str) -> str:
+    return ast.get_source_segment(text, noeud) or ""
 
 
-def extract_test(text: str, test_name: str, *, max_lines: int = 60) -> str | None:
-    """Renvoie un fichier pytest autonome (imports de tête + fonction cible), ou None.
+def _indent_source(noeud: ast.AST, text: str, spaces: int = 4) -> str:
+    """`ast.get_source_segment` ne décale que la première ligne : on normalise l'indentation."""
+    segment = textwrap.dedent(_source(noeud, text))
+    return "\n".join(
+        (" " * spaces + ligne) if ligne.strip() else ligne for ligne in segment.splitlines()
+    )
 
-    La cible est repérée par tree-sitter (fonction ou méthode de classe), pas par regex.
+
+def extract_test(
+    text: str, test_name: str, *, max_lines: int = 60, rejects: Counter | None = None
+) -> str | None:
+    """Renvoie un fichier pytest autonome (imports complets + un seul test), ou None.
+
+    La cible est une fonction ou une méthode de classe repérée dans l'AST, jamais par regex.
+    Une méthode est réémise dans une classe `TestRepro` (avec son `setUp` court si besoin) pour
+    que `self` reste défini ; les imports multi-lignes sont copiés en entier. Les motifs de rejet
+    sont comptés dans ``rejects`` quand il est fourni.
     """
-    root = _parser().parse(text.encode("utf-8")).root_node
-    lines = text.splitlines()
-    cible = None
-    for node in root.named_children:
-        if node.type != "function_definition":
-            continue
-        name_node = node.child_by_field_name("name")
-        if name_node is not None and lines[name_node.start_point[0]].strip() == test_name:
-            cible = node
+
+    def refuse(motif: str) -> None:
+        if rejects is not None:
+            rejects[motif] += 1
+
+    try:
+        arbre = ast.parse(text)
+    except SyntaxError:
+        refuse("source_syntaxe_invalide")
+        return None
+
+    cible: ast.AST | None = None
+    classe: ast.ClassDef | None = None
+    for noeud in arbre.body:
+        if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef)) and noeud.name == test_name:
+            cible = noeud
             break
-        if node.type == "class_definition":
-            body = node.child_by_field_name("body")
-            if body is None:
-                continue
-            for child in body.named_children:
-                if child.type != "function_definition":
-                    continue
-                nm = child.child_by_field_name("name")
-                if nm is not None and lines[nm.start_point[0]].strip() == test_name:
-                    cible = child
+        if isinstance(noeud, ast.ClassDef):
+            for enfant in noeud.body:
+                if (
+                    isinstance(enfant, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and enfant.name == test_name
+                ):
+                    cible = enfant
+                    classe = noeud
                     break
             if cible is not None:
                 break
     if cible is None:
+        refuse("test_absent")
         return None
-    # En-tête : imports et constantes avant la première définition (au plus 20 lignes).
-    premiere_def = next(
-        (
-            n.start_point[0]
-            for n in root.named_children
-            if n.type in {"function_definition", "class_definition"}
-        ),
-        len(lines),
-    )
-    header: list[str] = []
-    for line in lines[: min(premiere_def, 20)]:
-        stripped = line.strip()
-        import_ligne = stripped.startswith(("import ", "from "))
-        constante = re.match(r"^[A-Z][A-Z0-9_]*\s*=", stripped)
-        if not stripped or stripped.startswith("#") or import_ligne or constante:
-            header.append(line)
-    # Évacuer les lignes de décoration de la classe mère incompatibles avec un fichier nu.
-    debut = cible.start_point[0]
-    fin = cible.end_point[0] + 1
-    body = "\n".join(lines[debut:fin]).rstrip()
-    code = "\n".join([*header, body]).strip() + "\n"
-    n_lines = len(code.splitlines())
-    if not (5 <= n_lines <= max_lines):
+
+    entete: list[str] = []
+    for noeud in arbre.body:
+        if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            break
+        if isinstance(noeud, (ast.Import, ast.ImportFrom)):
+            segment = _source(noeud, text)
+            if segment:
+                entete.append(segment)
+        elif isinstance(noeud, (ast.Assign, ast.AnnAssign)):
+            cibles = noeud.targets if isinstance(noeud, ast.Assign) else [noeud.target]
+            if all(isinstance(c, ast.Name) and c.id.isupper() for c in cibles):
+                segment = _source(noeud, text)
+                if segment:
+                    entete.append(segment)
+    if sum(len(ligne.splitlines()) for ligne in entete) > 20:
+        refuse("entete_trop_long")
         return None
-    if public_api_violation(code):
+
+    if classe is None:
+        parties = [*entete, _source(cible, text)]
+    else:
+        bases = ", ".join(
+            base for base in (_source(b, text) for b in classe.bases) if base
+        )
+        lignee = f"class TestRepro({bases}):" if bases else "class TestRepro:"
+        setup = next(
+            (
+                n
+                for n in classe.body
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and n.name in {"setUp", "setup_method"}
+            ),
+            None,
+        )
+        parties = [*entete, lignee]
+        if setup is not None:
+            parties.append(_indent_source(setup, text))
+        parties.append(_indent_source(cible, text))
+
+    code = "\n".join(parties).strip() + "\n"
+    n_lignes = len(code.splitlines())
+    if not (5 <= n_lignes <= max_lines):
+        refuse("test_hors_5_60_lignes")
+        return None
+    violation = public_api_violation(code)
+    if violation:
+        refuse(f"api_privee:{violation.split(':')[0]}")
         return None
     try:
         ast.parse(code)
     except SyntaxError:
+        refuse("test_syntaxe_invalide")
         return None
     return code
 
@@ -257,52 +302,59 @@ def test_ids(entries: list[str] | Any) -> list[tuple[str, str]]:
 
 
 def patched_file(original: str, diff: str, path: str) -> str | None:
-    """Applique les hunks d'un unified diff à un seul fichier (sans toucher au disque)."""
+    """Applique les hunks d'un unified diff à un seul fichier (sans toucher au disque).
+
+    Un hunk incohérent (contexte qui ne colle pas, ligne absente) est rejeté par un
+    retour ``None`` plutôt que par une exception : les extraits de tests proviennent
+    de commits parfois différents de celui qui a été cloné.
+    """
     cible = path.removeprefix("a/")
     sections = re.split(r"(?m)^diff --git ", diff)
     lignes_orig = original.splitlines()
     for section in sections[1:]:
         entetes = [ln for ln in section.splitlines() if ln.startswith("+++ ")]
-        if not entetes or entetes[0][4:].strip().removeprefix("b/") != cible:
+        if not entetes:
+            continue
+        cible_diff = entetes[0][4:].strip().removeprefix("b/")
+        if cible_diff != cible:
             continue
         lignes = section.splitlines()
-        i = 0
         resultat: list[str] = []
         curseur = 0
+        i = 0
         while i < len(lignes):
             m = re.match(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", lignes[i])
             if not m:
                 i += 1
                 continue
-            debut = int(m.group(1)) - 1
+            debut = max(0, int(m.group(1)) - 1)
             if debut < curseur or debut > len(lignes_orig):
                 return None
             resultat.extend(lignes_orig[curseur:debut])
             curseur = debut
             i += 1
-            while i < len(lignes) and not lignes[i].startswith("@@"):
+            while (
+                i < len(lignes)
+                and not lignes[i].startswith("@@")
+                and not lignes[i].startswith("diff --git")
+            ):
                 ln = lignes[i]
-                if ln.startswith("---"):
-                    break
-                if ln.startswith("\\"):
+                if ln.startswith(("\\", "---", "+++")) or not ln:
                     i += 1
                     continue
                 if ln.startswith("+"):
                     resultat.append(ln[1:])
-                elif ln.startswith("-"):
-                    if lignes_orig[curseur] != ln[1:]:
+                elif ln.startswith(("-", " ")):
+                    if curseur >= len(lignes_orig) or lignes_orig[curseur] != ln[1:]:
                         return None
-                    curseur += 1
-                elif ln.startswith(" "):
-                    if lignes_orig[curseur] != ln[1:]:
-                        return None
-                    resultat.append(ln[1:])
+                    if ln.startswith(" "):
+                        resultat.append(ln[1:])
                     curseur += 1
                 else:
                     return None
                 i += 1
         resultat.extend(lignes_orig[curseur:])
-        return "\n".join(resultat) + "\n"
+        return "\n".join(resultat) + ("\n" if resultat else "")
     return None
 
 
