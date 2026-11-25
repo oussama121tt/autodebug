@@ -26,6 +26,27 @@
   dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 8 pauses. **Disque libre** : 193 Go.
 - **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
 
+## File ajoutée le 25/11 (après l'ablation réduite) : explications et T3'
+
+Demande du chef de projet (fine-tuning exigé par le cours ; T1 abandonné, seul T3'). Une seule tâche
+GPU/Podman à la fois, points d'étape courts.
+
+1. **Explications** : référence sur les tâches du final (9B, un appel, issue + top 5, sans preuves
+   d'exécution) dans `eval/results/baseline_explain/` ; juge `gpt-oss-20b` sur les paires A/B avec
+   `eval/explain_eval/` (`f-analyse` fusionnée, `6aef94f`). Modèle épinglé dans `assets.lock`
+   (groupe `juge`, ggml-org MXFP4, 11,28 Gio), téléchargement lancé le 25/11 sans GPU.
+2. **T3'** : attendre « PRÊT » sur `f-ftdata` (branche absente au 25/11 après-midi) ; fusion, essai
+   de fumée, entraînement `training/train_lora_2b.py`, export GGUF, courbes dans `eval/results/t3/`.
+3. **Évaluation T3'** : composant reproduction seul, `dev_easy` (39 tâches valides), même prompt et
+   même critère pour 2B base, 2B + LoRA et 9B ; IC 95 %, McNemar 2B base contre 2B + LoRA.
+
+**Règle écrite avant la mesure** : T3' est un succès si 2B + LoRA > 2B de base (McNemar rapporté) ;
+la comparaison avec le 9B est descriptive.
+
+**À trancher avant le juge** : le kit (README, rapport § 7) dit que le patch de référence n'est
+jamais donné au juge LLM, alors que la grille note « cause » et « emplacement » par rapport à ce
+patch.
+
 ## Journal de nuit (autonomie complète, à partir du 25/11/2026)
 
 Règles fixées par le chef de projet :
@@ -77,6 +98,9 @@ Règles fixées par le chef de projet :
   Windows ne bouge pas : disque virtuel de Podman) ; **08:00** final lancé.
 - **25/11 12:23** : point d'étape du final : 20/80, aucun incident, 32k, RAM minimale 149 Mo.
   Décision : aucune intervention, la file continue.
+- **25/11 14:00** : file ajoutée (explications, T3'). `f-analyse` fusionnée ; `score.py` et
+  `loc_pairs.py` reformatés (ruff, barrière de relance de la file) ; juge épinglé et
+  téléchargement lancé. Aucun fichier gelé modifié.
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 

@@ -660,8 +660,7 @@ def _markdown(report: dict[str, Any]) -> str:
         cells = [key, str(rows["n"])]
         for name in ("v1", "v4"):
             cells.extend(
-                _fmt_ci(rows[name][m], rows[name][f"{m}_ic95"])
-                for m in ("acc1", "acc5", "rr")
+                _fmt_ci(rows[name][m], rows[name][f"{m}_ic95"]) for m in ("acc1", "acc5", "rr")
             )
         lines.append("| " + " | ".join(cells) + " |")
     lines += [
