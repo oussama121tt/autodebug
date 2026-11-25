@@ -43,9 +43,10 @@ baseline = [
 
 [project.scripts]
 autodebug = "autodebug.cli:main"
+autodebug-entree = "autodebug_entree.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/autodebug"]
+packages = ["src/autodebug", "src/autodebug_entree"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
