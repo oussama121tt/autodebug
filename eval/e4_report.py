@@ -349,6 +349,13 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         m = b["mcnemar"]
         return f"{m['paires']} paires, {m['a0_seul']} / {m['a1_seul']}, p = {m['p_exact']}"
 
+    tuning = CK.name == "tuning_a0_a1"
+    NOTE_A0 = [
+        "- **A0 : évaluations faussées** par un défaut du harnais (diff passé par `strip()`, "
+        "`git apply` rc 128). Comptées « non mesuré » tant que "
+        "`python -m uv run python -m eval.e4_reeval_a0` ne les a pas refaites (sans relancer "
+        "l'agent : les diffs sont dans les checkpoints).",
+    ]
     md = [
         TITRE,
         "",
@@ -370,10 +377,7 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         "PASS_TO_PASS passent ; tâches où la référence passe tout.",
         "- **Règle ajustée** : tous les FAIL_TO_PASS, et les PASS_TO_PASS qui passent avec la "
         "référence ici ; tâches où la référence passe tous les FAIL_TO_PASS.",
-        "- **A0 : évaluations faussées** par un défaut du harnais (diff passé par `strip()`, "
-        "`git apply` rc 128). Comptées « non mesuré » tant que "
-        "`python -m uv run python -m eval.e4_reeval_a0` ne les a pas refaites (sans relancer "
-        "l'agent : les diffs sont dans les checkpoints).",
+        *(NOTE_A0 if tuning else []),
         "",
         "| Mesure | Règle stricte | Règle ajustée |",
         "|---|---|---|",
@@ -391,8 +395,13 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         f"| Acc@5 fichier | {summary['acc5_fichier_a1']} | {summary['acc5_fichier_bm25']} |",
         f"| Acc@5 fonction | {summary['acc5_fonction_a1']} | {summary['acc5_fonction_bm25']} |",
         "",
-        "Une tâche non reproduite n'a pas de candidats A1 : elle compte comme un échec de "
-        "localisation pour A1, pas pour BM25 (même index, même issue).",
+        (
+            "Une tâche non reproduite n'a pas de candidats A1 : elle compte comme un "
+            "échec de localisation pour A1, pas pour BM25 (même index, même issue)."
+            if tuning
+            else "Une tâche non reproduite a des candidats seulement avec la correction "
+            "« secours » (liste tirée de l'issue, sans exécuter de test)."
+        ),
         "",
         "## Causes d'échec",
         "",
@@ -448,7 +457,8 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
     md += ["", "## Environnements invalides", ""]
     for i, why in summary["env_invalides"].items():
         md.append(f"- **{i}** : {why or 'voir le checkpoint (controle)'}.")
-    md += [
+    md += []
+    notes_nuit = [
         "",
         "Diagnostics de la nuit (docs/e1_harnais.md) : lstmcpipe-399 et pypsa-964 dépendent de "
         "ressources externes disparues (nom de domaine qui ne se résout plus ; URL en 404) ; "
@@ -460,7 +470,9 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         "| Correctif | Tâches à refaire |",
         "|---|---|",
     ]
-    md += [f"| {c} | {t} |" for c, t in CORRECTIFS]
+    if tuning:
+        md += notes_nuit
+        md += [f"| {c} | {t} |" for c, t in CORRECTIFS]
     OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     return 0
 
