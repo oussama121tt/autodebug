@@ -44,6 +44,12 @@ Règles fixées par le chef de projet :
   lancé aucune tâche), et `docker_image` y porte déjà `:latest`. Corrigé, et contrôlé sans LLM sur
   8 tâches leaderboard HORS de tous les ensembles figés (`--echantillon-leaderboard 8`) : aucun
   ensemble figé n'a été exécuté pour mettre le harnais au point.
+- **25/11 07:42** : revalidation avec le parseur corrigé : **dev_easy 39/40 valides (2,5 %
+  d'invalides ; 15/40 avant)**, seule restante `tophat__syrupy-710` (FAIL_TO_PASS qui passe sans
+  patch) ; leaderboard hors ensembles figés 8/8 valides au sens strict.
+- **25/11 07:57** : essai des deux agents (32k) sur une tâche leaderboard hors ensembles figés
+  (`vndee__llm-sandbox-101`) : A1 et A0 vont au bout, sans erreur d'infrastructure. Résultat non
+  conservé. Décision : verrou retiré, file relancée (choix, gel, nettoyage, final, ablation).
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
