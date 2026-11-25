@@ -27,6 +27,23 @@ Règles fixées par le chef de projet :
 - **25/11 04:56** : incident, RAM libre 443 Mo, llama-server relancé en 16k pendant la passe 2.
   Ma suite de tests complète tournait au même moment (cause probable, non certaine).
 - **25/11 05:15** : complément à la règle de choix écrit et commité avant la fin de la passe 2.
+- **25/11 05:45** : passe 2 terminée (40/40). Choix : toutes les tâches communes (25) désignent
+  `secours,fenetres,repro` (reproductions 14 contre 13, résolu 1 et 1) ; les seules tâches en 32k
+  (12) donnent l'égalité (résolu 0 et 0, reproductions 7 et 7), donc `secours,fenetres`.
+  Divergence : **`secours,fenetres`**. Journal LLM : aucun dépassement de contexte (plus gros
+  prompt 7 421 jetons).
+- **25/11 05:47** : f-harnais fusionnée ; validation sans LLM : 35/40 valides (15 invalides
+  avant, 5 après), avant la correction du parseur (`validation_harnais_avant_parseur.md`).
+- **25/11 06:17** : DÉFAUT du parseur : une ligne `FAILED x - message` n'était pas reconnue à
+  l'identique et la recherche par préfixe prenait un test voisin réussi (`x_autre`). Un échec
+  pouvait compter comme réussite. Corrigé (parseur de SWE-bench-fork : identifiant exact, XFAIL
+  réussi). Les « résolu » de dev_easy ont été mesurés avec l'ancien parseur (non re-mesurés) ; la
+  configuration choisie reste `secours,fenetres` tant que les tâches en 32k restent à égalité.
+- **25/11 06:19** : DÉFAUT bloquant trouvé avant le final : `final.txt` et `ablation.txt`
+  viennent de `nebius/SWE-rebench-leaderboard`, que `load_task` ne lisait pas (le final n'aurait
+  lancé aucune tâche), et `docker_image` y porte déjà `:latest`. Corrigé, et contrôlé sans LLM sur
+  8 tâches leaderboard HORS de tous les ensembles figés (`--echantillon-leaderboard 8`) : aucun
+  ensemble figé n'a été exécuté pour mettre le harnais au point.
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
