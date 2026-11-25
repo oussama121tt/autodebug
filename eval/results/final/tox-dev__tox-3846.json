@@ -1,0 +1,179 @@
+{
+ "instance_id": "tox-dev__tox-3846",
+ "debut": "2026-11-25T19:16:04",
+ "pull_s": 453.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.4,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 7,
+   "f2p_total": 7,
+   "p2p_passent": 110,
+   "p2p_total": 110
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1241,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 19.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "src/tox/session/cmd/quickstart.py::quickstart",
+   "src/tox/session/cmd/schema.py::gen_schema",
+   "src/tox/pytest.py::ToxRunOutcome.assert_success",
+   "src/tox/tox_env/api.py::ToxEnv.environment_variables",
+   "src/tox/session/cmd/run/common.py::env_run_create_flags"
+  ],
+  "cause": {
+   "cause": "La fonction `quickstart` extrait la version de `__version__` en utilisant `split('+')[0]`, ce qui supprime toute information de version de développement (préfixe `+`) et ne conserve que le numéro de version stable. Cela empêche la détection correcte des versions 'new-style' (ex: 3.14) si le code source contient un préfixe de développement, ou simplement parce que la logique actuelle ne gère pas explicitement le format 'major.minor' pour les nouvelles versions comme le ferait une version stable.",
+   "file": "src/tox/session/cmd/quickstart.py",
+   "symbol": "quickstart",
+   "line": 41,
+   "evidence": [
+    {
+     "file": "src/tox/session/cmd/quickstart.py",
+     "line": 41,
+     "note": "L'utilisation de `__version__.split(\"+\")[0]` tronque potentiellement la version ou ne la normalise pas correctement pour les formats 'new-style' (ex: 3.14) dans le contexte de la génération du fichier tox.ini."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à l'absence de l'interpréteur python3.14 dans l'environnement de test, ce qui est une limitation de l'infrastructure et non le bogue décrit (qui concerne la gestion de la version dans les nouveaux formats sans facteur)."
+   },
+   {
+    "essai": 2,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 242 fichiers, 1171 symboles, 0.479 s",
+   "reproduce essai 1: juge rejette (L'échec est dû à l'absence de l'interpréteur python3.14 dans l'environnement de test, ce qui est une limitation de l'inf)",
+   "reproduce essai 2: ok (échec sur une assertion)",
+   "localize: échoués=['test_new_style_version_sets_base'] réussis=78 cadres=2",
+   "explain: quickstart (src/tox/session/cmd/quickstart.py:41)"
+  ],
+  "tests_regression": [
+   "tests/session/cmd/run/test_common.py",
+   "tests/session/cmd/test_quickstart.py",
+   "tests/tox_env/python/pip/test_pip_install.py",
+   "tests/tox_env/test_api.py"
+  ],
+  "durees_etapes": {
+   "index": 0.5,
+   "reproduce": 17.1,
+   "localize": 12.8,
+   "explain": 6.7,
+   "generate_patches": 5.2,
+   "validate": 35.0
+  },
+  "bm25_top": [
+   "src/tox/tox_env/python/virtual_env/package/pyproject.py::Pep517VenvPackager._setup_env",
+   "src/tox/tox_env/python/package.py::PythonPackageToxEnv.register_run_env.default_wheel_tag",
+   "src/tox/tox_env/python/pip/pip_install.py::Pip._install_list_of_deps",
+   "src/tox/tox_env/python/package.py::PythonPackageToxEnv.register_run_env",
+   "src/tox/tox_env/python/package.py::PythonPackageToxEnv"
+  ],
+  "agent_s": 77.3,
+  "duree_totale_s": 125.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1029,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 64,
+  "diff": "diff --git a/src/tox/tox_env/python/api.py b/src/tox/tox_env/python/api.py\nindex f062422..1f4b9fe 100644\n--- a/src/tox/tox_env/python/api.py\n+++ b/src/tox/tox_env/python/api.py\n@@ -69,12 +69,15 @@ PY_FACTORS_RE_EXPLICIT_VERSION = re.compile(\n     ( (?P<impl> cpython | pypy ) - )?   # optional interpreter prefix with dash\n     (?P<version> [2-9] \\. [0-9]+ )      # explicit major.minor version\n     (?P<threaded> t? )                   # optional free-threaded suffix\n+    (?:-[a-z]+)?  # optional suffix like tests\n     $\n     \"\"\",\n     re.VERBOSE,\n )\n \n \n+\n+\n class Python(ToxEnv, ABC):\n     def __init__(self, create_args: ToxEnvCreateArgs) -> None:\n         self._base_python: PythonInfo | None = None\ndiff --git a/tests/tox_env/python/test_python_api.py b/tests/tox_env/python/test_python_api.py\nindex 4f1eeea..f843228 100644\n--- a/tests/tox_env/python/test_python_api.py\n+++ b/tests/tox_env/python/test_python_api.py\n@@ -142,6 +142,10 @@ def test_diff_msg_no_diff() -> None:\n         (\"2.7t\", \"2.7t\"),\n         (\"pypy-3.10\", \"pypy3.10\"),\n         (\"pypy-3.10t\", \"pypy3.10t\"),\n+        (\"3.14-tests\", \"3.14\"),\n+        (\"3.14t-tests\", \"3.14t\"),\n+        (\"cpython-3.14-tests\", \"3.14\"),\n+        (\"pypy-3.14-tests\", \"pypy3.14\"),\n     ],\n     ids=lambda a: \"|\".join(a) if isinstance(a, list) else str(a),\n )\n",
+  "agent_s": 432.7,
+  "duree_totale_s": 465.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "tox-dev__tox-3846",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 1,
+  "resolu": false,
+  "raison": "test_patch non applicable",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/tox/tox_env/python/api.py"
+  ],
+  "fonctions_or": [
+   "src/tox/tox_env/python/api.py::Python.extract_base_python"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 650.0,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 173.7
+}

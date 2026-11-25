@@ -3,7 +3,7 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
-## RÉSUMÉ (25/11/2026, mis à jour à 17:30)
+## RÉSUMÉ (25/11/2026, mis à jour à 21:20)
 
 - **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
   (2,5 %)**. Reste `tophat__syrupy-710` (le FAIL_TO_PASS passe sans patch). Leaderboard (format du
@@ -15,20 +15,21 @@
   14 contre 13 ; résolu 1 et 1). Tâches en 32k dans les deux passes (12) : égalité (résolu 0 et 0 ;
   reproductions 7 et 7) -> `secours,fenetres`. Divergence -> `secours,fenetres`.
 - **Gel** : tag `gel-agent` créé et poussé (commit `92875c4`, 07:59).
-- **Final** (point de 17:10) : **40/80** terminées, 32k vérifié. Environ 14 min par tâche
-  (12:22 -> 17:08) ; temps restant estimé 9 à 9 h 30, soit vers 02:15-02:40 le 26/11, puis
-  l'ablation (durée non mesurée).
-- **Incidents** : aucun dans le final à 17:10 (0 reprise, 0 erreur d'infrastructure) ; 1
-  environnement invalide sur 40
+- **Final** (point de 21:17) : **60/80** terminées, les 60 en 32k. Environ 12,5 min par tâche entre
+  la 40e et la 60e ; temps restant estimé 265 min, soit vers 01:45 le 26/11, puis l'ablation (durée
+  non mesurée).
+- **Incidents** : aucun dans le final à 21:17 (0 reprise, 0 erreur d'infrastructure) ; 1
+  environnement invalide sur 60
   (`azure-samples__azure-search-openai-demo-3025` : la suite télécharge un fichier `tiktoken`,
-  impossible hors ligne) ; 2 tâches valides au sens ajusté seulement
-  (`geopython__pygeoapi-2338`, `tox-dev__tox-3904`). Avant le final : 04:56, llama-server relancé en 16k pendant la
+  impossible hors ligne) ; 5 tâches valides au sens ajusté seulement
+  (`astronomy-commons__lsdb-1349`, `geopython__pygeoapi-2338`, `mempalace__mempalace-1004`,
+  `pdm-project__pdm-3759`, `tox-dev__tox-3904`). Téléchargement des poids 2B coupé par le serveur à
+  19:08 (`curl` 56), relancé à 19:55 avec reprise. Avant le final : 04:56, llama-server relancé en 16k pendant la
   passe 2 (ma suite de tests tournait en même temps : cause probable) ; 07:57, le rapport de mon
   essai a réécrit `eval/results/tuning_a0_a1.*` (restauré depuis Git).
-- **RAM libre minimale** depuis 05:17 : 121 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
-  dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 22 pauses. **Disque libre** : 164 Go (193 Go à
-  12:23 ; les images sont bien supprimées après chaque tâche, seule celle en cours est présente ;
-  cause probable : le disque virtuel de Podman, qui ne rétrécit pas, non vérifiée).
+- **RAM libre minimale** depuis 05:17 : 107 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
+  dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 28 pauses. **Disque libre** : 174 Go à 21:17
+  (193 Go à 12:23, minimum 161,6 Go ; les images sont bien supprimées après chaque tâche).
 - **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
 - **Pilotage** : une seule session (celle ouverte le 25/11 après-midi). La file du final et la veille
   RAM sont des tâches de fond de la session d'origine : ne pas la fermer ni l'archiver avant la fin

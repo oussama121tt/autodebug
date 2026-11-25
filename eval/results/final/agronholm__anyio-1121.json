@@ -1,0 +1,192 @@
+{
+ "instance_id": "agronholm__anyio-1121",
+ "debut": "2026-11-25T20:33:41",
+ "pull_s": 836.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 29.3,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 32,
+   "p2p_total": 32
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1862,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 24.8,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/anyio/_core/_sockets.py::wait_socket_writable",
+   "src/anyio/pytest_plugin.py::anyio_backend",
+   "src/anyio/_core/_exceptions.py::NoEventLoopError",
+   "src/anyio/_core/_sockets.py::notify_closing",
+   "src/anyio/streams/tls.py::TLSListener"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   }
+  ],
+  "evenements": [
+   "index: 72 fichiers, 1150 symboles, 0.305 s",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 180.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/anyio/_core/_sockets.py::wait_socket_writable",
+   "src/anyio/_core/_exceptions.py::NoEventLoopError",
+   "src/anyio/_core/_sockets.py::notify_closing",
+   "src/anyio/streams/tls.py::TLSListener",
+   "src/anyio/to_thread.py::run_sync"
+  ],
+  "agent_s": 180.4,
+  "duree_totale_s": 230.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1256,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32799 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py\nindex c3c5690..e62bb1f 100644\n--- a/src/anyio/_backends/_asyncio.py\n+++ b/src/anyio/_backends/_asyncio.py\n@@ -858,6 +858,8 @@ class TaskGroup(abc.TaskGroup):\n                 if task_status_future is None or task_status_future.done():\n                     if not isinstance(exc, CancelledError):\n                         self._exceptions.append(exc)\n+                    else:\n+                        raise\n \n                     if not self.cancel_scope._effectively_cancelled:\n                         self.cancel_scope.cancel()\n@@ -2319,6 +2321,8 @@ class TestRunner(abc.TestRunner):\n             self.get_loop().run_until_complete(\n                 self._call_in_runner_task(test_func, **kwargs)\n             )\n+        except CancelledError:\n+            raise\n         except Exception as exc:\n             self._exceptions.append(exc)\n \ndiff --git a/test_repro.py b/test_repro.py\nnew file mode 100644\nindex 0000000..6196c7e\n--- /dev/null\n+++ b/test_repro.py\n@@ -0,0 +1,22 @@\n+import anyio\n+import pytest\n+\n+\n+@pytest.fixture\n+async def myfixture():\n+    print(\"fixture yield\")\n+    yield\n+    print(\"fixture cleanup\")\n+\n+\n+@pytest.fixture\n+def anyio_backend():\n+    return \"asyncio\"\n+\n+\n+async def test_foo(anyio_backend: str, myfixture: None):\n+    print(\"first sleep\")\n+    await anyio.sleep(5)\n+    print(\"second sleep\")\n+    await anyio.sleep(5)\n+    print(\"done\")\n",
+  "agent_s": 743.2,
+  "duree_totale_s": 780.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "agronholm__anyio-1121",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_pytest_plugin.py tests/test_pytest_plugin.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 32,
+  "p2p_total": 32,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/anyio/_backends/_asyncio.py"
+  ],
+  "fonctions_or": [
+   "src/anyio/_backends/_asyncio.py::TestRunner.run_test"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 2044.3,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 174.4
+}

@@ -1,0 +1,193 @@
+{
+ "instance_id": "getmoto__moto-9903",
+ "debut": "2026-11-25T19:45:47",
+ "pull_s": 187.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 147,
+   "p2p_total": 147
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2610,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.9,
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "moto/dynamodb/models/__init__.py::DynamoDBBackend.update_continuous_backups",
+   "moto/dynamodb/responses.py::DynamoHandler.update_continuous_backups",
+   "moto/dynamodb/responses.py::DynamoHandler.create_table",
+   "moto/moto_api/_internal/moto_random.py::MotoRandom.uuid4",
+   "moto/dynamodb/models/table.py::Table.create_from_cloudformation_json"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 2508 fichiers, 22386 symboles, 8.038 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 8.0,
+   "reproduce": 74.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "moto/dynamodb/models/__init__.py::DynamoDBBackend.update_continuous_backups",
+   "moto/dynamodb/responses.py::DynamoHandler.update_continuous_backups",
+   "moto/dynamodb/responses.py::DynamoHandler.create_table",
+   "moto/dynamodb/models/table.py::Table.create_from_cloudformation_json",
+   "moto/dynamodb/models/table.py::Table.__init__"
+  ],
+  "agent_s": 82.0,
+  "duree_totale_s": 130.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2491,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 30,
+  "diff": "diff --git a/moto/dynamodb/models/__init__.py b/moto/dynamodb/models/__init__.py\nindex 126099732..48ca870ae 100644\n--- a/moto/dynamodb/models/__init__.py\n+++ b/moto/dynamodb/models/__init__.py\n@@ -748,6 +748,7 @@ class DynamoDBBackend(BaseBackend):\n         ):\n             table.continuous_backups[\"PointInTimeRecoveryDescription\"] = {\n                 \"PointInTimeRecoveryStatus\": \"ENABLED\",\n+                \"RecoveryPeriodInDays\": 35,\n                 \"EarliestRestorableDateTime\": unix_time(),\n                 \"LatestRestorableDateTime\": unix_time(),\n             }\n",
+  "agent_s": 180.0,
+  "duree_totale_s": 210.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "getmoto__moto-9903",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_dynamodb/test_dynamodb.py tests/test_dynamodb/test_dynamodb.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 1,
+  "f2p_total": 2,
+  "p2p_passent": 147,
+  "p2p_total": 147,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "moto/dynamodb/models/__init__.py"
+  ],
+  "fonctions_or": [
+   "moto/dynamodb/models/__init__.py::DynamoDBBackend.update_continuous_backups"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 426.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 173.9
+}

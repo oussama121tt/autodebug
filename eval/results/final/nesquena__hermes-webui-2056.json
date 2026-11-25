@@ -1,0 +1,192 @@
+{
+ "instance_id": "nesquena__hermes-webui-2056",
+ "debut": "2026-11-25T20:19:05",
+ "pull_s": 217.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 3,
+   "f2p_total": 3,
+   "p2p_passent": 54,
+   "p2p_total": 54
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1777,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.9,
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "api/config.py::_custom_slug_rest_looks_like_host_port",
+   "api/config.py::resolve_model_provider",
+   "api/config.py::_resolve_configured_provider_id",
+   "api/config.py::_get_provider_base_url",
+   "api/config.py::_named_custom_provider_slug_for_provider"
+  ],
+  "cause": {
+   "cause": "La fonction `_custom_slug_rest_looks_like_host_port` échoue à identifier `local-(127.0.0.1:15721)` comme un motif `host:port` valide car la présence du préfixe `local-(` et du suffixe `)` empêche la validation de l'hôte par `ipaddress.ip_address` et la règle DNS (`.` dans l'hôte) ne s'applique pas à la partie hôte isolée après le dernier `:`.",
+   "file": "api/config.py",
+   "symbol": "_custom_slug_rest_looks_like_host_port",
+   "line": 1444,
+   "evidence": [
+    {
+     "file": "api/config.py",
+     "line": 1456,
+     "note": "La tentative de validation de l'hôte échoue ici car `local-(127.0.0.1` n'est pas une adresse IP valide."
+    },
+    {
+     "file": "api/config.py",
+     "line": 1463,
+     "note": "La vérification DNS échoue ici car l'hôte extrait `local-(127.0.0.1` ne contient pas de point."
+    },
+    {
+     "file": "api/config.py",
+     "line": 1468,
+     "note": "Le retour `False` force le code à effectuer un `rsplit` supplémentaire, coupant la chaîne au mauvais endroit."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 505 fichiers, 980 symboles, 1.349 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_custom_provider_name_with_parens_and_port'] réussis=0 cadres=1",
+   "explain: _custom_slug_rest_looks_like_host_port (api/config.py:1444)"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.3,
+   "reproduce": 9.5,
+   "localize": 3.4,
+   "explain": 8.5,
+   "generate_patches": 62.3,
+   "validate": 28.8
+  },
+  "bm25_top": [
+   "api/config.py::resolve_model_provider",
+   "api/config.py::_custom_slug_rest_looks_like_host_port",
+   "api/routes.py::_resolve_compatible_session_model_state",
+   "api/config.py::set_hermes_default_model",
+   "api/config.py::_canonicalise_provider_id"
+  ],
+  "agent_s": 113.8,
+  "duree_totale_s": 145.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1215,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 19,
+  "diff": "diff --git a/api/config.py b/api/config.py\nindex 0c241ce..9c617d7 100644\n--- a/api/config.py\n+++ b/api/config.py\n@@ -1450,6 +1450,8 @@ def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n     ``8080:Qwen3``.\n     \"\"\"\n     rest = str(rest or \"\").strip()\n+    # Strip common decorations like parentheses that may wrap the host:port\n+    rest = rest.replace(\"(\", \"\").replace(\")\", \"\").strip()\n     if \":\" not in rest:\n         return False\n     host, port_s = rest.rsplit(\":\", 1)\ndiff --git a/test_bug.py b/test_bug.py\nnew file mode 100644\nindex 0000000..36dcdfb\n--- /dev/null\n+++ b/test_bug.py\n@@ -0,0 +1,58 @@\n+#!/usr/bin/env python3\n+\"\"\"Test script to reproduce the custom provider name bug.\"\"\"\n+\n+import sys\n+sys.path.insert(0, '/testbed/api')\n+\n+from config import _custom_slug_rest_looks_like_host_port\n+\n+# Test cases - updated expectations\n+test_cases = [\n+    (\"127.0.0.1:8080\", True),           # Pure IP:port - should be True\n+    (\"localhost:8080\", True),            # localhost:port - should be True\n+    (\"10.8.71.41:8080\", True),          # IP:port - should be True\n+    (\"local-(127.0.0.1:15721)\", True),  # Fixed: now correctly recognizes wrapped host:port\n+    (\"my-proxy:8080\", False),            # hostname:port without dots - should be False\n+    (\"custom:local-(127.0.0.1:15721)\", False), # Full slug - should be False (not just rest)\n+]\n+\n+print(\"Testing _custom_slug_rest_looks_like_host_port:\")\n+all_pass = True\n+for rest, expected in test_cases:\n+    result = _custom_slug_rest_looks_like_host_port(rest)\n+    status = \"✓\" if result == expected else \"✗ BUG\"\n+    if result != expected:\n+        all_pass = False\n+    print(f\"  {status} _custom_slug_rest_looks_like_host_port('{rest}') = {result} (expected {expected})\")\n+\n+# Now test the full resolve_model_provider logic\n+print(\"\\n\\nTesting full resolve_model_provider logic:\")\n+\n+# Simulate the bug scenario\n+model_id = \"@custom:local-(127.0.0.1:15721):deepseek-v4-flash\"\n+print(f\"Input model_id: {model_id}\")\n+\n+inner = model_id[1:]\n+provider_hint, bare_model = inner.rsplit(\":\", 1)\n+print(f\"After first rsplit: provider_hint='{provider_hint}', bare_model='{bare_model}'\")\n+\n+if provider_hint.startswith(\"custom:\") and provider_hint.count(\":\") >= 2:\n+    _slug_rest = provider_hint[len(\"custom:\"):]\n+    print(f\"_slug_rest = '{_slug_rest}'\")\n+    looks_like_host_port = _custom_slug_rest_looks_like_host_port(_slug_rest)\n+    print(f\"_custom_slug_rest_looks_like_host_port('{_slug_rest}') = {looks_like_host_port}\")\n+    \n+    if not looks_like_host_port:\n+        provider_hint, extra = provider_hint.rsplit(\":\", 1)\n+        bare_model = f\"{extra}:{bare_model}\"\n+        print(f\"After second rsplit: provider_hint='{provider_hint}', bare_model='{bare_model}'\")\n+        print(f\"BUG: bare_model is corrupted to '{bare_model}' instead of 'deepseek-v4-flash'\")\n+        all_pass = False\n+    else:\n+        print(f\"✓ Fix working: bare_model correctly preserved as '{bare_model}'\")\n+\n+if all_pass:\n+    print(\"\\n✓ All tests passed!\")\n+else:\n+    print(\"\\n✗ Some tests failed!\")\n+    sys.exit(1)\ndiff --git a/test_edge_cases.py b/test_edge_cases.py\nnew file mode 100644\nindex 0000000..7d77cde\n--- /dev/null\n+++ b/test_edge_cases.py\n@@ -0,0 +1,66 @@\n+#!/usr/bin/env python3\n+\"\"\"Test edge cases for the custom provider name bug fix.\"\"\"\n+\n+import sys\n+sys.path.insert(0, '/testbed/api')\n+\n+from config import _custom_slug_rest_looks_like_host_port\n+\n+# Edge case test cases\n+test_cases = [\n+    # Original cases\n+    (\"127.0.0.1:8080\", True),           # Pure IP:port\n+    (\"localhost:8080\", True),            # localhost:port\n+    (\"10.8.71.41:8080\", True),          # IP:port\n+    \n+    # Parentheses cases (the bug fix)\n+    (\"local-(127.0.0.1:15721)\", True),  # Wrapped in parentheses\n+    (\"(127.0.0.1:8080)\", True),         # Wrapped in parentheses\n+    (\"my-(127.0.0.1:8080)-proxy\", True), # Wrapped with prefix/suffix\n+    \n+    # Square brackets (common in URLs)\n+    (\"[127.0.0.1]:8080\", True),          # Wrapped in brackets\n+    (\"my-[127.0.0.1]:8080\", True),       # With prefix\n+    \n+    # Braces\n+    (\"{127.0.0.1}:8080\", True),          # Wrapped in braces\n+    \n+    # Mixed decorations\n+    (\"my-[127.0.0.1]:8080\", True),       # Mixed brackets\n+    \n+    # Cases that should still be False\n+    (\"my-proxy:8080\", False),            # hostname:port without dots\n+    (\"proxy:8080\", False),               # hostname:port without dots\n+    (\"custom:local-(127.0.0.1:15721)\", False), # Full slug (not just rest)\n+    (\"no-colon\", False),                 # No colon\n+    (\"127.0.0.1\", False),                # No port\n+    (\"127.0.0.1:abc\", False),            # Invalid port\n+    (\"127.0.0.1:99999\", False),          # Port out of range\n+    (\"\", False),                         # Empty string\n+    (None, False),                       # None\n+    \n+    # Multiple parentheses\n+    (\"((127.0.0.1)):(8080)\", True),      # Multiple parentheses\n+    (\"(local-(127.0.0.1:15721))\", True), # Nested parentheses\n+    \n+    # Real-world examples\n+    (\"Local (127.0.0.1:15721)\", True),   # The exact bug case\n+    (\"My Proxy (192.168.1.100:9000)\", True), # Another real-world case\n+]\n+\n+print(\"Testing edge cases for _custom_slug_rest_looks_like_host_port:\")\n+all_pass = True\n+for rest, expected in test_cases:\n+    result = _custom_slug_rest_looks_like_host_port(rest)\n+    status = \"✓\" if result == expected else \"✗ BUG\"\n+    if result != expected:\n+        all_pass = False\n+        print(f\"  {status} _custom_slug_rest_looks_like_host_port({rest!r}) = {result} (expected {expected})\")\n+    else:\n+        print(f\"  {status} _custom_slug_rest_looks_like_host_port({rest!r}) = {result}\")\n+\n+if all_pass:\n+    print(\"\\n✓ All edge case tests passed!\")\n+else:\n+    print(\"\\n✗ Some edge case tests failed!\")\n+    sys.exit(1)\n",
+  "agent_s": 252.1,
+  "duree_totale_s": 275.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "nesquena__hermes-webui-2056",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_custom_providers_in_panel.py tests/test_model_resolver.py tests/test_provider_management.py tests/test_custom_providers_in_panel.py tests/test_model_resolver.py tests/test_provider_management.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 3,
+  "p2p_passent": 54,
+  "p2p_total": 54,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "api/config.py",
+   "api/providers.py"
+  ],
+  "fonctions_or": [
+   "api/config.py::_custom_provider_slug_from_name",
+   "api/config.py::get_available_models._build_available_models_uncached._configured_provider_for_base_url",
+   "api/config.py::resolve_model_provider",
+   "api/providers.py::_clean_provider_key_from_config",
+   "api/providers.py::_get_provider_api_key",
+   "api/providers.py::_provider_has_key",
+   "api/providers.py::get_providers"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 473.7,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 173.6
+}
