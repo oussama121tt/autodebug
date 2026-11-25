@@ -1,0 +1,159 @@
+{
+ "instance_id": "pydicom__pydicom-1256",
+ "debut": "2026-11-25T02:20:12",
+ "pull_s": 284.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 25.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 22,
+   "p2p_total": 22
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1179,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.0,
+  "install_rc": 0,
+  "install_s": 30.8,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pydicom/env_info.py::main",
+   "pydicom/dataset.py::Dataset.from_json",
+   "pydicom/dataelem.py::DataElement.to_json_dict",
+   "pydicom/dataelem.py::DataElement.from_json",
+   "pydicom/jsonrep.py::JsonDataElementConverter.get_element_values"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._dict"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans le test (utilisation de chaînes de caractères pour les tags au lieu d'entiers ou de tuples), et non au bogue de conversion des BulkDataURI décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unmatched '}')"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._dict"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans le test (utilisation de chaînes de caractères pour les tags au lieu d'entiers ou de tuples), et non au bogue de conversion des BulkDataURI décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unmatched '}')"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._dict"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans le test (utilisation de chaînes de caractères pour les tags au lieu d'entiers ou de tuples), et non au bogue de conversion des BulkDataURI décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unmatched '}')"
+   }
+  ],
+  "evenements": [
+   "index: 134 fichiers, 774 symboles, 2.679 s",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._dict)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de syntaxe dans le test (utilisation de chaînes de caractères pour les tags au lieu d'entier)",
+   "reproduce essai 3: rejet (syntaxe invalide (unmatched '}'))",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._dict)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de syntaxe dans le test (utilisation de chaînes de caractères pour les tags au lieu d'entier)",
+   "reproduce essai 3: rejet (syntaxe invalide (unmatched '}'))",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._dict)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de syntaxe dans le test (utilisation de chaînes de caractères pour les tags au lieu d'entier)",
+   "reproduce essai 3: rejet (syntaxe invalide (unmatched '}'))",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 2.7,
+   "reproduce": 63.8,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pydicom/env_info.py::main",
+   "pydicom/dataset.py::Dataset.from_json",
+   "pydicom/dataelem.py::DataElement.to_json_dict",
+   "pydicom/dataelem.py::DataElement.from_json",
+   "pydicom/jsonrep.py::JsonDataElementConverter.get_element_values"
+  ],
+  "agent_s": 66.5,
+  "duree_totale_s": 125.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pydicom/jsonrep.py"
+  ],
+  "fonctions_or": [
+   "pydicom/jsonrep.py::JsonDataElementConverter.get_sequence_item"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 304.7,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 231.0
+}

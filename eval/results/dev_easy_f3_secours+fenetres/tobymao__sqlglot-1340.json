@@ -1,0 +1,148 @@
+{
+ "instance_id": "tobymao__sqlglot-1340",
+ "debut": "2026-11-25T02:52:56",
+ "pull_s": 902.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 5,
+   "p2p_total": 5
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2187,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.5,
+  "install_rc": 0,
+  "install_s": 15.0,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "sqlglot/__init__.py::parse_one",
+   "sqlglot/parser.py::Parser.raise_error",
+   "sqlglot/errors.py::ParseError",
+   "sqlglot/dialects/dialect.py::Dialect.parse",
+   "sqlglot/parser.py::Parser.parse"
+  ],
+  "cause": {
+   "cause": "Le dialecte DuckDB n'a pas de règle de grammaire définie pour reconnaître l'opérateur `~` comme un opérateur binaire (REGEX_MATCH), contrairement au dialecte Postgres qui le gère nativement. Le parseur génère donc une erreur d'analyse syntaxique car le token `~` est inattendu dans ce contexte.",
+   "file": "sqlglot/dialects/duckdb.py",
+   "symbol": "DuckDB.Parser._parse_statement",
+   "line": 1,
+   "evidence": [
+    {
+     "file": "sqlglot/dialects/duckdb.py",
+     "line": 1,
+     "note": "Absence de règle de grammaire (ex: `~` dans `_parse_bitwise` ou `_parse_term`) pour traiter l'opérateur `~`."
+    },
+    {
+     "file": "sqlglot/dialects/postgres.py",
+     "line": 1,
+     "note": "Le dialecte Postgres gère cet opérateur, prouvant que la logique existe ailleurs mais n'est pas héritée ou implémentée pour DuckDB."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 134 fichiers, 2226 symboles, 0.913 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_duckdb_tilde_operator'] réussis=53 cadres=6",
+   "explain: DuckDB.Parser._parse_statement (sqlglot/dialects/duckdb.py:1)"
+  ],
+  "tests_regression": [
+   "tests/dialects/test_duckdb.py",
+   "tests/test_expressions.py",
+   "tests/test_schema.py"
+  ],
+  "durees_etapes": {
+   "index": 0.9,
+   "reproduce": 7.1,
+   "localize": 24.9,
+   "explain": 6.3,
+   "generate_patches": 60.1,
+   "validate": 32.1
+  },
+  "bm25_top": [
+   "sqlglot/expressions.py::Join.on",
+   "sqlglot/expressions.py::maybe_parse",
+   "sqlglot/__init__.py::parse_one",
+   "sqlglot/expressions.py::DataType.build",
+   "sqlglot/expressions.py::Union.select"
+  ],
+  "agent_s": 131.6,
+  "duree_totale_s": 175.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sqlglot/dialects/duckdb.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 979.7,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 197.2
+}

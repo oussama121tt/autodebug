@@ -1,0 +1,159 @@
+{
+ "instance_id": "palantir__python-jsonrpc-server-37",
+ "debut": "2026-11-25T02:15:02",
+ "pull_s": 208.4,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 7.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 26,
+   "p2p_total": 26
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 805,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 7.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pyls_jsonrpc/streams.py::JsonRpcStreamWriter.write",
+   "pyls_jsonrpc/endpoint.py::Endpoint.request",
+   "pyls_jsonrpc/endpoint.py::Endpoint._handle_response",
+   "pyls_jsonrpc/endpoint.py::Endpoint.consume",
+   "pyls_jsonrpc/endpoint.py::Endpoint._cancel_callback.callback"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec du test de reproduction est dû à une incompatibilité de version entre Python 3.8 et 3.9 (gestion des futures annulées), alors que l'issue originale concerne spécifiquement les échecs de tests sur Python 3.8. Le test de reproduction échoue sur un environnement Python 3.9, ce qui ne valide pas le bogue décrit."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "Le test de reproduction échoue avec une erreur de type `TypeError` (problème de sérialisation JSON pour une date), alors que l'issue décrit un échec dû à `InvalidStateError` sur un futur déjà terminé (cancel ou error). Les causes sont différentes."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec du test de reproduction est dû à une incompatibilité de version entre Python 3.8 et 3.9 (gestion des futures annulées), alors que l'issue originale concerne spécifiquement les échecs de tests sur Python 3.8. Le test de reproduction échoue sur un environnement Python 3.9, ce qui ne valide pas le bogue décrit."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   }
+  ],
+  "evenements": [
+   "index: 13 fichiers, 125 symboles, 0.045 s",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: juge rejette (L'échec du test de reproduction est dû à une incompatibilité de version entre Python 3.8 et 3.9 (gestion des futures ann)",
+   "reproduce essai 3: erreur du test lui-même : NameError",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: juge rejette (Le test de reproduction échoue avec une erreur de type `TypeError` (problème de sérialisation JSON pour une date), alors)",
+   "reproduce essai 3: erreur du test lui-même : NameError",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: juge rejette (L'échec du test de reproduction est dû à une incompatibilité de version entre Python 3.8 et 3.9 (gestion des futures ann)",
+   "reproduce essai 3: erreur du test lui-même : NameError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.0,
+   "reproduce": 92.2,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pyls_jsonrpc/endpoint.py::Endpoint",
+   "pyls_jsonrpc/streams.py::JsonRpcStreamWriter.write",
+   "pyls_jsonrpc/streams.py::JsonRpcStreamWriter",
+   "pyls_jsonrpc/endpoint.py::Endpoint._handle_response",
+   "pyls_jsonrpc/endpoint.py::Endpoint.request"
+  ],
+  "agent_s": 92.2,
+  "duree_totale_s": 125.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pyls_jsonrpc/endpoint.py"
+  ],
+  "fonctions_or": [
+   "pyls_jsonrpc/endpoint.py::Endpoint._handle_response"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 310.6,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 233.4
+}
