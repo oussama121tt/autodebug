@@ -100,7 +100,7 @@ def annonce(actifs: list[dict[str, Any]], root: Path = DATA_DIR) -> int:
     return total
 
 
-def telecharge(actif: dict[str, Any], root: Path = DATA_DIR) -> None:
+def telecharge(actif: dict[str, Any], root: Path = DATA_DIR, limite: str | None = None) -> None:
     """curl.exe avec reprise ; vérifie la taille puis le SHA-256 ; rien n'est gardé si ça échoue."""
     path = cible(actif, root)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -114,6 +114,7 @@ def telecharge(actif: dict[str, Any], root: Path = DATA_DIR) -> None:
             "--fail",
             "--retry",
             "3",
+            *(["--limit-rate", limite] if limite else []),
             "-C",
             "-",
             "--output",
@@ -157,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--groupe", default="n1", choices=[*GROUPES, "all"])
     parser.add_argument("--dry-run", action="store_true", help="annonce seulement")
     parser.add_argument("--yes", action="store_true", help="pas de confirmation")
+    parser.add_argument("--limite-debit", help="débit maximal de curl, ex. 300k")
     args = parser.parse_args(argv)
 
     try:
@@ -176,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
             if etat(a) == "présent, hash OK":
                 print(f"= {a['nom']} déjà présent", flush=True)
                 continue
-            telecharge(a)
+            telecharge(a, limite=args.limite_debit)
     except (AssetError, subprocess.CalledProcessError) as exc:
         print(f"ERREUR : {exc}", file=sys.stderr, flush=True)
         return 1
