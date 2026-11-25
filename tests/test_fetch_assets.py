@@ -32,7 +32,8 @@ def test_lock_file_is_valid_and_pins_every_asset():
         assert a["groupe"] in fa.GROUPES
         # chaque actif est épinglé : révision Hugging Face ou build GitHub explicite
         assert "revision" in a or "source" in a
-        assert "/resolve/" in fa.url_of(a) or "/releases/download/" in fa.url_of(a)
+        formes = ("/resolve/", "/releases/download/", "/archive/refs/tags/")
+        assert any(f in fa.url_of(a) for f in formes)
 
 
 def test_default_group_n1_is_binary_and_2b_only():
