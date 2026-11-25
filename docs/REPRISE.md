@@ -3,6 +3,27 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
+## RÉSUMÉ DU MATIN (25/11/2026, mis à jour à 08:10)
+
+- **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
+  (2,5 %)**. Reste `tophat__syrupy-710` (le FAIL_TO_PASS passe sans patch). Leaderboard (format du
+  final), 8 tâches hors ensembles figés : 8/8 valides au sens strict.
+- **Trois défauts du harnais corrigés** avant le gel : installation (dépendances rejouées,
+  isolation de build coupée) ; parseur pytest (un échec pouvait compter comme réussite) ; **le
+  final et l'ablation n'étaient pas lisibles** (jeu leaderboard absent de `load_task`).
+- **Choix** : `secours,fenetres`. Toutes les tâches communes (25) : désignent `+repro` (reproductions
+  14 contre 13 ; résolu 1 et 1). Tâches en 32k dans les deux passes (12) : égalité (résolu 0 et 0 ;
+  reproductions 7 et 7) -> `secours,fenetres`. Divergence -> `secours,fenetres`.
+- **Gel** : tag `gel-agent` créé et poussé (commit `92875c4`, 07:59).
+- **Final** : lancé à 08:00, 32k imposé ; 0/80 terminées à 08:10. Temps restant : non mesuré
+  (extrapolation d'une seule tâche d'essai, 14 min : de l'ordre de 19 h), puis l'ablation.
+- **Incidents** : 04:56, llama-server relancé en 16k pendant la passe 2 (ma suite de tests tournait
+  en même temps : cause probable) ; 07:57, le rapport de mon essai a réécrit
+  `eval/results/tuning_a0_a1.*` (restauré depuis Git). Aucun incident dans le final à 08:10.
+- **RAM libre minimale** depuis 05:17 : 324 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
+  dépôt) présent sous 1 Go, retiré au-dessus de 3 Go. **Disque libre** : 197 Go.
+- **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
+
 ## Journal de nuit (autonomie complète, à partir du 25/11/2026)
 
 Règles fixées par le chef de projet :
@@ -50,6 +71,8 @@ Règles fixées par le chef de projet :
 - **25/11 07:57** : essai des deux agents (32k) sur une tâche leaderboard hors ensembles figés
   (`vndee__llm-sandbox-101`) : A1 et A0 vont au bout, sans erreur d'infrastructure. Résultat non
   conservé. Décision : verrou retiré, file relancée (choix, gel, nettoyage, final, ablation).
+- **25/11 07:59** : GEL (`gel-agent` poussé), images dev_easy supprimées (l'espace libre de
+  Windows ne bouge pas : disque virtuel de Podman) ; **08:00** final lancé.
 
 ## 00. Programme F, partie AGENT (branche `f-agent`, 23/11/2026)
 
