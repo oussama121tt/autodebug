@@ -1,9 +1,13 @@
 """E1 : harnais d'évaluation de type SWE-bench, piloté par la spécification de chaque tâche.
 
-Spécification (jeu de données SWE-rebench, champ ``install_config``) :
-  - ``install`` : installation du dépôt, lancée une fois ici en ``pip install --no-deps
-    --no-build-isolation -e .`` (réseau coupé : les dépendances sont déjà dans l'image) ;
-  - ``test_cmd`` : commande de test, suivie des fichiers de tests modifiés par ``test_patch`` ;
+Spécification (jeu de données SWE-rebench, champ ``install_config``), appliquée comme le harnais
+officiel (SWE-bench-fork, ``make_eval_script_list_py``) aux images préconstruites :
+  - ``packages`` / ``pip_packages`` / ``requirements`` / ``pre_install`` servent à CONSTRUIRE
+    l'image ; ils ne sont pas rejoués ici ;
+  - ``install`` : seule étape rejouée, une fois, réseau ouvert ; son échec n'arrête pas les tests
+    (le script officiel n'a pas ``set -e``), la validité est jugée par le contrôle référence/vide ;
+  - ``test_cmd`` : commande de test, suivie des fichiers de tests modifiés par ``test_patch``
+    (fichiers de données et fichiers supprimés exclus) ;
   - ``log_parser`` = parse_log_pytest : statut de chaque test d'après le résumé ``-rA``.
 
 « Résolu » = patch de l'agent appliqué, puis test_patch, tous les FAIL_TO_PASS passent ET
@@ -34,6 +38,30 @@ LIVE_PARQUETS = sorted(
 )
 LIVE_TIMEOUT_S = 3600  # suite complète (jusqu'à plusieurs milliers de tests)
 
+# Fichiers de test_patch qui ne sont pas passés à la commande de test (SWE-bench-fork,
+# constants/__init__.py ; « csv » sans point comme dans l'original).
+NON_TEST_EXTS = (
+    ".json", ".png", "csv", ".txt", ".md", ".jpg", ".jpeg", ".pkl", ".yml", ".yaml", ".toml",
+)  # fmt: skip
+MARQUE_INSTALL = "[harnais] installation non bloquante"
+
+
+def procedure_officielle(spec: dict) -> dict:
+    """Spécification adaptée à une image préconstruite : seule ``install`` est rejouée.
+
+    - dépendances (``packages``, ``pip_packages``) vidées : déjà dans l'image ; les rejouer
+      échouait (chemins conda ``file://`` des ``requirements``, par exemple) ;
+    - ``unset PIP_NO_BUILD_ISOLATION`` : ``autodebug.task_spec`` exporte la variable à 0, ce que
+      pip lit comme « isolation de build désactivée » (backend flit_core introuvable) ;
+    - échec non bloquant, signalé dans le journal par ``MARQUE_INSTALL``.
+
+    La même spécification sert au harnais et aux conteneurs des agents (``load_task``).
+    """
+    install = str(spec.get("install") or "").strip()
+    if install:
+        install = f'unset PIP_NO_BUILD_ISOLATION; ( {install} ) || echo "{MARQUE_INSTALL} : rc=$?"'
+    return {**spec, "packages": "", "pip_packages": [], "install": install}
+
 
 def live_to_task(row: dict) -> dict:
     """Ligne SWE-bench-Live -> format commun du harnais.
@@ -60,7 +88,9 @@ def load_task(instance_id: str) -> dict:
     for row in pq.read_table(PARQUET).to_pylist():
         if row["instance_id"] == instance_id:
             ic = row["install_config"]
-            row["install_config"] = ic if isinstance(ic, dict) else json.loads(ic)
+            row["install_config"] = procedure_officielle(
+                ic if isinstance(ic, dict) else json.loads(ic)
+            )
             return row
     for path in LIVE_PARQUETS:
         for row in pq.read_table(path).to_pylist():
@@ -70,8 +100,16 @@ def load_task(instance_id: str) -> dict:
 
 
 def test_files(test_patch: str) -> list[str]:
-    """Fichiers modifiés par test_patch (ajoutés à la commande de test, comme SWE-bench)."""
-    return re.findall(r"^diff --git a/(\S+) b/", test_patch or "", re.M)
+    """Fichiers de test_patch passés à la commande de test, comme SWE-bench : ni les fichiers
+    supprimés, ni les fichiers de données (``NON_TEST_EXTS``)."""
+    out: list[str] = []
+    for bloc in re.split(r"(?m)^(?=diff --git )", test_patch or ""):
+        m = re.match(r"diff --git a/(\S+) b/", bloc)
+        if not m or re.search(r"(?m)^deleted file mode ", bloc.split("\n@@", 1)[0]):
+            continue
+        if not m.group(1).endswith(NON_TEST_EXTS):
+            out.append(m.group(1))
+    return out
 
 
 def parse_log_pytest(output: str) -> dict[str, str]:
@@ -131,6 +169,7 @@ class SpecHarness:
         self.spec = task["install_config"]
         self.timeout_s = float(self.spec.get("timeout_s") or timeout_s)
         self.install_rc: int | None = None
+        self.install_note: str = ""
 
     def setup(self) -> int:
         """Installation selon la spécification (une fois), puis coupure du réseau.
@@ -148,6 +187,13 @@ class SpecHarness:
                 -1500:
             ]
             self.install_tail += f"\n[stdout script] {res.stdout[-300:]}"
+        else:  # échec non bloquant de ``install`` : gardé comme diagnostic
+            note = self.sb.shell(
+                f"grep -qF '{MARQUE_INSTALL}' /tmp/install.log 2>/dev/null "
+                "&& tail -n 15 /tmp/install.log",
+                timeout_s=60,
+            )
+            self.install_note = (note.stdout or "")[-1500:] if note.returncode == 0 else ""
         if self.spec.get("suite_complete"):
             # SWE-bench-Live : l'évaluation officielle tourne avec le réseau (des tests lisent des
             # URL). Conteneur du harnais seulement ; ceux des agents restent coupés.
@@ -215,6 +261,7 @@ class SpecHarness:
                 resolu=False,
                 environnement_invalide=True,
                 raison="aucun statut de test lu (suite non exécutée)",
+                sortie_fin=(res.stdout or "")[-1500:],  # diagnostic du harnais seulement
             )
             return out
         out.update(evaluate_outcome(status, list(task["FAIL_TO_PASS"]), list(task["PASS_TO_PASS"])))

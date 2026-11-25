@@ -153,6 +153,20 @@ l'image. Sans arrêt horaire. Avant le lancement : `docs/analyse_prevue.md` doit
 « aucune » sur dev_easy, A0 sur dev_easy, la suite de F1 (réévaluation d'A0 sur tuning : 3/9 faites), U3 à U5 de
 l'interface.
 
+## 00000000. HARNAIS : installation alignée sur SWE-bench-fork (chef de projet, 25/11/2026)
+
+Infrastructure (hors `src/autodebug/` et `prompts/`), appliquée avant le gel et le final.
+
+- Seule `install` est rejouée dans l'image préconstruite (`eval.swe_harness.procedure_officielle`),
+  échec non bloquant ; `packages` / `pip_packages` / `requirements` ne sont plus réinstallés ;
+  isolation de build rétablie ; fichiers de données et supprimés non passés à pytest. La même
+  spécification sert aux conteneurs des agents.
+- VALIDITÉ d'une tâche : tous les FAIL_TO_PASS passent avec le patch de référence ET aucun ne
+  passe sans patch. Invalide : exclue sans remplacement, comptée dans le rapport.
+- Contrôle sans LLM : `python -m eval.valider_harnais` -> `eval/results/validation_harnais.md`.
+- **Non comparables** : dev_easy (ancienne installation) et le final (nouvelle) en taux
+  d'environnements valides. Le choix passe 1 / passe 2 reste valide : même ancienne installation.
+
 ## 000000. Nuit 1 en cours : environnements invalides, redémarrages de llama-server (24/11/2026)
 
 Demande du chef de projet pour le résumé du matin ; outils prêts, lancés sur les données au fil de la nuit.
