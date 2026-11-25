@@ -14,7 +14,7 @@ leurs huit SHA-256 ont été revérifiés le 25 novembre 2026 avant la clôture.
 ### Résumé de cette session (R / L / T)
 
 - **R** — le rapport rassemble les résultats déjà mesurés et leurs sources ; aucune valeur n'est
-  inventée pour les passes encore en attente. Voir les sections 5 à 8.
+  inventée pour les passes encore en attente. Voir les sections 5 à 9.
 - **L** — mesure terminée sur 399 des 400 paires minées (1 dépôt introuvable, exclu) : v1 et v4
   sont équivalents en Acc@1, Acc@5 et MRR. Voir la section 5.1 et
   [`eval/results/loc_pairs/loc_pairs.md`](../../eval/results/loc_pairs/loc_pairs.md).
@@ -473,7 +473,57 @@ sous-groupes de moins de 10 tâches.]`
 
 ---
 
-## 7. Limites et menaces
+## 7. Protocole d'évaluation des explications
+
+Objectif : comparer en aveugle la fiche RootCause de A1 avec celle de la version de référence
+(même modèle, **un seul appel**, entrée = issue + top 5 des fonctions fourni par la localisation,
+**sans preuves d'exécution**). Les explications de référence seront produites plus tard par
+l'autre agent dans `eval/results/baseline_explain/` ; aucun chiffre de qualité n'est publié ici.
+
+### 7.1 Construction des paires
+
+`build_kit.py` joint les rapports A1 (`a1.cause`, `a1.candidats`) et les explications de référence,
+récupère l'issue et le patch de référence via `eval.swe_harness.load_task`, tire l'ordre A/B avec la
+graine 42 et refuse toute fiche contenant un marqueur de provenance. Il écrit `paires.jsonl`, un
+`mapping.json` **séparé** (jamais joint aux fiches ni aux CSV), une page HTML par tâche et un
+manifeste avec empreintes. Les deux fiches ont exactement les mêmes champs et la même mise en forme.
+
+### 7.2 Grille et feuille d'annotation
+
+Quatre critères notés de 1 à 5 — cause correcte, emplacement correct, preuves vérifiables et
+pertinentes, clarté — plus une préférence globale A / B / égalité. La grille est ancrée sur le patch
+de référence, ouvert à l'annotateur seulement : il ne doit voir ni `test_patch`, ni `FAIL_TO_PASS`
+/ `PASS_TO_PASS`, ni résultat de run. L'absence de preuves d'exécution n'est pas pénalisée (la
+référence en est également privée). La feuille `annoter.html` est autonome, hors ligne, sauvegarde
+localement et exporte un CSV par fiche.
+
+### 7.3 Scoring
+
+`score.py` désanonymise via `mapping.json` puis calcule : moyennes par source et par critère avec
+IC 95 % bootstrap (graine 42, 2 000 rééchantillonnages), test de Wilcoxon apparié bilatéral sur
+`A1 − référence` (exact jusqu'à 20 différences, approximation normale au-delà), kappa de Cohen
+pondéré (poids quadratiques) entre annotateurs, préférence globale désanonymisée, et kappa
+humain / juge dès que les notes du juge LLM existent. Tant qu'elles n'existent pas, l'accord
+humain / juge est **non mesuré**. Les comparaisons par critère ne sont pas corrigées pour la
+multiplicité et restent descriptives.
+
+### 7.4 État du test
+
+Test fonctionnel sur `dev_easy` uniquement : 14 rapports avec fiche A1 appariés à des explications
+de référence **factices** générées par `selftest.py`, deux annotateurs factices et un juge factice.
+La chaîne complète passe (déterminisme graine 42, anonymisation, pages hors ligne, export CSV,
+désanonymisation, IC, Wilcoxon, kappas). Ces notes sont synthétiques : aucune mesure de qualité
+n'est publiée. Le kit sera lancé sur `final` après les 80 tâches et le dépôt des explications de
+référence réelles ; les étiquettes T ne sont ni transmises à l'agent ni injectées dans le kit.
+
+Code et protocole : [`eval/explain_eval/`](../../eval/explain_eval/),
+[`grille.md`](../../eval/explain_eval/grille.md),
+[`annoter.html`](../../eval/explain_eval/annoter.html),
+[`README.md`](../../eval/explain_eval/README.md).
+
+---
+
+## 8. Limites et menaces
 
 1. **Tailles d'échantillon** : `final` = 80, ablations = 30 (au lieu de 60 dans le plan initial),
    `synth60` = 15, jouets = 27. Les IC sont larges ; les sous-groupes fins ne sont pas concluants.
@@ -509,9 +559,9 @@ sous-groupes de moins de 10 tâches.]`
 
 ---
 
-## 8. Conclusion et prochaines étapes
+## 9. Conclusion et prochaines étapes
 
-### 8.1 Ce qui est établi
+### 9.1 Ce qui est établi
 
 - Le harnais SWE est valide sur les trois tâches de contrôle (référence 3/3, patch vide 0/3) et le
   bac à sable Podman atteint le critère sur 2/2 tâches réelles.
@@ -529,7 +579,7 @@ sous-groupes de moins de 10 tâches.]`
 - Les 140 étiquettes T sont figées et hashées ; l'échantillon stratifié de 60 tâches est tiré mais
   non relu, et les accords inter-passes / humain restent « non mesurés ».
 
-### 8.2 Ce qui n'est pas encore établi
+### 9.2 Ce qui n'est pas encore établi
 
 - Le taux de résolution sur de vrais bugs : A1 est à 0/11 sur les tâches valides de `tuning`, mais
   l'ensemble est partiel (12/20) et A0 n'est pas mesuré. Aucune conclusion A0/A1 n'est possible.
@@ -540,23 +590,27 @@ sous-groupes de moins de 10 tâches.]`
 - La fiabilité des étiquettes T : une seule passe manuelle, sans relecture de l'échantillon ; les
   accords inter-passes et humain ne sont pas mesurés.
 
-### 8.3 Prochaines étapes
+### 9.3 Prochaines étapes
 
 1. Laisser l'agent d'évaluation terminer la file continue (configuration gelée, `final`, ablation),
    sans lire ses résultats détaillés avant la fin.
 2. Remplir les sections 6.1, 6.2 et les croisements de la section 6.3 avec les taux, IC de Wilson,
    McNemar et sous-groupes prévus, en croisant avec `eval/labels/labels.jsonl` ; marquer toute
    analyse ajoutée après coup comme exploratoire.
-3. Décider, sur ces chiffres seulement, de la suite : consolidation du pipeline, recherche dense,
+3. Après les 80 tâches, déposer les explications de la version de référence dans
+   `eval/results/baseline_explain/`, lancer le kit E sur `final` et remplir la section 7.4 avec les
+   notes réelles ; l'accord humain / juge reste « non mesuré » tant que le juge n'a pas été lancé.
+4. Décider, sur ces chiffres seulement, de la suite : consolidation du pipeline, recherche dense,
    ou arrêt de l'axe « agent » au profit de la localisation.
 
-### 8.4 État des livrables de cette session
+### 9.4 État des livrables de cette session
 
 | Livrable | État | Emplacement |
 |---|---|---|
 | Rapport de projet | rédigé et clos pour R / L / T ; résultats agent en attente | [`docs/rapport/rapport.md`](rapport.md) |
 | Mesure de localisation sur 400 paires | terminée : 399 mesurées, 1 exclue ; `ruff` passe | [`eval/loc_pairs.py`](../../eval/loc_pairs.py), [`eval/results/loc_pairs/loc_pairs.json`](../../eval/results/loc_pairs/loc_pairs.json) |
 | Étiquettes `final` / `ablation` | terminées : 140 étiquettes, 80 / 60 ; échantillon tiré non relu | [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl), [`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md) |
+| Kit d'évaluation des explications (E) | prêt et testé sur `dev_easy` avec données factices ; non lancé sur `final` | [`eval/explain_eval/`](../../eval/explain_eval/), [`grille.md`](../../eval/explain_eval/grille.md) |
 | Ensembles figés | inchangés, 8 SHA-256 revérifiés | [`eval/sets/`](../../eval/sets/) |
 
 ---
@@ -578,3 +632,5 @@ sous-groupes de moins de 10 tâches.]`
 - [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl) — 140 étiquettes T figées.
 - [`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md) — échantillon
   stratifié, graine 42, non relu.
+- [`eval/explain_eval/README.md`](../../eval/explain_eval/README.md) — kit E, grille, feuille
+  d'annotation et scoring ; test fonctionnel sur `dev_easy`, aucune mesure publiée.
