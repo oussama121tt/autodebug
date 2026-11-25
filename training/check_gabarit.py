@@ -18,9 +18,8 @@ sys.path.insert(0, str(root))
 sys.path.insert(0, str(root / "data/tools/llama-cpp-src/llama.cpp-b12599/gguf-py"))
 
 from gguf import GGUFReader  # noqa: E402
-from transformers import AutoTokenizer  # noqa: E402
-
 from training.train_lora_2b import encoder_prompt  # noqa: E402
+from transformers import AutoTokenizer  # noqa: E402
 
 URL = "http://127.0.0.1:8080"
 
