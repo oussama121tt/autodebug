@@ -321,3 +321,42 @@ Contrôles : 140 lignes uniques, 80 `final` + 60 `ablation`, intersection vide ;
 fonctionnalité 31 ; `non classable` 0. Échantillon stratifié graine 42 : 30 par ensemble, tiré mais
 non relu. Les fichiers `data/analysis/*.json` restent locaux (répertoire `data/` ignoré) ; seuls
 les deux livrables sous `eval/labels/` sont versionnés.
+
+## 7. T3' — FT1, sources et licences (branche `f-ftdata`, 25 novembre 2026)
+
+Objectif : apprendre à Qwen3.5-2B à écrire **un seul** test pytest de reproduction, au format JSON
+exact du nœud `reproduce` de l'agent gelé (`prompts/reproduce.md`, lu sans modification). Aucun GPU,
+aucun `llama-server`, aucun Podman, aucune lecture des patchs ou des résultats de `final`.
+
+### 7.1 Licences vérifiées
+
+| Ressource | Licence | Preuve |
+|---|---|---|
+| `SWE-bench/SWE-smith-py` (Hugging Face) | **MIT** | `cardData.license = "mit"` et tag `license:mit`, API HF `.../api/datasets/SWE-bench/SWE-smith-py` |
+| `nebius/SWE-rebench` (Hugging Face) | **CC BY 4.0** | `cardData.license = "cc-by-4.0"` et tag `license:cc-by-4.0`, API HF `.../api/datasets/nebius/SWE-rebench` |
+| `Qwen/Qwen3.5-2B` (tokenizer uniquement) | **Apache 2.0** | tag HF `license:apache-2.0`, API HF `.../api/models/Qwen/Qwen3.5-2B` |
+
+Attribution à conserver dans toute diffusion des données dérivées : SWE-smith (MIT), SWE-rebench
+(CC BY 4.0, Nebius), Qwen3.5-2B (Apache 2.0). Les dépôts miroirs `swesmith/*` portent en plus leur
+propre licence amont (ex. `oauthlib/oauthlib` en BSD-3-Clause) : la licence du miroir n'a **pas**
+été relevée pour les 117 dépôts retenus (non mesuré).
+
+### 7.2 Exclusion par dépôt
+
+Règle appliquée avant toute extraction : est exclu **tout dépôt** apparaissant dans `final.txt`,
+`ablation.txt`, `compare.txt`, `tuning.txt`, `dev_easy.txt`, `loc200.txt` ou `mined_pairs.jsonl`,
+même si seule une autre tâche de ce dépôt y figure. Le nom de tâche `owner__repo-123` est converti
+en `owner/repo` ; pour SWE-smith, le miroir `swesmith/owner__repo.<sha>` est ramené à son dépôt
+amont `owner/repo`. Seules les listes d'identifiants ont été lues, jamais les patchs/résultats.
+
+| Source | Méthode | Effectif mesuré |
+|---|---|---|
+| Ensembles figés | lignes lues (80 + 60 + 20 + 20 + 40 + 200 + 400) | **582 dépôts uniques exclus** |
+| SWE-smith-py | 11 shards `data/train-*.parquet` (révision épinglée HF) | 50 908 lignes, 131 miroirs ; 10 830 lignes exclues par dépôt amont, **117 miroirs restants**, 40 078 avec `FAIL_TO_PASS`, 30 815 avec une issue ≥ 20 mots |
+| SWE-rebench | split `test` complet déjà dans `data/raw/`, métadonnées `data/inventory_full/` | 6 518 tâches éligibles, toutes créées **avant le 2026-03-02** ; 2 403 exclues par dépôt, **4 115 retenues** dans 1 581 dépôts |
+
+Le tokenizer Qwen3.5-2B a été téléchargé (4 fichiers, `data/raw/Qwen__Qwen3.5-2B-tokenizer/`, ignoré
+par Git) et le paquet CPU `tokenizers` installé dans l'environnement local uniquement :
+`pyproject.toml` et `uv.lock` restent inchangés. Le comptage de tokens est fait sur CPU avec ce
+tokenizer, pas estimé. Script reproductible : `python -m training.audit_t3_sources --all-smith`,
+sortie `data/ft/source_audit.json` (données locales, non versionnées).
