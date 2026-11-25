@@ -1,0 +1,187 @@
+{
+ "instance_id": "pycqa__isort-2491",
+ "debut": "2026-11-25T16:30:26",
+ "pull_s": 86.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 73,
+   "p2p_total": 73
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1453,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.9,
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "isort/comments.py::parse",
+   "isort/output.py::_with_from_imports",
+   "isort/api.py::sort_file",
+   "isort/core.py::process",
+   "isort/api.py::sort_stream"
+  ],
+  "cause": {
+   "cause": "La fonction `parse` extrait le commentaire de la première ligne uniquement, ignorant que lors du redimensionnement d'une importation multi-lignes, le commentaire doit rester associé à la ligne de module (la première) et non être déplacé sur la ligne de détail (alias).",
+   "file": "isort/comments.py",
+   "symbol": "parse",
+   "line": 10,
+   "evidence": [
+    {
+     "file": "isort/comments.py",
+     "line": 10,
+     "note": "La ligne `return (line[:comment_start], line[comment_start + 1 :].strip())` découpe la ligne actuelle. Si la ligne contient un alias et un commentaire, le commentaire est attribué à cette ligne spécifique plutôt qu'à la ligne de module d'origine."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 109 fichiers, 257 symboles, 0.286 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: ok (échec sur une assertion)",
+   "localize: échoués=['test_alias_comment_placement'] réussis=23 cadres=1",
+   "explain: parse (isort/comments.py:10)"
+  ],
+  "tests_regression": [
+   "tests/benchmark/test_api.py",
+   "tests/unit/test_api.py",
+   "tests/unit/test_comments.py",
+   "tests/unit/test_identify.py",
+   "tests/unit/test_output.py",
+   "tests/unit/test_utils.py"
+  ],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 14.6,
+   "localize": 5.9,
+   "explain": 5.0,
+   "generate_patches": 24.1,
+   "validate": 44.5
+  },
+  "bm25_top": [
+   "isort/output.py::_with_from_imports",
+   "isort/api.py::find_imports_in_stream",
+   "isort/comments.py::parse",
+   "isort/api.py::ImportKey",
+   "isort/identify.py::imports"
+  ],
+  "agent_s": 94.4,
+  "duree_totale_s": 140.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1895,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32867 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/debug_parse.py b/debug_parse.py\nnew file mode 100644\nindex 00000000..fffb6599\n--- /dev/null\n+++ b/debug_parse.py\n@@ -0,0 +1,13 @@\n+from isort.parse import file_contents\n+from isort.settings import DEFAULT_CONFIG\n+\n+code = \"\"\"from a_long_name_to_enforce.splitting_across.two_lines import (  # type: ignore[attr-defined]\n+    a_random_attribute as renamed_random_attribute,\n+)\n+\"\"\"\n+\n+parsed = file_contents(code, DEFAULT_CONFIG)\n+print(\"Parsed content:\")\n+print(f\"  imports: {parsed.imports}\")\n+print(f\"  as_map: {parsed.as_map}\")\n+print(f\"  categorized_comments: {parsed.categorized_comments}\")\ndiff --git a/isort/parse.py b/isort/parse.py\nindex 5928b392..7da9604b 100644\n--- a/isort/parse.py\n+++ b/isort/parse.py\n@@ -273,9 +273,11 @@ def file_contents(contents: str, config: Config = DEFAULT_CONFIG) -> ParsedConte\n                                 f\"{top_level_module}.__combined_as__\", []\n                             )\n                         else:\n-                            if type_of_import == \"from\" or (\n-                                config.remove_redundant_aliases and as_name == module.split(\".\")[-1]\n-                            ):\n+                            if type_of_import == \"from\":\n+                                attach_comments_to = categorized_comments[\"from\"].setdefault(\n+                                    f\"{top_level_module}.{module}\", []\n+                                )\n+                            elif config.remove_redundant_aliases and as_name == module.split(\".\")[-1]:\n                                 attach_comments_to = categorized_comments[\"straight\"].setdefault(\n                                     module, []\n                                 )\ndiff --git a/test_issue.py b/test_issue.py\nnew file mode 100644\nindex 00000000..9f41b76a\n--- /dev/null\n+++ b/test_issue.py\n@@ -0,0 +1,3 @@\n+from a_long_name_to_enforce.splitting_across.two_lines import (\n+    a_random_attribute as renamed_random_attribute,  # type: ignore[attr-defined]\n+)\n",
+  "agent_s": 891.4,
+  "duree_totale_s": 920.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pycqa__isort-2491",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/unit/test_regressions.py tests/unit/test_regressions.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 73,
+  "p2p_total": 73,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "isort/output.py"
+  ],
+  "fonctions_or": [
+   "isort/output.py::_with_from_imports"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 1126.2,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 164.1
+}

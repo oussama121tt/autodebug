@@ -3,6 +3,20 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
+## POINT D'ÉTAPE 40/80 (25/11/2026, 17:09)
+
+- **Final** : **40/80** terminées à 17:08. 32k vérifié sur les 39 tâches où les agents ont tourné.
+  Environ 13,7 min par tâche depuis 08:00 ; reste estimé environ 9 h, soit vers 02:15 le 26/11,
+  puis l'ablation (durée non mesurée). Aucun commentaire de résultat avant 80/80.
+- **Incidents** : aucun (0 ligne d'incident ou d'erreur d'infrastructure dans `e4.log`).
+  **Environnement invalide : 1** (`azure-samples__azure-search-openai-demo-3025` : la suite de
+  tests télécharge un fichier `tiktoken`, impossible hors ligne). 2 tâches valides au sens ajusté
+  seulement (`geopython__pygeoapi-2338`, `tox-dev__tox-3904`).
+- **RAM libre minimale** depuis 05:17 : 121 Mo, 22 pauses. **Disque** : 163,6 Go libres (minimum
+  161,6).
+- **Suite** : f-ftdata fusionnée, format d'entraînement contrôlé ; poids 2B en téléchargement
+  (400 Mo sur 4,55 Go à 17:08), puis le reste du juge.
+
 ## RÉSUMÉ DU MATIN (25/11/2026, mis à jour à 12:23)
 
 - **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après

@@ -1,0 +1,192 @@
+{
+ "instance_id": "ucfopen__canvasapi-716",
+ "debut": "2026-11-25T16:05:32",
+ "pull_s": 427.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 60,
+   "p2p_total": 60
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1725,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 14.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "canvasapi/account.py::Account.get_feature_flag",
+   "canvasapi/util.py::obj_or_str",
+   "canvasapi/feature.py::FeatureFlag.set_feature_flag",
+   "canvasapi/feature.py::FeatureFlag",
+   "canvasapi/account.py::Account"
+  ],
+  "cause": {
+   "cause": "La fonction `obj_or_str` ne gère pas le cas où l'argument `obj` est déjà une chaîne de caractères (`str`), car la boucle de vérification `isinstance(obj, obj_type)` échoue pour un `str` (qui n'est pas dans `object_types`), et la branche `except` ne retourne pas la valeur telle quelle.",
+   "file": "canvasapi/util.py",
+   "symbol": "obj_or_str",
+   "line": 156,
+   "evidence": [
+    {
+     "file": "canvasapi/util.py",
+     "line": 156,
+     "note": "La boucle `for obj_type in object_types` ne trouve aucun type correspondant à un `str` passé en argument, ce qui mène à l'erreur finale au lieu de retourner la chaîne."
+    },
+    {
+     "file": "canvasapi/util.py",
+     "line": 147,
+     "note": "Le bloc `except` ne contient pas de logique pour retourner `obj` directement si c'est déjà une chaîne valide, contrairement à ce qui est attendu par les tests."
+    },
+    {
+     "file": "tests/test_obj_or_str.py",
+     "line": 10,
+     "note": "Le test `test_obj_or_str_accepts_string` vérifie explicitement que la fonction accepte une chaîne de caractères sans lever d'erreur."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 158 fichiers, 934 symboles, 0.447 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_obj_or_str_accepts_string'] réussis=319 cadres=4",
+   "explain: obj_or_str (canvasapi/util.py:156)"
+  ],
+  "tests_regression": [
+   "tests/test_account.py",
+   "tests/test_course.py",
+   "tests/test_feature.py",
+   "tests/test_quiz.py",
+   "tests/test_user.py",
+   "tests/test_util.py"
+  ],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 9.6,
+   "localize": 11.3,
+   "explain": 7.8,
+   "generate_patches": 49.1,
+   "validate": 44.9
+  },
+  "bm25_top": [
+   "canvasapi/feature.py::FeatureFlag.set_feature_flag",
+   "canvasapi/feature.py::FeatureFlag",
+   "canvasapi/account.py::Account.get_feature_flag",
+   "canvasapi/user.py::User.get_feature_flag",
+   "canvasapi/course.py::Course.get_feature_flag"
+  ],
+  "agent_s": 123.1,
+  "duree_totale_s": 165.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1715,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.3,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 11,
+  "diff": "diff --git a/test_obj_or_str.py b/test_obj_or_str.py\nnew file mode 100644\nindex 0000000..688ec4f\n--- /dev/null\n+++ b/test_obj_or_str.py\n@@ -0,0 +1,55 @@\n+#!/usr/bin/env python\n+\"\"\"Test script to reproduce the obj_or_str issue.\"\"\"\n+\n+from canvasapi.util import obj_or_str, obj_or_id\n+from canvasapi.feature import Feature\n+\n+# Create a mock Feature object\n+class MockFeature:\n+    def __init__(self, name):\n+        self.name = name\n+\n+# Test obj_or_id with int (should work)\n+print(\"Testing obj_or_id with int:\")\n+try:\n+    result = obj_or_id(123, \"test\", (Feature,))\n+    print(f\"  Success: {result}\")\n+except Exception as e:\n+    print(f\"  Error: {e}\")\n+\n+# Test obj_or_id with Feature object (should work)\n+print(\"\\nTesting obj_or_id with Feature object:\")\n+try:\n+    feature = MockFeature(\"test_feature\")\n+    feature.id = 456\n+    result = obj_or_id(feature, \"test\", (Feature,))\n+    print(f\"  Success: {result}\")\n+except Exception as e:\n+    print(f\"  Error: {e}\")\n+\n+# Test obj_or_str with string (currently fails - this is the bug)\n+print(\"\\nTesting obj_or_str with string (should work but currently fails):\")\n+try:\n+    result = obj_or_str(\"my_feature_name\", \"name\", (Feature,))\n+    print(f\"  Success: {result}\")\n+except Exception as e:\n+    print(f\"  Error: {e}\")\n+\n+# Test obj_or_str with Feature object (should work)\n+print(\"\\nTesting obj_or_str with Feature object:\")\n+try:\n+    feature = MockFeature(\"my_feature_name\")\n+    result = obj_or_str(feature, \"name\", (Feature,))\n+    print(f\"  Success: {result}\")\n+except Exception as e:\n+    print(f\"  Error: {e}\")\n+\n+# Test obj_or_str with string that looks like an object (edge case)\n+print(\"\\nTesting obj_or_str with string that could be confused with object:\")\n+try:\n+    result = obj_or_str(\"self\", \"name\", (Feature,))\n+    print(f\"  Success: {result}\")\n+except Exception as e:\n+    print(f\"  Error: {e}\")\n+\n+print(\"\\nDone!\")\n",
+  "agent_s": 130.2,
+  "duree_totale_s": 155.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "ucfopen__canvasapi-716",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_util.py tests/test_util.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 2,
+  "p2p_passent": 60,
+  "p2p_total": 60,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "canvasapi/util.py"
+  ],
+  "fonctions_or": [
+   "canvasapi/util.py::obj_or_str"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 854.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 163.7
+}

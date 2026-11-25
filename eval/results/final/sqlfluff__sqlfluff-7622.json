@@ -1,0 +1,196 @@
+{
+ "instance_id": "sqlfluff__sqlfluff-7622",
+ "debut": "2026-11-25T14:39:47",
+ "pull_s": 478.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 29,
+   "p2p_total": 29
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3037,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 14.3,
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/sqlfluff/rules/references/RF06.py::Rule_RF06",
+   "src/sqlfluff/rules/references/RF06.py::Rule_RF06._eval",
+   "src/sqlfluff/rules/references/__init__.py::get_configs_info",
+   "src/sqlfluff/dialects/dialect_databricks.py::AliasExpressionSegment",
+   "src/sqlfluff/rules/convention/CV10.py::Rule_CV10._normalize_preferred_quoted_literal_style"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 424 fichiers, 3717 symboles, 1.881 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.9,
+   "reproduce": 64.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/sqlfluff/rules/references/RF06.py::Rule_RF06",
+   "src/sqlfluff/rules/references/RF06.py::Rule_RF06._eval",
+   "src/sqlfluff/rules/references/__init__.py::get_configs_info",
+   "src/sqlfluff/dialects/dialect_databricks.py::AliasExpressionSegment",
+   "src/sqlfluff/rules/convention/CV10.py::Rule_CV10._normalize_preferred_quoted_literal_style"
+  ],
+  "agent_s": 66.0,
+  "duree_totale_s": 115.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1757,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 35,
+  "diff": "diff --git a/src/sqlfluff/rules/references/__init__.py b/src/sqlfluff/rules/references/__init__.py\nindex 5f006b974..2a4bdd579 100644\n--- a/src/sqlfluff/rules/references/__init__.py\n+++ b/src/sqlfluff/rules/references/__init__.py\n@@ -49,6 +49,13 @@ def get_configs_info() -> dict[str, ConfigInfo]:\n                 \"quoted. Defaults to ``False``.\"\n             ),\n         },\n+        \"prefer_quoted_keyword_style\": {\n+            \"validation\": [\"double_quotes\", \"backticks\"],\n+            \"definition\": (\n+                \"The quote style to use for quoted keyword identifiers. \"\n+                \"Defaults to ``double_quotes``. Only applies to SQLite dialect.\"\n+            ),\n+        },\n     }\n \n \n",
+  "agent_s": 257.5,
+  "duree_totale_s": 290.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "sqlfluff__sqlfluff-7622",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider test/core/config/fluffconfig_test.py test/core/config/fluffconfig_test.py",
+  "test_rc": 0,
+  "timed_out": false,
+  "resolu": true,
+  "f2p_passent": 1,
+  "f2p_total": 1,
+  "p2p_passent": 29,
+  "p2p_total": 29,
+  "p2p_echecs": [],
+  "resolu_ajuste": true
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/sqlfluff/rules/references/RF06.py",
+   "src/sqlfluff/rules/references/__init__.py"
+  ],
+  "fonctions_or": [
+   "src/sqlfluff/rules/references/RF06.py::Rule_RF06._eval",
+   "src/sqlfluff/rules/references/RF06.py::Rule_RF06.ignore_words_list",
+   "src/sqlfluff/rules/references/__init__.py::get_configs_info"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 474.1,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 170.0
+}

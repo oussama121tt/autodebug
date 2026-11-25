@@ -1,0 +1,34 @@
+{
+ "instance_id": "azure-samples__azure-search-openai-demo-3025",
+ "debut": "2026-11-25T16:04:48",
+ "pull_s": 256.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": "aucun statut de test lu (suite non exécutée)",
+   "f2p_passent": null,
+   "f2p_total": null,
+   "p2p_passent": null,
+   "p2p_total": null
+  },
+  "reference_sortie_fin": "ad_file_cached\n    contents = read_file(blobpath)\n               ^^^^^^^^^^^^^^^^^^^\n/opt/conda/envs/testbed/lib/python3.13/site-packages/tiktoken/load.py:17: in read_file\n    resp = requests.get(blobpath)\n           ^^^^^^^^^^^^^^^^^^^^^^\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests/api.py:73: in get\n    return request(\"get\", url, params=params, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests/api.py:59: in request\n    return session.request(method=method, url=url, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests/sessions.py:592: in request\n    resp = self.send(prep, **send_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests/sessions.py:706: in send\n    r = adapter.send(request, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests/adapters.py:678: in send\n    raise ConnectionError(e, request=request)\nE   requests.exceptions.ConnectionError: HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/cl100k_base.tiktoken (Caused by NameResolutionError(\"HTTPSConnection(host='openaipublic.blob.core.windows.net', port=443): Failed to resolve 'openaipublic.blob.core.windows.net' ([Errno -3] Temporary failure in name resolution)\"))\n"
+ },
+ "env_strict_valide": false,
+ "env_invalide": true,
+ "cause_a1": "environnement invalide (référence non résolue)",
+ "duree_tache_s": 39.1,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 164.3
+}
