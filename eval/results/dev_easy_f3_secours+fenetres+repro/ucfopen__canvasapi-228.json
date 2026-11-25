@@ -1,0 +1,168 @@
+{
+ "instance_id": "ucfopen__canvasapi-228",
+ "debut": "2026-11-25T05:39:03",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 43,
+   "p2p_total": 43
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3864,
+  "contexte": 16384
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 6.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "canvasapi/util.py::is_multivalued",
+   "canvasapi/util.py::combine_kwargs",
+   "canvasapi/util.py::flatten_kwarg",
+   "canvasapi/quiz.py::Quiz",
+   "canvasapi/quiz_group.py::QuizGroup.reorder_question_group"
+  ],
+  "cause": {
+   "cause": "Dans `flatten_kwarg`, la boucle `for i in obj` qui traite les éléments d'une liste ne contient pas de corps d'instruction après la ligne de récursion, ce qui empêche l'ajout des crochets vides `[]` et la récursion pour les sous-éléments.",
+   "file": "canvasapi/util.py",
+   "symbol": "flatten_kwarg",
+   "line": 88,
+   "evidence": [
+    {
+     "file": "canvasapi/util.py",
+     "line": 88,
+     "note": "La boucle `for i in obj` commence ici mais la ligne suivante (89) est un `pass` implicite ou une fin de fonction, empêchant l'exécution du bloc de récursion attendu pour les listes."
+    },
+    {
+     "file": "canvasapi/util.py",
+     "line": 89,
+     "note": "Il manque ici la logique de récursion (`flatten_kwarg`) et l'ajout des crochets vides `[]` qui existent dans le bloc `dict` (lignes 70-75)."
+    },
+    {
+     "file": "canvasapi/util.py",
+     "line": 70,
+     "note": "Exemple de la logique manquante : le bloc `dict` ajoute correctement les crochets et appelle récursivement `flatten_kwarg`."
+    },
+    {
+     "file": "canvasapi/util.py",
+     "line": 74,
+     "note": "Exemple de la logique manquante : le bloc `dict` termine la récursion et retourne la liste."
+    },
+    {
+     "file": "canvasapi/util.py",
+     "line": 29,
+     "note": "La fonction `combine_kwargs` appelle `flatten_kwarg` pour les listes, s'attendant à ce que cette fonction retourne des tuples correctement formatés."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 93 fichiers, 671 symboles, 0.31 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_combine_kwargs_list_of_dicts'] réussis=195 cadres=1",
+   "explain: flatten_kwarg (canvasapi/util.py:88)"
+  ],
+  "tests_regression": [
+   "tests/test_course.py",
+   "tests/test_quiz.py",
+   "tests/test_quiz_group.py",
+   "tests/test_section.py",
+   "tests/test_util.py"
+  ],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 7.9,
+   "localize": 7.7,
+   "explain": 9.9,
+   "generate_patches": 72.8,
+   "validate": 33.6
+  },
+  "bm25_top": [
+   "canvasapi/util.py::is_multivalued",
+   "canvasapi/quiz.py::Quiz",
+   "canvasapi/quiz_group.py::QuizGroup.reorder_question_group",
+   "canvasapi/quiz.py::Quiz.create_question",
+   "canvasapi/quiz.py::Quiz.create_question_group"
+  ],
+  "agent_s": 132.2,
+  "duree_totale_s": 165.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "canvasapi/util.py"
+  ],
+  "fonctions_or": [
+   "canvasapi/util.py::flatten_kwarg"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 197.1,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 189.4
+}

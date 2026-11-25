@@ -1,0 +1,150 @@
+{
+ "instance_id": "astanin__python-tabulate-76",
+ "debut": "2026-11-24T23:57:13",
+ "pull_s": 316.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.3,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 6,
+   "f2p_total": 6,
+   "p2p_passent": 119,
+   "p2p_total": 119
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1809,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 6.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "tabulate.py::_choose_width_fn",
+   "tabulate.py::_align_header",
+   "tabulate.py::_format_table",
+   "tabulate.py::_column_type",
+   "tabulate.py::tabulate"
+  ],
+  "cause": {
+   "cause": "La fonction `_align_header` calcule la largeur totale nécessaire en ajoutant la différence entre la longueur brute et la largeur visible (`len(header) - visible_width`), mais elle ne gère pas le cas où la chaîne contient des caractères invisibles (séquences d'échappement) qui sont déjà inclus dans `len(header)` mais non comptés par `visible_width`. Cela conduit à une sur-estimation de la largeur de remplissage, car le code ajoute artificiellement la longueur des séquences invisibles à la largeur de la colonne.",
+   "file": "tabulate.py",
+   "symbol": "_align_header",
+   "line": 941,
+   "evidence": [
+    {
+     "file": "tabulate.py",
+     "line": 941,
+     "note": "La ligne `width += ninvisible` ajoute la différence entre la longueur brute et la largeur visible. Si la chaîne contient des séquences d'échappement (longueur > 0 mais largeur visible = 0), `ninvisible` devient positif, augmentant inutilement la largeur de la colonne."
+    },
+    {
+     "file": "tabulate.py",
+     "line": 932,
+     "note": "La fonction reçoit `header` (qui inclut les séquences invisibles) et `visible_width` (qui les ignore), créant le décalage de calcul."
+    },
+    {
+     "file": "tabulate.py",
+     "line": 938,
+     "note": "Le calcul `ninvisible = len(header) - visible_width` suppose que toute la différence est due à des espaces ou des caractères larges, ignorant les séquences de contrôle."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 0 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 10 fichiers, 54 symboles, 0.047 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_hyperlink_width'] réussis=0 cadres=1",
+   "explain: _align_header (tabulate.py:941)",
+   "generate_patches: échec LLM (sortie invalide pour le nœud generate_patches après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5628)"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.0,
+   "reproduce": 8.2,
+   "localize": 3.2,
+   "explain": 8.6,
+   "generate_patches": 96.0,
+   "validate": 15.8
+  },
+  "bm25_top": [
+   "tabulate.py::_main",
+   "benchmark.py::benchmark",
+   "tabulate.py::_pprint_file",
+   "tabulate.py::_choose_width_fn",
+   "tabulate.py::tabulate"
+  ],
+  "agent_s": 131.8,
+  "duree_totale_s": 165.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "tabulate.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 371.3,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 294.4
+}

@@ -1,0 +1,32 @@
+{
+ "instance_id": "simonsobs__ocs-332",
+ "debut": "2026-11-25T05:22:10",
+ "pull_s": 0.0,
+ "harnais_install_rc": 1,
+ "harnais_install_s": 55.1,
+ "harnais_install_tail": "bed/lib/python3.9/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py\", line 353, in <module>\n          main()\n        File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py\", line 335, in main\n          json_out['return_val'] = hook(**hook_input['kwargs'])\n        File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py\", line 181, in prepare_metadata_for_build_editable\n          return hook(metadata_directory, config_settings)\n        File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/setuptools/build_meta.py\", line 469, in prepare_metadata_for_build_editable\n          return self.prepare_metadata_for_build_wheel(\n        File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/setuptools/build_meta.py\", line 373, in prepare_metadata_for_build_wheel\n          self.run_setup()\n        File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/setuptools/build_meta.py\", line 318, in run_setup\n          exec(code, locals())\n        File \"<string>\", line 3, in <module>\n      ModuleNotFoundError: No module named 'versioneer'\n      [end of output]\n  \n  note: This error originates from a subprocess, and is likely not a problem with pip.\nerror: metadata-generation-failed\n\n× Encountered error while generating package metadata.\n╰─> See above for output.\n\nnote: This is an issue with the package mentioned above, not pip.\nhint: See above for details.\n\n[stdout script] ",
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": "installation échouée (rc 1)",
+   "f2p_passent": null,
+   "f2p_total": null,
+   "p2p_passent": null,
+   "p2p_total": null
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": true,
+ "cause_a1": "environnement invalide (référence non résolue)",
+ "duree_tache_s": 65.9,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 190.0
+}

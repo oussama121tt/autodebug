@@ -1,0 +1,159 @@
+{
+ "instance_id": "lincc-frameworks__nested-pandas-190",
+ "debut": "2026-11-25T01:45:46",
+ "pull_s": 354.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 49.4,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 26,
+   "p2p_total": 26
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2039,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 41.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/nested_pandas/series/packer.py::view_sorted_series_as_list_array",
+   "src/nested_pandas/series/ext_array.py::NestedExtensionArray.set_flat_field",
+   "src/nested_pandas/series/packer.py::view_sorted_df_as_list_arrays",
+   "src/nested_pandas/series/accessor.py::NestSeriesAccessor",
+   "src/nested_pandas/series/ext_array.py::NestedExtensionArray.set_list_field"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unmatched '}')"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unmatched '}')"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (unmatched '}')"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "Le test attend une erreur TypeError, mais le code actuel ne lève aucune exception (il fonctionne ou échoue différemment), ce qui invalide l'hypothèse du test. L'échec du test ne prouve pas que le bogue de l'issue est reproduit."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "Le test attend une erreur TypeError, mais le code actuel ne lève aucune exception (il fonctionne ou échoue silencieusement), ce qui contredit l'hypothèse du test et ne reproduit pas le bogue décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "Le test attend une erreur TypeError, mais le code actuel ne lève aucune exception (il fonctionne), ce qui fait échouer le test par une assertion fausse. L'échec du test ne reflète pas le bogue décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "Le test échoue car la fonction `view_sorted_series_as_list_array` ne lève pas d'erreur avec les données fournies (un ChunkedArray est correctement converti en Array par `pa.array(..., from_pandas=True)`). L'erreur décrite dans l'issue survient probablement dans un cas différent (ex: passage direct d'un ChunkedArray sans conversion préalable ou contexte spécifique de ComCam), donc le test ne reproduit pas fidèlement le bogue rapporté."
+   }
+  ],
+  "evenements": [
+   "index: 29 fichiers, 162 symboles, 0.12 s",
+   "reproduce essai 1: rejet (syntaxe invalide (unmatched '}'))",
+   "reproduce essai 2: rejet (syntaxe invalide (unmatched '}'))",
+   "reproduce essai 3: rejet (syntaxe invalide (unmatched '}'))",
+   "reproduce essai 1: juge rejette (Le test attend une erreur TypeError, mais le code actuel ne lève aucune exception (il fonctionne ou échoue différemment))",
+   "reproduce essai 2: juge rejette (Le test attend une erreur TypeError, mais le code actuel ne lève aucune exception (il fonctionne ou échoue silencieuseme)",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: juge rejette (Le test attend une erreur TypeError, mais le code actuel ne lève aucune exception (il fonctionne), ce qui fait échouer l)",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: juge rejette (Le test échoue car la fonction `view_sorted_series_as_list_array` ne lève pas d'erreur avec les données fournies (un Chu)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.1,
+   "reproduce": 71.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/nested_pandas/series/packer.py::view_sorted_series_as_list_array",
+   "src/nested_pandas/series/ext_array.py::NestedExtensionArray.set_flat_field",
+   "src/nested_pandas/series/packer.py::view_sorted_df_as_list_arrays",
+   "src/nested_pandas/series/accessor.py::NestSeriesAccessor",
+   "src/nested_pandas/series/ext_array.py::NestedExtensionArray.set_list_field"
+  ],
+  "agent_s": 71.2,
+  "duree_totale_s": 140.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/nested_pandas/series/packer.py"
+  ],
+  "fonctions_or": [
+   "src/nested_pandas/series/packer.py::view_sorted_series_as_list_array"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 366.8,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 247.4
+}

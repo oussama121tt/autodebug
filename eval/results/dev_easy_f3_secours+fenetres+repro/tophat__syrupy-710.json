@@ -1,0 +1,32 @@
+{
+ "instance_id": "tophat__syrupy-710",
+ "debut": "2026-11-25T05:35:16",
+ "pull_s": 0.0,
+ "harnais_install_rc": 1,
+ "harnais_install_s": 15.4,
+ "harnais_install_tail": ".prepare_editable_requirement(self._ireq)\n  File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_internal/operations/prepare.py\", line 698, in prepare_editable_requirement\n    dist = _get_prepared_distribution(\n  File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_internal/operations/prepare.py\", line 72, in _get_prepared_distribution\n    abstract_dist.prepare_distribution_metadata(\n  File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_internal/distributions/sdist.py\", line 69, in prepare_distribution_metadata\n    self.req.prepare_metadata()\n  File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_internal/req/req_install.py\", line 567, in prepare_metadata\n    and self.supports_pyproject_editable\n  File \"/opt/conda/envs/testbed/lib/python3.9/functools.py\", line 993, in __get__\n    val = self.func(instance)\n  File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_internal/req/req_install.py\", line 258, in supports_pyproject_editable\n    return \"build_editable\" in self.pep517_backend._supported_features()\n  File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_vendor/pyproject_hooks/_impl.py\", line 180, in _supported_features\n    return self._call_hook(\"_supported_features\", {})\n  File \"/opt/conda/envs/testbed/lib/python3.9/site-packages/pip/_vendor/pyproject_hooks/_impl.py\", line 402, in _call_hook\n    raise BackendUnavailable(\npip._vendor.pyproject_hooks._impl.BackendUnavailable: Cannot import 'poetry.core.masonry.api'\n\n[stdout script] ",
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": "installation échouée (rc 1)",
+   "f2p_passent": null,
+   "f2p_total": null,
+   "p2p_passent": null,
+   "p2p_total": null
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": true,
+ "cause_a1": "environnement invalide (référence non résolue)",
+ "duree_tache_s": 26.1,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 189.6
+}

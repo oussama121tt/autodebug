@@ -1,0 +1,160 @@
+{
+ "instance_id": "dropbox__stone-131",
+ "debut": "2026-11-25T04:40:07",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 7.7,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 3,
+   "f2p_total": 3,
+   "p2p_passent": 9,
+   "p2p_total": 9
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2220,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 7.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "stone/backends/python_type_stubs.py::PythonTypeStubsBackend._generate_struct_class_properties",
+   "stone/backends/python_rsrc/stone_validators.py::Union",
+   "stone/ir/data_types.py::_BoundedInteger",
+   "stone/backend.py::Backend.process_doc",
+   "stone/backends/python_rsrc/stone_validators.py::Struct"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _mock_emit"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._generate_struct_class_properties"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _mock_emit"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _mock_emit"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._generate_struct_class_properties"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _mock_emit"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _mock_emit"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._generate_struct_class_properties"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _mock_emit"
+   }
+  ],
+  "evenements": [
+   "index: 67 fichiers, 1049 symboles, 0.395 s",
+   "reproduce essai 1: rejet (import d'un nom privé : _mock_emit)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._generate_struct_class_properties)",
+   "reproduce essai 3: rejet (import d'un nom privé : _mock_emit)",
+   "reproduce essai 1: rejet (import d'un nom privé : _mock_emit)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._generate_struct_class_properties)",
+   "reproduce essai 3: rejet (import d'un nom privé : _mock_emit)",
+   "reproduce essai 1: rejet (import d'un nom privé : _mock_emit)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._generate_struct_class_properties)",
+   "reproduce essai 3: rejet (import d'un nom privé : _mock_emit)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 31.4,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "stone/backends/python_type_stubs.py::PythonTypeStubsBackend._generate_struct_class_properties",
+   "stone/backends/python_rsrc/stone_validators.py::Union",
+   "stone/ir/data_types.py::_BoundedInteger",
+   "stone/backend.py::Backend.process_doc",
+   "stone/backends/python_rsrc/stone_validators.py::Struct"
+  ],
+  "agent_s": 31.8,
+  "duree_totale_s": 65.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "stone/backends/python_type_stubs.py"
+  ],
+  "fonctions_or": [
+   "stone/backends/python_type_stubs.py::PythonTypeStubsBackend._generate_struct_class_properties"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 101.8,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 197.5
+}

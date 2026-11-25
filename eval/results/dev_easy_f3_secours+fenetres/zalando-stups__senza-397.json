@@ -1,0 +1,150 @@
+{
+ "instance_id": "zalando-stups__senza-397",
+ "debut": "2026-11-25T04:03:14",
+ "pull_s": 681.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 199.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 4,
+   "p2p_total": 4
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2357,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 83.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "senza/error_handling.py::HandleExceptions.__call__",
+   "senza/error_handling.py::HandleExceptions.die_unknown_error",
+   "senza/error_handling.py::HandleExceptions",
+   "senza/traffic.py::calculate_new_weights",
+   "senza/subcommands/root.py::check_senza_version"
+  ],
+  "cause": {
+   "cause": "La condition `if __file__.startswith('/home')` utilise une chaîne de caractères absolue incorrecte pour détecter l'installation utilisateur, ce qui force systématiquement l'utilisation de `pip` au lieu de `pip3` dans les cas où le fichier n'est pas dans `/home`.",
+   "file": "senza/subcommands/root.py",
+   "symbol": "check_senza_version",
+   "line": 100,
+   "evidence": [
+    {
+     "file": "senza/subcommands/root.py",
+     "line": 100,
+     "note": "La condition `if __file__.startswith('/home')` est fausse pour les installations standards (ex: `/usr/local/bin`), entraînant l'exécution du bloc `else`."
+    },
+    {
+     "file": "senza/subcommands/root.py",
+     "line": 103,
+     "note": "Le bloc `else` génère la commande `sudo pip install` au lieu de `sudo pip3 install`, créant la divergence avec le README."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 75 fichiers, 336 symboles, 0.184 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_check_senza_version_uses_pip3', 'test_dns_import', 'test_unknown_ClientError_no_stack_trace', 'test_unknown_ClientError_raven', 'test_unknown_error', 'test_unknown_error_sentry', 'test_unknown_error_show_stacktrace', 'test_yaml_error'] réussis=18 cadres=37",
+   "explain: check_senza_version (senza/subcommands/root.py:100)"
+  ],
+  "tests_regression": [
+   "tests/test_error_handling.py",
+   "tests/test_subcommands/test_root.py",
+   "tests/test_traffic.py"
+  ],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 11.4,
+   "localize": 6.6,
+   "explain": 6.0,
+   "generate_patches": 10.9,
+   "validate": 50.0
+  },
+  "bm25_top": [
+   "senza/subcommands/root.py::check_senza_version",
+   "senza/error_handling.py::HandleExceptions",
+   "senza/error_handling.py::HandleExceptions.__call__",
+   "senza/components/taupage_auto_scaling_group.py::check_docker_image_exists",
+   "senza/subcommands/root.py::get_latest_version_from_pypi"
+  ],
+  "agent_s": 85.1,
+  "duree_totale_s": 195.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "senza/subcommands/root.py"
+  ],
+  "fonctions_or": [
+   "senza/subcommands/root.py::check_senza_version"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 875.9,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 184.2
+}

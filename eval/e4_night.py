@@ -52,15 +52,26 @@ ENSEMBLES = {
         ROOT / "eval" / "sets" / "dev_easy.txt",
         ROOT / "eval" / "results" / "dev_easy",
     ),
+    # Évaluation finale (80 tâches) et ablation réduite (--limite 30) : ensembles fixés par le
+    # chef de projet le 25/11/2026 ; agent gelé (tag gel-agent).
+    "final": (ROOT / "eval" / "sets" / "final.txt", ROOT / "eval" / "results" / "final"),
+    "ablation": (
+        ROOT / "eval" / "sets" / "ablation.txt",
+        ROOT / "eval" / "results" / "ablation30",
+    ),
 }
 ENSEMBLE = "tuning"
+LOC = "complete"  # --loc : localisation d'A1 (complete | bm25, ablation)
+LIMITE: int | None = None  # --limite N : N premières tâches de l'ensemble (ordre du fichier)
 F3 = "toutes"  # --f3 : fonctionnalités F3 de A1 (toutes | aucune | secours,fenetres,repro)
 
 
-def out_dir_for(ensemble: str, f3: str) -> Path:
+def out_dir_for(ensemble: str, f3: str, loc: str = "complete") -> Path:
     """Dossier des checkpoints : une configuration F3 = un dossier (nuits comparables)."""
     if ensemble == "dev_easy":
         return ROOT / "eval" / "results" / f"dev_easy_f3_{f3.replace(',', '+')}"
+    if ensemble == "ablation":  # une variante de localisation = un dossier
+        return ROOT / "eval" / "results" / f"ablation30_loc_{loc}"
     return ENSEMBLES[ensemble][1]
 
 
@@ -74,6 +85,8 @@ MEM_LIMIT = "3g"
 RAM_MIN_MB = 500
 CTX_LOW = 16384
 LLAMA_URL = "http://127.0.0.1:8080/health"
+PROPS_URL = "http://127.0.0.1:8080/props"
+CTX_FIXE: int | None = None  # --ctx-fixe : un seul contexte, aucun repli (final, ablation)
 
 
 def log(msg: str) -> None:
@@ -197,6 +210,7 @@ def child_a1(iid: str) -> int:
                 issue_file=issue_file,
                 sandbox_factory=tc.factory,
                 f3=os.environ.get("AUTODEBUG_F3", "toutes"),
+                loc=os.environ.get("AUTODEBUG_LOC", "complete"),
             )
             selected = final.get("selected")
             patch = next((p for p in final.get("patches", []) if p["name"] == selected), None)
@@ -267,8 +281,23 @@ def llama_ok() -> bool:
         return False
 
 
+def llama_ctx(essais: int = 3) -> int | None:
+    """Contexte réellement servi (/props), None si le serveur ne répond pas."""
+    import urllib.request
+
+    for n in range(essais):
+        try:
+            with urllib.request.urlopen(PROPS_URL, timeout=10) as r:
+                return int(json.load(r)["default_generation_settings"]["n_ctx"])
+        except Exception:
+            if n + 1 < essais:
+                time.sleep(5)
+    return None
+
+
 class Llama:
-    """Suivi de llama-server : relance en contexte 16k si la RAM libre passe sous 500 Mo."""
+    """Suivi de llama-server : relance en contexte 16k si la RAM libre passe sous 500 Mo, sauf
+    contexte fixé (``CTX_FIXE``) : alors toujours ce contexte, aucun repli."""
 
     def __init__(self) -> None:
         self.ctx_low = False
@@ -300,8 +329,23 @@ class Llama:
                 return
         raise RuntimeError("llama-server ne redémarre pas")
 
+    def preparer(self) -> None:
+        """Avant la première tâche d'un run à contexte fixé (pas un incident)."""
+        if CTX_FIXE and llama_ctx() != CTX_FIXE:
+            log(f"llama-server mis en contexte {CTX_FIXE} avant la première tâche")
+            self.restart(CTX_FIXE)
+
     def ensure(self) -> dict:
         ram = free_ram_mb()
+        if CTX_FIXE:
+            ctx = llama_ctx()
+            if ctx != CTX_FIXE:
+                etat = "injoignable" if ctx is None else f"en contexte {ctx}"
+                log(f"INCIDENT llama-server {etat} (RAM libre {ram} Mo) : relance en {CTX_FIXE}")
+                self.restart(CTX_FIXE)
+                if llama_ctx() != CTX_FIXE:
+                    raise RuntimeError(f"llama-server ne sert pas le contexte {CTX_FIXE}")
+            return {"ram_libre_mo": ram, "contexte": CTX_FIXE}
         if ram < RAM_MIN_MB and not self.ctx_low:
             log(f"RAM libre {ram} Mo < {RAM_MIN_MB} : llama-server relancé en contexte {CTX_LOW}")
             self.restart(CTX_LOW)
@@ -480,6 +524,39 @@ def first_cause_a1(rec: dict) -> str:
     return "patch retenu mais tests cachés en échec (FAIL_TO_PASS / PASS_TO_PASS)"
 
 
+def motif_incident(kind: str, res: dict) -> str | None:
+    """Agent interrompu par l'infrastructure (à relancer une fois), sinon None."""
+    if CTX_FIXE and llama_ctx() != CTX_FIXE:
+        return "llama-server tombé pendant l'agent"
+    if res.get("rc_processus") not in (0, None) and not res.get("arrete"):
+        return "processus de l'agent interrompu (code non nul)"
+    return None
+
+
+def lancer_agent(kind: str, iid: str, deadline: dt.datetime, llama, cl) -> tuple[dict, dict]:
+    """Lance l'agent, avec UNE reprise après incident d'infrastructure."""
+    premier = None
+    for essai in (1, 2):
+        remove_container(cl, f"e4-{kind}-{slug(iid)}")
+        info = llama.ensure()
+        log(f"{iid} : {kind.upper()} (RAM libre {info['ram_libre_mo']} Mo)")
+        res = run_child(kind, iid, deadline)
+        if kind == "a0" and res.get("arrete") and not res.get("diff"):
+            res["diff"] = recover_a0_diff(cl, iid)
+        remove_container(cl, f"e4-{kind}-{slug(iid)}")
+        motif = motif_incident(kind, res)
+        if motif is None:
+            break
+        premier = premier or motif
+        suite = "reprise après incident" if essai == 1 else "second échec"
+        log(f"INCIDENT {iid} : {kind.upper()}, {motif} ({suite})")
+    if premier:
+        res["reprise_apres_incident"] = premier
+    if motif:
+        res["erreur_infra"] = f"{kind.upper()} : {motif} (deux essais)"
+    return res, info
+
+
 class Prefetch:
     """Précharge l'image de la tâche suivante en arrière-plan."""
 
@@ -512,6 +589,50 @@ def has_image(cl, image: str) -> bool:
         return False
 
 
+def controle_environnement(h, task: dict) -> tuple[dict[str, Any], list[str]]:
+    """Contrôle sans LLM : patch de référence puis patch vide. Renvoie (champs du checkpoint,
+    PASS_TO_PASS en échec avec la référence).
+
+    Tâche VALIDE (chef de projet, 25/11/2026) : tous les FAIL_TO_PASS passent avec le patch de
+    référence ET aucun ne passe sans patch. Sinon un environnement cassé (ou un test qui passe
+    déjà) serait compté contre les agents : la tâche est exclue.
+    """
+    from eval.swe_harness import resolu_ajuste
+
+    ref = h.evaluate(task["patch"])
+    vide = h.evaluate("")
+    exclus = list(ref.get("p2p_echecs_tous") or [])
+    ref_f2p_ok = (
+        bool(ref.get("f2p_total"))
+        and ref.get("f2p_passent") == ref.get("f2p_total")
+        and not ref.get("timed_out")
+    )
+    controle = {
+        "reference_resolu": bool(ref.get("resolu")),
+        "vide_resolu": bool(vide.get("resolu")),
+        "vide_resolu_ajuste": resolu_ajuste(vide, exclus),
+        # aucun statut lu sans patch (ex. import d'un symbole absent) = FAIL_TO_PASS en échec
+        "vide_f2p_passent": int(vide.get("f2p_passent") or 0),
+        "p2p_exclus": exclus[:50],
+        "n_p2p_exclus": len(exclus),
+        "reference_detail": {
+            k: ref.get(k)
+            for k in ("raison", "f2p_passent", "f2p_total", "p2p_passent", "p2p_total")
+        },
+    }
+    if ref.get("sortie_fin"):
+        controle["reference_sortie_fin"] = ref["sortie_fin"]
+    # Strict : en plus, la référence passe aussi tous les PASS_TO_PASS. Ajusté : les P2P en
+    # échec avec la référence sont exclus.
+    invalide = not ref_f2p_ok or controle["vide_f2p_passent"] > 0
+    champs = {
+        "controle": controle,
+        "env_strict_valide": not invalide and bool(ref.get("resolu")),
+        "env_invalide": invalide,
+    }
+    return champs, exclus
+
+
 def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, nxt: str | None):
     from eval.swe_harness import SpecHarness, load_task, resolu_ajuste
 
@@ -542,47 +663,24 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
         rec["harnais_install_s"] = round(time.perf_counter() - t1, 1)
         if rec["harnais_install_rc"]:  # diagnostic : fin du journal d'installation (F4)
             rec["harnais_install_tail"] = getattr(h, "install_tail", "")
-        ref = h.evaluate(task["patch"])
-        vide = h.evaluate("")
-        exclus = list(ref.get("p2p_echecs_tous") or [])
-        ref_f2p_ok = (
-            bool(ref.get("f2p_total"))
-            and ref.get("f2p_passent") == ref.get("f2p_total")
-            and not ref.get("timed_out")
-        )
-        rec["controle"] = {
-            "reference_resolu": bool(ref.get("resolu")),
-            "vide_resolu": bool(vide.get("resolu")),
-            "vide_resolu_ajuste": resolu_ajuste(vide, exclus),
-            "p2p_exclus": exclus[:50],
-            "n_p2p_exclus": len(exclus),
-            "reference_detail": {
-                k: ref.get(k)
-                for k in ("raison", "f2p_passent", "f2p_total", "p2p_passent", "p2p_total")
-            },
-        }
-        # Règle stricte : la référence passe tout. Règle ajustée : la référence passe tous les
-        # F2P (P2P en échec avec la référence exclus). Dans les deux cas, le vide ne résout pas.
-        rec["env_strict_valide"] = bool(ref.get("resolu")) and not vide.get("resolu")
-        rec["env_invalide"] = (
-            not ref_f2p_ok or bool(vide.get("resolu")) or rec["controle"]["vide_resolu_ajuste"]
-        )
+        if h.install_note:
+            rec["harnais_install_note"] = h.install_note
+        champs, exclus = controle_environnement(h, task)
+        rec.update(champs)
         if rec["env_invalide"]:
             log(
-                f"{iid} : environnement invalide (référence {ref.get('resolu')}, "
-                f"vide {vide.get('resolu')}) ; agents non lancés"
+                f"{iid} : environnement invalide (référence "
+                f"{rec['controle']['reference_resolu']}, "
+                f"vide {rec['controle']['vide_resolu']}) ; agents non lancés"
             )
         else:
             for kind in AGENTS:
                 if dt.datetime.now() >= deadline:
                     rec["interrompu"] = True
                     return rec
-                rec[f"llm_{kind}"] = llama.ensure()
-                log(f"{iid} : {kind.upper()} (RAM libre {rec[f'llm_{kind}']['ram_libre_mo']} Mo)")
-                res = run_child(kind, iid, deadline)
-                if kind == "a0" and res.get("arrete") and not res.get("diff"):
-                    res["diff"] = recover_a0_diff(cl, iid)
-                remove_container(cl, f"e4-{kind}-{slug(iid)}")
+                res, rec[f"llm_{kind}"] = lancer_agent(kind, iid, deadline, llama, cl)
+                if res.get("erreur_infra"):  # tâche marquée, exclue ; la file continue
+                    rec.update(erreur_infra=res["erreur_infra"], env_invalide=True)
                 rec[kind] = res
                 if res.get("arrete") == "échéance du run":
                     rec["interrompu"] = True
@@ -623,6 +721,7 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
     rec["duree_tache_s"] = round(time.perf_counter() - t0, 1)
     rec["agents"] = list(AGENTS)
     rec["f3"] = F3
+    rec["loc"] = LOC
     rec["libre_go_apres"] = round(free_go(), 1)
     if free_go() < KEEP_IMAGES_GO:  # images gardées tant que l'espace libre le permet
         with contextlib.suppress(Exception):
@@ -631,8 +730,33 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
     return rec
 
 
+def tache_avec_reprise(calcul, iid: str, pause_s: float = 30.0) -> dict:
+    """Erreur d'infrastructure sur une tâche (pull, conteneur, API) : une seule nouvelle
+    tentative, puis la tâche est marquée « erreur d'infrastructure » et la file continue."""
+    erreur = ""
+    for essai in (1, 2):
+        try:
+            rec = calcul()
+            if erreur:
+                rec["reprise_apres_incident"] = erreur
+            return rec
+        except Exception as exc:
+            erreur = f"{type(exc).__name__}: {str(exc)[:300]}"
+            log(f"{iid} : erreur d'infrastructure (essai {essai}/2) {erreur[:200]}")
+            if essai == 1:
+                time.sleep(pause_s)
+    return {
+        "instance_id": iid,
+        "erreur_infra": erreur,
+        "env_invalide": True,
+        "cause_a1": "erreur d'infrastructure du run",
+    }
+
+
 def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
+    if LIMITE:
+        ids = ids[:LIMITE]
     if only:
         ids = [i for i in ids if i in only]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -658,6 +782,8 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
         f"arrêt à {stop_at:%Y-%m-%d %H:%M}"
     )
     llama = Llama()
+    if todo:
+        llama.preparer()
     prefetch = Prefetch()
     durations: list[float] = []
     for n, iid in enumerate(todo, start=1):
@@ -669,16 +795,9 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
             break
         nxt = todo[n] if n < len(todo) else None
         log(f"[{n}/{len(todo)}] {iid}")
-        try:
-            rec = run_task(iid, stop_at, llama, prefetch, nxt)
-        except Exception as exc:
-            log(f"{iid} : erreur d'infrastructure {type(exc).__name__}: {str(exc)[:200]}")
-            rec = {
-                "instance_id": iid,
-                "erreur_infra": f"{type(exc).__name__}: {str(exc)[:300]}",
-                "env_invalide": True,
-                "cause_a1": "erreur d'infrastructure du run",
-            }
+        rec = tache_avec_reprise(
+            lambda i=iid, n_=nxt: run_task(i, stop_at, llama, prefetch, n_), iid
+        )
         if rec.get("interrompu"):
             log(f"{iid} : interrompue par l'échéance (non comptée, à refaire à la reprise)")
             (WORK / f"{iid}.interrompu.json").write_text(
@@ -701,16 +820,29 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
         )
     from eval.e4_report import main as report
 
-    report(ENSEMBLE, F3)
+    report(ENSEMBLE, F3, LOC)
     return 0
 
 
 def main() -> int:
-    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO, F3
+    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO, F3, LOC, LIMITE, CTX_FIXE
     ap = argparse.ArgumentParser()
     ap.add_argument("--child", nargs=2, metavar=("KIND", "ID"))
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--ensemble", choices=sorted(ENSEMBLES), default="tuning")
+    ap.add_argument("--loc", choices=("complete", "bm25"), default="complete")
+    ap.add_argument("--limite", type=int, default=None, help="N premières tâches de l'ensemble")
+    ap.add_argument(
+        "--ctx-fixe",
+        type=int,
+        default=None,
+        help="contexte llama-server imposé, sans repli (final, ablation : 32768)",
+    )
+    ap.add_argument(
+        "--toujours-supprimer-images",
+        action="store_true",
+        help="supprime l'image de chaque tâche terminée (évaluation finale)",
+    )
     ap.add_argument("--agents", default="a0,a1", help="a0, a1 ou a0,a1 (défaut)")
     ap.add_argument(
         "--f3",
@@ -732,15 +864,19 @@ def main() -> int:
     )
     a = ap.parse_args()
     ENSEMBLE = a.ensemble
+    CTX_FIXE = a.ctx_fixe
     from autodebug.pipeline import parse_f3
 
     parse_f3(a.f3)  # refuse tout de suite un nom de fonctionnalité inconnu
     F3 = a.f3
     os.environ["AUTODEBUG_F3"] = F3  # hérité par les processus enfants (A1)
     SET_FILE = ENSEMBLES[a.ensemble][0]
-    OUT_DIR = out_dir_for(a.ensemble, F3)
+    LOC = a.loc
+    os.environ["AUTODEBUG_LOC"] = LOC  # hérité par les processus enfants (A1)
+    LIMITE = a.limite
+    OUT_DIR = out_dir_for(a.ensemble, F3, LOC)
     AGENTS = tuple(x for x in a.agents.split(",") if x in {"a0", "a1"}) or ("a0", "a1")
-    KEEP_IMAGES_GO = a.garder_images_go
+    KEEP_IMAGES_GO = 10**9 if a.toujours_supprimer_images else a.garder_images_go
     if a.child:
         kind, iid = a.child
         WORK.mkdir(parents=True, exist_ok=True)

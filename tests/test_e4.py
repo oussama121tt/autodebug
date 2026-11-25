@@ -98,7 +98,7 @@ def test_apply_patch_ajoute_le_saut_de_ligne_final() -> None:
 def test_ensembles_de_nuit():
     from eval import e4_night
 
-    assert set(e4_night.ENSEMBLES) == {"tuning", "dev_easy"}
+    assert set(e4_night.ENSEMBLES) == {"tuning", "dev_easy", "final", "ablation"}
     sets, out = e4_night.ENSEMBLES["dev_easy"]
     assert sets.name == "dev_easy.txt" and out.name == "dev_easy"
     assert e4_night.ENSEMBLES["tuning"][1].name == "tuning_a0_a1"  # comportement d'origine
@@ -148,3 +148,40 @@ def test_rapport_dev_easy_par_configuration():
         assert "secours,fenetres" in e4_report.TITRE
     finally:
         e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.OUT_JSON = saved
+
+
+def test_ensembles_final_et_ablation():
+    from eval import e4_night
+
+    assert e4_night.ENSEMBLES["final"][0].name == "final.txt"
+    assert e4_night.out_dir_for("final", "secours,fenetres").name == "final"
+    assert e4_night.out_dir_for("ablation", "x", "bm25").name == "ablation30_loc_bm25"
+    assert e4_night.out_dir_for("ablation", "x", "complete").name == "ablation30_loc_complete"
+
+
+def test_rapports_final_et_ablation():
+    from eval import e4_report
+
+    saved = (
+        e4_report.SET_FILE,
+        e4_report.CK,
+        e4_report.OUT_MD,
+        e4_report.OUT_JSON,
+        e4_report.MENTION,
+    )
+    try:
+        e4_report.configure("final", "secours,fenetres")
+        assert e4_report.CK.name == "final" and "ÉVALUATION FINALE" in e4_report.MENTION
+        assert (
+            "développement" not in e4_report.MENTION
+        )  # le final n'est pas un ensemble de développement
+        e4_report.configure("ablation", "secours,fenetres", "bm25")
+        assert e4_report.CK.name == "ablation30_loc_bm25" and "30" in e4_report.MENTION
+    finally:
+        (
+            e4_report.SET_FILE,
+            e4_report.CK,
+            e4_report.OUT_MD,
+            e4_report.OUT_JSON,
+            e4_report.MENTION,
+        ) = saved
