@@ -61,7 +61,7 @@ BOOTSTRAP = 2000
 MAX_PY_FILES = 15_000
 MAX_CLONE_GB = 8.0
 MIN_FREE_GB = 150.0
-GIT_TIMEOUT_S = 1_800
+GIT_TIMEOUT_S = 600
 
 _WINDOWS_LOW_PRIORITY = 0x00004000  # BELOW_NORMAL_PRIORITY_CLASS
 
@@ -156,20 +156,37 @@ def _tree_size_gb(path: Path) -> float:
     return total / (1024**3)
 
 
-def clone_light(repo: str, dst: Path) -> None:
-    """Clone sans blobs ni checkout : les arbres suffisent pour compter les fichiers."""
+def clone_at(repo: str, commit: str, dst: Path) -> None:
+    """Clone minimal du seul commit demandé (arbres et commit, sans blobs).
+
+    GitHub accepte le fetch d'un SHA accessible depuis une branche. En cas d'échec, repli sur
+    un clone léger complet (``--filter=blob:none --no-checkout``), puis checkout du commit.
+    """
     _rm_tree(dst)
     dst.parent.mkdir(parents=True, exist_ok=True)
-    _git(
-        [
-            "clone",
-            "--filter=blob:none",
-            "--no-checkout",
-            "--quiet",
-            f"https://github.com/{repo}.git",
-            str(dst),
-        ]
-    )
+    url = f"https://github.com/{repo}.git"
+    dst.mkdir(parents=True)
+    try:
+        _git(["init", "-q"], cwd=dst)
+        _git(["remote", "add", "origin", url], cwd=dst)
+        _git(
+            [
+                "-c",
+                "protocol.version=2",
+                "fetch",
+                "--depth",
+                "1",
+                "--filter=blob:none",
+                "--quiet",
+                "origin",
+                commit,
+            ],
+            cwd=dst,
+        )
+        return
+    except subprocess.CalledProcessError:
+        _rm_tree(dst)
+    _git(["clone", "--filter=blob:none", "--no-checkout", "--quiet", url, str(dst)])
 
 
 def py_file_count(dst: Path, commit: str) -> int:
@@ -310,81 +327,73 @@ def run(
     if retry_excluded:
         done = {k: v for k, v in done.items() if v.get("statut") != "exclue"}
 
-    by_repo: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for pair in pairs:
-        if pair["pair_id"] not in done:
-            by_repo[pair["repo"]].append(pair)
-
-    todo = sum(len(v) for v in by_repo.values())
+    pending = [pair for pair in pairs if pair["pair_id"] not in done]
     print(
-        f"{len(pairs)} paires, {len(done)} déjà au checkpoint, {todo} à mesurer "
-        f"dans {len(by_repo)} dépôts",
+        f"{len(pairs)} paires, {len(done)} déjà au checkpoint, {len(pending)} à mesurer "
+        f"dans {len({p['repo'] for p in pending})} dépôts",
         flush=True,
     )
     low = set_low_priority()
     print(f"priorité basse : {'oui' if low else 'non disponible'}", flush=True)
 
     started = time.perf_counter()
-    for number, repo in enumerate(sorted(by_repo), start=1):
+    for number, pair in enumerate(pending, start=1):
         free_gb = shutil.disk_usage(DATA_DIR).free / (1024**3)
         if free_gb < min_free_gb:
             print(f"arrêt : {free_gb:.1f} Go libres < seuil {min_free_gb:.1f} Go", flush=True)
             break
-        clone = CLONES_DIR / repo.replace("/", "__")
-        t0 = time.perf_counter()
+        repo = pair["repo"]
+        commit = pair["base_commit"]
+        clone = CLONES_DIR / f"pair_{number:04d}"
         try:
-            clone_light(repo, clone)
+            clone_at(repo, commit, clone)
             size = _tree_size_gb(clone)
             if size > MAX_CLONE_GB:
-                for pair in by_repo[repo]:
-                    append_checkpoint(
-                        _excluded(pair, f"exclue (clone {size:.1f} Go > {MAX_CLONE_GB:.1f} Go)")
-                    )
-                print(f"[{number}/{len(by_repo)}] {repo} : clone {size:.1f} Go, exclu", flush=True)
-                continue
-            for pair in by_repo[repo]:
-                commit = pair["base_commit"]
-                count = py_file_count(clone, commit)
-                if count > max_py_files:
-                    append_checkpoint(_excluded(pair, f"exclue (taille : {count} fichiers .py)"))
-                    print(f"  {pair['pair_id']} : {count} fichiers .py, exclue", flush=True)
-                    continue
-                p0 = time.perf_counter()
-                sparse_checkout(clone, commit)
-                variants = measure_pair(clone, pair)
-                seconds = round(time.perf_counter() - p0, 2)
-                record = {
-                    "pair_id": pair["pair_id"],
-                    "repo": repo,
-                    "base_commit": commit,
-                    "n_py_files": pair.get("n_py_files"),
-                    "n_files_total": pair.get("n_files_total"),
-                    "secondes": seconds,
-                    "py_files_commit": count,
-                    "v1": variants["v1"],
-                    "v4": variants["v4"],
-                    "date": now_iso(),
-                }
-                append_checkpoint(record)
+                append_checkpoint(
+                    _excluded(pair, f"exclue (clone {size:.1f} Go > {MAX_CLONE_GB:.1f} Go)")
+                )
                 print(
-                    f"  {pair['pair_id']} : v1={variants['v1']['best_rank']} "
-                    f"v4={variants['v4']['best_rank']} ({seconds} s)",
+                    f"[{number}/{len(pending)}] {pair['pair_id']} : clone {size:.1f} Go", flush=True
+                )
+                continue
+            count = py_file_count(clone, commit)
+            if count > max_py_files:
+                append_checkpoint(_excluded(pair, f"exclue (taille : {count} fichiers .py)"))
+                print(
+                    f"[{number}/{len(pending)}] {pair['pair_id']} : {count} fichiers .py, exclue",
                     flush=True,
                 )
+                continue
+            p0 = time.perf_counter()
+            sparse_checkout(clone, commit)
+            variants = measure_pair(clone, pair)
+            seconds = round(time.perf_counter() - p0, 2)
+            record = {
+                "pair_id": pair["pair_id"],
+                "repo": repo,
+                "base_commit": commit,
+                "n_py_files": pair.get("n_py_files"),
+                "n_files_total": pair.get("n_files_total"),
+                "secondes": seconds,
+                "py_files_commit": count,
+                "v1": variants["v1"],
+                "v4": variants["v4"],
+                "date": now_iso(),
+            }
+            append_checkpoint(record)
+            print(
+                f"[{number}/{len(pending)}] {pair['pair_id']} : "
+                f"v1={variants['v1']['best_rank']} v4={variants['v4']['best_rank']} "
+                f"({seconds} s, {time.perf_counter() - started:.0f} s cumulés)",
+                flush=True,
+            )
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
             stderr = getattr(exc, "stderr", "") or str(exc)
             reason = _reason_from_error(stderr)
-            for pair in by_repo[repo]:
-                append_checkpoint(_excluded(pair, reason))
-            print(f"[{number}/{len(by_repo)}] {repo} : {reason}", flush=True)
+            append_checkpoint(_excluded(pair, reason))
+            print(f"[{number}/{len(pending)}] {pair['pair_id']} : {reason}", flush=True)
         finally:
             _rm_tree(clone)
-            elapsed = time.perf_counter() - t0
-            print(
-                f"[{number}/{len(by_repo)}] {repo} terminé en {elapsed:.0f} s "
-                f"({time.perf_counter() - started:.0f} s cumulés)",
-                flush=True,
-            )
 
     _rm_tree(CLONES_DIR)
     write_report()
