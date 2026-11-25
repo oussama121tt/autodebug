@@ -296,3 +296,28 @@ Limites connues : l'exploration part des PR fusionnées les plus récentes, donc
 l'appartenance d'un dépôt à la langue Python vient du qualificatif de recherche GitHub et n'est
 pas re-vérifiée par un appel supplémentaire. Les textes d'issues peuvent contenir des extraits de
 code de reproduction (ce n'est pas du code de correction).
+
+## 6. Étiquetage T — gel du 25 novembre 2026
+
+Le tag `gel-agent` étant confirmé sur `origin` (`ce6fcc4a887520bfefffcaf0756e46ca525fd615`), les
+140 tâches de `final.txt` (80) et `ablation.txt` (60) ont été étiquetées le 25 novembre 2026.
+Méthode : une passe manuelle déterministe, à partir de `problem_statement`, du patch de référence
+et de la liste des chemins modifiés ; ni `test_patch`, ni `FAIL_TO_PASS`, ni `PASS_TO_PASS`, ni
+résultat de run n'ont été utilisés. Le LLM local en deux passes prévu par
+[`docs/analyse_prevue.md`](analyse_prevue.md) n'a pas été lancé (mission sans `llama-server`,
+sous-agents indisponibles) : l'accord inter-passes et l'accord humain sont **non mesurés**. Les
+étiquettes n'ont pas été transmises à l'agent évalué.
+
+**SHA-256 figés avant l'ouverture des résultats :**
+
+| Fichier | SHA-256 |
+|---|---|
+| `eval/labels/labels.jsonl` | `f9731097c8b78f4b6e70465a74229a60bc936a34ecf25f7ca153695104f06486` |
+| `eval/labels/echantillon_humain.md` | `5a9efad897b6e493abcd75d01b6e5f9ba4c66635132c7b4d7a7d975b898ac2b9` |
+| `data/analysis/labels_final.json` (local) | `07248242b4cad34f3717b50543195db30fb150288518e7b7ea877714a00553c0` |
+| `data/analysis/labels_ablation.json` (local) | `118314cac74d9f27210fa1a3fb162cbcc84154a3966a3111d6b6df0c994862a2` |
+
+Contrôles : 140 lignes uniques, 80 `final` + 60 `ablation`, intersection vide ; natures bug 109 /
+fonctionnalité 31 ; `non classable` 0. Échantillon stratifié graine 42 : 30 par ensemble, tiré mais
+non relu. Les fichiers `data/analysis/*.json` restent locaux (répertoire `data/` ignoré) ; seuls
+les deux livrables sous `eval/labels/` sont versionnés.
