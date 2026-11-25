@@ -377,17 +377,27 @@ sortie `data/ft/source_audit.json` (données locales, non versionnées).
   `test_patch` appliqué en mémoire au fichier du dépôt, pour les fonctions dont le nom figure dans
   `FAIL_TO_PASS`. Aucune exécution de test n'est faite.
 - **Entrée** : le template exact de `prompts/reproduce.md` avec `feedback = (aucun)`, l'issue, le
-  contexte produit par `autodebug.context.reproduction_context` à partir des **5** premiers symboles
+  contexte produit par `autodebug.context.reproduction_context` à partir des **3** premiers symboles
   de `RepoIndex(..., exclude_tests=True)` (BM25 v4, importé en lecture seule), les chemins d'import
-  réels et 1 à 2 tests existants du module.
+  réels et 1 à 2 tests existants du module. Les fichiers de tests figurant dans `FAIL_TO_PASS`
+  sont exclus de cette liste ; le nom et le corps normalisés du test cible sont vérifiés absents
+  de l'entrée, sinon l'exemple est retiré. Le top BM25 et les tests existants sont toujours pris
+  sur la version **avec le bug** : branche par défaut du miroir pour SWE-smith, `base_commit` de
+  l'instance pour SWE-rebench (un clone distinct par commit).
 - **Sortie** : `{"file":"tests/test_repro_<nom>.py","code":"…"}`, sans commentaire ajouté. Un test
   est rejeté s'il utilise une API privée (même contrôle que l'agent), si sa syntaxe est invalide,
   ou s'il fait moins de 5 ou plus de 60 lignes (contrôle fait dans `extract_test`). Le prompt est
   compté avec le tokenizer Qwen3.5-2B sur CPU et rejeté à partir de 6 000 tokens ; l'issue doit
   faire au moins 20 mots ; les doublons sont retirés
-  par empreinte du couple (prompt, sortie). Plafond de 40 exemples par dépôt pour chaque source.
+  par empreinte du couple (prompt, sortie). Plafond de 40 exemples par dépôt pour chaque source et
+  de 3 occurrences par fonction de test cible sur l'ensemble du jeu.
 - **Découpage** : tri des dépôts uniques, mélange avec la graine 42, 10 % des dépôts en validation,
-  90 % en entraînement ; aucun dépôt n'apparaît dans les deux fichiers.
+  90 % en entraînement ; aucun dépôt n'apparaît dans les deux fichiers. Les dépôts partageant une
+  même cible forment une composante indissociable, pour qu'aucune cible du train n'apparaisse en
+  validation.
+- **Contrôles** : `python -m training.check_t3_data` (six points demandés, rapport
+  `data/ft/t3_checks.json`). Les tests cibles ne sont pas réexécutés : « non vérifié par
+  exécution ».
 
 ### 8.2 Entraînement (FT3)
 

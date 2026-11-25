@@ -26,7 +26,12 @@ if str(REPO_ROOT) not in sys.path:
 
 from autodebug.context import reproduction_context  # noqa: E402
 from autodebug.indexer import RepoIndex  # noqa: E402
-from autodebug.pipeline import public_api_violation  # noqa: E402
+from autodebug.llm import load_prompt  # noqa: E402
+from autodebug.pipeline import (  # noqa: E402
+    SBFL_MAX_TEST_FILES,
+    SBFL_TOP_FILES,
+    public_api_violation,
+)
 
 SETS_DIR = REPO_ROOT / "eval" / "sets"
 FT_DIR = REPO_ROOT / "data" / "ft"
@@ -73,6 +78,7 @@ def excluded_repos() -> tuple[set[str], dict[str, int]]:
         "tuning.txt",
         "dev_easy.txt",
         "loc200.txt",
+        "synth60.txt",
     ):
         n = 0
         for line in (SETS_DIR / name).read_text(encoding="utf-8").splitlines():
@@ -173,6 +179,11 @@ def clone_at(repo: str, commit: str | None, dst: Path) -> None:
     except subprocess.CalledProcessError:
         _git(["sparse-checkout", "disable"], cwd=dst)
         _git(["checkout", "-q", "-f", checkout], cwd=dst)
+
+
+def head_commit(repo_dir: Path) -> str:
+    """Empreinte du commit réellement extrait (contrôle « version avec le bug »)."""
+    return _git(["rev-parse", "HEAD"], cwd=repo_dir, output=True).strip()
 
 
 # ---------- extraction AST des tests (fichiers pytest autonomes) ----------
@@ -358,21 +369,7 @@ def patched_file(original: str, diff: str, path: str) -> str | None:
     return None
 
 
-# ---------- prompt fidèle à l'agent ----------
-
-
-def _stem_tests(repo: Path, stems: list[str], *, limit: int = 2) -> list[str]:
-    found: list[str] = []
-    names = {name for stem in stems for name in (f"test_{stem}.py", f"{stem}_test.py")}
-    for path in sorted(repo.rglob("*.py")):
-        rel = path.relative_to(repo).as_posix()
-        if path.name not in names:
-            continue
-        if rel not in found:
-            found.append(rel)
-        if len(found) >= limit:
-            break
-    return found
+# ---------- prompt fidèle à l'agent gelé ----------
 
 
 def make_index(repo: Path) -> RepoIndex:
@@ -382,23 +379,88 @@ def make_index(repo: Path) -> RepoIndex:
     return idx
 
 
+def _all_test_files(repo: Path) -> list[str]:
+    """Reproduit exactement `Pipeline._test_files` de l'agent gelé."""
+    trouvés: list[str] = []
+    for path in repo.rglob("*.py"):
+        rel = path.relative_to(repo).as_posix()
+        if "/.git/" in f"/{rel}" or ".egg-info" in rel:
+            continue
+        if path.name.startswith("test_") or path.name.endswith("_test.py"):
+            trouvés.append(rel)
+    return sorted(trouvés)
+
+
+def _tests_for_stem(tous: list[str], stem: str) -> list[str]:
+    noms = {f"test_{stem}.py", f"{stem}_test.py"}
+    return [t for t in tous if t.rsplit("/", 1)[-1] in noms]
+
+
+def _tests_near_bm25(
+    issue: str, repo: Path, idx: RepoIndex, interdits: set[str]
+) -> list[str]:
+    """Copie de `Pipeline._tests_near_bm25`, moins les tests de `FAIL_TO_PASS`."""
+    fichiers: list[str] = []
+    for sym, _ in idx.search(issue, k=200):
+        if sym.file not in fichiers:
+            fichiers.append(sym.file)
+        if len(fichiers) >= SBFL_TOP_FILES:
+            break
+    tests: list[str] = []
+    tous = _all_test_files(repo)
+    for fichier in fichiers:
+        for test in _tests_for_stem(tous, Path(fichier).stem):
+            if test not in tests:
+                tests.append(test)
+    return [t for t in tests[:SBFL_MAX_TEST_FILES] if t not in interdits]
+
+
+def _normalise(texte: str) -> str:
+    """Normalisation demandée : suppression des commentaires puis des espaces."""
+    return re.sub(r"\s+", "", re.sub(r"(?m)#.*$", "", texte))
+
+
+def fuite_cible(prompt: str, code: str, nom: str, interdits: set[str]) -> str | None:
+    """Détecte tout signe du test cible dans l'entrée, y compris normalisé."""
+    propre = _normalise(prompt)
+    if re.search(r"\b" + re.escape(nom) + r"\b", prompt):
+        return "nom_cible"
+    if _normalise(code) in propre:
+        return "corps_cible"
+    for interdit in interdits:
+        if "/" not in interdit and re.search(r"\b" + re.escape(interdit) + r"\b", prompt):
+            return "nom_fail_to_pass"
+    return None
+
+
 def build_prompt(
-    issue: str, repo: Path, *, k: int = 5, index: RepoIndex | None = None
-) -> tuple[str, list[str]]:
-    """Prompt exact du nœud reproduce, avec contexte BM25 v4 (tests exclus du corpus)."""
+    issue: str,
+    repo: Path,
+    *,
+    index: RepoIndex | None = None,
+    interdits: set[str] | None = None,
+    cible: tuple[str, str, str] | None = None,
+) -> tuple[str, list[str], str | None]:
+    """Prompt octet pour octet identique au nœud `reproduce` de l'agent gelé.
+
+    Les seules différences possibles sont les tests existants retirés parce qu'ils figurent
+    dans `FAIL_TO_PASS` (anti-fuite) ; `fuite_cible` vérifie l'absence du nom et du corps cibles.
+    """
     idx = index if index is not None else make_index(repo)
-    top = [sym for sym, _ in idx.search(issue, k=k)]
+    # L'agent utilise k=3 pour le contexte, puis k=200 pour les fichiers de tests SBFL.
+    top = [sym for sym, _ in idx.search(issue, k=3)]
     base = "\n\n".join(
         f"# {sym.id} (lignes {sym.start_line}-{sym.end_line})\n{sym.code[:1200]}" for sym in top
     )
-    tests = _stem_tests(repo, [Path(sym.file).stem for sym in top])
+    tests = _tests_near_bm25(issue, repo, idx, interdits or set())
     context = reproduction_context(base, top, repo, tests)
-    prompt = (
-        PROMPT_TEMPLATE.replace("{feedback}", "(aucun)")
-        .replace("{issue}", issue.strip())
-        .replace("{context}", context)
+    prompt = load_prompt(
+        "reproduce", {"issue": issue.strip(), "context": context, "feedback": "(aucun)"}
     )
-    return prompt, tests
+    fuite = None
+    if cible is not None:
+        fuite = fuite_cible(prompt, cible[2], cible[1], interdits or set())
+    return prompt, tests, fuite
 
 
 def completion(file_path: str, code: str) -> str:

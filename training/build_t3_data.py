@@ -28,6 +28,7 @@ from training.t3_common import (
     completion,
     excluded_repos,
     extract_test,
+    head_commit,
     make_index,
     patched_file,
     rm_tree,
@@ -181,6 +182,7 @@ def build_smith(
     tok: Tokenizer,
     tmp: Path,
     rejects: Counter,
+    cible_count: Counter,
 ) -> list[dict[str, Any]]:
     exemples: list[dict[str, Any]] = []
     par_depot: Counter = Counter()
@@ -197,6 +199,7 @@ def build_smith(
         try:
             # Miroir SWE-smith = instantané sans historique : toujours la branche par défaut.
             clone_at(mirror, None, dst)
+            buggy_commit = head_commit(dst)
         except Exception as exc:
             rejects[f"clone:{type(exc).__name__}"] += 1
             continue
@@ -225,7 +228,25 @@ def build_smith(
                 if not code:
                     rejects["test_inextractible"] += 1
                     continue
-                prompt, _tests = build_prompt(row["issue"], dst, index=index)
+                if cible_count[cible] >= 3:
+                    rejects["cible_repetee"] += 1
+                    continue
+                interdits = {rel for rel, _ in row["tests"]} | {
+                    name for _, name in row["tests"]
+                }
+                prompt, tests, fuite = build_prompt(
+                    row["issue"],
+                    dst,
+                    index=index,
+                    interdits=interdits,
+                    cible=(cible.split("::", 1)[0], cible.split("::")[-1], code),
+                )
+                if fuite:
+                    rejects[f"fuite_cible:{fuite}"] += 1
+                    continue
+                if any(t in interdits for t in tests):
+                    rejects["fuite_test_existant"] += 1
+                    continue
                 ex = _example(
                     ident=row["id"],
                     source="swe_smith_py",
@@ -234,7 +255,14 @@ def build_smith(
                     code=code,
                     test_path=cible,
                     tok=tok,
-                    extra={"mirror": mirror},
+                    extra={
+                        "mirror": mirror,
+                        "buggy_commit": buggy_commit,
+                        "buggy_ref": "branche par défaut du miroir",
+                        "issue": row["issue"],
+                        "fail_to_pass": [f"{rel}::{name}" for rel, name in row["tests"]],
+                        "tests_existants": tests,
+                    },
                 )
                 if ex is None:
                     rejects["prompt_trop_long"] += 1
@@ -244,6 +272,7 @@ def build_smith(
                     rejects["doublon"] += 1
                     continue
                 vus.add(cle)
+                cible_count[cible] += 1
                 exemples.append(ex)
                 par_depot[row["repo"]] += 1
                 par_depot[mirror] += 1
@@ -259,6 +288,7 @@ def build_rebench(
     tok: Tokenizer,
     tmp: Path,
     rejects: Counter,
+    cible_count: Counter,
 ) -> list[dict[str, Any]]:
     exemples: list[dict[str, Any]] = []
     par_depot: Counter = Counter()
@@ -273,16 +303,24 @@ def build_rebench(
         if traites % 25 == 0:
             print(f"FT2 rebench : {traites} dépôts, {len(exemples)}/{target} exemples", flush=True)
         dst = tmp / ("rb_" + re.sub(r"[^A-Za-z0-9_]", "_", repo)[:80])
+        commit_courant = ""
+        index: Any = None
+        buggy_commit = ""
         try:
-            clone_at(repo, groupes[repo][0]["commit"], dst)
-        except Exception as exc:
-            rejects[f"clone:{type(exc).__name__}"] += 1
-            continue
-        try:
-            index = make_index(dst)
             for row in groupes[repo]:
                 if len(exemples) >= target or par_depot[repo] >= MAX_PER_REPO:
                     break
+                # Chaque instance a son propre base_commit : on reconstruit le contexte sur
+                # exactement la version boguée de cette instance, jamais sur une autre.
+                if row["commit"] != commit_courant:
+                    try:
+                        clone_at(repo, row["commit"], dst)
+                        buggy_commit = head_commit(dst)
+                        index = make_index(dst)
+                        commit_courant = row["commit"]
+                    except Exception as exc:
+                        rejects[f"clone:{type(exc).__name__}"] += 1
+                        continue
                 code = None
                 cible = ""
                 for rel, name in row["tests"]:
@@ -302,7 +340,25 @@ def build_rebench(
                 if not code:
                     rejects["test_inextractible"] += 1
                     continue
-                prompt, _tests = build_prompt(row["issue"], dst, index=index)
+                if cible_count[cible] >= 3:
+                    rejects["cible_repetee"] += 1
+                    continue
+                interdits = {rel for rel, _ in row["tests"]} | {
+                    name for _, name in row["tests"]
+                }
+                prompt, tests, fuite = build_prompt(
+                    row["issue"],
+                    dst,
+                    index=index,
+                    interdits=interdits,
+                    cible=(cible.split("::", 1)[0], cible.split("::")[-1], code),
+                )
+                if fuite:
+                    rejects[f"fuite_cible:{fuite}"] += 1
+                    continue
+                if any(t in interdits for t in tests):
+                    rejects["fuite_test_existant"] += 1
+                    continue
                 ex = _example(
                     ident=row["id"],
                     source="swe_rebench",
@@ -311,7 +367,15 @@ def build_rebench(
                     code=code,
                     test_path=cible,
                     tok=tok,
-                    extra={"created_at": row["created_at"], "commit": row["commit"]},
+                    extra={
+                        "created_at": row["created_at"],
+                        "commit": row["commit"],
+                        "buggy_commit": buggy_commit,
+                        "buggy_ref": "base_commit de la tâche",
+                        "issue": row["issue"],
+                        "fail_to_pass": [f"{rel}::{name}" for rel, name in row["tests"]],
+                        "tests_existants": tests,
+                    },
                 )
                 if ex is None:
                     rejects["prompt_trop_long"] += 1
@@ -321,6 +385,7 @@ def build_rebench(
                     rejects["doublon"] += 1
                     continue
                 vus.add(cle)
+                cible_count[cible] += 1
                 exemples.append(ex)
                 par_depot[repo] += 1
         finally:
@@ -337,13 +402,45 @@ def sha256_str(text: str) -> str:
 def split_by_repo(
     exemples: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Découpage 90/10 par dépôt, en gardant chaque cible dans un seul split.
+
+    Les dépôts qui partagent la même cible forment une composante indissociable : sinon une
+    même fonction de test pourrait apparaître à la fois dans train et dans validation.
+    """
     import random
 
     repos = sorted({ex["repo"] for ex in exemples})
+    if not repos:
+        return [], []
+    parent = {r: r for r in repos}
+
+    def trouve(r: str) -> str:
+        while parent[r] != r:
+            parent[r] = parent[parent[r]]
+            r = parent[r]
+        return r
+
+    par_cible: dict[str, str] = {}
+    for ex in exemples:
+        cle = ex["test_path"]
+        if cle in par_cible:
+            a, b = trouve(par_cible[cle]), trouve(ex["repo"])
+            if a != b:
+                parent[b] = a
+        else:
+            par_cible[cle] = ex["repo"]
+    composantes: dict[str, list[str]] = defaultdict(list)
+    for repo in repos:
+        composantes[trouve(repo)].append(repo)
+    groupes = list(composantes.values())
     rng = random.Random(42)
-    rng.shuffle(repos)
-    n_val = max(1, round(0.1 * len(repos))) if repos else 0
-    val_repos = set(repos[:n_val])
+    rng.shuffle(groupes)
+    n_val = max(1, round(0.1 * len(repos)))
+    val_repos: set[str] = set()
+    for groupe in groupes:
+        if len(val_repos) >= n_val:
+            break
+        val_repos.update(groupe)
     train = [ex for ex in exemples if ex["repo"] not in val_repos]
     val = [ex for ex in exemples if ex["repo"] in val_repos]
     return train, val
@@ -360,11 +457,13 @@ def main() -> None:
     out = args.out_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
     tmp = (args.tmp_dir or (out / "_clones")).resolve()
+    rm_tree(tmp)
     tmp.mkdir(parents=True, exist_ok=True)
 
     excluded, _set_counts = excluded_repos()
     tok = _tokenizer()
     rejects: Counter = Counter()
+    cible_count: Counter = Counter()
 
     meta = pq.read_table(
         Path("data/inventory_full/rebench_full_metadata.parquet"),
@@ -384,6 +483,7 @@ def main() -> None:
         tok=tok,
         tmp=tmp,
         rejects=rejects,
+        cible_count=cible_count,
     )
     print(f"FT2 SWE-smith : {len(smith)} exemples")
     rebench = build_rebench(
@@ -392,6 +492,7 @@ def main() -> None:
         tok=tok,
         tmp=tmp,
         rejects=rejects,
+        cible_count=cible_count,
     )
     print(f"FT2 SWE-rebench : {len(rebench)} exemples")
     rm_tree(tmp)
@@ -424,6 +525,12 @@ def main() -> None:
         "depots": {
             split: dict(sorted(Counter(e["repo"] for e in rows).items()))
             for split, rows in (("train", train), ("validation", val))
+        },
+        "cibles": {
+            "uniques": len({ex["test_path"] for ex in train + val}),
+            "max_occurrences": max(
+                Counter(ex["test_path"] for ex in train + val).values(), default=0
+            ),
         },
         "rejets": dict(sorted(rejects.items())),
     }
