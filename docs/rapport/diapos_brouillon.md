@@ -76,7 +76,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 **Points**
 - Exactement une source : `--repo-path` existant ou `--repo-url` GitHub HTTPS publique.
 - Clone superficiel `--depth 1`, référence branche/tag/commit facultative, limite de 500 Mo.
-- L'historique cloné est remplacé par `git init` + un commit initial ; idem pour un dossier local sans `.git`.
+- L'historique cloné est remplacé par `git init` + un commit initial ; un dossier local sans `.git` est copié dans `data/inputs/<nom>/` avant ce traitement.
 - L'issue et la spécification forment la vue agent, sans `patch`, `test_patch` ni `FAIL_TO_PASS`.
 - Le pipeline reçoit un dossier local ordinaire : aucun nœud ni prompt n'est modifié.
 
@@ -225,7 +225,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 **Points**
 - Interface « Nouvelle analyse » : Bug jouet historique, Dossier local, Lien GitHub public.
-- Option locale : chemin existant → commit initial si nécessaire → `run_case` sur ce dossier.
+- Option locale : chemin existant → copie dans `data/inputs/<nom>/` si sans `.git` → `run_case` sur la copie.
 - Option GitHub : URL + référence facultative → clone superficiel → `.git` neuf → même `run_case`.
 - CLI équivalent : `python -m autodebug_entree.cli run --repo-path … --issue …` ou `--repo-url … --ref …`.
 - Parcours montré : journal en direct, top-5 de localisation, fiche RootCause, patch, export CSV du kit E.

@@ -6,6 +6,7 @@ pilote ``run_case`` localement pour vérifier patch puis remise à zéro sans hi
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -99,6 +100,15 @@ def _fake_worker(run, repo, model, emitter):
     emitter("run_end", status="termine")
 
 
+def _signature(root: Path) -> dict[str, str]:
+    """Hash de tous les fichiers d'un dossier utilisateur, hors tout éventuel .git."""
+    return {
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
 # ---------- interface ----------
 
 
@@ -115,22 +125,26 @@ def test_formulaire_propose_les_deux_entrees(tmp_path, monkeypatch):
     assert "/entree-static/js/entree.js" in html  # script hors du périmètre gelé
 
 
-def test_source_locale_passe_le_dossier_au_pipeline(tmp_path, monkeypatch):
+def test_source_locale_passe_la_copie_de_travail_au_pipeline(tmp_path, monkeypatch):
     _online(monkeypatch)
-    repo = _depot(tmp_path)
+    original = _depot(tmp_path)
+    avant = _signature(original)
+    inputs = tmp_path / "inputs"
     mgr = EntryRunManager(root=tmp_path / "runs", worker=_fake_worker)
-    client = TestClient(create_app(manager=mgr), base_url="http://127.0.0.1")
+    client = TestClient(create_app(manager=mgr, inputs_dir=inputs), base_url="http://127.0.0.1")
     response = client.post(
         "/analyse",
-        data={"source": "local", "path": str(repo), "issue": "description du bug"},
+        data={"source": "local", "path": str(original), "issue": "description du bug"},
     )
     run_id = response.headers["HX-Redirect"].rsplit("/", 1)[1]
     run = mgr.runs[run_id]
     meta = json.loads((run.dir / "meta.json").read_text(encoding="utf-8"))
+    copie = inputs / original.name
     assert meta["source"] == "local"
     assert (run.dir / "issue.txt").read_text(encoding="utf-8") == "description du bug"
-    assert meta["repo"] == str(repo.resolve())
-    assert (repo / ".git").is_dir()  # historique local créé par la couche d'entrée
+    assert meta["repo"] == str(copie.resolve())
+    assert (copie / ".git").is_dir()  # historique créé sur la copie
+    assert _signature(original) == avant and not (original / ".git").exists()
     run.thread.join(timeout=5)
 
 
@@ -139,7 +153,7 @@ def test_source_github_clone_puis_dossier_local(tmp_path, monkeypatch):
     repo = _depot(tmp_path)
     calls = []
 
-    def faux_clone(url, ref=None):
+    def faux_clone(url, ref=None, dest_root=None):
         calls.append((url, ref))
         return sg.CloneResult(repo, "a", "b", url, ref, 10, "abcdef1")
 
@@ -218,10 +232,12 @@ def test_commandes_historiques_deleguees(monkeypatch):
     assert calls == [["index", "."]]
 
 
-def test_cli_repo_path_avec_faux_client(tmp_path):
-    repo = _depot(tmp_path)
+def test_cli_repo_path_copie_avant_faux_client(tmp_path):
+    original = _depot(tmp_path)
+    avant = _signature(original)
+    inputs = tmp_path / "inputs"
     args = cli.build_run_parser().parse_args(
-        ["run", "--repo-path", str(repo), "--issue", "description du bug"]
+        ["run", "--repo-path", str(original), "--issue", "description du bug"]
     )
     seen = {}
 
@@ -231,9 +247,11 @@ def test_cli_repo_path_avec_faux_client(tmp_path):
         seen["issue"] = issue_file.read_text(encoding="utf-8")
         return {"status": "termine"}, None
 
-    assert cli.cmd_run(args, client=FakeClient(), runner=runner) == 0
-    assert seen == {"repo": repo.resolve(), "issue": "description du bug"}
-    assert (repo / ".git").is_dir()
+    assert cli.cmd_run(args, client=FakeClient(), runner=runner, dest_root=inputs) == 0
+    copie = inputs / original.name
+    assert seen == {"repo": copie.resolve(), "issue": "description du bug"}
+    assert (copie / ".git").is_dir()
+    assert _signature(original) == avant and not (original / ".git").exists()
 
 
 def test_cli_repo_url_avec_faux_client(tmp_path, monkeypatch):
@@ -277,7 +295,9 @@ def test_cli_ecrit_le_rapport_markdown(tmp_path):
     def runner(*a, **k):
         return {"status": "termine", "log": [], "candidates": []}, steps
 
-    assert cli.cmd_run(args, client=FakeClient(), runner=runner) == 0
+    assert cli.cmd_run(
+        args, client=FakeClient(), runner=runner, dest_root=tmp_path / "inputs"
+    ) == 0
     assert out.read_text(encoding="utf-8").startswith("# Rapport — depot-local")
 
 
@@ -285,10 +305,14 @@ def test_cli_ecrit_le_rapport_markdown(tmp_path):
 
 
 def test_faux_client_applique_un_patch_puis_remet_a_zero(tmp_path):
-    repo = tmp_path / "depot-sans-historique"
-    shutil.copytree(TOY / "repo", repo)
-    assert not (repo / ".git").exists()
-    sg.resolve_repo(path=repo)  # la couche d'entrée crée l'historique, pas l'agent
+    original = tmp_path / "depot-sans-historique"
+    shutil.copytree(TOY / "repo", original)
+    avant = _signature(original)
+    assert not (original / ".git").exists()
+    repo = sg.resolve_repo(
+        path=original, dest_root=tmp_path / "inputs"
+    )  # copie de travail, pas l'original
+    assert repo != original.resolve()
     source = repo / "pkg" / "pagination.py"
     contenu_original = source.read_text(encoding="utf-8")
 
@@ -299,10 +323,10 @@ def test_faux_client_applique_un_patch_puis_remet_a_zero(tmp_path):
     final, _ = run_case(cas, Scripted(), repo=repo, issue_file=issue)
     assert final["status"] == "termine"
     assert final["selected"] == "greedy-t0"
-    assert source.read_text(encoding="utf-8") == contenu_original  # dépôt source intact
+    assert source.read_text(encoding="utf-8") == contenu_original  # copie source intacte
 
     with LocalSandbox(repo) as sbx:
-        avant = sbx.read("pkg/pagination.py")
+        avant_patch = sbx.read("pkg/pagination.py")
         sbx.write("tests/test_repro_tmp.py", "x = 1\n")
         sbx.apply(
             [
@@ -313,7 +337,9 @@ def test_faux_client_applique_un_patch_puis_remet_a_zero(tmp_path):
                 )
             ]
         )
-        assert sbx.read("pkg/pagination.py") != avant  # patch appliqué
+        assert sbx.read("pkg/pagination.py") != avant_patch  # patch appliqué
         sbx.reset(keep=["tests/test_repro_tmp.py"])
-        assert sbx.read("pkg/pagination.py") == avant  # remise à zéro
+        assert sbx.read("pkg/pagination.py") == avant_patch  # remise à zéro
         assert sbx.read("tests/test_repro_tmp.py") == "x = 1\n"  # test de repro conservé
+
+    assert _signature(original) == avant and not (original / ".git").exists()

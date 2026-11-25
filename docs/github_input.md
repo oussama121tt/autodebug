@@ -11,9 +11,11 @@ et continue exactement comme avant.
 ### (a) Dossier local
 
 Comportement historique inchangé : l'utilisateur donne un chemin de dossier et une
-description du bug. `resolve_repo(path=...)` vérifie que le dossier existe, puis le
-transmet tel quel à `run_case(..., repo=...)`. Si le dossier n'a pas de `.git`, la couche
-d'entrée y crée un dépôt avec un seul commit initial (voir « Historique local »).
+description du bug. `resolve_repo(path=...)` vérifie que le dossier existe. S'il a déjà un
+`.git`, il est transmis tel quel à `run_case(..., repo=...)`. S'il n'en a pas, la couche
+d'entrée le **copie** dans `data/inputs/<nom>/`, puis crée le dépôt Git et le commit initial
+**sur cette copie** : le dossier de l'utilisateur reste strictement inchangé (contenu et absence
+de `.git` vérifiés par test). Voir « Historique local ».
 
 ### (b) Lien GitHub public
 
@@ -55,8 +57,9 @@ La couche d'entrée garantit donc un dépôt git minimal dans les deux cas :
 
 - après le clone, l'historique du dépôt distant est remplacé par `git init` + un commit
   initial `import initial` (aucune histoire, aucun secret, aucun `remote`) ;
-- pour un dossier local sans `.git`, le même commit initial est créé ;
-- un dossier local qui possède déjà un `.git` n'est jamais réécrit.
+- pour un dossier local sans `.git`, le dossier est copié dans `data/inputs/<nom>/` et le même
+  commit initial est créé sur la copie ; l'original n'est jamais modifié ;
+- un dossier local qui possède déjà un `.git` n'est ni copié ni réécrit.
 
 Les nœuds de l'agent et les prompts restent intacts.
 
@@ -128,7 +131,8 @@ espaces ou des options Git, et dépôt nécessitant un environnement système di
 Les tests unitaires n'utilisent ni réseau, ni Podman, ni LLM : le clone est injecté
 (`clone_fn`, `git_fn`), le client/pipelines sont de faux objets, et `git init` est local.
 Ils couvrent la validation d'URL et de référence, le clone superficiel, la limite de
-taille, le nettoyage, le commit initial, les deux entrées dans l'interface et la CLI, la
-non-régression du mode jouet, et un faux client qui applique un patch puis remet à zéro
-sur un dossier sans historique initial. Un seul vrai clone public minuscule peut être
-fait manuellement en fin de travail, puis le dossier cloné est supprimé.
+taille, le nettoyage, le commit initial, la copie d'un dossier local sans `.git` (hash de tous
+les fichiers et absence de `.git` comparés avant/après), les deux entrées dans l'interface et
+la CLI, la non-régression du mode jouet, et un faux client qui applique un patch puis remet
+à zéro sur la copie de travail. Un seul vrai clone public minuscule peut être fait manuellement
+en fin de travail, puis le dossier cloné est supprimé.

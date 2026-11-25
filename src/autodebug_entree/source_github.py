@@ -13,8 +13,9 @@ Règles :
 - l'historique du clone est **remplacé** par ``git init`` + un commit initial : le backend
   Podman utilise ``git apply`` et ``git checkout -- .`` / ``git clean -fd`` pour appliquer
   les patchs et remettre à zéro entre candidats ;
-- un dossier local sans ``.git`` reçoit le même commit initial ;
-- nettoyage complet en cas d'échec.
+- un dossier local sans ``.git`` est **copié** dans ``data/inputs/<nom>/`` ; le commit initial
+  est fait sur cette copie de travail, jamais dans le dossier de l'utilisateur ;
+- nettoyage complet de la copie en cas d'échec.
 
 ``clone_fn`` et ``git_fn`` sont injectables pour les tests : aucun test unitaire n'accède
 au réseau.
@@ -39,6 +40,7 @@ TIMEOUT_S = 600
 INPUTS_DIR = DATA_DIR / "inputs"
 _URL_RE = re.compile(r"^/([A-Za-z0-9][A-Za-z0-9_.-]*)/([A-Za-z0-9][A-Za-z0-9_.-]*?)(?:\.git)?/?$")
 _REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$")
+_NOM_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 _IDENTITE = ("-c", "user.name=autodebug", "-c", "user.email=autodebug@localhost.invalid")
 
 
@@ -200,7 +202,11 @@ def _initialiser_historique(root: Path, git=None) -> None:
 
 
 def ensure_git_repo(path: str | Path, *, git=None) -> bool:
-    """Crée un commit initial si le dossier local n'a pas de ``.git`` ; renvoie True si créé."""
+    """Crée un commit initial si le dossier n'a pas de ``.git``.
+
+    Réservé à une copie de travail : ``resolve_repo`` appelle toujours ``copier_local`` avant,
+    pour ne jamais écrire dans le dossier d'origine de l'utilisateur.
+    """
     root = Path(path).expanduser().resolve()
     if not root.is_dir():
         raise GitHubInputError(f"dossier introuvable : {root}")
@@ -218,6 +224,56 @@ def _destination(root: Path, owner: str, repo: str) -> Path:
         candidate = root / f"{base}-{n}"
         n += 1
     return candidate
+
+
+def _nom_copie(name: str) -> str:
+    """Nom de dossier sûr pour ``data/inputs/<nom>/``."""
+    base = Path(name).name
+    if not _NOM_RE.fullmatch(base) or base in {".", ".."}:
+        base = re.sub(r"[^A-Za-z0-9_.-]", "-", base).strip("-.") or "depot"
+    return base
+
+
+def _destination_locale(root: Path, nom: str) -> Path:
+    base = _nom_copie(nom)
+    candidate = root / base
+    n = 2
+    while candidate.exists():
+        candidate = root / f"{base}-{n}"
+        n += 1
+    return candidate
+
+
+def copier_local(
+    source: str | Path,
+    *,
+    dest_root: Path | None = None,
+    git_fn=None,
+) -> Path:
+    """Copie un dossier utilisateur dans ``data/inputs/<nom>/`` et initialise son historique.
+
+    Le dossier ``source`` n'est jamais modifié : ni ``git init``, ni ajout de fichier, ni
+    suppression. La copie exclut tout ``.git`` éventuel avant de recevoir son commit initial.
+    """
+    local = Path(source).expanduser().resolve()
+    if not local.is_dir():
+        raise GitHubInputError(f"dossier introuvable : {local}")
+    root = Path(dest_root) if dest_root is not None else INPUTS_DIR
+    root_resolu = root.expanduser().resolve()
+    if root_resolu == local or root_resolu.is_relative_to(local):
+        raise GitHubInputError(
+            f"le dossier source ne peut pas contenir la copie de travail : {root_resolu}"
+        )
+    root.mkdir(parents=True, exist_ok=True)
+    dest = _destination_locale(root, local.name)
+    try:
+        shutil.copytree(local, dest, ignore=shutil.ignore_patterns(".git"))
+        ensure_git_repo(dest, git=git_fn)
+        return dest
+    except Exception:
+        with contextlib.suppress(OSError):
+            _rmtree(dest)
+        raise
 
 
 def clone(
@@ -278,6 +334,7 @@ def resolve_repo(
         local = Path(path).expanduser().resolve()
         if not local.is_dir():
             raise GitHubInputError(f"dossier introuvable : {local}")
-        ensure_git_repo(local, git=git_fn)
-        return local
+        if (local / ".git").exists():
+            return local  # dépôt déjà existant : rien n'est écrit dans le dossier utilisateur
+        return copier_local(local, dest_root=dest_root, git_fn=git_fn)
     return clone(str(url), ref=ref, dest_root=dest_root, clone_fn=clone_fn, git_fn=git_fn).path

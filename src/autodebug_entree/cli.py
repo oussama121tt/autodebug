@@ -46,8 +46,11 @@ def build_run_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def cmd_run(args: argparse.Namespace, *, client=None, runner=None) -> int:
-    """Analyse un dossier local (--repo-path) ou un dépôt GitHub public (--repo-url)."""
+def cmd_run(args: argparse.Namespace, *, client=None, runner=None, dest_root=None) -> int:
+    """Analyse un dossier local (--repo-path) ou un dépôt GitHub public (--repo-url).
+
+    ``dest_root`` injecte la racine des copies de travail (tests ; défaut ``data/inputs``).
+    """
     from autodebug.pipeline import render_markdown
     from autodebug_entree.source_github import GitHubInputError, resolve_repo
 
@@ -59,7 +62,9 @@ def cmd_run(args: argparse.Namespace, *, client=None, runner=None) -> int:
         print("description du bug vide : passer --issue ou --issue-file")
         return 2
     try:
-        repo = resolve_repo(path=args.repo_path, url=args.repo_url, ref=args.ref)
+        repo = resolve_repo(
+            path=args.repo_path, url=args.repo_url, ref=args.ref, dest_root=dest_root
+        )
     except GitHubInputError as exc:
         print(f"entrée refusée : {exc}")
         return 2

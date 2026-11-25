@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -25,6 +26,16 @@ def _nb_commits(path: Path) -> int:
         check=True,
     )
     return int(res.stdout.strip())
+
+
+def _signature(root: Path) -> tuple[dict[str, str], bool]:
+    """Hash de tous les fichiers (contenu) et présence de ``.git``."""
+    fichiers = {}
+    for chemin in sorted(root.rglob("*")):
+        if chemin.is_file():
+            rel = chemin.relative_to(root).as_posix()
+            fichiers[rel] = hashlib.sha256(chemin.read_bytes()).hexdigest()
+    return fichiers, (root / ".git").exists()
 
 
 def _fake_clone(url, ref, dest):
@@ -219,12 +230,43 @@ def test_dossier_local_sans_git_recoit_un_commit_initial(tmp_path):
     assert _nb_commits(depot) == 1  # un dépôt existant n'est pas réécrit
 
 
-def test_resolve_repo_local_inchange(tmp_path):
+def test_local_sans_git_est_copie_avant_init_et_original_intact(tmp_path):
+    """Le commit initial doit se faire dans data/inputs/<nom>/, jamais chez l'utilisateur."""
+    original = tmp_path / "depot-utilisateur"
+    (original / "pkg").mkdir(parents=True)
+    (original / "pkg" / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    (original / "note.txt").write_text("à ne pas modifier\n", encoding="utf-8")
+    avant = _signature(original)
+    assert avant[1] is False  # pas de .git au départ
+
+    inputs = tmp_path / "inputs"
+    copie = sg.resolve_repo(path=original, dest_root=inputs)
+
+    assert copie == inputs / original.name
+    assert copie != original.resolve()
+    assert (copie / "pkg" / "mod.py").read_text(encoding="utf-8") == "x = 1\n"
+    assert (copie / ".git").is_dir() and _nb_commits(copie) == 1
+    assert _signature(original) == avant  # hash de tous les fichiers identiques
+    assert not (original / ".git").exists()  # aucune écriture Git dans l'original
+
+
+def test_local_deja_git_reste_intact(tmp_path):
+    original = tmp_path / "depot-git"
+    original.mkdir()
+    (original / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=original, check=True)
+    avant = _signature(original)
+    inputs = tmp_path / "inputs"
+    inputs.mkdir()
+    assert sg.resolve_repo(path=original, dest_root=inputs) == original.resolve()
+    assert _signature(original) == avant
+    assert list(inputs.iterdir()) == []  # aucune copie inutile
+
+
+def test_resolve_repo_refuse_entrees_invalides(tmp_path):
     dossier = tmp_path / "depot"
     dossier.mkdir()
     (dossier / "mod.py").write_text("x = 1\n", encoding="utf-8")
-    assert sg.resolve_repo(path=dossier) == dossier.resolve()
-    assert _nb_commits(dossier) == 1
     with pytest.raises(sg.GitHubInputError):
         sg.resolve_repo(path=tmp_path / "absent")
     with pytest.raises(sg.GitHubInputError, match="vide"):
@@ -233,6 +275,8 @@ def test_resolve_repo_local_inchange(tmp_path):
         sg.resolve_repo()
     with pytest.raises(sg.GitHubInputError):
         sg.resolve_repo(path=dossier, url="https://github.com/a/b")
+    with pytest.raises(sg.GitHubInputError, match="contenir la copie"):
+        sg.resolve_repo(path=tmp_path, dest_root=tmp_path / "inputs")
 
 
 def test_resolve_repo_github_rend_un_dossier_local(tmp_path):

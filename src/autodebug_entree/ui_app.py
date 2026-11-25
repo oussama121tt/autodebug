@@ -40,7 +40,12 @@ def _remplacer_route(app: FastAPI, chemin: str, methode: str) -> None:
     ]
 
 
-def create_app(dev: bool = False, manager: EntryRunManager | None = None) -> FastAPI:
+def create_app(
+    dev: bool = False,
+    manager: EntryRunManager | None = None,
+    inputs_dir: Path | None = None,
+) -> FastAPI:
+    """``inputs_dir`` injecte la racine des copies de travail (défaut ``data/inputs``)."""
     mgr = manager or EntryRunManager()
     app = app_gel.create_app(dev=dev, manager=mgr)
 
@@ -96,11 +101,14 @@ def create_app(dev: bool = False, manager: EntryRunManager | None = None) -> Fas
 
             try:
                 if source == "local":
-                    repo = resolve_repo(path=form.get("path", ""))
+                    repo = resolve_repo(path=form.get("path", ""), dest_root=inputs_dir)
                     url = ref = None
                 else:
                     cloned = await run_in_threadpool(
-                        clone, form.get("url", ""), ref=form.get("ref") or None
+                        clone,
+                        form.get("url", ""),
+                        ref=form.get("ref") or None,
+                        dest_root=inputs_dir,
                     )
                     repo, url, ref = cloned.path, cloned.url, cloned.ref
             except GitHubInputError as exc:
