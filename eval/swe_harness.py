@@ -8,7 +8,8 @@ officiel (SWE-bench-fork, ``make_eval_script_list_py``) aux images préconstruit
     (le script officiel n'a pas ``set -e``), la validité est jugée par le contrôle référence/vide ;
   - ``test_cmd`` : commande de test, suivie des fichiers de tests modifiés par ``test_patch``
     (fichiers de données et fichiers supprimés exclus) ;
-  - ``log_parser`` = parse_log_pytest : statut de chaque test d'après le résumé ``-rA``.
+  - ``log_parser`` = parse_log_pytest : statut de chaque test d'après le résumé ``-rA``,
+    lu comme le harnais officiel (identifiant exact, XFAIL compté comme réussi).
 
 « Résolu » = patch de l'agent appliqué, puis test_patch, tous les FAIL_TO_PASS passent ET
 tous les PASS_TO_PASS passent.
@@ -30,13 +31,18 @@ from autodebug.task_spec import agent_view, install_script  # noqa: F401  (agent
 ROOT = Path(__file__).resolve().parents[1]
 PARQUET = ROOT / "data" / "raw" / "nebius__SWE-rebench" / "data" / "filtered-00000-of-00001.parquet"
 
-STATUS_RE = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\s+(\S.*?)\s*$")
+STATUTS = ("PASSED", "FAILED", "ERROR", "SKIPPED", "XFAIL", "XPASS")
+PASSANTS = ("PASSED", "XFAIL")  # grading.test_passed (SWE-bench-fork)
 
 
 LIVE_PARQUETS = sorted(
     (ROOT / "data" / "raw" / "SWE-bench-Live__SWE-bench-Live" / "data").glob("*.parquet")
 )
 LIVE_TIMEOUT_S = 3600  # suite complète (jusqu'à plusieurs milliers de tests)
+# SWE-rebench-leaderboard : source de final.txt, ablation.txt et compare.txt (eval/inventory.py).
+LEADERBOARD_PARQUETS = sorted(
+    (ROOT / "data" / "raw" / "nebius__SWE-rebench-leaderboard" / "data").glob("*.parquet")
+)
 
 # Fichiers de test_patch qui ne sont pas passés à la commande de test (SWE-bench-fork,
 # constants/__init__.py ; « csv » sans point comme dans l'original).
@@ -83,15 +89,28 @@ def live_to_task(row: dict) -> dict:
     return row
 
 
+def rebench_to_task(row: dict) -> dict:
+    """Ligne SWE-rebench (ou leaderboard) -> format commun, installation officielle.
+
+    ``docker_image`` : sans étiquette (le leaderboard donne « …:latest », les autres jeux non ; le
+    reste du code ajoute « :latest »).
+    """
+    ic = row["install_config"]
+    row["install_config"] = procedure_officielle(ic if isinstance(ic, dict) else json.loads(ic))
+    row["docker_image"] = str(row.get("docker_image") or "").removesuffix(":latest")
+    row.setdefault("requirements", None)
+    return row
+
+
 def load_task(instance_id: str) -> dict:
-    """Ligne complète de la tâche (SWE-rebench, sinon SWE-bench-Live), format commun."""
+    """Ligne complète de la tâche (SWE-rebench, leaderboard, sinon SWE-bench-Live)."""
     for row in pq.read_table(PARQUET).to_pylist():
         if row["instance_id"] == instance_id:
-            ic = row["install_config"]
-            row["install_config"] = procedure_officielle(
-                ic if isinstance(ic, dict) else json.loads(ic)
-            )
-            return row
+            return rebench_to_task(row)
+    for path in LEADERBOARD_PARQUETS:
+        for row in pq.read_table(path).to_pylist():
+            if row["instance_id"] == instance_id:
+                return rebench_to_task(row)
     for path in LIVE_PARQUETS:
         for row in pq.read_table(path).to_pylist():
             if row["instance_id"] == instance_id:
@@ -113,40 +132,42 @@ def test_files(test_patch: str) -> list[str]:
 
 
 def parse_log_pytest(output: str) -> dict[str, str]:
-    """Statut par identifiant de test, d'après les lignes du résumé ``-rA``."""
+    """Statut par identifiant, comme ``parse_log_pytest`` de SWE-bench-fork : ligne commençant
+    par un statut, « - message » retiré des lignes FAILED, identifiant coupé au premier espace,
+    la dernière ligne gagne (dans le résumé ``-rA``, les échecs suivent les réussites)."""
     status: dict[str, str] = {}
     for line in output.splitlines():
-        m = STATUS_RE.match(line.strip())
-        if m and m.group(2) not in status:
-            status[m.group(2)] = m.group(1)
+        if not line.startswith(STATUTS):
+            continue
+        if line.startswith("FAILED"):
+            line = line.replace(" - ", " ")
+        mots = line.split()
+        if len(mots) > 1:
+            status[mots[1]] = mots[0]
     return status
 
 
 def status_of(status: dict[str, str], test_id: str) -> str | None:
-    """Statut d'un identifiant du jeu (parfois tronqué à un espace) : égalité ou préfixe."""
-    if test_id in status:
-        return status[test_id]
-    for name, st in status.items():
-        if name.startswith(test_id):
-            return st
-    return None
+    """Statut d'un identifiant du jeu : égalité EXACTE (None = absent = échec). Une recherche par
+    préfixe faisait passer « test_x » en échec grâce à « test_x_autre » réussi."""
+    return status.get(test_id)
 
 
 def evaluate_outcome(status: dict[str, str], f2p: list[str], p2p: list[str]) -> dict:
     """Règle « résolu » : tous les FAIL_TO_PASS et tous les PASS_TO_PASS passent."""
     f2p_st = {t: status_of(status, t) for t in f2p}
     p2p_st = {t: status_of(status, t) for t in p2p}
-    f2p_ok = all(s == "PASSED" for s in f2p_st.values())
-    p2p_ok = all(s == "PASSED" for s in p2p_st.values())
+    f2p_ok = all(s in PASSANTS for s in f2p_st.values())
+    p2p_ok = all(s in PASSANTS for s in p2p_st.values())
     return {
         "resolu": bool(f2p) and f2p_ok and p2p_ok,
-        "f2p_passent": sum(s == "PASSED" for s in f2p_st.values()),
+        "f2p_passent": sum(s in PASSANTS for s in f2p_st.values()),
         "f2p_total": len(f2p),
-        "p2p_passent": sum(s == "PASSED" for s in p2p_st.values()),
+        "p2p_passent": sum(s in PASSANTS for s in p2p_st.values()),
         "p2p_total": len(p2p),
         "f2p_detail": f2p_st,
-        "p2p_echecs": [t for t, s in p2p_st.items() if s != "PASSED"][:20],
-        "p2p_echecs_tous": [t for t, s in p2p_st.items() if s != "PASSED"],
+        "p2p_echecs": [t for t, s in p2p_st.items() if s not in PASSANTS][:20],
+        "p2p_echecs_tous": [t for t, s in p2p_st.items() if s not in PASSANTS],
     }
 
 
