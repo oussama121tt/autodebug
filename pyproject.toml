@@ -31,6 +31,9 @@ eval = [
     "huggingface-hub>=0.30",
     "pyarrow>=18",
 ]
+figures = [
+    "matplotlib>=3.8,<4",
+]
 sandbox = [
     "docker>=7.1",
 ]
