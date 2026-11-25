@@ -86,6 +86,23 @@ Essai CPU dans `training/.venv-ft` (modèle jouet, 2 pas) : réussi. Avec le tok
 3 000 exemples tiennent dans 6 144 tokens (max 6 032). Chargement des vrais poids et GPU : **non
 vérifiés** (après l'ablation).
 
+**Mode réflexion : contrôle du format (25/11, ~16:55, avant tout calcul GPU).**
+Réglage de l'évaluation : `autodebug.llm` envoie `chat_template_kwargs: {"enable_thinking": false}` ;
+llama-server b12599 est lancé sans option de gabarit ni de raisonnement (gabarit du GGUF). Le
+modèle reçoit donc `…<|im_start|>assistant\n<think>\n\n</think>\n\n` ; sans ce réglage il
+recevrait `<think>\n` (témoin vérifié). L'entraînement applique le même réglage ; la perte porte
+sur la réponse et le `<|im_end|>` seulement, les balises vides étant dans la partie masquée.
+`python -B -m training.check_gabarit` (rendu par `/apply-template`, sans inférence) sur les
+2 premiers exemples d'entraînement : **identiques octet pour octet** (7 539 et 6 719 octets) et
+**token pour token** (1 796 et 1 687). Limite : serveur du **9B** (le seul lancé). Son gabarit est
+identique à celui du GGUF 2B épinglé (`7f0e5290…`) ; il ne diffère du gabarit officiel du 2B
+(`273d8e0e…`) que par la mise en forme des appels d'outils, non utilisés ici. **À relancer sur le
+serveur du 2B** avant l'évaluation.
+
+**Export** : `convert_hf_to_gguf.py` convertit un modèle complet, pas un adaptateur seul (c'est le
+rôle de `convert_lora_to_gguf.py`, présent en b12599, non essayé). Seule la version **fusionnée en
+Q4_K_M** est gardée ; l'adaptateur reste au format PEFT (`training/out_t3/adapter_best`).
+
 **Téléchargements** : ordre inversé, poids Qwen3.5-2B avant le reste du juge (7,5 / 12,1 Go à
 16:46), toujours à 300 Ko/s. Pour rester au-dessus de 150 Go libres, les intermédiaires créés par
 T3' (modèle fusionné, GGUF f16) seront supprimés après quantification ; ils sont reproductibles.
