@@ -1,0 +1,201 @@
+{
+ "instance_id": "alibaba__opensandbox-816",
+ "debut": "2026-11-25T10:39:25",
+ "pull_s": 97.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 39.0,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 108,
+   "p2p_total": 108
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1326,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.2,
+  "install_rc": 0,
+  "install_s": 30.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_host_volume",
+   "server/opensandbox_server/services/validators.py::ensure_valid_host_path",
+   "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_pvc_volume",
+   "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_volumes",
+   "server/opensandbox_server/services/validators.py::ensure_volumes_valid"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 407 fichiers, 2085 symboles, 1.118 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.1,
+   "reproduce": 58.6,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_host_volume",
+   "server/opensandbox_server/services/validators.py::ensure_valid_host_path",
+   "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_pvc_volume",
+   "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_volumes",
+   "server/opensandbox_server/services/validators.py::ensure_volumes_valid"
+  ],
+  "agent_s": 59.7,
+  "duree_totale_s": 120.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1695,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 21,
+  "diff": "diff --git a/server/opensandbox_server/services/validators.py b/server/opensandbox_server/services/validators.py\nindex 4b37b57..5aa0544 100644\n--- a/server/opensandbox_server/services/validators.py\n+++ b/server/opensandbox_server/services/validators.py\n@@ -450,6 +450,32 @@ def ensure_valid_host_path(\n             },\n         )\n \n+    # Check for symbolic links in path components\n+    # This prevents symlink escape attacks where a symlink within a whitelisted\n+    # path points to an arbitrary host location (e.g., /)\n+    try:\n+        # Check each path component for symlinks\n+        # Split the path and check each component individually\n+        path_parts = path.replace(\"\\\\\", \"/\").split(\"/\")\n+        for i, part in enumerate(path_parts):\n+            if not part:  # Skip empty parts (from leading/trailing slashes)\n+                continue\n+            # Build the path up to this component\n+            component_path = \"/\".join(path_parts[:i+1])\n+            # Check if this component is a symlink\n+            if os.path.islink(component_path):\n+                raise HTTPException(\n+                    status_code=status.HTTP_400_BAD_REQUEST,\n+                    detail={\n+                        \"code\": SandboxErrorCodes.INVALID_HOST_PATH,\n+                        \"message\": f\"Host path '{path}' contains a symbolic link at '{component_path}'. Symbolic links are not allowed.\",\n+                    },\n+                )\n+    except OSError:\n+        # If we cannot access the path (e.g., permission denied), skip symlink check\n+        # The prefix validation still applies\n+        pass\n+\n     # Check against allowed prefixes if provided\n     if allowed_prefixes is not None:\n         # Normalize separators for cross-platform prefix checks so Windows-style\n",
+  "agent_s": 191.8,
+  "duree_totale_s": 230.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "alibaba__opensandbox-816",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider server/tests/test_docker_service.py server/tests/test_docker_service.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 101,
+  "p2p_total": 108,
+  "p2p_echecs": [
+   "server/tests/test_docker_service.py::TestDockerVolumeValidation::test_host_path_not_found_rejected",
+   "server/tests/test_docker_service.py::TestDockerVolumeValidation::test_host_path_not_in_allowlist_rejected",
+   "server/tests/test_docker_service.py::TestDockerVolumeValidation::test_host_volume_binds_passed_to_docker",
+   "server/tests/test_docker_service.py::TestDockerVolumeValidation::test_host_file_bind_passes_validation",
+   "server/tests/test_docker_service.py::TestDockerVolumeValidation::test_host_volume_with_subpath_resolved_correctly",
+   "server/tests/test_docker_service.py::TestDockerVolumeValidation::test_host_subpath_auto_created",
+   "server/tests/test_docker_service.py::TestDockerVolumeValidation::test_empty_allowlist_rejects_host_path"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "server/opensandbox_server/services/docker.py"
+  ],
+  "fonctions_or": [
+   "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_host_volume"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 427.4,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 191.1
+}
