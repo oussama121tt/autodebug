@@ -371,7 +371,8 @@ sortie `data/ft/source_audit.json` (données locales, non versionnées).
   (ces miroirs sont des instantanés sans historique : le hash court du nom désigne le commit amont,
   pas un commit du miroir), extraction de la fonction de test visée par
   `FAIL_TO_PASS` dans le dépôt miroir via l'AST Python, en conservant les imports complets du
-  fichier et en réémettant les méthodes de test dans une classe `TestRepro`. Les clones sont supprimés après extraction de chaque dépôt.
+  fichier et en réémettant les méthodes de test dans une classe `TestRepro`. Les clones sont
+  supprimés après extraction de chaque dépôt.
 - **SWE-rebench** : même clone au `base_commit` de la tâche ; le test cible est extrait du
   `test_patch` appliqué en mémoire au fichier du dépôt, pour les fonctions dont le nom figure dans
   `FAIL_TO_PASS`. Aucune exécution de test n'est faite.
@@ -380,9 +381,10 @@ sortie `data/ft/source_audit.json` (données locales, non versionnées).
   de `RepoIndex(..., exclude_tests=True)` (BM25 v4, importé en lecture seule), les chemins d'import
   réels et 1 à 2 tests existants du module.
 - **Sortie** : `{"file":"tests/test_repro_<nom>.py","code":"…"}`, sans commentaire ajouté. Un test
-  est rejeté s'il utilise une API privée (même contrôle que l'agent), s'il neParse pas, ou s'il fait
-  moins de 5 ou plus de 60 lignes (contrôle fait dans `extract_test`). Le prompt est compté avec le tokenizer Qwen3.5-2B sur CPU et
-  rejeté à partir de 6 000 tokens ; l'issue doit faire au moins 20 mots ; les doublons sont retirés
+  est rejeté s'il utilise une API privée (même contrôle que l'agent), si sa syntaxe est invalide,
+  ou s'il fait moins de 5 ou plus de 60 lignes (contrôle fait dans `extract_test`). Le prompt est
+  compté avec le tokenizer Qwen3.5-2B sur CPU et rejeté à partir de 6 000 tokens ; l'issue doit
+  faire au moins 20 mots ; les doublons sont retirés
   par empreinte du couple (prompt, sortie). Plafond de 40 exemples par dépôt pour chaque source.
 - **Découpage** : tri des dépôts uniques, mélange avec la graine 42, 10 % des dépôts en validation,
   90 % en entraînement ; aucun dépôt n'apparaît dans les deux fichiers.
@@ -394,17 +396,18 @@ voie TRL optionnelle `--trainer trl`), applique LoRA `r=16`, `alpha=32`, `dropou
 tous les tokens du prompt par `-100` : la perte ne porte que sur la sortie JSON. Valeurs par défaut :
 `lr=2e-4`, 2 époques, contexte 6 144, batch effectif 16 (`per_device_batch=1`, `grad_accum=16`),
 gradient checkpointing. Une évaluation sur la validation est faite à chaque demi-époque ; le meilleur
-adaptateur est sauvegardé dans `adapter_best`. L'export GGUF `Q4_K_M` passe par
-`convert_hf_to_gguf.py` de llama.cpp après fusion de l'adaptateur ; il nécessite la machine GPU et
-n'est **pas mesuré** ici.
+adaptateur est sauvegardé dans `adapter_best`. L'export GGUF `Q4_K_M` se fait en deux phases :
+`convert_hf_to_gguf.py --outtype f16` sur le modèle fusionné, puis `llama-quantize ... Q4_K_M`
+(binaire compilé de llama.cpp). Il nécessite la machine GPU et n'est **pas mesuré** ici.
 
 Test à blanc CPU (peu de pas, modèle jouet, sans GPU/Podman/llama-server) :
 
 ```
 python -m training.train_lora_2b --dry-run --backend peft --max-steps 2 \
   --model hf-internal-testing/tiny-random-LlamaForCausalLM \
-  --train-file data/ft/dryrun/t3_train.jsonl --val-file data/ft/dryrun/t3_val.jsonl \
-  --out-dir training/out_dryrun --per-device-batch 1 --grad-accum 1
+  --train-file data/ft/dryrun_model/t3_train.jsonl \
+  --val-file data/ft/dryrun_model/t3_val.jsonl \
+  --out-dir training/out_dryrun --per-device-batch 1 --grad-accum 1 --max-length 256
 ```
 
 Commande GPU exacte (à lancer sur la machine GPU, pas ici) :
