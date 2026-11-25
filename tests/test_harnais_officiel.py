@@ -109,3 +109,26 @@ def test_controle_reference_resolue_et_vide_non_resolu():
     muet = {"resolu": False, "sortie_fin": "ERROR: usage"}
     champs, _ = controle_environnement(FauxHarnais(muet, muet), {"patch": "p"})
     assert champs["env_invalide"] and champs["controle"]["reference_sortie_fin"] == "ERROR: usage"
+
+
+def sortie(passent: int, total: int = 2) -> dict:
+    return {
+        "resolu": passent == total,
+        "f2p_total": total,
+        "f2p_passent": passent,
+        "p2p_echecs_tous": [],
+    }
+
+
+def test_valide_seulement_si_les_f2p_echouent_sans_patch_et_passent_avec_la_reference():
+    from eval.e4_night import controle_environnement
+
+    def invalide(ref: dict, vide: dict) -> bool:
+        return controle_environnement(FauxHarnais(ref, vide), {"patch": "p"})[0]["env_invalide"]
+
+    assert not invalide(sortie(2), sortie(0))
+    assert not invalide(sortie(2), {"resolu": False})  # sans patch, aucun statut lu : échec
+    assert invalide(sortie(1), sortie(0))  # la référence ne passe pas tous les F2P
+    assert invalide({"resolu": False}, {"resolu": False})  # environnement cassé
+    assert invalide(sortie(2), sortie(1))  # un F2P passe déjà sans patch
+    assert invalide(sortie(2), sortie(2))
