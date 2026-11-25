@@ -1,0 +1,148 @@
+{
+ "instance_id": "copier-org__copier-2646",
+ "debut": "2026-11-25T08:19:44",
+ "pull_s": 64.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 6,
+   "p2p_total": 6
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2309,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 19.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "copier/_main.py::Worker.run_update",
+   "copier/_template.py::verify_copier_version",
+   "copier/_main.py::_remove_old_files",
+   "copier/_cli.py::CopierUpdateSubApp",
+   "copier/_main.py::Worker._sync_git_index_executable_bit"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [],
+  "evenements": [
+   "index: 68 fichiers, 255 symboles, 0.208 s",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5826)",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5865)",
+   "reproduce essai 3: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5865)",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5826)",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5865)",
+   "reproduce essai 3: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5865)",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5826)",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5865)",
+   "reproduce essai 3: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5865)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.2,
+   "reproduce": 788.2,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "copier/_main.py::Worker.run_update",
+   "copier/_template.py::verify_copier_version",
+   "copier/_main.py::_remove_old_files",
+   "copier/_cli.py::CopierUpdateSubApp",
+   "copier/_main.py::Worker._sync_git_index_executable_bit"
+  ],
+  "agent_s": 788.4,
+  "duree_totale_s": 835.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1525,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32796 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/copier/_vcs.py b/copier/_vcs.py\nindex 418c0df..50e7020 100644\n--- a/copier/_vcs.py\n+++ b/copier/_vcs.py\n@@ -191,9 +191,10 @@ def clone(url: str, ref: str = \"HEAD\") -> str:\n     git = get_git()\n     git_version = get_git_version()\n     location = mkdtemp(prefix=f\"{__name__}.clone.\")\n-    _clone = git[\"clone\", \"--no-checkout\", url, location]\n-    # Faster clones if possible\n-    if git_version >= Version(\"2.27\"):\n+        try:\n+        _clone = git[\"clone\", \"--no-checkout\", url, location]\n+        # Faster clones if possible\n+        if git_version >= Version(\"2.27\"):\n         if url_match := re.match(\"(file://)?(.*)\", url):\n             file_url = url_match.groups()[-1]\n         else:\n@@ -206,10 +207,10 @@ def clone(url: str, ref: str = \"HEAD\") -> str:\n             )\n         else:\n             _clone = _clone[\"--filter=blob:none\"]\n-    _clone()\n-    # Include dirty changes if checking out a local HEAD\n-    url_abspath = Path(url).absolute()\n-    if ref == \"HEAD\" and url_abspath.is_dir():\n+        _clone()\n+        # Include dirty changes if checking out a local HEAD\n+        url_abspath = Path(url).absolute()\n+        if ref == \"HEAD\" and url_abspath.is_dir():\n         is_dirty = False\n         with local.cwd(url):\n             is_dirty = bool(git(\"status\", \"--porcelain\").strip())\n@@ -230,12 +231,18 @@ def clone(url: str, ref: str = \"HEAD\") -> str:\n                     DirtyLocalWarning,\n                 )\n \n-    with local.cwd(location):\n+        with local.cwd(location):\n         ## The `git checkout -f <ref>` command doesn't works when repo is local, dirty\n         ## and core.fsmonitor is enabled\n         ## ref: https://github.com/copier-org/copier/issues/1887\n         git(\"-c\", \"core.fsmonitor=false\", \"checkout\", \"-f\", ref)\n         git(\"submodule\", \"update\", \"--checkout\", \"--init\", \"--recursive\", \"--force\")\n+    finally:\n+        # Clean up the temporary directory on failure\n+        import shutil\n+        shutil.rmtree(location, ignore_errors=False, onerror=handle_remove_readonly)\n+        raise\n+\n \n     return location\n \n",
+  "agent_s": 469.6,
+  "duree_totale_s": 490.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "copier-org__copier-2646",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_cleanup.py tests/test_cleanup.py",
+  "test_rc": 4,
+  "timed_out": false,
+  "resolu": false,
+  "environnement_invalide": true,
+  "raison": "aucun statut de test lu (suite non exécutée)",
+  "sortie_fin": "ImportError while loading conftest '/testbed/tests/conftest.py'.\ntests/conftest.py:18: in <module>\n    from .helpers import Spawn\ntests/helpers.py:22: in <module>\n    import copier\ncopier/__init__.py:9: in <module>\n    from . import _main\ncopier/_main.py:47: in <module>\n    from ._subproject import Subproject\ncopier/_subproject.py:16: in <module>\n    from ._template import Template\ncopier/_template.py:28: in <module>\n    from ._vcs import clone, get_git, get_latest_tag, get_repo\nE     File \"/testbed/copier/_vcs.py\", line 194\nE       try:\nE   IndentationError: unexpected indent\n",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "copier/_template.py",
+   "copier/_vcs.py"
+  ],
+  "fonctions_or": [
+   "copier/_template.py::Template._cleanup",
+   "copier/_template.py::Template._temp_clone",
+   "copier/_template.py::Template.local_abspath",
+   "copier/_vcs.py::clone"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1385.7,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 196.9
+}

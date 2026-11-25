@@ -1,0 +1,188 @@
+{
+ "instance_id": "huggingface__huggingface_hub-4056",
+ "debut": "2026-11-25T09:48:39",
+ "pull_s": 108.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 19,
+   "p2p_total": 19
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3755,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.9,
+  "install_rc": 0,
+  "install_s": 6.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/huggingface_hub/utils/tqdm.py::_get_progress_bar_context",
+   "src/huggingface_hub/utils/tqdm.py::is_tqdm_disabled",
+   "src/huggingface_hub/hf_api.py::HfApi.hf_hub_download",
+   "src/huggingface_hub/file_download.py::hf_hub_download",
+   "src/huggingface_hub/hf_api.py::HfApi.snapshot_download"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _get_progress_bar_context"
+   }
+  ],
+  "evenements": [
+   "index: 261 fichiers, 2027 symboles, 1.263 s",
+   "reproduce essai 1: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 2: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 3: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 1: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 2: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 3: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 1: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 2: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "reproduce essai 3: rejet (import d'un nom privé : _get_progress_bar_context)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.3,
+   "reproduce": 46.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/huggingface_hub/utils/tqdm.py::_get_progress_bar_context",
+   "src/huggingface_hub/utils/tqdm.py::is_tqdm_disabled",
+   "src/huggingface_hub/hf_api.py::HfApi.snapshot_download",
+   "src/huggingface_hub/utils/tqdm.py::tqdm",
+   "src/huggingface_hub/hf_api.py::LFSFileInfo"
+  ],
+  "agent_s": 47.8,
+  "duree_totale_s": 80.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 3043,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 46,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 00000000..aa8576a0\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,57 @@\n+\"\"\"\n+Reproduction script for tqdm_class progress tracking issue.\n+This simulates a non-TTY environment by redirecting stderr.\n+\"\"\"\n+import sys\n+import subprocess\n+\n+# Create a test script that uses hf_hub_download with tqdm_class\n+test_script = '''\n+import sys\n+from tqdm.auto import tqdm\n+from huggingface_hub import hf_hub_download\n+\n+class MyProgress(tqdm):\n+    def update(self, n=1):\n+        super().update(n)\n+        print(f\"Progress: {self.n}/{self.total}\", file=sys.stderr)\n+\n+# Test the progress bar directly first\n+print(\"Testing direct tqdm usage:\", file=sys.stderr)\n+for i in range(3):\n+    pbar = MyProgress(total=3, desc=\"Direct test\")\n+    pbar.update(1)\n+    pbar.close()\n+\n+# Now test with hf_hub_download (this will fail but we can see if update is called)\n+print(\"Testing hf_hub_download with tqdm_class:\", file=sys.stderr)\n+try:\n+    hf_hub_download(\n+        repo_id=\"bert-base-uncased\",\n+        filename=\"config.json\",\n+        tqdm_class=MyProgress,\n+    )\n+except Exception as e:\n+    print(f\"Expected error (file not found): {type(e).__name__}\", file=sys.stderr)\n+'''\n+\n+# Run the test script with stderr redirected (simulating non-TTY)\n+result = subprocess.run(\n+    [sys.executable, \"-c\", test_script],\n+    stderr=subprocess.PIPE,\n+    stdout=subprocess.PIPE,\n+    text=True,\n+    timeout=30\n+)\n+\n+print(\"STDOUT:\")\n+print(result.stdout)\n+print(\"\\nSTDERR:\")\n+print(result.stderr)\n+print(\"\\nReturn code:\", result.returncode)\n+\n+# Check if \"Progress:\" was printed (it shouldn't be in non-TTY with current bug)\n+if \"Progress:\" in result.stderr:\n+    print(\"\\n✓ Progress bar updates are visible (bug is fixed)\")\n+else:\n+    print(\"\\n✗ Progress bar updates are NOT visible (bug exists)\")\ndiff --git a/src/huggingface_hub/utils/tqdm.py b/src/huggingface_hub/utils/tqdm.py\nindex 50e8a499..2373790e 100644\n--- a/src/huggingface_hub/utils/tqdm.py\n+++ b/src/huggingface_hub/utils/tqdm.py\n@@ -303,6 +303,6 @@ def _get_progress_bar_context(\n         total=total,\n         initial=initial,\n         desc=desc,\n-        disable=is_tqdm_disabled(log_level=log_level),\n+        disable=False if tqdm_class is not None else is_tqdm_disabled(log_level=log_level),\n         name=name,\n     )\ndiff --git a/test_fix.py b/test_fix.py\nnew file mode 100644\nindex 00000000..ab58cb14\n--- /dev/null\n+++ b/test_fix.py\n@@ -0,0 +1,58 @@\n+\"\"\"Test script to verify the tqdm_class fix.\"\"\"\n+import sys\n+import io\n+from tqdm.auto import tqdm\n+from huggingface_hub.utils.tqdm import _get_progress_bar_context, tqdm as hf_tqdm\n+\n+print(\"Test 1: With tqdm_class provided (non-TTY environment)\")\n+update_count = 0\n+\n+class TrackingTqdm(tqdm):\n+    def __init__(self, *args, **kwargs):\n+        name = kwargs.pop(\"name\", None)\n+        self.disable_arg = kwargs.get('disable')\n+        super().__init__(*args, **kwargs)\n+    \n+    def update(self, n=1):\n+        global update_count\n+        update_count += 1\n+        super().update(n)\n+\n+update_count = 0\n+sys.stderr = io.StringIO()\n+try:\n+    ctx = _get_progress_bar_context(desc=\"test\", log_level=30, tqdm_class=TrackingTqdm)\n+    with ctx as pbar:\n+        pbar.total = 3\n+        pbar.update(1)\n+        pbar.update(1)\n+        pbar.update(1)\n+finally:\n+    sys.stderr = sys.__stderr__\n+\n+print(f\"  update() was called {update_count} times\")\n+if update_count == 3:\n+    print(\"  PASS: Progress bar was NOT disabled\")\n+else:\n+    print(\"  FAIL: Progress bar was disabled\")\n+\n+print(\"\\nTest 2: Without tqdm_class (non-TTY environment)\")\n+update_count = 0\n+sys.stderr = io.StringIO()\n+try:\n+    ctx = _get_progress_bar_context(desc=\"test\", log_level=30)\n+    with ctx as pbar:\n+        pbar.total = 3\n+        pbar.update(1)\n+        pbar.update(1)\n+        pbar.update(1)\n+finally:\n+    sys.stderr = sys.__stderr__\n+\n+print(f\"  update() was called {update_count} times\")\n+if update_count == 0:\n+    print(\"  PASS: Progress bar was disabled (expected for non-TTY)\")\n+else:\n+    print(\"  Note: Progress bar was NOT disabled (might be TTY)\")\n+\n+print(\"\\nAll tests completed!\")\ndiff --git a/test_original_bug.py b/test_original_bug.py\nnew file mode 100644\nindex 00000000..356633ee\n--- /dev/null\n+++ b/test_original_bug.py\n@@ -0,0 +1,44 @@\n+\"\"\"Test the original bug reproduction case.\"\"\"\n+import sys\n+import subprocess\n+\n+test_script = '''\n+import sys\n+from tqdm.auto import tqdm\n+from huggingface_hub.utils.tqdm import _get_progress_bar_context\n+\n+class MyProgress(tqdm):\n+    def __init__(self, *args, **kwargs):\n+        name = kwargs.pop(\"name\", None)\n+        super().__init__(*args, **kwargs)\n+    \n+    def update(self, n=1):\n+        super().update(n)\n+        print(f\"Progress: {self.n}/{self.total}\", file=sys.stderr)\n+\n+# Test with tqdm_class\n+print(\"Testing with tqdm_class:\", file=sys.stderr)\n+ctx = _get_progress_bar_context(desc=\"test\", log_level=30, tqdm_class=MyProgress)\n+with ctx as pbar:\n+    pbar.total = 3\n+    pbar.update(1)\n+    pbar.update(1)\n+    pbar.update(1)\n+'''\n+\n+# Run with stderr redirected (simulating non-TTY)\n+result = subprocess.run(\n+    [sys.executable, \"-c\", test_script],\n+    stderr=subprocess.PIPE,\n+    stdout=subprocess.PIPE,\n+    text=True,\n+    timeout=10\n+)\n+\n+print(\"STDERR output:\")\n+print(result.stderr)\n+\n+if \"Progress:\" in result.stderr:\n+    print(\"\\n✓ PASS: Progress bar updates are visible (bug is fixed)\")\n+else:\n+    print(\"\\n✗ FAIL: Progress bar updates are NOT visible (bug exists)\")\ndiff --git a/test_tqdm_class.py b/test_tqdm_class.py\nnew file mode 100644\nindex 00000000..dd2d46a1\n--- /dev/null\n+++ b/test_tqdm_class.py\n@@ -0,0 +1,52 @@\n+\"\"\"\n+Test script to verify tqdm_class behavior with disable parameter.\n+\"\"\"\n+import sys\n+from tqdm.auto import tqdm\n+from huggingface_hub.utils.tqdm import _get_progress_bar_context, is_tqdm_disabled\n+\n+# Test 1: Check is_tqdm_disabled behavior\n+print(\"Test 1: is_tqdm_disabled behavior\")\n+result = is_tqdm_disabled(log_level=30)  # WARNING level\n+print(f\"  is_tqdm_disabled(30) = {result}\")\n+print(f\"  type: {type(result)}\")\n+\n+# Test 2: Check what happens when tqdm receives disable=None\n+print(\"\\nTest 2: tqdm with disable=None (TTY detection)\")\n+class TrackingTqdm(tqdm):\n+    def __init__(self, *args, **kwargs):\n+        self.disable_arg = kwargs.get('disable')\n+        super().__init__(*args, **kwargs)\n+    \n+    def update(self, n=1):\n+        super().update(n)\n+        print(f\"  update() called, self.n={self.n}, self.disable={self.disable}\", file=sys.stderr)\n+\n+# Simulate non-TTY environment\n+import io\n+old_stderr = sys.stderr\n+sys.stderr = io.StringIO()\n+\n+try:\n+    # Test with disable=None (current behavior)\n+    print(\"  Creating tqdm with disable=None:\")\n+    ctx = _get_progress_bar_context(desc=\"test\", log_level=30)\n+    with ctx as pbar:\n+        pbar.total = 3\n+        pbar.update(1)\n+finally:\n+    sys.stderr = old_stderr\n+\n+# Test 3: Check what happens with disable=False\n+print(\"\\nTest 3: tqdm with disable=False (explicit)\")\n+sys.stderr = io.StringIO()\n+try:\n+    print(\"  Creating tqdm with disable=False:\")\n+    ctx = _get_progress_bar_context(desc=\"test\", log_level=30)\n+    with ctx as pbar:\n+        pbar.total = 3\n+        pbar.update(1)\n+finally:\n+    sys.stderr = old_stderr\n+\n+print(\"\\nDone!\")\ndiff --git a/tests/test_utils_tqdm.py b/tests/test_utils_tqdm.py\nindex add76152..fdd04ecc 100644\n--- a/tests/test_utils_tqdm.py\n+++ b/tests/test_utils_tqdm.py\n@@ -1,4 +1,5 @@\n import time\n+import sys\n import unittest\n from pathlib import Path\n from unittest.mock import patch\n@@ -235,3 +236,41 @@ class TestTqdmGroup(CapsysBaseTest):\n         captured = self.capsys.readouterr()\n         assert captured.out == \"\"\n         assert \"10/10\" in captured.err\n+\n+    @patch(\"huggingface_hub.utils._tqdm.HF_HUB_DISABLE_PROGRESS_BARS\", None)\n+    def test_tqdm_class_respects_disable_false_in_non_tty(self) -> None:\n+        \"\"\"Test that tqdm_class is not disabled in non-TTY environments.\n+\n+        This is a regression test for https://github.com/huggingface/huggingface_hub/issues/XXXX\n+        When a custom tqdm_class is provided, it should not be silently disabled\n+        based on TTY auto-detection.\n+        \"\"\"\n+        # Simulate non-TTY environment by redirecting stderr\n+        import io\n+        old_stderr = sys.stderr\n+        sys.stderr = io.StringIO()\n+        \n+        try:\n+            class TrackingTqdm(tqdm):\n+                def __init__(self, *args, **kwargs):\n+                    name = kwargs.pop(\"name\", None)\n+                    super().__init__(*args, **kwargs)\n+                \n+                def update(self, n=1):\n+                    self._update_called = True\n+                    super().update(n)\n+            \n+            # Test with tqdm_class\n+            from huggingface_hub.utils.tqdm import _get_progress_bar_context\n+            ctx = _get_progress_bar_context(desc=\"test\", log_level=30, tqdm_class=TrackingTqdm)\n+            with ctx as pbar:\n+                pbar.total = 3\n+                pbar.update(1)\n+                pbar.update(1)\n+                pbar.update(1)\n+            \n+            # Verify update was called\n+            assert hasattr(pbar, \"_update_called\"), \"update() should have been called\"\n+            assert pbar._update_called, \"update() should have been called\"\n+        finally:\n+            sys.stderr = old_stderr\n",
+  "agent_s": 331.5,
+  "duree_totale_s": 355.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "huggingface__huggingface_hub-4056",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 1,
+  "resolu": false,
+  "raison": "test_patch non applicable",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/huggingface_hub/_snapshot_download.py",
+   "src/huggingface_hub/utils/tqdm.py"
+  ],
+  "fonctions_or": [
+   "src/huggingface_hub/_snapshot_download.py::snapshot_download",
+   "src/huggingface_hub/utils/tqdm.py::_get_progress_bar_context"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 482.7,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 184.4
+}

@@ -1,0 +1,212 @@
+{
+ "instance_id": "itsdnns__docsight-437",
+ "debut": "2026-11-25T11:27:20",
+ "pull_s": 112.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 5,
+   "f2p_total": 5,
+   "p2p_passent": 40,
+   "p2p_total": 40
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1113,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.4,
+  "install_rc": 0,
+  "install_s": 6.2,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "app/blueprints/segment_bp.py::api_segment_utilization_range",
+   "app/blueprints/data_bp.py::api_export",
+   "app/prometheus.py::format_metrics",
+   "app/modules/reports/report.py::_format_comparison_evidence",
+   "app/path_safety.py::safe_manifest_subpath"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 274 fichiers, 1166 symboles, 0.878 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.9,
+   "reproduce": 182.4,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "app/blueprints/segment_bp.py::api_segment_utilization_range",
+   "app/blueprints/data_bp.py::api_export",
+   "app/prometheus.py::format_metrics",
+   "app/modules/reports/report.py::_format_comparison_evidence",
+   "app/path_safety.py::safe_manifest_subpath"
+  ],
+  "agent_s": 183.3,
+  "duree_totale_s": 215.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2573,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 38,
+  "diff": "diff --git a/app/modules/comparison/routes.py b/app/modules/comparison/routes.py\nindex 7e7597f..c10dd89 100644\n--- a/app/modules/comparison/routes.py\n+++ b/app/modules/comparison/routes.py\n@@ -19,6 +19,7 @@ def _aggregate_period(snapshots):\n             \"total\": {\"corr_errors\": 0, \"uncorr_errors\": 0},\n             \"health_distribution\": {},\n             \"timeseries\": [],\n+            \"errors_supported\": False,\n         }\n \n     ds_power = []\n@@ -28,6 +29,7 @@ def _aggregate_period(snapshots):\n     uncorr_total = 0\n     health_counts = {}\n     timeseries = []\n+    errors_supported = False\n \n     for snap in snapshots:\n         s = snap.get(\"summary\", {})\n@@ -37,6 +39,9 @@ def _aggregate_period(snapshots):\n             ds_snr.append(s[\"ds_snr_avg\"])\n         if s.get(\"us_power_avg\") is not None:\n             us_power.append(s[\"us_power_avg\"])\n+        # Track if error counters are supported\n+        if s.get(\"errors_supported\") is True:\n+            errors_supported = True\n         corr_total += s.get(\"ds_correctable_errors\", 0) or 0\n         uncorr_total += s.get(\"ds_uncorrectable_errors\", 0) or 0\n         h = s.get(\"health\", \"unknown\")\n@@ -63,88 +68,5 @@ def _aggregate_period(snapshots):\n         \"total\": {\"corr_errors\": corr_total, \"uncorr_errors\": uncorr_total},\n         \"health_distribution\": health_counts,\n         \"timeseries\": timeseries,\n+        \"errors_supported\": errors_supported,\n     }\n-\n-\n-def _compute_delta(period_a, period_b):\n-    \"\"\"Compute delta between two aggregated periods.\"\"\"\n-    a_avg = period_a[\"avg\"]\n-    b_avg = period_b[\"avg\"]\n-\n-    def diff(key):\n-        a_val = a_avg.get(key)\n-        b_val = b_avg.get(key)\n-        if a_val is None or b_val is None:\n-            return None\n-        return round(b_val - a_val, 2)\n-\n-    ds_power_d = diff(\"ds_power\")\n-    ds_snr_d = diff(\"ds_snr\")\n-    us_power_d = diff(\"us_power\")\n-    uncorr_d = period_b[\"total\"][\"uncorr_errors\"] - period_a[\"total\"][\"uncorr_errors\"]\n-\n-    # Verdict: improved if SNR went up and errors went down (or stayed)\n-    # degraded if SNR went down or errors went up significantly\n-    score = 0\n-    if ds_snr_d is not None:\n-        if ds_snr_d > 1:\n-            score += 1\n-        elif ds_snr_d < -1:\n-            score -= 1\n-    if uncorr_d > 10:\n-        score -= 1\n-    elif uncorr_d < 0:\n-        score += 1\n-\n-    if score > 0:\n-        verdict = \"improved\"\n-    elif score < 0:\n-        verdict = \"degraded\"\n-    else:\n-        verdict = \"unchanged\"\n-\n-    return {\n-        \"ds_power\": ds_power_d,\n-        \"ds_snr\": ds_snr_d,\n-        \"us_power\": us_power_d,\n-        \"uncorr_errors\": uncorr_d,\n-        \"verdict\": verdict,\n-    }\n-\n-\n-def compare_periods(storage, from_a, to_a, from_b, to_b):\n-    \"\"\"Load and compare two periods from snapshot storage.\"\"\"\n-    snapshots_a = storage.get_range_data(from_a, to_a)\n-    snapshots_b = storage.get_range_data(from_b, to_b)\n-\n-    period_a = _aggregate_period(snapshots_a)\n-    period_b = _aggregate_period(snapshots_b)\n-    period_a[\"from\"] = from_a\n-    period_a[\"to\"] = to_a\n-    period_b[\"from\"] = from_b\n-    period_b[\"to\"] = to_b\n-\n-    return {\n-        \"period_a\": period_a,\n-        \"period_b\": period_b,\n-        \"delta\": _compute_delta(period_a, period_b),\n-    }\n-\n-\n-@bp.route(\"/api/comparison\")\n-@require_auth\n-def api_compare():\n-    \"\"\"Compare signal quality between two time periods.\"\"\"\n-    from_a = request.args.get(\"from_a\")\n-    to_a = request.args.get(\"to_a\")\n-    from_b = request.args.get(\"from_b\")\n-    to_b = request.args.get(\"to_b\")\n-\n-    if not all([from_a, to_a, from_b, to_b]):\n-        return jsonify({\"error\": \"from_a, to_a, from_b, to_b required\"}), 400\n-\n-    storage = _get_storage()\n-    if not storage:\n-        return jsonify({\"error\": \"storage not available\"}), 503\n-\n-    return jsonify(compare_periods(storage, from_a, to_a, from_b, to_b))\n",
+  "agent_s": 240.9,
+  "duree_totale_s": 265.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "itsdnns__docsight-437",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/e2e/test_comparison.py tests/test_comparison_module.py tests/test_correlation.py tests/e2e/test_comparison.py tests/test_comparison_module.py tests/test_correlation.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 5,
+  "p2p_passent": 25,
+  "p2p_total": 40,
+  "p2p_echecs": [
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_missing_params_returns_400",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_partial_params_returns_400",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_valid_request_returns_periods_and_delta",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_empty_period_returns_zero_snapshots",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_delta_verdict_degraded",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_delta_verdict_improved",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_delta_verdict_unchanged",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_timeseries_included",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_health_distribution",
+   "tests/test_comparison_module.py::TestCompareEndpoint::test_period_from_to_echoed",
+   "tests/test_comparison_module.py::TestAggregatePeriod::test_compare_periods_helper",
+   "tests/test_comparison_module.py::TestComputeDelta::test_basic_delta",
+   "tests/test_comparison_module.py::TestComputeDelta::test_delta_with_empty_period",
+   "tests/test_comparison_module.py::TestComputeDelta::test_both_periods_empty",
+   "tests/test_comparison_module.py::TestComputeDelta::test_extreme_snr_improvement"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "app/modules/comparison/routes.py",
+   "app/storage/analysis.py"
+  ],
+  "fonctions_or": [
+   "app/modules/comparison/routes.py::_aggregate_period",
+   "app/modules/comparison/routes.py::_compute_delta",
+   "app/storage/analysis.py::AnalysisMixin.get_correlation_timeline"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 571.4,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 191.3
+}
