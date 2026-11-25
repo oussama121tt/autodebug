@@ -81,8 +81,10 @@ def test_chaine_complete_gel_puis_final_puis_ablation(monkeypatch, tmp_path):
     choix = next(i for i, c in enumerate(vu["cmds"]) if "eval.choisir_configuration" in c)
     assert choix < gel  # le gel suit le choix
     final, abl_complete, abl_bm25 = vu["lancements"]
-    assert final == ("secours,fenetres", "final", "a1,a0", ("--toujours-supprimer-images",),
+    assert final == ("secours,fenetres", "final", "a1,a0",
+                     ("--toujours-supprimer-images", "--ctx-fixe", "32768"),
                      "complete", 80)  # fmt: skip
+    assert all("--ctx-fixe" in x[3] for x in vu["lancements"])
     assert abl_complete[1] == "ablation" and abl_complete[4] == "complete" and abl_complete[5] == 30
     assert abl_bm25[4] == "bm25" and "--loc" in abl_bm25[3] and "bm25" in abl_bm25[3]
     assert all("--stop-at" not in str(x) for x in vu["lancements"])
@@ -140,3 +142,16 @@ def test_nettoyage_ignore_les_images_absentes():
         images = Images()
 
     assert supprimer(Client(), ["a:latest", "b:latest"]) == (1, [])
+
+
+def test_final_incomplet_n_empeche_pas_l_ablation(monkeypatch, tmp_path):
+    vu = preparer(monkeypatch, tmp_path)
+    reel = fa.jusqu_a_complet
+
+    def jusqu(config, expected, ensemble="dev_easy", *a, **k):
+        reel(config, expected, ensemble, *a, **k)
+        return ensemble != "final"
+
+    monkeypatch.setattr(fa, "jusqu_a_complet", jusqu)
+    assert fa.etape_gel_et_evaluations() == 1
+    assert [x[1] for x in vu["lancements"]] == ["final", "ablation", "ablation"]
