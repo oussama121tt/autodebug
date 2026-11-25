@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "eval" / "results"
 SET_FILE = ROOT / "eval" / "sets" / "dev_easy.txt"
 OUT = RES / "validation_harnais.json"
+OUT_LB = RES / "validation_harnais_leaderboard.json"
 PASSE_AVANT = RES / "dev_easy_f3_secours+fenetres"  # passe 1 : ancien harnais, 40 tâches
 SEUIL = 0.15
 
@@ -129,10 +130,74 @@ def mesurer(iid: str) -> dict:
     return row
 
 
+def echantillon_hors_ensembles(n: int, graine: int = 1) -> list[str]:
+    """N tâches du leaderboard (2025-10 à 2026-02, la période d'ablation) absentes de TOUS les
+    ensembles figés et de dev_easy, un dépôt par tâche : teste le harnais, pas le final."""
+    import random
+
+    import pyarrow.parquet as pq
+    from eval.swe_harness import LEADERBOARD_PARQUETS
+
+    pris: set[str] = set()
+    for f in (ROOT / "eval" / "sets").glob("*.txt"):
+        pris |= set(f.read_text(encoding="utf-8").split())
+    mois = ("2025_10", "2025_11", "2025_12", "2026_01", "2026_02")
+    lignes = [
+        (r["instance_id"], r["repo"])
+        for p in LEADERBOARD_PARQUETS
+        if p.name.startswith(mois)
+        for r in pq.read_table(p, columns=["instance_id", "repo"]).to_pylist()
+    ]
+    repos_pris = {i.rsplit("-", 1)[0] for i in pris}
+    libres = sorted(
+        (i, r) for i, r in lignes if i not in pris and i.rsplit("-", 1)[0] not in repos_pris
+    )
+    random.Random(graine).shuffle(libres)
+    choisis: dict[str, str] = {}
+    for i, r in libres:
+        choisis.setdefault(r, i)
+        if len(choisis) == n:
+            break
+    return list(choisis.values())
+
+
+def controler(ids: list[str], sortie: Path) -> int:
+    """Contrôle référence / vide d'une liste de tâches, avec reprise ; image supprimée après."""
+    from eval.e4_night import client, image_of
+    from eval.swe_harness import load_task
+
+    lignes = json.loads(sortie.read_text(encoding="utf-8")) if sortie.exists() else {}
+    for n, iid in enumerate(ids, start=1):
+        if iid not in lignes or "erreur" in lignes[iid]:
+            try:
+                lignes[iid] = mesurer(iid)
+            except Exception as exc:
+                lignes[iid] = {"erreur": f"{type(exc).__name__}: {str(exc)[:200]}"}
+            try:
+                client().images.remove(image_of(load_task(iid)), force=True)
+            except Exception as exc:
+                print(f"image non supprimée : {str(exc)[:100]}", flush=True)
+        r = lignes[iid]
+        etat = "invalide" if r.get("env_invalide", True) else "valide"
+        print(f"[{n}/{len(ids)}] {iid} : {etat} {r.get('erreur', '')}", flush=True)
+        sortie.write_text(
+            json.dumps(lignes, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+        )
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--invalides", action="store_true", help="seulement les invalides des passes")
+    ap.add_argument(
+        "--echantillon-leaderboard",
+        type=int,
+        default=0,
+        help="contrôle sur N tâches du leaderboard hors de tous les ensembles figés",
+    )
     a = ap.parse_args()
+    if a.echantillon_leaderboard:
+        return controler(echantillon_hors_ensembles(a.echantillon_leaderboard), OUT_LB)
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
     avant = invalides_avant()
     ids = sorted(ids, key=lambda i: i not in avant)  # invalides d'abord, ordre du fichier gardé

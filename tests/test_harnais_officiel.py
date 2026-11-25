@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from eval import swe_harness
 from eval.swe_harness import MARQUE_INSTALL, SpecHarness, procedure_officielle
 
@@ -132,3 +133,48 @@ def test_valide_seulement_si_les_f2p_echouent_sans_patch_et_passent_avec_la_refe
     assert invalide({"resolu": False}, {"resolu": False})  # environnement cassé
     assert invalide(sortie(2), sortie(1))  # un F2P passe déjà sans patch
     assert invalide(sortie(2), sortie(2))
+
+
+def test_ligne_leaderboard_image_sans_etiquette_et_installation_officielle():
+    row = {
+        "docker_image": "swerebench/sweb.eval.x86_64.a_1776_b-1:latest",
+        "install_config": {"install": 'pip install -e ".[dev]"', "pip_packages": ["pytest"]},
+    }
+    task = swe_harness.rebench_to_task(row)
+    assert task["docker_image"] == "swerebench/sweb.eval.x86_64.a_1776_b-1"
+    assert task["install_config"]["pip_packages"] == [] and task["requirements"] is None
+    assert 'pip install -e ".[dev]"' in task["install_config"]["install"]
+
+
+@pytest.mark.skipif(not swe_harness.LEADERBOARD_PARQUETS, reason="data/raw non téléchargé")
+def test_toutes_les_taches_des_ensembles_figes_sont_chargeables():
+    """final et ablation viennent du leaderboard : le harnais doit les lire (25/11/2026)."""
+    import pyarrow.parquet as pq
+
+    paths = [swe_harness.PARQUET, *swe_harness.LEADERBOARD_PARQUETS, *swe_harness.LIVE_PARQUETS]
+    connus = {i for p in paths for i in pq.read_table(p, columns=["instance_id"])[0].to_pylist()}
+    sets = swe_harness.ROOT / "eval" / "sets"
+    for nom in ("final", "ablation", "compare", "dev_easy", "tuning"):
+        ids = (sets / f"{nom}.txt").read_text(encoding="utf-8").split()
+        assert [i for i in ids if i not in connus] == [], nom
+
+
+SORTIE = """PASSED tests/t.py::test_clip_filter_composite
+PASSED tests/t.py::test_p[abc def]
+XFAIL tests/t.py::test_connu
+FAILED tests/t.py::test_clip_filter - AssertionError: a - b
+FAILED tests/t.py::test_p[abc xyz] - ValueError
+  ERROR ligne de journal indentée
+"""
+
+
+def test_un_test_en_echec_n_est_pas_sauve_par_un_voisin_qui_passe():
+    status = swe_harness.parse_log_pytest(SORTIE)
+    assert swe_harness.status_of(status, "tests/t.py::test_clip_filter") == "FAILED"
+    assert swe_harness.status_of(status, "tests/t.py::test_clip") is None  # pas de préfixe
+    # identifiant paramétré coupé à l'espace, comme dans le jeu : l'échec l'emporte
+    assert swe_harness.status_of(status, "tests/t.py::test_p[abc") == "FAILED"
+    out = swe_harness.evaluate_outcome(
+        status, ["tests/t.py::test_clip_filter", "tests/t.py::absent"], ["tests/t.py::test_connu"]
+    )
+    assert out["f2p_passent"] == 0 and out["p2p_passent"] == 1 and not out["resolu"]
