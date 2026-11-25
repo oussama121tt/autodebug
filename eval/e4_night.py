@@ -52,15 +52,26 @@ ENSEMBLES = {
         ROOT / "eval" / "sets" / "dev_easy.txt",
         ROOT / "eval" / "results" / "dev_easy",
     ),
+    # Évaluation finale (80 tâches) et ablation réduite (--limite 30) : ensembles fixés par le
+    # chef de projet le 25/11/2026 ; agent gelé (tag gel-agent).
+    "final": (ROOT / "eval" / "sets" / "final.txt", ROOT / "eval" / "results" / "final"),
+    "ablation": (
+        ROOT / "eval" / "sets" / "ablation.txt",
+        ROOT / "eval" / "results" / "ablation30",
+    ),
 }
 ENSEMBLE = "tuning"
+LOC = "complete"  # --loc : localisation d'A1 (complete | bm25, ablation)
+LIMITE: int | None = None  # --limite N : N premières tâches de l'ensemble (ordre du fichier)
 F3 = "toutes"  # --f3 : fonctionnalités F3 de A1 (toutes | aucune | secours,fenetres,repro)
 
 
-def out_dir_for(ensemble: str, f3: str) -> Path:
+def out_dir_for(ensemble: str, f3: str, loc: str = "complete") -> Path:
     """Dossier des checkpoints : une configuration F3 = un dossier (nuits comparables)."""
     if ensemble == "dev_easy":
         return ROOT / "eval" / "results" / f"dev_easy_f3_{f3.replace(',', '+')}"
+    if ensemble == "ablation":  # une variante de localisation = un dossier
+        return ROOT / "eval" / "results" / f"ablation30_loc_{loc}"
     return ENSEMBLES[ensemble][1]
 
 
@@ -197,6 +208,7 @@ def child_a1(iid: str) -> int:
                 issue_file=issue_file,
                 sandbox_factory=tc.factory,
                 f3=os.environ.get("AUTODEBUG_F3", "toutes"),
+                loc=os.environ.get("AUTODEBUG_LOC", "complete"),
             )
             selected = final.get("selected")
             patch = next((p for p in final.get("patches", []) if p["name"] == selected), None)
@@ -623,6 +635,7 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
     rec["duree_tache_s"] = round(time.perf_counter() - t0, 1)
     rec["agents"] = list(AGENTS)
     rec["f3"] = F3
+    rec["loc"] = LOC
     rec["libre_go_apres"] = round(free_go(), 1)
     if free_go() < KEEP_IMAGES_GO:  # images gardées tant que l'espace libre le permet
         with contextlib.suppress(Exception):
@@ -633,6 +646,8 @@ def run_task(iid: str, deadline: dt.datetime, llama: Llama, prefetch: Prefetch, 
 
 def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
+    if LIMITE:
+        ids = ids[:LIMITE]
     if only:
         ids = [i for i in ids if i in only]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -701,16 +716,23 @@ def parent(only: list[str] | None, stop_at: dt.datetime) -> int:
         )
     from eval.e4_report import main as report
 
-    report(ENSEMBLE, F3)
+    report(ENSEMBLE, F3, LOC)
     return 0
 
 
 def main() -> int:
-    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO, F3
+    global SET_FILE, OUT_DIR, ENSEMBLE, AGENTS, KEEP_IMAGES_GO, F3, LOC, LIMITE
     ap = argparse.ArgumentParser()
     ap.add_argument("--child", nargs=2, metavar=("KIND", "ID"))
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--ensemble", choices=sorted(ENSEMBLES), default="tuning")
+    ap.add_argument("--loc", choices=("complete", "bm25"), default="complete")
+    ap.add_argument("--limite", type=int, default=None, help="N premières tâches de l'ensemble")
+    ap.add_argument(
+        "--toujours-supprimer-images",
+        action="store_true",
+        help="supprime l'image de chaque tâche terminée (évaluation finale)",
+    )
     ap.add_argument("--agents", default="a0,a1", help="a0, a1 ou a0,a1 (défaut)")
     ap.add_argument(
         "--f3",
@@ -738,9 +760,12 @@ def main() -> int:
     F3 = a.f3
     os.environ["AUTODEBUG_F3"] = F3  # hérité par les processus enfants (A1)
     SET_FILE = ENSEMBLES[a.ensemble][0]
-    OUT_DIR = out_dir_for(a.ensemble, F3)
+    LOC = a.loc
+    os.environ["AUTODEBUG_LOC"] = LOC  # hérité par les processus enfants (A1)
+    LIMITE = a.limite
+    OUT_DIR = out_dir_for(a.ensemble, F3, LOC)
     AGENTS = tuple(x for x in a.agents.split(",") if x in {"a0", "a1"}) or ("a0", "a1")
-    KEEP_IMAGES_GO = a.garder_images_go
+    KEEP_IMAGES_GO = 10**9 if a.toujours_supprimer_images else a.garder_images_go
     if a.child:
         kind, iid = a.child
         WORK.mkdir(parents=True, exist_ok=True)
