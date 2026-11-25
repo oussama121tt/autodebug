@@ -264,9 +264,7 @@ def extract_test(
     if classe is None:
         parties = [*entete, _source(cible, text)]
     else:
-        bases = ", ".join(
-            base for base in (_source(b, text) for b in classe.bases) if base
-        )
+        bases = ", ".join(base for base in (_source(b, text) for b in classe.bases) if base)
         lignee = f"class TestRepro({bases}):" if bases else "class TestRepro:"
         setup = next(
             (
@@ -396,9 +394,7 @@ def _tests_for_stem(tous: list[str], stem: str) -> list[str]:
     return [t for t in tous if t.rsplit("/", 1)[-1] in noms]
 
 
-def _tests_near_bm25(
-    issue: str, repo: Path, idx: RepoIndex, interdits: set[str]
-) -> list[str]:
+def _tests_near_bm25(issue: str, repo: Path, idx: RepoIndex, interdits: set[str]) -> list[str]:
     """Copie de `Pipeline._tests_near_bm25`, moins les tests de `FAIL_TO_PASS`."""
     fichiers: list[str] = []
     for sym, _ in idx.search(issue, k=200):

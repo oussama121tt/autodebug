@@ -55,6 +55,41 @@ la comparaison avec le 9B est descriptive.
   rapport § 7 et `analyse_prevue.md` § 5. Variante BM25 seul : optionnelle, seulement s'il reste
   du temps après l'évaluation de T3'.
 
+## T3' : ordre, repli mémoire et corrections du script (25/11, ~16:50)
+
+`f-ftdata` (« PRÊT », `dd65604`) est fusionnée dans `f-agent` ; agent inchangé depuis `gel-agent`
+(`src/`, `prompts/`, `eval/sets/`). SHA-256 vérifiés : `t3_train.jsonl` `b10054ce…` (2 796),
+`t3_val.jsonl` `c6d6bbbe…` (204), copiés de `autodebug-donnees/data/ft/` dans `data/ft/`.
+
+**Ordre après l'ablation (chef de projet)** : si le juge n'est pas téléchargé, T3' d'abord (essai de
+fumée GPU, entraînement complet, export GGUF), puis les explications. Une seule tâche GPU à la fois,
+llama-server arrêté pendant l'entraînement.
+
+**Repli si la mémoire GPU (8 Go) est dépassée**, dans cet ordre, chacun noté ici : (1) un exemple par
+pas, accumulation pour un lot effectif de 16 (déjà le réglage par défaut) ; (2) contexte 4 096 en
+retirant les exemples plus longs (mesuré sur CPU : 14 en entraînement, 1 en validation) ;
+(3) en dernier recours, 4 bits (QLoRA), noté comme écart.
+
+**À noter dans `eval/results/t3/`** : débit réel (tokens/s), durée, pic de VRAM, courbes
+(`pertes.jsonl`), `train_report.json`.
+
+**Corrections du script avant tout entraînement** (aucune mesure n'existait) :
+1. il apprenait sur le texte brut, alors que l'inférence passe par le gabarit de conversation
+   (raisonnement désactivé) : chaque exemple est maintenant mis dans ce format ;
+2. il exportait les poids du dernier pas : le meilleur adaptateur est rechargé avant la fusion ;
+3. la perte d'entraînement n'était pas enregistrée ; débit, durée et VRAM non plus ;
+4. le dernier lot incomplet d'une époque était perdu ;
+5. un exemple trop long pouvait être tronqué en silence : il est écarté et compté (0 à 6 144) ;
+6. arrêt si des poids du modèle de base ne se chargent pas.
+
+Essai CPU dans `training/.venv-ft` (modèle jouet, 2 pas) : réussi. Avec le tokenizer Qwen réel, les
+3 000 exemples tiennent dans 6 144 tokens (max 6 032). Chargement des vrais poids et GPU : **non
+vérifiés** (après l'ablation).
+
+**Téléchargements** : ordre inversé, poids Qwen3.5-2B avant le reste du juge (7,5 / 12,1 Go à
+16:46), toujours à 300 Ko/s. Pour rester au-dessus de 150 Go libres, les intermédiaires créés par
+T3' (modèle fusionné, GGUF f16) seront supprimés après quantification ; ils sont reproductibles.
+
 ## Journal de nuit (autonomie complète, à partir du 25/11/2026)
 
 Règles fixées par le chef de projet :
