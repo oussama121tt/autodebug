@@ -225,11 +225,17 @@ class RealSteps:
         sandbox_factory: Callable[..., Any] | None = None,
         emitter: Emit | None = None,
         f3: bool | str | tuple[str, ...] = True,
+        loc: str = "complete",
     ):
         # f3 : les trois corrections de l'agent, activables séparément (mesure avant / après) :
         #   "secours" (localisation si la reproduction échoue), "fenetres" (contexte du patch),
         #   "repro" (contexte de reproduction). True = les trois ; False = comportement d'avant F3 ;
         #   ou une liste séparée par des virgules.
+        # loc : « complete » (BM25 + pile d'appels + SBFL, défaut) ou « bm25 » (ablation :
+        # localisation BM25 seule, sans exécuter les tests ; seule l'ablation réduite l'utilise).
+        if loc not in ("complete", "bm25"):
+            raise ValueError(f"localisation inconnue : {loc!r} (attendu : complete ou bm25)")
+        self.loc = loc
         self.features = parse_f3(f3)
         self.f3 = bool(self.features)
         if "secours" not in self.features:
@@ -486,9 +492,35 @@ class RealSteps:
             self.events.append(f"juge: échec LLM ({str(exc)[:120]})")
             return None
 
+    def _localize_bm25(self, state: GraphState) -> list[GCandidate]:
+        """Ablation : classement BM25 seul (ni pile d'appels, ni SBFL, aucun test exécuté)."""
+        assert self.idx is not None
+        self.last_frames = []
+        self.ranked = fuse_candidates(self.idx, state["issue_text"], [], None, [], [])
+        self.events.append("localize (ablation BM25 seul) : pile d'appels et SBFL désactivées")
+        if self.emit is not noop:
+            self.emit(
+                "localize_result",
+                candidates=self._signal_breakdown(state["issue_text"], None, [], []),
+                failed=[],
+                passed=0,
+                sbfl=False,
+                ablation="bm25",
+            )
+        return [
+            GCandidate(
+                file=self.idx.symbols[i.symbol].file,
+                symbol=self.idx.symbols[i.symbol].id.split("::", 1)[-1],
+                score=i.score,
+            )
+            for i in self.ranked
+        ]
+
     def localize(self, state: GraphState) -> list[GCandidate]:
         def run() -> list[GCandidate]:
             assert self.idx is not None and self.repro_file is not None
+            if self.loc == "bm25":
+                return self._localize_bm25(state)
             tests = [self.repro_file, *self._existing_tests()]
             with self._sandbox() as sbx:
                 sbx.write(self.repro_file, self.repro_code or "")
@@ -811,6 +843,7 @@ def run_case(
     sandbox_factory: Callable[..., Any] | None = None,
     emitter: Emit | None = None,
     f3: bool | str | tuple[str, ...] = True,
+    loc: str = "complete",
 ) -> tuple[dict[str, Any], RealSteps]:
     """Lance le graphe. Par défaut : case_dir/repo et case_dir/issue.txt (cas toybugs).
 
@@ -826,7 +859,13 @@ def run_case(
     issue = issue_file.read_text(encoding="utf-8")
     emit("step_end", step="ingest", seconds=0.0, chars=len(issue))
     steps = RealSteps(
-        repo, llm, python=python, sandbox_factory=sandbox_factory, emitter=emitter, f3=f3
+        repo,
+        llm,
+        python=python,
+        sandbox_factory=sandbox_factory,
+        emitter=emitter,
+        f3=f3,
+        loc=loc,
     )
     graph = build_graph(steps)
     final = graph.invoke({"issue_text": issue, "repo_path": str(repo)}, {"recursion_limit": 80})

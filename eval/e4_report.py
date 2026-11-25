@@ -156,7 +156,7 @@ def a0_mode(r: dict) -> str:
     return quoi + (" ; timeout (budget de 20 min épuisé)" if timeout else "")
 
 
-def configure(ensemble: str, f3: str = "toutes") -> None:
+def configure(ensemble: str, f3: str = "toutes", loc: str = "complete") -> None:
     """Ensemble du rapport : « tuning » (défaut) ou « dev_easy » (F4, ensemble de développement)."""
     global SET_FILE, CK, OUT_JSON, OUT_MD, MENTION, CORRECTIFS, A_REFAIRE, TITRE
     if ensemble == "dev_easy":
@@ -171,14 +171,38 @@ def configure(ensemble: str, f3: str = "toutes") -> None:
         )
         CORRECTIFS, A_REFAIRE = [], {}
         TITRE = f"# F4 — A1 (F3 = {f3}, Qwen3.5-9B) sur dev_easy.txt ; A0 si lancé"
+    elif ensemble == "final":
+        SET_FILE = ROOT / "eval" / "sets" / "final.txt"
+        CK = ROOT / "eval" / "results" / "final"
+        OUT_JSON = ROOT / "eval" / "results" / "final.json"
+        OUT_MD = ROOT / "eval" / "results" / "final.md"
+        MENTION = (
+            "ÉVALUATION FINALE (final.txt, 80 tâches) : agent gelé (tag gel-agent), "
+            f"configuration F3 = {f3}."
+        )
+        CORRECTIFS, A_REFAIRE = [], {}
+        TITRE = "# Évaluation finale — A0 (mini-swe-agent) contre A1 gelé, final.txt, Qwen3.5-9B"
+    elif ensemble == "ablation":
+        SET_FILE = ROOT / "eval" / "sets" / "ablation.txt"
+        CK = ROOT / "eval" / "results" / f"ablation30_loc_{loc}"
+        OUT_JSON = ROOT / "eval" / "results" / f"ablation30_loc_{loc}.json"
+        OUT_MD = ROOT / "eval" / "results" / f"ablation30_loc_{loc}.md"
+        MENTION = (
+            "ABLATION RÉDUITE (30 premières tâches de ablation.txt) : A1 gelé, "
+            f"localisation = {loc} ; ne sert pas à publier un chiffre absolu."
+        )
+        CORRECTIFS, A_REFAIRE = [], {}
+        TITRE = f"# Ablation réduite — A1 gelé, localisation {loc}, 30 tâches de ablation.txt"
 
 
 TITRE = "# E4 — A0 (mini-swe-agent) contre A1 (autodebug), tuning.txt, Qwen3.5-9B"
 
 
-def main(ensemble: str = "tuning", f3: str = "toutes") -> int:
-    configure(ensemble, f3)
+def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") -> int:
+    configure(ensemble, f3, loc)
     ids = [x for x in SET_FILE.read_text(encoding="utf-8").split() if x]
+    if ensemble == "ablation":
+        ids = ids[:30]  # ablation réduite : 30 premières tâches, ordre du fichier
     recs = {}
     for i in ids:
         f = CK / f"{i}.json"
