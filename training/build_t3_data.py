@@ -175,6 +175,96 @@ def rebench_candidates(excluded: set[str], ids: set[str]) -> dict[str, list[dict
     return dict(groupes)
 
 
+def _parallele_ordre(taches: list[Any], fonction: Any, *, workers: int = 4) -> Any:
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futurs = [pool.submit(fonction, t) for t in taches[:workers]]
+        for tache in taches[workers:]:
+            yield futurs.pop(0).result()
+            futurs.append(pool.submit(fonction, tache))
+        while futurs:
+            yield futurs.pop(0).result()
+
+
+def _smith_unite(
+    tache: tuple[int, str],
+    groupes: dict[str, list[dict[str, Any]]],
+    tok: Tokenizer,
+    tmp: Path,
+) -> tuple[list[dict[str, Any]], Counter]:
+    numero, mirror = tache
+    locaux: list[dict[str, Any]] = []
+    rejects: Counter = Counter()
+    nom_miroir = mirror.split("/", 1)[-1]
+    dst = tmp / (f"w{numero}_sm_" + re.sub(r"[^A-Za-z0-9_]", "_", nom_miroir)[:70])
+    try:
+        # Miroir SWE-smith = instantané sans historique : toujours la branche par défaut.
+        clone_at(mirror, None, dst)
+        buggy_commit = head_commit(dst)
+    except Exception as exc:
+        rejects[f"clone:{type(exc).__name__}"] += 1
+        return locaux, rejects
+    try:
+        index = make_index(dst)
+        for row in groupes[mirror]:
+            code = None
+            cible = ""
+            for rel, name in row["tests"]:
+                fichier = dst / rel
+                if not fichier.is_file():
+                    continue
+                code = extract_test(
+                    fichier.read_text(encoding="utf-8", errors="replace"),
+                    name,
+                    rejects=rejects,
+                )
+                if code:
+                    cible = f"{rel}::{name}"
+                    break
+            if not code:
+                rejects["test_inextractible"] += 1
+                continue
+            interdits = {rel for rel, _ in row["tests"]} | {name for _, name in row["tests"]}
+            prompt, tests, fuite = build_prompt(
+                row["issue"],
+                dst,
+                index=index,
+                interdits=interdits,
+                cible=(cible.split("::", 1)[0], cible.split("::")[-1], code),
+            )
+            if fuite:
+                rejects[f"fuite_cible:{fuite}"] += 1
+                continue
+            if any(t in interdits for t in tests):
+                rejects["fuite_test_existant"] += 1
+                continue
+            ex = _example(
+                ident=row["id"],
+                source="swe_smith_py",
+                repo=row["repo"],
+                prompt=prompt,
+                code=code,
+                test_path=cible,
+                tok=tok,
+                extra={
+                    "mirror": mirror,
+                    "buggy_commit": buggy_commit,
+                    "buggy_ref": "branche par défaut du miroir",
+                    "issue": row["issue"],
+                    "fail_to_pass": [f"{rel}::{name}" for rel, name in row["tests"]],
+                    "tests_existants": tests,
+                },
+            )
+            if ex is None:
+                rejects["prompt_trop_long"] += 1
+                continue
+            locaux.append(ex)
+    finally:
+        rm_tree(dst)
+    return locaux, rejects
+
+
 def build_smith(
     groupes: dict[str, list[dict[str, Any]]],
     *,
@@ -187,98 +277,121 @@ def build_smith(
     exemples: list[dict[str, Any]] = []
     par_depot: Counter = Counter()
     vus: set[str] = set()
+    ordre = sorted(groupes, key=lambda m: (-len(groupes[m]), m))
+    taches = list(enumerate(ordre))
     traites = 0
-    for mirror in sorted(groupes, key=lambda m: (-len(groupes[m]), m)):
-        if len(exemples) >= target:
-            break
+    for locaux, locaux_rejets in _parallele_ordre(
+        taches, lambda t: _smith_unite(t, groupes, tok, tmp)
+    ):
         traites += 1
+        rejects.update(locaux_rejets)
         if traites % 10 == 0:
             print(f"FT2 smith : {traites} miroirs, {len(exemples)}/{target} exemples", flush=True)
-        nom_miroir = mirror.split("/", 1)[-1]
-        dst = tmp / ("sm_" + re.sub(r"[^A-Za-z0-9_]", "_", nom_miroir)[:80])
-        try:
-            # Miroir SWE-smith = instantané sans historique : toujours la branche par défaut.
-            clone_at(mirror, None, dst)
-            buggy_commit = head_commit(dst)
-        except Exception as exc:
-            rejects[f"clone:{type(exc).__name__}"] += 1
-            continue
-        try:
-            index = make_index(dst)
-            for row in groupes[mirror]:
-                if len(exemples) >= target:
-                    break
-                if par_depot[row["repo"]] >= MAX_PER_REPO or par_depot[mirror] >= MAX_PER_REPO:
-                    rejects["depot_plein"] += 1
-                    continue
-                code = None
-                cible = ""
-                for rel, name in row["tests"]:
-                    fichier = dst / rel
-                    if not fichier.is_file():
-                        continue
-                    code = extract_test(
-                        fichier.read_text(encoding="utf-8", errors="replace"),
-                        name,
-                        rejects=rejects,
-                    )
-                    if code:
-                        cible = f"{rel}::{name}"
-                        break
-                if not code:
-                    rejects["test_inextractible"] += 1
-                    continue
-                if cible_count[cible] >= 3:
-                    rejects["cible_repetee"] += 1
-                    continue
-                interdits = {rel for rel, _ in row["tests"]} | {
-                    name for _, name in row["tests"]
-                }
-                prompt, tests, fuite = build_prompt(
-                    row["issue"],
-                    dst,
-                    index=index,
-                    interdits=interdits,
-                    cible=(cible.split("::", 1)[0], cible.split("::")[-1], code),
-                )
-                if fuite:
-                    rejects[f"fuite_cible:{fuite}"] += 1
-                    continue
-                if any(t in interdits for t in tests):
-                    rejects["fuite_test_existant"] += 1
-                    continue
-                ex = _example(
-                    ident=row["id"],
-                    source="swe_smith_py",
-                    repo=row["repo"],
-                    prompt=prompt,
-                    code=code,
-                    test_path=cible,
-                    tok=tok,
-                    extra={
-                        "mirror": mirror,
-                        "buggy_commit": buggy_commit,
-                        "buggy_ref": "branche par défaut du miroir",
-                        "issue": row["issue"],
-                        "fail_to_pass": [f"{rel}::{name}" for rel, name in row["tests"]],
-                        "tests_existants": tests,
-                    },
-                )
-                if ex is None:
-                    rejects["prompt_trop_long"] += 1
-                    continue
-                cle = sha256_str(ex["prompt"] + "\n" + ex["completion"])
-                if cle in vus:
-                    rejects["doublon"] += 1
-                    continue
-                vus.add(cle)
-                cible_count[cible] += 1
-                exemples.append(ex)
-                par_depot[row["repo"]] += 1
-                par_depot[mirror] += 1
-        finally:
-            rm_tree(dst)
+        for ex in locaux:
+            if len(exemples) >= target:
+                return exemples
+            if par_depot[ex["repo"]] >= MAX_PER_REPO or par_depot[ex["mirror"]] >= MAX_PER_REPO:
+                rejects["depot_plein"] += 1
+                continue
+            if cible_count[ex["test_path"]] >= 3:
+                rejects["cible_repetee"] += 1
+                continue
+            cle = sha256_str(ex["prompt"] + "\n" + ex["completion"])
+            if cle in vus:
+                rejects["doublon"] += 1
+                continue
+            vus.add(cle)
+            cible_count[ex["test_path"]] += 1
+            exemples.append(ex)
+            par_depot[ex["repo"]] += 1
+            par_depot[ex["mirror"]] += 1
     return exemples
+
+
+def _rebench_unite(
+    tache: tuple[int, str],
+    groupes: dict[str, list[dict[str, Any]]],
+    tok: Tokenizer,
+    tmp: Path,
+) -> tuple[list[dict[str, Any]], Counter]:
+    numero, repo = tache
+    locaux: list[dict[str, Any]] = []
+    rejects: Counter = Counter()
+    dst = tmp / (f"w{numero}_rb_" + re.sub(r"[^A-Za-z0-9_]", "_", repo)[:70])
+    commit_courant = ""
+    index: Any = None
+    buggy_commit = ""
+    try:
+        for row in groupes[repo]:
+            # Chaque instance a son propre base_commit : contexte reconstruit sur la version boguée
+            # exacte de cette instance, jamais sur une autre ni sur le commit de correction.
+            if row["commit"] != commit_courant:
+                try:
+                    clone_at(repo, row["commit"], dst)
+                    buggy_commit = head_commit(dst)
+                    index = make_index(dst)
+                    commit_courant = row["commit"]
+                except Exception as exc:
+                    rejects[f"clone:{type(exc).__name__}"] += 1
+                    continue
+            code = None
+            cible = ""
+            for rel, name in row["tests"]:
+                fichier = dst / rel
+                original = (
+                    fichier.read_text(encoding="utf-8", errors="replace")
+                    if fichier.is_file()
+                    else ""
+                )
+                patché = patched_file(original, row["test_patch"], rel)
+                if patché is None:
+                    continue
+                code = extract_test(patché, name, rejects=rejects)
+                if code:
+                    cible = f"{rel}::{name}"
+                    break
+            if not code:
+                rejects["test_inextractible"] += 1
+                continue
+            interdits = {rel for rel, _ in row["tests"]} | {name for _, name in row["tests"]}
+            prompt, tests, fuite = build_prompt(
+                row["issue"],
+                dst,
+                index=index,
+                interdits=interdits,
+                cible=(cible.split("::", 1)[0], cible.split("::")[-1], code),
+            )
+            if fuite:
+                rejects[f"fuite_cible:{fuite}"] += 1
+                continue
+            if any(t in interdits for t in tests):
+                rejects["fuite_test_existant"] += 1
+                continue
+            ex = _example(
+                ident=row["id"],
+                source="swe_rebench",
+                repo=repo,
+                prompt=prompt,
+                code=code,
+                test_path=cible,
+                tok=tok,
+                extra={
+                    "created_at": row["created_at"],
+                    "commit": row["commit"],
+                    "buggy_commit": buggy_commit,
+                    "buggy_ref": "base_commit de la tâche",
+                    "issue": row["issue"],
+                    "fail_to_pass": [f"{rel}::{name}" for rel, name in row["tests"]],
+                    "tests_existants": tests,
+                },
+            )
+            if ex is None:
+                rejects["prompt_trop_long"] += 1
+                continue
+            locaux.append(ex)
+    finally:
+        rm_tree(dst)
+    return locaux, rejects
 
 
 def build_rebench(
@@ -293,103 +406,33 @@ def build_rebench(
     exemples: list[dict[str, Any]] = []
     par_depot: Counter = Counter()
     vus: set[str] = set()
+    ordre = sorted(groupes, key=lambda r: (-len(groupes[r]), r))
+    taches = list(enumerate(ordre))
     traites = 0
-    for repo in sorted(groupes, key=lambda r: (-len(groupes[r]), r)):
-        if len(exemples) >= target:
-            break
-        if par_depot[repo] >= MAX_PER_REPO:
-            continue
+    for locaux, locaux_rejets in _parallele_ordre(
+        taches, lambda t: _rebench_unite(t, groupes, tok, tmp)
+    ):
         traites += 1
+        rejects.update(locaux_rejets)
         if traites % 25 == 0:
             print(f"FT2 rebench : {traites} dépôts, {len(exemples)}/{target} exemples", flush=True)
-        dst = tmp / ("rb_" + re.sub(r"[^A-Za-z0-9_]", "_", repo)[:80])
-        commit_courant = ""
-        index: Any = None
-        buggy_commit = ""
-        try:
-            for row in groupes[repo]:
-                if len(exemples) >= target or par_depot[repo] >= MAX_PER_REPO:
-                    break
-                # Chaque instance a son propre base_commit : on reconstruit le contexte sur
-                # exactement la version boguée de cette instance, jamais sur une autre.
-                if row["commit"] != commit_courant:
-                    try:
-                        clone_at(repo, row["commit"], dst)
-                        buggy_commit = head_commit(dst)
-                        index = make_index(dst)
-                        commit_courant = row["commit"]
-                    except Exception as exc:
-                        rejects[f"clone:{type(exc).__name__}"] += 1
-                        continue
-                code = None
-                cible = ""
-                for rel, name in row["tests"]:
-                    fichier = dst / rel
-                    original = (
-                        fichier.read_text(encoding="utf-8", errors="replace")
-                        if fichier.is_file()
-                        else ""
-                    )
-                    patché = patched_file(original, row["test_patch"], rel)
-                    if patché is None:
-                        continue
-                    code = extract_test(patché, name, rejects=rejects)
-                    if code:
-                        cible = f"{rel}::{name}"
-                        break
-                if not code:
-                    rejects["test_inextractible"] += 1
-                    continue
-                if cible_count[cible] >= 3:
-                    rejects["cible_repetee"] += 1
-                    continue
-                interdits = {rel for rel, _ in row["tests"]} | {
-                    name for _, name in row["tests"]
-                }
-                prompt, tests, fuite = build_prompt(
-                    row["issue"],
-                    dst,
-                    index=index,
-                    interdits=interdits,
-                    cible=(cible.split("::", 1)[0], cible.split("::")[-1], code),
-                )
-                if fuite:
-                    rejects[f"fuite_cible:{fuite}"] += 1
-                    continue
-                if any(t in interdits for t in tests):
-                    rejects["fuite_test_existant"] += 1
-                    continue
-                ex = _example(
-                    ident=row["id"],
-                    source="swe_rebench",
-                    repo=repo,
-                    prompt=prompt,
-                    code=code,
-                    test_path=cible,
-                    tok=tok,
-                    extra={
-                        "created_at": row["created_at"],
-                        "commit": row["commit"],
-                        "buggy_commit": buggy_commit,
-                        "buggy_ref": "base_commit de la tâche",
-                        "issue": row["issue"],
-                        "fail_to_pass": [f"{rel}::{name}" for rel, name in row["tests"]],
-                        "tests_existants": tests,
-                    },
-                )
-                if ex is None:
-                    rejects["prompt_trop_long"] += 1
-                    continue
-                cle = sha256_str(ex["prompt"] + "\n" + ex["completion"])
-                if cle in vus:
-                    rejects["doublon"] += 1
-                    continue
-                vus.add(cle)
-                cible_count[cible] += 1
-                exemples.append(ex)
-                par_depot[repo] += 1
-        finally:
-            rm_tree(dst)
+        for ex in locaux:
+            if len(exemples) >= target:
+                return exemples
+            if par_depot[ex["repo"]] >= MAX_PER_REPO:
+                rejects["depot_plein"] += 1
+                continue
+            if cible_count[ex["test_path"]] >= 3:
+                rejects["cible_repetee"] += 1
+                continue
+            cle = sha256_str(ex["prompt"] + "\n" + ex["completion"])
+            if cle in vus:
+                rejects["doublon"] += 1
+                continue
+            vus.add(cle)
+            cible_count[ex["test_path"]] += 1
+            exemples.append(ex)
+            par_depot[ex["repo"]] += 1
     return exemples
 
 
