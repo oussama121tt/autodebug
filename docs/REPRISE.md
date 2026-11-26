@@ -77,6 +77,21 @@ diagnostic est limité par le réseau. Garde-fous :
   data/llm/hf/Qwen3.5-2B --out-dir training/out_t3 --max-length 4096 --llama-cpp-dir
   data/tools/llama-cpp-src/llama.cpp-b12599 --quantize-bin data/tools/llama-cpp/llama-quantize.exe`
 
+## T3' : entraînement terminé (26/11, ~04:42)
+
+- **Arrêt anticipé au pas 174** (fin de l'époque 1, sur 348 prévus). Perte de validation : 1,3385
+  avant entraînement ; **1,0723 au pas 87 (meilleur adaptateur, gardé)** ; 1,0926 au pas 174.
+  2 782 / 203 exemples, 790 tokens/s, 2 h 03 d'entraînement (hors validations), pic VRAM alloué
+  7,76 Go, réservé 8,26 Go. `eval/results/t3/train_report.json`, `pertes.jsonl`.
+- **Export réussi** sur ce meilleur adaptateur (fusion, GGUF f16, Q4_K_M 1,29 Go) :
+  `training/out_t3/qwen3.5-2b-t3-q4_k_m.gguf`. Le test précoce prévu est donc remplacé par cet
+  export réel ; **reste à vérifier le chargement dans llama-server** (après le rejeu).
+- **Garde-fou disque franchi** à 04:42 : 148,2 Go < 150 pendant la fusion. Cause principale : le
+  fichier d'échange de Windows (`C:\pagefile.sys`, 26,7 Go alloués, RAM libre 238 Mo), non
+  modifié. Rejeu arrêté proprement après 12/22 ; intermédiaires de T3' supprimés (f16 et modèle
+  fusionné, 7,5 Go, régénérables) ; 169,2 Go libres, rejeu relancé. Le disque virtuel de Podman
+  fait 136 Go (non compacté).
+
 ## File ajoutée le 25/11 (après l'ablation réduite) : explications et T3'
 
 Demande du chef de projet (fine-tuning exigé par le cours ; T1 abandonné, seul T3'). Une seule tâche
