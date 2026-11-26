@@ -1,13 +1,15 @@
 # Brouillon de diaporama de soutenance — autodebug
 
-Statut : 17 diapositives, environ 12 minutes de présentation + 5 minutes de démonstration +
+Statut : 18 diapositives, environ 12 minutes de présentation + 5 minutes de démonstration +
 5 minutes de questions. Sources utilisées : `docs/rapport/soutenance_plan.md` et
-`docs/rapport/sections_methodes.md` (protocole T3' complété par `docs/rapport/t3_section.md`).
+`docs/rapport/sections_methodes.md` (protocole T3' complété par `docs/rapport/t3_section.md`) ;
+les diapositives 13 et 14 s'appuient sur `docs/rapport/sections_resultats.md` et
+`docs/diagnostic_final.md`.
 
-> Aucun résultat de `final.txt`, `ablation.txt` ni de leurs checkpoints n'a été lu. Tout résultat
-> d'exécution reste `[À COMPLÉTER]`. Les seules valeurs déjà publiées concernent la localisation
-> sur les paires minées ; elles seront recopiées depuis `eval/results/loc_pairs/` après vérification,
-> jamais estimées ici.
+> Les résultats du final sont recopiés de `eval/results/final.md`, `docs/REPRISE.md` et
+> `docs/diagnostic_final.md` (diagnostic **exploratoire**) ; aucune estimation, aucune figure
+> générée, aucun checkpoint lu. Le fine-tuning T3', l'ablation et l'évaluation des explications
+> restent `[À COMPLÉTER]`.
 
 Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3 à 5 points affichés.
 
@@ -191,22 +193,37 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 13 — Résultats : emplacements réservés
+## Diapositive 13 — Résultats du final
 
 **Points**
-- Taux A1 / A0, IC Wilson et paires de McNemar : `[À COMPLÉTER]`.
-- Localisation Acc@1 / Acc@5 / MRR et ablation BM25 : `[À COMPLÉTER]`.
-- Reproduction, explications et validation des patchs : `[À COMPLÉTER]`.
-- Aucune estimation, aucun chiffre provisoire de `dev_easy` présenté comme un résultat final.
-- Mise à jour seulement après la fin des passes et vérification des empreintes des ensembles.
+- Résolu A1 : **0/73** en règle stricte, **0/79** en règle ajustée (Wilson 95 % : 0 ; 5 %). `[F]`
+- A0 (évaluations fiables) : **3/73** et **3/79** = 4 % [Wilson 95 % : 1 ; 11 %] ; McNemar exact : 3 paires A0 seul / 0 A1 seul, **p = 0,25**. `[F]`
+- Reproduction A1 : **22/79** = 28 % [19 ; 39 %] ; **88 candidats** produits, **0 patch sélectionné**. `[F] [R]`
+- Localisation Acc@5 : fichier **58/79** (73 %) contre BM25 **57/79** ; fonction **37/79** (47 %) contre **34/79**. `[F]`
+- Réserves : environnement invalide 1/80, ablation arrêtée (0 tâche terminée), T3' `[À COMPLÉTER]` ; aucune estimation. `[F] [P] [R]`
 
-**Figure proposée** : tableau des sections 6.1 à 6.3 du rapport, cases laissées vides jusqu'à publication.
+**Figure proposée** : tableau « résolu / reproduction / localisation » recopié de `docs/rapport/sections_resultats.md` §§ 1.1-1.3 ; aucune figure générée, aucun checkpoint lu.
 
-**Notes orales** : « Cette diapositive est volontairement vide pour l'instant. Elle sera remplie d'un seul bloc, avec la règle de lecture décidée à l'avance. »
+**Notes orales** : « Le résultat est négatif : A1 ne résout aucune tâche, A0 en résout trois, avec p = 0,25. Les intervalles sont larges : je ne conclus pas à une supériorité de l'un ou l'autre. »
 
 ---
 
-## Diapositive 14 — Fine-tuning T3'
+## Diapositive 14 — Diagnostic du final — analyse exploratoire
+
+**Points**
+- **Exploratoire** : décidé après lecture du final, non pré-enregistré ; aucun chiffre ci-dessous n'est un « résolu par A1 ». `[D]`
+- Entonnoir (tâches) : **79 → 22 → 8 → 20 → 2 → 0** — 22 reproductions, 20 avec patch applicable, 2 passant la reproduction, 0 accepté. `[D]`
+- Oracle sur 88 candidats : **0/88** résolus en règle stricte et **0/88** en règle ajustée ; le goulot est la **génération du correctif, pas la sélection**. `[D]`
+- Deux défauts de validation : **4 reproductions sans fonction de test** ; **7 candidats rejetés pour tests déjà en échec**, et aucun des 7 n'est correct. `[D]`
+- Rejeu **44/44** verdicts identiques ; A0 : **41 exécutions sur 79** arrêtées par le contexte, dont **2 des 3 tâches résolues**. `[D]`
+
+**Figure proposée** : entonnoir en texte et tableau court recopiés de `docs/diagnostic_final.md` ; aucune figure générée, mention « exploratoire » conservée.
+
+**Notes orales** : « Ce diagnostic est exploratoire : il ne change ni l'agent ni les résultats. Aucun bon patch n'a été perdu à la sélection, et les deux défauts de validation n'ont ici coûté aucune résolution constatée. »
+
+---
+
+## Diapositive 15 — Fine-tuning T3'
 
 **Points**
 - Objectif : spécialiser seulement le nœud reproduction ; 2B base contre 2B + LoRA, avec le 9B comme référence descriptive.
@@ -221,7 +238,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 15 — Démonstration : les deux entrées
+## Diapositive 16 — Démonstration : les deux entrées
 
 **Points**
 - Interface « Nouvelle analyse » : Bug jouet historique, Dossier local, Lien GitHub public.
@@ -236,10 +253,10 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 16 — Limites et menaces à la validité
+## Diapositive 17 — Limites et menaces à la validité
 
 **Points**
-- Les passes sur `final` et l'ablation ne sont pas terminées : les conclusions restent bornées.
+- Le final est terminé (80/80) mais le résultat est négatif ; l'ablation, T3' et les annotations restent à compléter.
 - Biais temporel : 392 paires sur 400 datent de novembre 2026.
 - Environnements invalides exclus ; dépendances ou paquets système d'un dépôt GitHub arbitraire non garantis.
 - Étiquettes T à une seule passe : accord inter-passes et accord humain non mesurés.
@@ -251,10 +268,10 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 17 — Travaux futurs et synthèse
+## Diapositive 18 — Travaux futurs et synthèse
 
 **Points**
-- Terminer les passes, remplir les `[À COMPLÉTER]` et ne publier que les chiffres vérifiés.
+- Terminer T3', l'ablation et les annotations, remplir les `[À COMPLÉTER]` restants et ne publier que les chiffres vérifiés.
 - Déposer les explications de référence, lancer le kit E anonymisé et mettre à jour la diapositive 9.
 - Compléter T3' : export GGUF Q4_K_M, mesure GPU et décision selon la règle pré-enregistrée.
 - Étendre l'indexeur : résolution des appels par type, symboles de module, recherche dense reportée.
@@ -268,7 +285,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ## À faire avant projection
 
-1. Terminer les passes, puis remplir les sections 6.1 à 6.3 du rapport et la diapositive 13.
+1. Terminer T3', l'ablation et l'évaluation des explications, puis remplir les cases restantes du rapport et des diapositives 9, 15 et 18.
 2. Recopier les valeurs de localisation depuis `eval/results/loc_pairs/` après vérification de l'empreinte.
-3. Générer les figures marquées « à produire » et vérifier que les captures UI sont à jour.
-4. Vérifier qu'aucun mapping d'anonymisation ni résultat de `final` n'apparaît dans les exports projetés.
+3. Générer les figures marquées « à produire » et vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 14 sans figure nouvelle.
+4. Vérifier qu'aucun mapping d'anonymisation ni checkpoint de `final` n'apparaît dans les exports projetés.

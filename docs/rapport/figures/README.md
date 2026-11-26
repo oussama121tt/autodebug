@@ -59,7 +59,7 @@ Ces quatre figures restent `[À COMPLÉTER]` dans le rapport et les diapositives
 les fichiers ci-dessus n'existent pas. Le script ne consulte ni `eval/results/final/*.json`,
 ni les rapports d'ablation réels avant leur publication : il teste seulement leur présence.
 
-## Mapping des 17 diapositives
+## Mapping des 18 diapositives
 
 | Diapo | Titre court | Figure à projeter | État |
 |---:|---|---|---|
@@ -75,15 +75,18 @@ ni les rapports d'ablation réels avant leur publication : il teste seulement le
 | 10 | Patch, validation, rapport | capture `docs/ui/rapport-clair.png` (hors script) | capture à vérifier |
 | 11 | Données et ensembles figés | `fig_ensembles_figes.png` / `.svg` | disponible |
 | 12 | Protocole d'évaluation | `fig_protocole.png` / `.svg` | disponible |
-| 13 | Résultats réservés | cases `[À COMPLÉTER]` ; `fig_resultats_final` et `fig_ablation_appariee` plus tard | différé |
-| 14 | Fine-tuning T3' | `fig_t3_schema.png` ; `fig_t3_sources`, `fig_t3_longueurs`, `fig_t3_depots` en annexe ; `fig_t3_resultats` plus tard | schémas disponibles, résultats différés |
-| 15 | Démonstration | captures `docs/ui/analyse-direct-clair.png` et `docs/ui/rapport-clair.png` | hors script |
-| 16 | Limites et menaces | `fig_limites.png` / `.svg` | disponible |
-| 17 | Travaux futurs et synthèse | texte + case `[À COMPLÉTER]` | à composer dans le deck |
+| 13 | Résultats du final | tableau texte recopié de `docs/rapport/sections_resultats.md` ; `fig_resultats_final` et `fig_ablation_appariee` plus tard | résultats publiés, figure différée |
+| 14 | Diagnostic exploratoire | entonnoir et tableau court de `docs/diagnostic_final.md` ; aucune figure générée | texte disponible |
+| 15 | Fine-tuning T3' | `fig_t3_schema.png` ; `fig_t3_sources`, `fig_t3_longueurs`, `fig_t3_depots` en annexe ; `fig_t3_resultats` plus tard | schémas disponibles, résultats différés |
+| 16 | Démonstration | captures `docs/ui/analyse-direct-clair.png` et `docs/ui/rapport-clair.png` | hors script |
+| 17 | Limites et menaces | `fig_limites.png` / `.svg` | disponible |
+| 18 | Travaux futurs et synthèse | texte + case `[À COMPLÉTER]` | à composer dans le deck |
 
 Règle de forme reprise de `docs/rapport/diapos_brouillon.md` : une idée par diapositive,
-au plus une figure principale, 3 à 5 points affichés. Aucun résultat de `final` ou
-d'ablation n'est lu ni projeté avant la fin des passes et la vérification des empreintes.
+au plus une figure principale, 3 à 5 points affichés. Les résultats du final sont projetés
+sous forme de tableau texte (diapositive 13) et le diagnostic exploratoire sous forme de
+tableau court (diapositive 14) ; aucun checkpoint n'est lu, aucune figure n'est générée.
+L'ablation et T3' restent `[À COMPLÉTER]`.
 
 ## Tests
 
