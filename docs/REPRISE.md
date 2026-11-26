@@ -3,6 +3,44 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
+## À LIRE EN PREMIER : arrêt du PC le 26/11 à ~11:55 et relance
+
+**État exact**
+- Génération T3' (`dev_easy`, 39 tâches) : **22 tâches terminées pour chacun des trois modèles**
+  (2b, 2b-lora, 9b : 22 lignes chacun, aucune partielle, aucune erreur d'infrastructure restante).
+- **Tâche à refaire depuis zéro** : la 23e, `nipreps__nibabies-351` (image en téléchargement à
+  l'arrêt, rien d'enregistré). Restent 17 tâches.
+- Données : `data/t3_eval/<modele>/generations.jsonl` (hors Git, **ne pas supprimer** `data/`).
+- Téléchargements : poids 2B, juge `gpt-oss-20b` et les deux GGUF T3' complets. Aucune image Podman
+  conservée : les pulls interrompus recommencent.
+- Processus : tous arrêtés (génération, préchargement, llama-server, veille RAM, machine Podman).
+  Les tâches de fond des deux sessions Claude sont finies : rien ne redémarre tout seul.
+
+**Étapes restantes** : génération → jugement 9B → statistiques T3' → explications de référence →
+juge `gpt-oss-20b`.
+
+**Relance** (depuis la racine du dépôt, branche `f-agent`, Git Bash)
+1. `git status -sb` ; `podman machine start`
+2. Veille RAM (terminal à part) : `.venv/Scripts/python -m scripts.veille_ram`
+3. `export PYTHONIOENCODING=utf-8`
+   puis `.venv/Scripts/python -u -m eval.t3_eval generer >> data/e4/t3_gen.log 2>&1`
+   (saute les 22 tâches faites ; llama-server lancé et arrêté par le script, port 8080 libre requis)
+4. En parallèle (facultatif) : `.venv/Scripts/python -u -m scripts.prefetch_t3`
+5. `.venv/Scripts/python -m eval.t3_eval juger` (reprend par tâche), puis
+   `.venv/Scripts/python -m eval.t3_stats` ; copier les statistiques dans `eval/results/t3/`.
+6. Explications : llama-server 9B sur 127.0.0.1:8080
+   (`data/tools/llama-cpp/llama-server.exe -m data/llm/Qwen3.5-9B-Q4_K_M.gguf -c 32768 -ngl 99
+   --flash-attn on -ctk q8_0 -ctv q8_0 --port 8080 --host 127.0.0.1`), puis
+   `python -m eval.explain_eval.baseline_explain`, puis
+   `build_kit.py --set final --baseline-dir eval/results/baseline_explain --out-dir <dir>`.
+7. Juge : arrêter le 9B, servir `data/llm/gpt-oss-20b-MXFP4.gguf` sur 127.0.0.1 (12 Go :
+   vérifier qu'il tient en RAM + VRAM, déchargement partiel ; RAM libre sous 1 Go : **réduire son
+   contexte**), puis `eval/explain_eval/juge.py --paires <dir>/paires.jsonl --sortie <dir>` et
+   `score.py` (`notes_juge.csv` passé en `--csv` sans annotations humaines). Prompt du juge figé.
+
+Rappels : ne pas modifier l'agent ni relancer le final ; disque ≥ 150 Go (168 Go à l'arrêt) ; ne
+rien fusionner dans `main` sans feu vert.
+
 ## RÉSUMÉ (26/11/2026, mis à jour à 01:55)
 
 - **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
