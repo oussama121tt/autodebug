@@ -1,0 +1,193 @@
+{
+ "instance_id": "pypa__twine-1309",
+ "debut": "2026-11-25T23:46:09",
+ "pull_s": 73.4,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 3,
+   "p2p_total": 3
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1385,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "twine/__main__.py::main",
+   "twine/commands/upload.py::upload",
+   "twine/utils.py::check_status_code",
+   "twine/commands/upload.py::main",
+   "twine/utils.py::get_file_size"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "Le test échoue car il appelle `__main__.main()` sans arguments, ce qui déclenche une erreur d'argument (SystemExit) de l'analyseur de ligne de commande, et non l'erreur HTTP 499 attendue. Le test ne simule pas correctement l'appel avec les arguments requis pour déclencher l'upload."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "Le test échoue à cause d'une mauvaise configuration de `sys.argv` (il contient le nom du fichier de test au lieu des arguments d'upload), provoquant une erreur d'analyse d'arguments (`SystemExit`), et non l'erreur `ValueError` sur le code HTTP 499 décrite dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "Le test échoue à cause d'une erreur d'argument de ligne de commande (invalid choice: 'tests/test_repro_499.py') car le mock simule une exception dans `dispatch` sans consommer les arguments, ce qui n'est pas la cause du bogue décrit (ValueError sur le code 499)."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "Le test échoue à cause d'une mauvaise configuration de `sys.argv` (il contient le nom du fichier de test au lieu des arguments d'upload), provoquant une erreur d'argument (`SystemExit`), et non l'erreur `ValueError` sur le code HTTP 499 décrite dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 35 fichiers, 149 symboles, 0.08 s",
+   "reproduce essai 1: juge rejette (Le test échoue car il appelle `__main__.main()` sans arguments, ce qui déclenche une erreur d'argument (SystemExit) de l)",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: juge rejette (Le test échoue à cause d'une mauvaise configuration de `sys.argv` (il contient le nom du fichier de test au lieu des arg)",
+   "reproduce essai 2: juge rejette (Le test échoue à cause d'une erreur d'argument de ligne de commande (invalid choice: 'tests/test_repro_499.py') car le m)",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: juge rejette (Le test échoue à cause d'une mauvaise configuration de `sys.argv` (il contient le nom du fichier de test au lieu des arg)",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.1,
+   "reproduce": 240.2,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "twine/utils.py::check_status_code",
+   "twine/__main__.py::main",
+   "twine/commands/upload.py::upload",
+   "twine/exceptions.py::UploadToDeprecatedPyPIDetected.from_args",
+   "twine/exceptions.py::UploadToDeprecatedPyPIDetected"
+  ],
+  "agent_s": 240.3,
+  "duree_totale_s": 280.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 890,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 22,
+  "diff": "diff --git a/test_499.py b/test_499.py\nnew file mode 100644\nindex 0000000..9866759\n--- /dev/null\n+++ b/test_499.py\n@@ -0,0 +1,11 @@\n+#!/usr/bin/env python3\n+\"\"\"Test script to reproduce the 499 HTTP status code issue.\"\"\"\n+import http\n+\n+# This should fail with ValueError: 499 is not a valid HTTPStatus\n+try:\n+    status_phrase = http.HTTPStatus(499).phrase\n+    print(f\"Status phrase: {status_phrase}\")\n+except ValueError as e:\n+    print(f\"ValueError: {e}\")\n+    print(\"This is the bug we need to fix!\")\ndiff --git a/test_499_fix.py b/test_499_fix.py\nnew file mode 100644\nindex 0000000..aa665f8\n--- /dev/null\n+++ b/test_499_fix.py\n@@ -0,0 +1,23 @@\n+#!/usr/bin/env python3\n+\"\"\"Test script to verify the 499 HTTP status code fix.\"\"\"\n+import http\n+\n+# Simulate the fix in twine/__main__.py\n+def get_status_phrase(status_code):\n+    try:\n+        return http.HTTPStatus(status_code).phrase\n+    except ValueError:\n+        # Non-standard HTTP status codes (e.g., 499) don't have a defined phrase\n+        return \"Client Closed Request\"  # or response.reason or str(status_code)\n+\n+# Test with standard status codes\n+print(\"Testing standard status codes:\")\n+for code in [200, 404, 500]:\n+    phrase = get_status_phrase(code)\n+    print(f\"  {code}: {phrase}\")\n+\n+# Test with non-standard status code 499\n+print(\"\\nTesting non-standard status code 499:\")\n+phrase = get_status_phrase(499)\n+print(f\"  499: {phrase}\")\n+print(\"Success! The fix handles non-standard HTTP status codes gracefully.\")\ndiff --git a/tests/test_main.py b/tests/test_main.py\nindex c9e491d..53908b8 100644\n--- a/tests/test_main.py\n+++ b/tests/test_main.py\n@@ -84,3 +84,32 @@ def test_no_color_exception(monkeypatch, capsys):\n \n \n # TODO: Test verbose output formatting\n+\n+\n+def test_http_exception_handling_non_standard_status_code(\n+    monkeypatch, capsys\n+):\n+    \"\"\"Test handling of non-standard HTTP status codes (e.g., 499).\"\"\"\n+    monkeypatch.setattr(sys, \"argv\", [\"twine\", \"upload\", \"test.whl\"])\n+    monkeypatch.setattr(\n+        upload,\n+        \"upload\",\n+        pretend.raiser(\n+            requests.HTTPError(\n+                response=pretend.stub(\n+                    url=\"https://example.org\",\n+                    status_code=499,  # Non-standard status code\n+                    reason=\"Client Closed Request\",\n+                )\n+            )\n+        ),\n+    )\n+\n+    error = dunder_main.main()\n+    assert error\n+\n+    captured = capsys.readouterr()\n+\n+    # The fix should handle non-standard status codes gracefully\n+    assert \"HTTPError: 499\" in captured.out\n+    assert \"Client Closed Request\" in captured.out\ndiff --git a/twine/__main__.py b/twine/__main__.py\nindex a0d2916..0eff924 100644\n--- a/twine/__main__.py\n+++ b/twine/__main__.py\n@@ -37,7 +37,11 @@ def main() -> Any:\n \n         error = True\n         status_code = response.status_code\n-        status_phrase = http.HTTPStatus(status_code).phrase\n+        try:\n+            status_phrase = http.HTTPStatus(status_code).phrase\n+        except ValueError:\n+            # Non-standard HTTP status codes (e.g., 499) don't have a defined phrase\n+            status_phrase = response.reason or str(status_code)\n         logger.error(\n             f\"{exc.__class__.__name__}: {status_code} {status_phrase} \"\n             f\"from {response.url}\\n\"\n",
+  "agent_s": 125.4,
+  "duree_totale_s": 155.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pypa__twine-1309",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_main.py tests/test_main.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 3,
+  "p2p_total": 3,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "twine/__main__.py"
+  ],
+  "fonctions_or": [
+   "twine/__main__.py::main"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 491.8,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 170.5
+}

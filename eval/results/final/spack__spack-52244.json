@@ -1,0 +1,190 @@
+{
+ "instance_id": "spack__spack-52244",
+ "debut": "2026-11-25T22:14:55",
+ "pull_s": 223.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 9,
+   "p2p_total": 9
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 716,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 13.0,
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "lib/spack/spack/database.py::Database.unused_specs",
+   "lib/spack/spack/environment/environment.py::EnvironmentManifestFile.groups",
+   "lib/spack/spack/cmd/gc.py::gc",
+   "lib/spack/spack/package_base.py::_remove_overridden_defs",
+   "lib/spack/spack/database.py::Database._add"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _remove_overridden_defs"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 1147 fichiers, 10717 symboles, 3.835 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: rejet (import d'un nom privé : _remove_overridden_defs)",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 3.8,
+   "reproduce": 75.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "lib/spack/spack/database.py::Database.unused_specs",
+   "lib/spack/spack/cmd/gc.py::gc",
+   "lib/spack/spack/package_base.py::_remove_overridden_defs",
+   "lib/spack/spack/database.py::Database._add",
+   "lib/spack/spack/compilers/libraries.py::compiler_spec"
+  ],
+  "agent_s": 78.9,
+  "duree_totale_s": 125.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1505,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (33154 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 184.7,
+  "duree_totale_s": 205.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "lib/spack/spack/cmd/gc.py",
+   "lib/spack/spack/environment/environment.py",
+   "lib/spack/spack/schema/env.py"
+  ],
+  "fonctions_or": [
+   "lib/spack/spack/cmd/gc.py::gc",
+   "lib/spack/spack/cmd/gc.py::roots_from_environments",
+   "lib/spack/spack/environment/environment.py::Environment.install_specs",
+   "lib/spack/spack/environment/environment.py::EnvironmentManifestFile.__init__",
+   "lib/spack/spack/environment/environment.py::EnvironmentManifestFile._clear_user_specs",
+   "lib/spack/spack/environment/environment.py::EnvironmentManifestFile._get_group",
+   "lib/spack/spack/environment/environment.py::EnvironmentManifestFile._init_user_specs"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 387.3,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 171.8
+}

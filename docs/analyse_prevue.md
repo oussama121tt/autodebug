@@ -229,3 +229,57 @@ llama-server, Q4_K_M. La base et le LoRA sont convertis des mêmes poids d'origi
 chaîne. Un appel du composant par tâche (le graphe de l'agent peut le rappeler ; à température 0,
 non mesuré ici). Une erreur d'infrastructure (image, conteneur, serveur) est retentée une fois puis
 retirée **pour les trois modèles** ; IC de Wilson et McNemar portent sur les tâches communes.
+
+### 26/11/2026 : ablation arrêtée
+
+Décision du chef de projet, prise **après** lecture des résultats du final (écart à signaler comme
+tel).
+
+- **Fait** : ablation réduite (30 tâches, `loc=complete` puis `bm25`) lancée le 26/11 à 01:48,
+  arrêtée vers 01:55 pour raison de temps. **0 tâche terminée** (première image encore en
+  téléchargement) : aucun résultat, rien n'est compté. L'ablation sur `ablation.txt` n'est pas
+  mesurée.
+- **Motif** : le temps ; et sur le final les résolutions d'A1 sont nulles (0/79), si bien qu'aucun
+  effet mesurable de l'ablation sur les résolutions n'était attendu.
+- **À la place** : la comparaison de localisation (A1 contre BM25 seul) est rapportée sur les 79
+  tâches à environnement valide du final. Elle ne mesure pas l'effet de la localisation sur le
+  reste du pipeline.
+- **Final** : résultats acceptés tels quels ; aucune modification de l'agent, aucune nouvelle
+  exécution (ce serait choisir après coup). Le diagnostic qui suit
+  (`docs/diagnostic_final.md`) est **exploratoire**.
+
+### 26/11/2026 : T3', contexte d'entraînement 4 096 au lieu de 6 144
+
+Écrit **avant** l'entraînement complet et avant toute mesure de T3'.
+
+- **Test du pire cas à 6 144** (RTX 5050, 8 151 Mio ; un exemple par pas, gradient checkpointing
+  actif, plus long exemple en premier : 6 032 tokens, dont 5 854 de prompt) : **mémoire dépassée
+  dès cet exemple**. 6,05 Gio alloués et 1,03 Gio réservés libres, 1,09 Gio de plus demandés, pour
+  7,70 Gio autorisés (pic alloué relevé avant l'échec : 6,98 Gio).
+  `eval/results/t3/pire_cas_6144.json`.
+- **À 4 096** : les 16 plus longs exemples, un pas d'optimisation et la validation passent ; pic
+  alloué **6,31 Gio**, réservé 7,70 Gio (au plafond). `eval/results/t3/pire_cas_4096.json`.
+- **Écart** : entraînement à 4 096. Les **15 exemples** plus longs sont retirés (14 d'entraînement,
+  1 de validation), aucun n'est tronqué : 2 782 et 203 exemples.
+- **Sans effet sur le calcul** (gestion de la mémoire) : couche de sortie appliquée aux seules
+  positions de la réponse (perte identique à ``model(**batch).loss`` à 1e-6 près, vérifié sur
+  CPU) ; cache GPU vidé après chaque exemple et chaque évaluation ; mémoire plafonnée à 97 %.
+- **Évaluation inchangée** : même prompt et même contexte de serveur (32 768) pour les trois
+  modèles. Conséquence à signaler : le LoRA n'a vu aucun exemple de plus de 4 096 tokens ; des
+  prompts d'évaluation peuvent être plus longs.
+
+### 26/11/2026 : T3', arrêt anticipé et export testé tôt
+
+Écrit à ~02:25, entraînement arrêté pour l'ajouter puis relancé de zéro : **aucune perte de
+validation n'avait encore été mesurée** (`pertes.jsonl` vide).
+
+- **Arrêt anticipé, patience 1** : à partir de la fin de l'époque 1 (pas 174 sur 348), si la perte
+  de validation d'une demi-époque est supérieure à la meilleure des demi-époques précédentes,
+  l'entraînement s'arrête. Le **meilleur** adaptateur est gardé dans tous les cas. La courbe
+  complète (`pertes.jsonl`) est rapportée.
+- **Export testé tôt** : dès que le rejeu est fini et que la RAM libre dépasse 4 Go, la chaîne
+  complète (fusion, conversion GGUF, Q4_K_M, chargement quelques secondes dans llama-server) est
+  essayée sur le premier adaptateur sauvegardé, sans arrêter l'entraînement. llama-server y tourne
+  **sans le GPU** (`CUDA_VISIBLE_DEVICES=-1`, `-ngl 0`). RAM libre sous 1 Go : le test est
+  interrompu, jamais l'entraînement. Les fichiers du test sont supprimés. Ce test ne mesure rien
+  sur la qualité du modèle.

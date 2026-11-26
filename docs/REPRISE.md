@@ -3,7 +3,7 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
-## RÉSUMÉ (25/11/2026, mis à jour à 21:20)
+## RÉSUMÉ (26/11/2026, mis à jour à 01:55)
 
 - **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
   (2,5 %)**. Reste `tophat__syrupy-710` (le FAIL_TO_PASS passe sans patch). Leaderboard (format du
@@ -15,26 +15,67 @@
   14 contre 13 ; résolu 1 et 1). Tâches en 32k dans les deux passes (12) : égalité (résolu 0 et 0 ;
   reproductions 7 et 7) -> `secours,fenetres`. Divergence -> `secours,fenetres`.
 - **Gel** : tag `gel-agent` créé et poussé (commit `92875c4`, 07:59).
-- **Final** (point de 21:17) : **60/80** terminées, les 60 en 32k. Environ 12,5 min par tâche entre
-  la 40e et la 60e ; temps restant estimé 265 min, soit vers 01:45 le 26/11, puis l'ablation (durée
-  non mesurée).
-- **Incidents** : aucun dans le final à 21:17 (0 reprise, 0 erreur d'infrastructure) ; 1
-  environnement invalide sur 60
+- **Final terminé** (26/11, 01:48) : **80/80**, toutes les exécutions en 32k ; 79 environnements
+  valides, dont 73 au sens strict. `eval/results/final.md` et `final.json`.
+  - Résolu : A1 0/73 (strict) et 0/79 (ajusté) ; A0 3/73 et 3/79 (4 %, Wilson 95 % : 1 ; 11 %) ;
+    McNemar exact 3 / 0, p = 0,25.
+  - A1 : reproduction 22/79 (28 %) ; Acc@5 fichier 58/79 contre 57/79 pour BM25 seul ; fonction
+    37/79 contre 34/79. Premières causes d'échec : non reproduit 42, patch faux 16, test faux 15,
+    localisation ratée 6.
+- **Réserves à écrire avec ces chiffres** (constatées après le final, rien n'est changé) :
+  - A0 : 41 exécutions sur 79 s'arrêtent sur `ContextWindowExceededError` (contexte fixé à 32k).
+  - A1 : aucun patch sélectionné. 22 tâches reproduites, **88 candidats** (2 tours de 2, 62
+    distincts). Correction du 26/11 : « 44 candidats » ne comptait que le dernier tour, seul gardé
+    dans les enregistrements. Détail : `docs/diagnostic_final.md`.
+- **Ablation arrêtée** le 26/11 à 01:55, 0 tâche terminée (écart dans `docs/analyse_prevue.md`
+  § 6). Note fausse sur `conan-17387` retirée de `final.md`.
+- **Nouveau plan** (chef de projet) : aucune modification de l'agent ni nouvelle exécution du
+  final ; diagnostic exploratoire (`python -m eval.diagnostic_final extraire|rejouer|rapport`,
+  reprise par tâche), puis T3', puis explications.
+- **Incidents** : aucune erreur d'infrastructure ni reprise dans le final ; 1 environnement invalide
   (`azure-samples__azure-search-openai-demo-3025` : la suite télécharge un fichier `tiktoken`,
-  impossible hors ligne) ; 5 tâches valides au sens ajusté seulement
-  (`astronomy-commons__lsdb-1349`, `geopython__pygeoapi-2338`, `mempalace__mempalace-1004`,
-  `pdm-project__pdm-3759`, `tox-dev__tox-3904`). Téléchargement des poids 2B coupé par le serveur à
-  19:08 (`curl` 56), relancé à 19:55 avec reprise. Avant le final : 04:56, llama-server relancé en 16k pendant la
-  passe 2 (ma suite de tests tournait en même temps : cause probable) ; 07:57, le rapport de mon
-  essai a réécrit `eval/results/tuning_a0_a1.*` (restauré depuis Git).
-- **RAM libre minimale** depuis 05:17 : 107 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
-  dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 28 pauses. **Disque libre** : 174 Go à 21:17
-  (193 Go à 12:23, minimum 161,6 Go ; les images sont bien supprimées après chaque tâche).
+  impossible hors ligne) ; 6 tâches valides au sens ajusté seulement (`astronomy-commons__lsdb-1349`, `destine-climate-dt__aqua-2768`, `geopython__pygeoapi-2338`, `mempalace__mempalace-1004`, `pdm-project__pdm-3759`, `tox-dev__tox-3904`).
+  Téléchargements : 2 coupures par le serveur (`curl` 56), reprises ; poids 2B (21:50) et juge
+  gpt-oss-20b (01:20) complets, SHA-256 vérifiés. Avant le final : 04:56, llama-server relancé en
+  16k pendant la passe 2 (ma suite de tests tournait en même temps : cause probable) ; 07:57, le
+  rapport de mon essai a réécrit `eval/results/tuning_a0_a1.*` (restauré depuis Git).
+- **RAM libre minimale** depuis le 25/11 05:17 : 107 Mo ; `data/PAUSE_AUTRE_AGENT` créé sous 1 Go
+  et retiré au-dessus de 3 Go, 37 pauses. **Disque libre** : 167,5 Go à 01:51 (minimum 155,2 Go,
+  au-dessus du seuil de 150).
 - **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
-- **Pilotage** : une seule session (celle ouverte le 25/11 après-midi). La file du final et la veille
-  RAM sont des tâches de fond de la session d'origine : ne pas la fermer ni l'archiver avant la fin
-  des calculs. Si la file meurt : `python -u -m scripts.file_attente tout`, une seule copie (reprise
-  par checkpoints).
+- **Pilotage** : une seule session (celle ouverte le 25/11 après-midi). La file est arrêtée : ne
+  pas la relancer. `veille_ram` tourne encore (tâche de fond de la session d'origine).
+
+## Assouplissement du 26/11 : T3' en parallèle du rejeu (chef de projet)
+
+La règle « une seule tâche lourde à la fois » est assouplie : le final est terminé et le rejeu du
+diagnostic est limité par le réseau. Garde-fous :
+
+- Test de fumée GPU d'abord (vrais poids du 2B, quelques pas ; pic de VRAM et de RAM notés). RAM
+  libre sous 1,5 Go pendant le test : le rejeu est arrêté puis relancé (il reprend par tâche).
+- Entraînement : adaptateur et état d'optimisation à chaque demi-époque
+  (`training/out_t3/points/`, reprise par `--resume`, vérifiée sur CPU : mêmes pertes qu'un
+  entraînement ininterrompu, dropout à 0). VRAM plafonnée à 97 % : erreur plutôt que débordement
+  silencieux.
+- RAM sous 1 Go : le **rejeu** se met en pause (jamais l'entraînement) et reprend au-dessus de
+  3 Go ; pauses notées dans `eval/results/diagnostic_final/pauses.jsonl`. La pause prend effet
+  **entre deux étapes** du rejeu (une étape ou un téléchargement en cours se termine).
+- Rejeu sous charge : les délais dépassés des tests sont enregistrés et à vérifier dans le
+  diagnostic.
+- Pas de llama-server pendant l'entraînement. L'évaluation de T3' attend la fin de
+  l'entraînement **et** du rejeu.
+
+## T3' : test du pire cas et lancement (26/11, ~02:25)
+
+- 6 144 : mémoire dépassée sur le plus long exemple ; 4 096 : tient (pic alloué 6,31 Gio). 15
+  exemples retirés. Écart dans `docs/analyse_prevue.md` § 6. Chaîne d'export (fusion, conversion,
+  quantification) **pas encore testée** : si elle échoue après l'entraînement, `--resume` repart du
+  dernier point et la rejoue.
+- Entraînement complet : `training/out_t3/` (journal `train.log`, courbes `pertes.jsonl`, points de
+  reprise `points/`). Durée estimée ~6 h (non mesurée). Reprise : même commande avec `--resume`.
+  Commande : `training/.venv-ft/Scripts/python -u -m training.train_lora_2b --model
+  data/llm/hf/Qwen3.5-2B --out-dir training/out_t3 --max-length 4096 --llama-cpp-dir
+  data/tools/llama-cpp-src/llama.cpp-b12599 --quantize-bin data/tools/llama-cpp/llama-quantize.exe`
 
 ## File ajoutée le 25/11 (après l'ablation réduite) : explications et T3'
 

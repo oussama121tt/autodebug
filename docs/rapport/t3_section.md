@@ -66,7 +66,8 @@ reconstruit 10 prompts sur les commits bogués. Résultat global **OK**, rapport
 ## 5. Hyperparamètres (FT3)
 
 `training/train_lora_2b.py` : bf16, perte calculée sur la **sortie seulement**, LoRA `r = 16`,
-`alpha = 32`, `dropout = 0.05`, `lr = 2e-4`, 2 époques, contexte 6 144 tokens, batch effectif
+`alpha = 32`, `dropout = 0.05`, `lr = 2e-4`, 2 époques, contexte 4 096 tokens (6 144 prévu : mémoire
+GPU dépassée, `docs/analyse_prevue.md` § 6 ; 15 exemples retirés), batch effectif
 16 (1 par appareil × 16 accumulation), gradient checkpointing, évaluation tous les demi-époques,
 conservation du meilleur adaptateur. Commande GPU exacte et export GGUF en deux phases
 (`convert_hf_to_gguf.py --outtype f16` puis `llama-quantize ... Q4_K_M`) sont documentés dans

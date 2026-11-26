@@ -1,0 +1,190 @@
+{
+ "instance_id": "tobymao__sqlglot-7479",
+ "debut": "2026-11-26T00:37:20",
+ "pull_s": 132.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 57,
+   "p2p_total": 57
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3079,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "sqlglot/parsers/bigquery.py::BigQueryParser._parse_column_ops",
+   "sqlglot/parser.py::Parser._parse_column_ops",
+   "sqlglot/expressions/core.py::Expression.__repr__",
+   "sqlglot/expressions/core.py::alias_",
+   "sqlglot/expressions/core.py::Expression.is_leaf"
+  ],
+  "cause": {
+   "cause": "Le parseur BigQuery détecte les préfixes 'AI' et 'ML' mais ne tente pas de ré-analyser l'expression comme une fonction spécifique (ex: `AIEmbed`), se contentant de la laisser comme une fonction anonyme générique (`Anonymous`) après un retrait de position.",
+   "file": "sqlglot/parsers/bigquery.py",
+   "symbol": "BigQueryParser._parse_column_ops",
+   "line": 735,
+   "evidence": [
+    {
+     "file": "sqlglot/parsers/bigquery.py",
+     "line": 735,
+     "note": "La condition `elif prefix in ('AI', 'ML'):` est vraie, mais le code suivant ne définit pas de classe de fonction spécifique (comme `exp.AIEmbed`) à utiliser pour remplacer l'expression."
+    },
+    {
+     "file": "sqlglot/parsers/bigquery.py",
+     "line": 736,
+     "note": "Le parseur effectue un `self._retreat(func_index)` puis appelle `self._parse_function(any_token=True)`, ce qui force une analyse générique au lieu d'utiliser une signature typée spécifique."
+    },
+    {
+     "file": "sqlglot/parsers/bigquery.py",
+     "line": 737,
+     "note": "L'expression résultante est construite avec `self.expression(exp.Dot(...))`, conservant ainsi la structure générique `Dot` contenant une fonction `Anonymous` au lieu d'une fonction typée."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 2,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 240 fichiers, 4271 symboles, 1.501 s",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 5801)",
+   "reproduce essai 2: ok (échec sur une assertion)",
+   "localize: échoués=['test_ai_nodes'] réussis=119 cadres=1",
+   "explain: BigQueryParser._parse_column_ops (sqlglot/parsers/bigquery.py:735)"
+  ],
+  "tests_regression": [
+   "tests/dialects/test_bigquery.py",
+   "tests/test_parser.py"
+  ],
+  "durees_etapes": {
+   "index": 1.5,
+   "reproduce": 107.2,
+   "localize": 6.1,
+   "explain": 8.1,
+   "generate_patches": 23.4,
+   "validate": 28.3
+  },
+  "bm25_top": [
+   "sqlglot/expressions/core.py::alias_",
+   "sqlglot/parsers/bigquery.py::BigQueryParser._parse_json_object",
+   "sqlglot/parsers/bigquery.py::BigQueryParser._parse_table_parts",
+   "sqlglot/parser.py::Parser._parse_column_ops",
+   "sqlglot/expressions/core.py::Expression.replace"
+  ],
+  "agent_s": 174.6,
+  "duree_totale_s": 215.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1822,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 61,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 00000000..e3676c1d\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,16 @@\n+from sqlglot import parse_one\n+from sqlglot import expressions as exp\n+\n+for sql in (\n+    'SELECT AI.EMBED(\"hello\")',\n+    'SELECT AI.SIMILARITY(\"a\", \"b\")',\n+    'SELECT AI.GENERATE(\"Write a haiku\")',\n+):\n+    expr = parse_one(sql, dialect=\"bigquery\")\n+    node = expr.expressions[0]\n+    fn = node.expression if isinstance(node, exp.Dot) else None\n+    print(sql)\n+    print(\"top:\", type(node).__name__)\n+    print(\"fn:\", type(fn).__name__ if fn else None)\n+    print(\"roundtrip:\", expr.sql(dialect=\"bigquery\"))\n+    print()\ndiff --git a/sqlglot/expressions/functions.py b/sqlglot/expressions/functions.py\nindex 757ecbab..2b9d153b 100644\n--- a/sqlglot/expressions/functions.py\n+++ b/sqlglot/expressions/functions.py\n@@ -349,6 +349,18 @@ class GenerateDouble(Expression, Func):\n     arg_types = {\"this\": True, \"expression\": False, \"params_struct\": False}\n \n \n+\n+class AIGenerate(Expression, Func):\n+    arg_types = {\"this\": True, \"expression\": False, \"params_struct\": False}\n+\n+\n+class AISimilarity(Expression, Func):\n+    arg_types = {\"this\": True, \"expression\": True}\n+\n+\n+class AIEmbed(Expression, Func):\n+    arg_types = {\"this\": True, \"expression\": False}\n+\n class MLForecast(Expression, Func):\n     arg_types = {\"this\": True, \"expression\": False, \"params_struct\": False}\n \ndiff --git a/sqlglot/parsers/bigquery.py b/sqlglot/parsers/bigquery.py\nindex 64b6042f..e7abd6b7 100644\n--- a/sqlglot/parsers/bigquery.py\n+++ b/sqlglot/parsers/bigquery.py\n@@ -730,6 +730,15 @@ class BigQueryParser(parser.Parser):\n                 self._retreat(func_index)\n                 parsed = self._parse_function(any_token=True)\n                 if parsed:\n-                    this = self.expression(exp.Dot(this=this.this, expression=parsed))\n+                    # Map specific AI.* function names to their typed AST nodes\n+                    func_name = parsed.name.upper()\n+                    if func_name == \"EMBED\":\n+                        this = self.expression(exp.AIEmbed(this=this.this, expression=parsed.expression))\n+                    elif func_name == \"SIMILARITY\":\n+                        this = self.expression(exp.AISimilarity(this=this.this, expression=parsed.expression))\n+                    elif func_name == \"GENERATE\":\n+                        this = self.expression(exp.AIGenerate(this=this.this, expression=parsed.expression))\n+                    else:\n+                        this = self.expression(exp.Dot(this=this.this, expression=parsed))\n \n         return this\n",
+  "agent_s": 285.3,
+  "duree_totale_s": 305.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "tobymao__sqlglot-7479",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/dialects/test_bigquery.py tests/dialects/test_bigquery.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 57,
+  "p2p_total": 57,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sqlglot/expressions/functions.py",
+   "sqlglot/parsers/bigquery.py"
+  ],
+  "fonctions_or": [
+   "sqlglot/parsers/bigquery.py::BigQueryParser._parse_column_ops"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 581.7,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 167.9
+}
