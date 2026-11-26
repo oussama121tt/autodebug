@@ -1,0 +1,182 @@
+{
+ "instance_id": "cs-si__eodag-2176",
+ "debut": "2026-11-25T23:28:50",
+ "pull_s": 216.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 123,
+   "p2p_total": 123
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1995,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.1,
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "eodag/plugins/search/qssearch.py::StacSearch.discover_queryables",
+   "eodag/api/core.py::EODataAccessGateway._do_search",
+   "eodag/api/core.py::EODataAccessGateway.search_all",
+   "eodag/api/core.py::EODataAccessGateway.list_queryables",
+   "eodag/plugins/search/base.py::Search.list_queryables"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec du test est une UnboundLocalError dans la logique de boucle de search_all, alors que l'issue décrit une AttributeError sur 'FieldInfo'. Les deux erreurs sont différentes."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec du test est une erreur de logique Python (UnboundLocalError) dans la boucle de recherche, alors que l'issue décrit une erreur d'attribut ('FieldInfo' object has no attribute 'asdict') lors de la récupération des queryables."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec du test est une erreur de logique Python (UnboundLocalError) dans la boucle de recherche, qui masque l'erreur réelle décrite dans l'issue (AttributeError sur 'FieldInfo'). Le test n'a pas reproduit le bogue spécifique."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 128 fichiers, 963 symboles, 0.657 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: juge rejette (L'échec du test est une UnboundLocalError dans la logique de boucle de search_all, alors que l'issue décrit une Attribut)",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: juge rejette (L'échec du test est une erreur de logique Python (UnboundLocalError) dans la boucle de recherche, alors que l'issue décr)",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: juge rejette (L'échec du test est une erreur de logique Python (UnboundLocalError) dans la boucle de recherche, qui masque l'erreur ré)",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.7,
+   "reproduce": 131.7,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "eodag/plugins/search/qssearch.py::StacSearch.discover_queryables",
+   "eodag/api/core.py::EODataAccessGateway._prepare_search",
+   "eodag/api/core.py::EODataAccessGateway._do_search",
+   "eodag/plugins/search/qssearch.py::StacSearch",
+   "eodag/api/core.py::EODataAccessGateway.search"
+  ],
+  "agent_s": 132.4,
+  "duree_totale_s": 175.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1400,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32790 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 777.9,
+  "duree_totale_s": 800.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "eodag/plugins/search/qssearch.py"
+  ],
+  "fonctions_or": [
+   "eodag/plugins/search/qssearch.py::StacSearch.discover_queryables"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1037.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 170.6
+}

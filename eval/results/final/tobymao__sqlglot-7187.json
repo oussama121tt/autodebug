@@ -1,0 +1,177 @@
+{
+ "instance_id": "tobymao__sqlglot-7187",
+ "debut": "2026-11-25T23:01:05",
+ "pull_s": 365.5,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.7,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 38,
+   "p2p_total": 38
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2842,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "sqlglot/dialects/duckdb.py::_build_generate_series._builder",
+   "sqlglot/parser_core.py::ParserCore.raise_error",
+   "sqlglot/dialects/duckdb.py::_build_generate_series",
+   "sqlglot/parser.py::Parser._match_r_paren",
+   "sqlglot/dialects/duckdb.py::DuckDB.Generator.withingroup_sql"
+  ],
+  "cause": {
+   "cause": "Le parseur DuckDB ne gère pas la clause `IGNORE NULLS` à l'intérieur de la fonction fenêtre `last_value`, ce qui entraîne une erreur de syntaxe lors de l'attente de la fermeture de parenthèse. Le mécanisme de parsing attend la fin de la définition de la fonction avant de traiter les clauses de fenêtre (`OVER`), mais la présence de `IGNORE NULLS` brise cette attente.",
+   "file": "sqlglot/dialects/duckdb.py",
+   "symbol": "DuckDB.Parser",
+   "line": 1,
+   "evidence": []
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 172 fichiers, 4163 symboles, 1.491 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['tests/test_repro_duckdb_ignore_nulls.py'] réussis=0 cadres=41",
+   "explain: DuckDB.Parser (sqlglot/dialects/duckdb.py:1)"
+  ],
+  "tests_regression": [
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_postgres.py",
+   "tests/test_generator.py",
+   "tests/test_parser.py"
+  ],
+  "durees_etapes": {
+   "index": 1.5,
+   "reproduce": 8.6,
+   "localize": 7.5,
+   "explain": 3.6,
+   "generate_patches": 16.6,
+   "validate": 10.0
+  },
+  "bm25_top": [
+   "sqlglot/dialects/duckdb.py::_build_generate_series._builder",
+   "sqlglot/dialects/duckdb.py::_build_generate_series",
+   "sqlglot/dialects/duckdb.py::DuckDB.Generator.withingroup_sql",
+   "sqlglot/dialects/duckdb.py::DuckDB.Generator.bitmapbucketnumber_sql",
+   "sqlglot/dialects/duckdb.py::DuckDB.Generator._greatest_least_sql"
+  ],
+  "agent_s": 47.8,
+  "duree_totale_s": 90.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1507,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 108,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 00000000..17178f0b\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,9 @@\n+from sqlglot import parse_one\n+sql='''with \n+ids as ( select * as idx from generate_series( 1, 4 ) ),\n+data as ( select *, ( case when idx != 3 then idx * 1.0 else null end ) as value from ids )\n+select value, \n+       last_value( value order by idx ignore nulls ) over ( order by idx rows between unbounded preceding and 0 following ) last_value\n+from data'''\n+result = parse_one( sql, dialect = 'duckdb' )\n+print(\"Success:\", result)\n",
+  "agent_s": 619.7,
+  "duree_totale_s": 650.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "tobymao__sqlglot-7187",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/dialects/test_duckdb.py tests/dialects/test_duckdb.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 38,
+  "p2p_total": 38,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sqlglot/dialects/duckdb.py",
+   "sqlglot/generator.py",
+   "sqlglot/parser.py"
+  ],
+  "fonctions_or": [
+   "sqlglot/generator.py::Generator._embed_ignore_nulls",
+   "sqlglot/parser.py::Parser._parse_lambda"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 793.2,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 170.8
+}

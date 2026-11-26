@@ -1,0 +1,191 @@
+{
+ "instance_id": "zauberzeug__nicegui-5858",
+ "debut": "2026-11-25T22:48:34",
+ "pull_s": 291.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 96.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 3,
+   "p2p_total": 3
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1494,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.6,
+  "install_rc": 0,
+  "install_s": 58.9,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "nicegui/client.py::Client.check_existence",
+   "nicegui/elements/xterm/xterm.py::Xterm",
+   "examples/xterm/main.py::_page",
+   "nicegui/client.py::Client.handle_exception",
+   "nicegui/dependencies.py::Resource"
+  ],
+  "cause": {
+   "cause": "La méthode `fit()` de la classe `Xterm` ne déclenche aucun événement de redimensionnement (`on_resize`) ni ne met à jour les dimensions internes du terminal après avoir forcé l'ajustement visuel du conteneur.",
+   "file": "nicegui/elements/xterm/xterm.py",
+   "symbol": "Xterm.fit",
+   "line": 116,
+   "evidence": [
+    {
+     "file": "nicegui/elements/xterm/xterm.py",
+     "line": 116,
+     "note": "La méthode `fit` est définie ici mais son implémentation (tronquée dans l'extrait) ne contient pas d'appel à `self._resize` ou d'émission d'événement pour notifier le changement de taille."
+    },
+    {
+     "file": "nicegui/elements/xterm/xterm.py",
+     "line": 116,
+     "note": "L'absence de logique interne pour recalculer et propager les nouvelles dimensions (`cols` et `rows`) explique pourquoi le test échoue à détecter le redimensionnement."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 621 fichiers, 2619 symboles, 0.858 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_resize_event'] réussis=5 cadres=7",
+   "explain: Xterm.fit (nicegui/elements/xterm/xterm.py:116)"
+  ],
+  "tests_regression": [
+   "tests/test_xterm.py"
+  ],
+  "durees_etapes": {
+   "index": 0.9,
+   "reproduce": 23.1,
+   "localize": 24.9,
+   "explain": 6.4,
+   "generate_patches": 19.2,
+   "validate": 154.3
+  },
+  "bm25_top": [
+   "examples/xterm/main.py::_page",
+   "nicegui/elements/xterm/xterm.py::Xterm.fit",
+   "website/documentation/content/user_documentation.py::user_fixture",
+   "nicegui/elements/xterm/xterm.py::Xterm",
+   "nicegui/elements/xterm/xterm.py::Xterm.input"
+  ],
+  "agent_s": 228.7,
+  "duree_totale_s": 315.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1789,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 64.9,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 27,
+  "diff": "diff --git a/nicegui/elements/xterm/xterm.js b/nicegui/elements/xterm/xterm.js\nindex 2122b773..dd680d02 100644\n--- a/nicegui/elements/xterm/xterm.js\n+++ b/nicegui/elements/xterm/xterm.js\n@@ -17,6 +17,11 @@ export default {\n         this.terminal[key]((e) => this.$emit(key.slice(2).toLowerCase(), e));\n       });\n \n+    // Add resize event listener\n+    this.terminal.on('resize', (e) => {\n+      this.$emit('resize', { cols: this.terminal.cols, rows: this.terminal.rows });\n+    });\n+\n     // NOTE: wait for window.path_prefix to be set\n     this.$nextTick().then(() => loadResource(window.path_prefix + `${this.resourcePath}/xterm.css`));\n   },\ndiff --git a/nicegui/events.py b/nicegui/events.py\nindex 3bbce0a7..13df9857 100644\n--- a/nicegui/events.py\n+++ b/nicegui/events.py\n@@ -420,6 +420,12 @@ class XtermDataEventArguments(UiEventArguments):\n     data: str\n \n \n+\n+@dataclass(kw_only=True, slots=True)\n+class XtermResizeEventArguments(UiEventArguments):\n+    cols: int\n+    rows: int\n+\n EventT = TypeVar('EventT', bound=EventArguments)\n Handler: TypeAlias = Callable[[EventT], Any] | Callable[[], Any]\n \n",
+  "agent_s": 170.5,
+  "duree_totale_s": 255.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "zauberzeug__nicegui-5858",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_xterm.py tests/test_xterm.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 2,
+  "p2p_passent": 0,
+  "p2p_total": 3,
+  "p2p_echecs": [
+   "tests/test_xterm.py::test_init",
+   "tests/test_xterm.py::test_write",
+   "tests/test_xterm.py::test_run_terminal_method"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "examples/xterm/main.py",
+   "nicegui/elements/xterm/xterm.py",
+   "nicegui/events.py",
+   "website/documentation/content/xterm_documentation.py"
+  ],
+  "fonctions_or": [
+   "examples/xterm/main.py::_page",
+   "nicegui/elements/xterm/xterm.py::Xterm.__init__",
+   "website/documentation/content/xterm_documentation.py::resizing"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 749.5,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 171.0
+}

@@ -1,0 +1,201 @@
+{
+ "instance_id": "astropy__astropy-19438",
+ "debut": "2026-11-25T22:31:16",
+ "pull_s": 226.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 69.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 92,
+   "p2p_total": 92
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1430,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.0,
+  "install_rc": 0,
+  "install_s": 74.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "astropy/io/fits/hdu/hdulist.py::HDUList.flush",
+   "astropy/io/fits/hdu/hdulist.py::HDUList._flush_resize",
+   "astropy/io/fits/hdu/hdulist.py::HDUList._flush_update",
+   "astropy/io/fits/util.py::ignore_sigint.wrapped",
+   "astropy/io/fits/hdu/base.py::_BaseHDU._writeto_internal"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur d'environnement (fichier 'fpack' introuvable) et non au bogue de compression décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 984 fichiers, 8514 symboles, 4.757 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur du test lui-même : NameError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur du test lui-même : NameError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur d'environnement (fichier 'fpack' introuvable) et non au bogue de compression décrit dans l'i)",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 4.8,
+   "reproduce": 131.8,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "astropy/io/fits/hdu/hdulist.py::HDUList._flush_resize",
+   "astropy/io/fits/hdu/base.py::_BaseHDU._writeto_internal",
+   "astropy/io/fits/hdu/hdulist.py::HDUList._flush_update",
+   "astropy/io/fits/hdu/hdulist.py::HDUList.flush",
+   "astropy/io/fits/hdu/hdulist.py::HDUList._read_next_hdu"
+  ],
+  "agent_s": 136.6,
+  "duree_totale_s": 240.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2728,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 48.3,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32799 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/astropy/io/fits/hdu/hdulist.py b/astropy/io/fits/hdu/hdulist.py\nindex e3e1060839..9303c3c96d 100644\n--- a/astropy/io/fits/hdu/hdulist.py\n+++ b/astropy/io/fits/hdu/hdulist.py\n@@ -1488,11 +1488,8 @@ class HDUList(list, _Verify):\n                     mmaps = [\n                         (idx, _get_array_mmap(hdu.data), hdu.data)\n                         for idx, hdu in enumerate(self)\n-                        if hdu._has_data\n                     ]\n \n-                hdulist._file.close()\n-                self._file.close()\n             if sys.platform.startswith(\"win\"):\n                 # Close all open mmaps to the data.  This is only necessary on\n                 # Windows, which will not allow a file to be renamed or deleted\ndiff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 0000000000..55147e6834\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,50 @@\n+import os\n+import tempfile\n+import subprocess\n+import sys\n+\n+# Create a simple FITS file\n+from astropy.io import fits\n+import numpy as np\n+\n+# Create a temporary directory for our test\n+tmpdir = tempfile.mkdtemp()\n+print(f\"Working in: {tmpdir}\")\n+\n+# Create a simple FITS file\n+data = np.random.random((10, 10))\n+hdu = fits.PrimaryHDU(data)\n+hdu.header['TEST'] = (1, \"Test\")\n+hdu.writeto(os.path.join(tmpdir, \"test.fits\"), overwrite=True)\n+\n+# Pack the file using fpack\n+packed_file = os.path.join(tmpdir, \"test.fits.fz\")\n+print(f\"Packing {os.path.join(tmpdir, 'test.fits')} to {packed_file}\")\n+result = subprocess.run(['fpack', os.path.join(tmpdir, 'test.fits')], \n+                       capture_output=True, text=True)\n+print(f\"fpack stdout: {result.stdout}\")\n+print(f\"fpack stderr: {result.stderr}\")\n+print(f\"fpack returncode: {result.returncode}\")\n+\n+# Now try to update the header with astropy\n+print(\"\\n--- Trying to update header with astropy ---\")\n+try:\n+    with fits.open(packed_file, mode='update') as hdul:\n+        hdr = hdul[0].header\n+        hdr[\"TEST2\"] = (1, \"Test2\")\n+        hdul.flush()\n+    print(\"Update succeeded!\")\n+except Exception as e:\n+    print(f\"Update failed with error: {e}\")\n+\n+# Try to unpack the file\n+print(\"\\n--- Trying to unpack with fpack ---\")\n+result = subprocess.run(['funpack', packed_file], \n+                       capture_output=True, text=True)\n+print(f\"funpack stdout: {result.stdout}\")\n+print(f\"funpack stderr: {result.stderr}\")\n+print(f\"funpack returncode: {result.returncode}\")\n+\n+# Cleanup\n+import shutil\n+shutil.rmtree(tmpdir)\ndiff --git a/test_fix.py b/test_fix.py\nnew file mode 100644\nindex 0000000000..49418db36c\n--- /dev/null\n+++ b/test_fix.py\n@@ -0,0 +1,48 @@\n+import os\n+import tempfile\n+import subprocess\n+import sys\n+\n+# Create a simple FITS file\n+from astropy.io import fits\n+import numpy as np\n+\n+# Create a temporary directory for our test\n+tmpdir = tempfile.mkdtemp()\n+print(f\"Working in: {tmpdir}\")\n+\n+# Create a simple FITS file with compression\n+data = np.random.random((10, 10))\n+hdu = fits.CompImageHDU(data, compression_type='RICE_1')\n+primary = fits.PrimaryHDU()\n+hdul = fits.HDUList([primary, hdu])\n+hdul.writeto(os.path.join(tmpdir, \"test.fits\"), overwrite=True)\n+\n+# Now try to update the header with astropy\n+print(\"\\n--- Trying to update header with astropy ---\")\n+try:\n+    with fits.open(os.path.join(tmpdir, \"test.fits\"), mode='update') as hdul:\n+        hdr = hdul[0].header\n+        hdr[\"TEST2\"] = (1, \"Test2\")\n+        hdul.flush()\n+    print(\"Update succeeded!\")\n+except Exception as e:\n+    print(f\"Update failed with error: {e}\")\n+    import traceback\n+    traceback.print_exc()\n+\n+# Try to read the file back\n+print(\"\\n--- Trying to read the updated file ---\")\n+try:\n+    with fits.open(os.path.join(tmpdir, \"test.fits\")) as hdul:\n+        print(f\"Header TEST2: {hdul[0].header.get('TEST2')}\")\n+        print(\"Read succeeded!\")\n+except Exception as e:\n+    print(f\"Read failed with error: {e}\")\n+    import traceback\n+    traceback.print_exc()\n+\n+# Cleanup\n+import shutil\n+shutil.rmtree(tmpdir)\n+print(\"\\nTest completed!\")\n",
+  "agent_s": 622.7,
+  "duree_totale_s": 685.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "astropy__astropy-19438",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider astropy/io/fits/hdu/compressed/tests/test_compressed.py astropy/io/fits/hdu/compressed/tests/test_compressed.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 89,
+  "p2p_total": 92,
+  "p2p_echecs": [
+   "astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_empty",
+   "astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_update_comp_image_header",
+   "astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_inplace_data_modify"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "astropy/io/fits/hdu/base.py",
+   "astropy/io/fits/hdu/compressed/compressed.py",
+   "astropy/io/fits/hdu/image.py"
+  ],
+  "fonctions_or": [
+   "astropy/io/fits/hdu/base.py::ExtensionHDU._verify",
+   "astropy/io/fits/hdu/base.py::_ValidHDU._verify",
+   "astropy/io/fits/hdu/compressed/compressed.py::CompImageHDU._verify",
+   "astropy/io/fits/hdu/image.py::ImageHDU._verify"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1037.4,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 171.2
+}

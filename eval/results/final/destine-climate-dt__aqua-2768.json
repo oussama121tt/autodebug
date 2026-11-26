@@ -1,0 +1,195 @@
+{
+ "instance_id": "destine-climate-dt__aqua-2768",
+ "debut": "2026-11-26T00:58:18",
+ "pull_s": 936.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 22.9,
+ "harnais_install_note": "    method(args)\n    ~~~~~~^^^^^^\n  File \"/testbed/aqua/core/console/install.py\", line 255, in install\n    if not self._remove_installation(confirm=True):\n           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/testbed/aqua/core/console/install.py\", line 397, in _remove_installation\n    check = query_yes_no(\n        f\"Do you want to remove AQUA installation in {self.configpath}. \"\n        \"You will lose all catalogs installed.\", \"no\"\n    )\n  File \"/testbed/aqua/core/console/util.py\", line 29, in query_yes_no\n    choice = input().lower()\n             ~~~~~^^\nEOFError: EOF when reading a line\n[harnais] installation non bloquante : rc=1\n",
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [
+   "tests/test_sci_tools.py::test_selection_regionmask"
+  ],
+  "n_p2p_exclus": 1,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 12,
+   "p2p_total": 13
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2736,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.0,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "aqua/core/configurer/configpath.py::ConfigPath.get_reader_filenames",
+   "aqua/core/fixer/fixer_configure.py::FixerConfigure",
+   "aqua/core/drop/drop.py::Drop.__init__",
+   "aqua/core/fldstat/fldstat.py::FldStat.align_area_coordinates",
+   "aqua/core/configurer/configpath.py::ConfigPath.get_catalog_filenames"
+  ],
+  "cause": {
+   "cause": "La fonction `align_area_coordinates` ne gère pas correctement le cas où les coordonnées longitudinales de la zone de sélection (ex: -180 à 180) et des données (ex: 0 à 360) sont dans des systèmes différents mais de même taille, car elle ne vérifie pas l'alignement après un éventuel retournement (flip) des axes.",
+   "file": "aqua/core/fldstat/fldstat.py",
+   "symbol": "FldStat.align_area_coordinates",
+   "line": 305,
+   "evidence": [
+    {
+     "file": "aqua/core/fldstat/fldstat.py",
+     "line": 305,
+     "note": "La vérification `np.array_equal(area_coord, data_coord)` échoue ici car les valeurs sont différentes (-180 vs 0), empêchant la suite du code de détecter que les axes sont simplement décalés ou inversés."
+    },
+    {
+     "file": "aqua/core/fldstat/fldstat.py",
+     "line": 310,
+     "note": "La vérification `np.array_equal(area_coord[::-1], data_coord)` échoue également car elle compare un axe retourné (-180 à 180) avec un axe non retourné (0 à 360), ne reconnaissant pas la correspondance."
+    },
+    {
+     "file": "aqua/core/fldstat/fldstat.py",
+     "line": 315,
+     "note": "L'absence de logique pour détecter un décalage de 180 degrés ou un changement de convention (0-360 vs -180-180) conduit à ne pas aligner les coordonnées, ce qui fait que `fldmean` ne calcule la moyenne que sur l'intersection vide ou partielle des grilles."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 151 fichiers, 598 symboles, 0.411 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_accessor_fldstat_generic', 'test_accessor_wrappers_match_reader[fldarea-areasum]', 'test_accessor_wrappers_match_reader[fldintg-integral]', 'test_accessor_wrappers_match_reader[fldmax-max]', 'test_accessor_wrappers_match_reader[fldmean-mean]', 'test_accessor_wrappers_match_reader[fldmin-min]', 'test_accessor_wrappers_match_reader[fldstd-std]', 'test_accessor_wrappers_match_reader[fldsum-sum]', 'test_concat_var_year[drop_arguments0]', 'test_concat_var_year_cdo[drop_arguments0]', 'test_create_entry_name[drop_arguments0-r050s-monthly-r4-europe-max-lon-lat-chunks2]', 'test_create_entry_name[drop_arguments0-r100-monthly-r1-global-mean-lon-lat-r100-chunks0]', 'test_create_entry_name[drop_arguments0-r200-daily-r1-global-mean-lon-lat-chunks1]', 'test_dask_overwrite[drop_arguments0]', 'test_definitive_false[drop_arguments0]', 'test_definitive_true[drop_arguments0-1]', 'test_definitive_true[drop_arguments0-2]', 'test_exclude_incomplete[drop_arguments0]', 'test_fldarea', 'test_fldintg', 'test_fldmax', 'test_fldmean', 'test_fldmean_custom_dims_icon', 'test_fldmean_dims_default_vs_explicit_icon', 'test_fldmean_dims_not_list', 'test_fldmean_dims_validation_icon', 'test_fldmean_era5_toward_gaussian', 'test_fldmean_fesom', 'test_fldmean_fesom_selection', 'test_fldmean_from_data', 'test_fldmean_from_data_selection', 'test_fldmean_healpix', 'test_fldmean_healpix_selection', 'test_fldmean_healpix_selection_lat_only', 'test_fldmean_icon', 'test_fldmean_ifs[long-285.86724-20]', 'test_fldmean_ifs[short-285.7592-2]', 'test_fldmean_ifs[short_nn-285.7592-2]', 'test_fldmean_nemo', 'test_fldmean_nemo_3d', 'test_fldmean_partial_dims_icon_3d', 'test_fldmean_regridded', 'test_fldmin', 'test_fldstat_compare', 'test_fldstd', 'test_fldsum', 'test_mswep_lon_limits_mismatch', 'test_regional_subset[drop_arguments0]', 'test_zarr_entry[drop_arguments0]'] réussis=6 cadres=155",
+   "explain: FldStat.align_area_coordinates (aqua/core/fldstat/fldstat.py:305)"
+  ],
+  "tests_regression": [
+   "tests/test_drop.py",
+   "tests/test_fldstat.py"
+  ],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 15.0,
+   "localize": 9.6,
+   "explain": 9.7,
+   "generate_patches": 78.0,
+   "validate": 90.9
+  },
+  "bm25_top": [
+   "aqua/core/fixer/fixer_configure.py::FixerConfigure",
+   "aqua/core/fldstat/fldstat.py::FldStat.align_area_coordinates",
+   "aqua/core/fixer/fixer_configure.py::FixerConfigure._combine_convention",
+   "aqua/core/reader/reader.py::Reader.reader_fdb",
+   "aqua/core/reader/reader.py::Reader.select_area"
+  ],
+  "agent_s": 203.6,
+  "duree_totale_s": 245.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 3193,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 25,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 000000000..27a118016\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,50 @@\n+import numpy as np\n+import xarray as xr\n+\n+# Simulate MSWEP data with -180 to 180 longitude\n+lon_mswep = np.linspace(-180, 180, 361)\n+lat = np.linspace(-90, 90, 181)\n+data_mswep = xr.DataArray(\n+    np.ones((1, 181, 361)),\n+    dims=['time', 'lat', 'lon'],\n+    coords={'time': [0], 'lat': lat, 'lon': lon_mswep}\n+)\n+\n+# Simulate ERA5 data with 0 to 360 longitude\n+lon_era5 = np.linspace(0, 360, 361)\n+data_era5 = xr.DataArray(\n+    np.ones((1, 181, 361)),\n+    dims=['time', 'lat', 'lon'],\n+    coords={'time': [0], 'lat': lat, 'lon': lon_era5}\n+)\n+\n+print(\"MSWEP lon range:\", data_mswep.lon.values[0], \"to\", data_mswep.lon.values[-1])\n+print(\"ERA5 lon range:\", data_era5.lon.values[0], \"to\", data_era5.lon.values[-1])\n+\n+# Test the _lon_condition logic\n+from aqua.core.fldstat.area_selection import AreaSelection\n+\n+# Test with MSWEP data and lon_limits=[-180, 180]\n+print(\"\\n--- Testing MSWEP with lon_limits=[-180, 180] ---\")\n+area_sel = AreaSelection()\n+selected_mswep = area_sel.select_area(data_mswep, lon=[-180, 180])\n+print(\"Selected shape:\", selected_mswep.shape)\n+print(\"Selected lon range:\", selected_mswep.lon.values[0], \"to\", selected_mswep.lon.values[-1])\n+\n+# Test with ERA5 data and lon_limits=[-180, 180]\n+print(\"\\n--- Testing ERA5 with lon_limits=[-180, 180] ---\")\n+selected_era5 = area_sel.select_area(data_era5, lon=[-180, 180])\n+print(\"Selected shape:\", selected_era5.shape)\n+print(\"Selected lon range:\", selected_era5.lon.values[0], \"to\", selected_era5.lon.values[-1])\n+\n+# Test with ERA5 data and no lon_limits\n+print(\"\\n--- Testing ERA5 with no lon_limits ---\")\n+selected_era5_global = area_sel.select_area(data_era5)\n+print(\"Selected shape:\", selected_era5_global.shape)\n+print(\"Selected lon range:\", selected_era5_global.lon.values[0], \"to\", selected_era5_global.lon.values[-1])\n+\n+# Test with MSWEP data and no lon_limits\n+print(\"\\n--- Testing MSWEP with no lon_limits ---\")\n+selected_mswep_global = area_sel.select_area(data_mswep)\n+print(\"Selected shape:\", selected_mswep_global.shape)\n+print(\"Selected lon range:\", selected_mswep_global.lon.values[0], \"to\", selected_mswep_global.lon.values[-1])\n",
+  "agent_s": 327.8,
+  "duree_totale_s": 360.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "destine-climate-dt__aqua-2768",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_sci_tools.py tests/test_sci_tools.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 4,
+  "p2p_passent": 12,
+  "p2p_total": 13,
+  "p2p_echecs": [
+   "tests/test_sci_tools.py::test_selection_regionmask"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "aqua/core/fldstat/area_selection.py",
+   "aqua/core/fldstat/fldstat.py"
+  ],
+  "fonctions_or": [
+   "aqua/core/fldstat/area_selection.py::AreaSelection.select_area",
+   "aqua/core/fldstat/fldstat.py::FldStat.select_area"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 1796.8,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 169.1
+}

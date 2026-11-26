@@ -3,7 +3,7 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
-## RÉSUMÉ (25/11/2026, mis à jour à 21:20)
+## RÉSUMÉ (26/11/2026, mis à jour à 01:55)
 
 - **Harnais** (dev_easy, sans LLM) : 25/40 valides avant (37,5 % d'invalides) -> **39/40 après
   (2,5 %)**. Reste `tophat__syrupy-710` (le FAIL_TO_PASS passe sans patch). Leaderboard (format du
@@ -15,21 +15,36 @@
   14 contre 13 ; résolu 1 et 1). Tâches en 32k dans les deux passes (12) : égalité (résolu 0 et 0 ;
   reproductions 7 et 7) -> `secours,fenetres`. Divergence -> `secours,fenetres`.
 - **Gel** : tag `gel-agent` créé et poussé (commit `92875c4`, 07:59).
-- **Final** (point de 21:17) : **60/80** terminées, les 60 en 32k. Environ 12,5 min par tâche entre
-  la 40e et la 60e ; temps restant estimé 265 min, soit vers 01:45 le 26/11, puis l'ablation (durée
-  non mesurée).
-- **Incidents** : aucun dans le final à 21:17 (0 reprise, 0 erreur d'infrastructure) ; 1
-  environnement invalide sur 60
+- **Final terminé** (26/11, 01:48) : **80/80**, toutes les exécutions en 32k ; 79 environnements
+  valides, dont 73 au sens strict. `eval/results/final.md` et `final.json`.
+  - Résolu : A1 0/73 (strict) et 0/79 (ajusté) ; A0 3/73 et 3/79 (4 %, Wilson 95 % : 1 ; 11 %) ;
+    McNemar exact 3 / 0, p = 0,25.
+  - A1 : reproduction 22/79 (28 %) ; Acc@5 fichier 58/79 contre 57/79 pour BM25 seul ; fonction
+    37/79 contre 34/79. Premières causes d'échec : non reproduit 42, patch faux 16, test faux 15,
+    localisation ratée 6.
+- **Réserves à écrire avec ces chiffres** (constatées après le final, rien n'est changé) :
+  - A0 : 41 exécutions sur 79 s'arrêtent sur `ContextWindowExceededError` (contexte fixé à 32k).
+  - A1 : aucun patch sélectionné. 22 tâches reproduites, 44 candidats : 25 échouent au test de
+    reproduction et à la régression, 16 à la reproduction seule, 3 à la régression seule
+    (`conan-io__conan-19750`, `mempalace__mempalace-1004`). La régression de l'agent ne déduit pas
+    les tests déjà en échec avant le patch ; l'effet sur ces 2 tâches n'est pas vérifié par
+    exécution.
+  - La ligne « Interrompue, à refaire : conan-io__conan-17387 » de `final.md` est fausse pour le
+    final : note d'un essai antérieur écrite en dur dans `eval/e4_report.py` (ligne 60), à corriger
+    après l'ablation, puis rapport à régénérer.
+- **En cours** : ablation réduite `loc=complete` (30 tâches), lancée à 01:48 ; `bm25` ensuite.
+  Durée non mesurée.
+- **Incidents** : aucune erreur d'infrastructure ni reprise dans le final ; 1 environnement invalide
   (`azure-samples__azure-search-openai-demo-3025` : la suite télécharge un fichier `tiktoken`,
-  impossible hors ligne) ; 5 tâches valides au sens ajusté seulement
-  (`astronomy-commons__lsdb-1349`, `geopython__pygeoapi-2338`, `mempalace__mempalace-1004`,
-  `pdm-project__pdm-3759`, `tox-dev__tox-3904`). Téléchargement des poids 2B coupé par le serveur à
-  19:08 (`curl` 56), relancé à 19:55 avec reprise. Avant le final : 04:56, llama-server relancé en 16k pendant la
-  passe 2 (ma suite de tests tournait en même temps : cause probable) ; 07:57, le rapport de mon
-  essai a réécrit `eval/results/tuning_a0_a1.*` (restauré depuis Git).
-- **RAM libre minimale** depuis 05:17 : 107 Mo ; `data/PAUSE_AUTRE_AGENT` (dossier principal du
-  dépôt) créé sous 1 Go et retiré au-dessus de 3 Go, 28 pauses. **Disque libre** : 174 Go à 21:17
-  (193 Go à 12:23, minimum 161,6 Go ; les images sont bien supprimées après chaque tâche).
+  impossible hors ligne) ; 6 tâches valides au sens ajusté seulement (`astronomy-commons__lsdb-1349`, `destine-climate-dt__aqua-2768`, `geopython__pygeoapi-2338`, `mempalace__mempalace-1004`, `pdm-project__pdm-3759`, `tox-dev__tox-3904`).
+  Téléchargements : 2 coupures par le serveur (`curl` 56), reprises ; poids 2B (21:50) et juge
+  gpt-oss-20b (01:20) complets, SHA-256 vérifiés. Avant le final : 04:56, llama-server relancé en
+  16k pendant la passe 2 (ma suite de tests tournait en même temps : cause probable) ; 07:57, le
+  rapport de mon essai a réécrit `eval/results/tuning_a0_a1.*` (restauré depuis Git).
+- **RAM libre minimale** depuis le 25/11 05:17 : 107 Mo ; `data/PAUSE_AUTRE_AGENT` créé sous 1 Go
+  et retiré au-dessus de 3 Go, 37 pauses. **Disque libre** : 167,5 Go à 01:51 (minimum 155,2 Go,
+  au-dessus du seuil de 150).
+- **Ordre après l'ablation** : le juge est téléchargé, donc **explications d'abord, puis T3'**.
 - **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
 - **Pilotage** : une seule session (celle ouverte le 25/11 après-midi). La file du final et la veille
   RAM sont des tâches de fond de la session d'origine : ne pas la fermer ni l'archiver avant la fin
