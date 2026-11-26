@@ -7,7 +7,7 @@ Installation du harnais : dev_easy a tourné avec l'ancienne procédure (dépend
 ## Avancement
 
 - Terminées : **80/80** (environnement valide : 79, dont 73 au sens strict ; invalide : 1).
-- Interrompue, à refaire : conan-io__conan-17387.
+- Interrompue, à refaire : aucune.
 - À refaire (correctif du harnais) : aucune.
 - Non lancées : aucune.
 
