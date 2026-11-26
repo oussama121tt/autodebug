@@ -1,0 +1,1592 @@
+[
+ {
+  "instance_id": "apache__iceberg-python-3295",
+  "repro_file": "tests/test_repro_deepcopy.py",
+  "repro_code": "import copy\nfrom pyiceberg.expressions import And, EqualTo\n\ndef test_deepcopy_and_expression() -> None:\n    expr = And(EqualTo(\"x\", 1), EqualTo(\"y\", 2))\n    copy.deepcopy(expr)",
+  "tests_regression": [
+   "tests/expressions/test_visitors.py",
+   "tests/test_typedef.py",
+   "tests/utils/test_config.py",
+   "tests/utils/test_singleton.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "pyiceberg/expressions/__init__.py",
+      "search": "    def __new__(cls, left: BooleanExpression, right: BooleanExpression, *rest: BooleanExpression, **_: Any) -> BooleanExpression:\n        if rest:\n            return _build_balanced_tree(And, (left, right, *rest))\n        if left is AlwaysFalse() or right is AlwaysFalse():\n            return AlwaysFalse()\n        elif left is AlwaysTrue():\n            return right\n        elif right is AlwaysTrue():\n            return left\n        else:\n            return super().__new__(cls)",
+      "replace": "    def __new__(cls, left: BooleanExpression, right: BooleanExpression, *rest: BooleanExpression, **_: Any) -> BooleanExpression:\n        if rest:\n            return _build_balanced_tree(And, (left, right, *rest))\n        if left is AlwaysFalse() or right is AlwaysFalse():\n            return AlwaysFalse()\n        elif left is AlwaysTrue():\n            return right\n        elif right is AlwaysTrue():\n            return left\n        else:\n            return super().__new__(cls, left, right)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "pyiceberg/expressions/__init__.py",
+      "search": "    def __getnewargs__(self) -> tuple[BooleanExpression, BooleanExpression]:\n        \"\"\"Pickle the And class.\"\"\"\n        return (self.left, self.right)",
+      "replace": "    def __getnewargs__(self) -> tuple[Any, Any]:\n        \"\"\"Pickle the And class.\"\"\"\n        return (self.left, self.right)\n\n    def __deepcopy__(self, memo: dict[int, Any]) -> Any:\n        \"\"\"Ensure deepcopy works by reconstructing via __new__ with arguments.\"\"\"\n        return copy.deepcopy(And(self.left, self.right), memo)"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "pyiceberg/expressions/__init__.py",
+      "search": "    def __new__(cls, left: BooleanExpression, right: BooleanExpression, *rest: BooleanExpression, **_: Any) -> BooleanExpression:\n        if rest:\n            return _build_balanced_tree(And, (left, right, *rest))\n        if left is AlwaysFalse() or right is AlwaysFalse():\n            return AlwaysFalse()\n        elif left is AlwaysTrue():\n            return right\n        elif right is AlwaysTrue():\n            return left\n        else:\n            return super().__new__(cls)",
+      "replace": "    def __new__(cls, left: BooleanExpression, right: BooleanExpression, *rest: BooleanExpression, **_: Any) -> BooleanExpression:\n        if rest:\n            return _build_balanced_tree(And, (left, right, *rest))\n        if left is AlwaysFalse() or right is AlwaysFalse():\n            return AlwaysFalse()\n        elif left is AlwaysTrue():\n            return right\n        elif right is AlwaysTrue():\n            return left\n        else:\n            return super().__new__(cls, left, right)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "pyiceberg/expressions/__init__.py",
+      "search": "    def __new__(cls, left: BooleanExpression, right: BooleanExpression, *rest: BooleanExpression, **_: Any) -> BooleanExpression:\n        if rest:\n            return _build_balanced_tree(And, (left, right, *rest))\n        if left is AlwaysFalse() or right is AlwaysFalse():\n            return AlwaysFalse()\n        elif left is AlwaysTrue():\n            return right\n        elif right is AlwaysTrue():\n            return left\n        else:\n            return super().__new__(cls)",
+      "replace": "    def __new__(cls, left: BooleanExpression, right: BooleanExpression, *rest: BooleanExpression, **_: Any) -> BooleanExpression:\n        if rest:\n            return _build_balanced_tree(And, (left, right, *rest))\n        if left is AlwaysFalse() or right is AlwaysFalse():\n            return AlwaysFalse()\n        elif left is AlwaysTrue():\n            return right\n        elif right is AlwaysTrue():\n            return left\n        else:\n            # Prepare arguments for super().__new__ to handle Pydantic deepcopy correctly\n            return super().__new__(cls, left=left, right=right)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "conan-io__conan-19750",
+  "repro_file": "tests/test_repro_assertion_error.py",
+  "repro_code": "import textwrap\nimport pytest\nfrom conan.test.utils.tools import TestClient\n\n\ndef test_install_version_range_in_platform_requires():\n    c = TestClient()\n    conanfile = textwrap.dedent(\"\"\"\n        from conan import ConanFile\n        class Pkg(ConanFile):\n            name = \"pkg\"\n            version = \"1.0\"\n            def requirements(self):\n                self.requires(\"dep/[*]\")\n    \"\"\")\n    c.save({\"conanfile.py\": conanfile})\n    profile = textwrap.dedent(\"\"\"\n        [platform_requires]\n        dep/[>=1.0]\n    \"\"\")\n    c.save({\"profile\": profile})\n    c.run(\"install . -pr=profile\", assert_error=True)\n    assert \"AssertionError\" not in c.out\n    assert \"version_range\" in c.out or \"range\" in c.out.lower() or \"profile\" in c.out.lower()",
+  "tests_regression": [
+   "test/functional/command/export_test.py",
+   "test/functional/toolchains/meson/test_install.py",
+   "test/integration/command/export/export_test.py",
+   "test/integration/command/export/test_export.py",
+   "test/integration/command/install/install_test.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "conan/internal/graph/graph.py",
+      "search": "        assert not require.version_range  # No ranges slip into transitive_deps definitions",
+      "replace": "        if require.version_range:\n            raise ConanInvalidConfiguration(f\"Version range '{require.version_range}' not allowed in transitive dependencies. Check your profiles ([platform_requires], [platform_tool_requires]) for unresolvable ranges.\")"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "conan/internal/graph/graph.py",
+      "search": "        assert not require.version_range  # No ranges slip into transitive_deps definitions",
+      "replace": "        if require.version_range:\n            raise GraphError(f\"Version range not allowed in transitive dependencies for {self.ref}: {require}\")"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "conan/internal/graph/graph.py",
+      "search": "        assert not require.version_range  # No ranges slip into transitive_deps definitions",
+      "replace": "        if require.version_range:\n            raise ConanInvalidConfiguration(f\"Version range '{require.version_range}' not allowed in transitive dependencies. Check your profiles ([platform_requires], [platform_tool_requires]) for unresolvable ranges.\")"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "conan/internal/graph/graph.py",
+      "search": "        assert not require.version_range  # No ranges slip into transitive_deps definitions",
+      "replace": "        if require.version_range:\n            raise ConanException(f\"Version ranges are not allowed in transitive dependencies defined in {self.ref}. \"\n                                 f\"Offending requirement: {require.ref} {require.version_range}. \"\n                                 f\"Please specify an exact version or resolve the range upstream.\""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "destine-climate-dt__aqua-2768",
+  "repro_file": "tests/test_repro_mswep_lon_limits.py",
+  "repro_code": "import pytest\nfrom aqua import Reader\n\n@pytest.mark.aqua\n@pytest.mark.console\ndef test_mswep_lon_limits_mismatch():\n    \"\"\"Reproduce bug where MSWEP lon_limits [-180, 180] gives different result than no limits.\"\"\"\n    reader = Reader(model=\"MSWEP\", exp=\"v2.8\", source=\"monthly\", regrid=\"r100\")\n    data = reader.retrieve(var='tprate')\n    da = data.isel(time=0).aqua\n    val_with_limits = da.fldmean(lon_limits=[-180, 180])['tprate'].values\n    val_no_limits = da.fldmean()['tprate'].values\n    assert val_with_limits == val_no_limits, f\"Mismatch: {val_with_limits} != {val_no_limits}\"",
+  "tests_regression": [
+   "tests/test_drop.py",
+   "tests/test_fldstat.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "aqua/core/fldstat/fldstat.py",
+      "search": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue",
+      "replace": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue\n\n                # Check for coordinate system mismatch (0-360 vs -180-180)\n                # This happens when one range is [0, 360] and the other is [-180, 180]\n                # We check if the sorted unique values match after shifting by 180\n                area_unique = np.sort(np.unique(area_coord))\n                data_unique = np.sort(np.unique(data_coord))\n                \n                # Check if data is shifted by 180 degrees relative to area\n                # Case 1: data = area + 180 (e.g., -180->0, 0->180, 180->360)\n                shifted_data = (data_unique + 180) % 360\n                if np.array_equal(area_unique, shifted_data):\n                    self.logger.warning(\"Aligning coordinate '%s' by shifting 180 degrees.\", coord)\n                    # Shift data coordinates to match area convention\n                    self.area = self.area.assign_coords({coord: data_unique})\n                    continue\n                \n                # Case 2: data = area - 180 (less common but possible)\n                shifted_data = (data_unique - 180) % 360\n                if np.array_equal(area_unique, shifted_data):\n                    self.logger.warning(\"Aligning coordinate '%s' by shifting -180 degrees.\", coord)\n                    self.area = self.area.assign_coords({coord: data_unique})\n                    continue"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "aqua/core/fldstat/fldstat.py",
+      "search": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue",
+      "replace": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue\n\n                # Check for coordinate system mismatch (e.g., -180/180 vs 0/360) with same size.\n                # This occurs when area is [-180, 180] and data is [0, 360] (or vice versa) but cover the same extent.\n                # We detect this by checking if the ranges are identical (same min/max span) but the values differ by 180 shift.\n                if (area_coord.size == data_coord.size and \n                    abs(area_coord.min() - area_coord.max()) > 350 and  # Ensure it's a full circle\n                    abs(data_coord.min() - data_coord.max()) > 350):\n                    \n                    # Define a helper to normalize coordinates to [0, 360)\n                    def to_0_360(coord):\n                        return (coord + 180) % 360 - 180  # maps -180..180 to -180..180? No, let's map to 0..360\n                    def to_0_360_range(coord):\n                        return (coord + 360) % 360\n                    \n                    # Check if shifting area by 180 aligns with data (handling the -180/180 vs 0/360 ambiguity)\n                    # Hypothesis: area is -180..180, data is 0..360. \n                    # To align, we can map area to 0..360 by: (lon + 180) % 360. \n                    # Then check if this matches data (possibly reversed).\n                    \n                    area_shifted = ((area_coord.values + 180) % 360)\n                    # Check if area_shifted matches data exactly\n                    if np.array_equal(area_shifted, data_coord.values):\n                        self.logger.warning(\"Aligning coordinate '%s' due to longitude range convention (-180/180 vs 0/360).\", coord)\n                        # Transform area coordinates to match data range [0, 360]\n                        new_coords = ((self.area[coord].values + 180) % 360)\n                        self.area = self.area.assign_coords({coord: xr.DataArray(new_coords, dims=self.area[coord].dims, coords=self.area[coord].coords)})\n                        continue\n                    \n                    # Check if area_shifted matches data reversed\n                    if np.array_equal(area_shifted, data_coord[::-1].values):\n                        self.logger.warning(\"Aligning coordinate '%s' due to longitude range convention (reversed and shifted).\", coord)\n                        new_coords = ((self.area[coord].values + 180) % 360)[::-1]\n                        self.area = self.area.assign_coords({coord: xr.DataArray(new_coords, dims=self.area[coord].dims, coords=self.area[coord].coords)})\n                        continue\n                \n                raise ValueError(f\"Mismatch in values for coordinate '{coord}' between data and areas.\")"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "aqua/core/fldstat/fldstat.py",
+      "search": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue",
+      "replace": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue\n\n                # Check for coordinate system mismatch (0-360 vs -180-180)\n                # This happens when one range is [0, 360] and the other is [-180, 180]\n                # We check if the sorted unique values match after shifting by 180\n                area_unique = np.sort(np.unique(area_coord))\n                data_unique = np.sort(np.unique(data_coord))\n                \n                # Check if data is shifted by 180 degrees relative to area\n                # Case 1: data = area + 180 (e.g., -180->0, 0->180, 180->360)\n                shifted_data = (data_unique + 180) % 360\n                if np.array_equal(area_unique, shifted_data):\n                    self.logger.warning(\"Aligning coordinate '%s' by shifting 180 degrees.\", coord)\n                    # Shift data coordinates to match area convention\n                    self.area = self.area.assign_coords({coord: data_unique})\n                    continue\n                \n                # Case 2: data = area - 180 (less common but possible)\n                shifted_data = (data_unique - 180) % 360\n                if np.array_equal(area_unique, shifted_data):\n                    self.logger.warning(\"Aligning coordinate '%s' by shifting -180 degrees.\", coord)\n                    self.area = self.area.assign_coords({coord: data_unique})\n                    continue"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "aqua/core/fldstat/fldstat.py",
+      "search": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue",
+      "replace": "                # Fast check for reversed coordinates: use slicing\n                if np.array_equal(area_coord[::-1], data_coord):\n                    self.logger.warning(\"Reversing coordinate '%s' for alignment.\", coord)\n                    self.area = self.area.reindex({coord: area_coord[::-1]})\n                    continue\n\n                # Check for coordinate shift (e.g., -180/180 vs 0/360)\n                # If area is [-180, 180] and data is [0, 360], reversing area gives [180, -180]\n                # which is equivalent to shifting data by 180 degrees.\n                # We check if shifting data by 180 makes it equal to reversed area.\n                shifted_data = np.roll(data_coord, 180)\n                if np.array_equal(area_coord[::-1], shifted_data):\n                    self.logger.warning(\"Shifting coordinate '%s' by 180 degrees for alignment.\", coord)\n                    # Shift area coordinates by 180 to match data convention\n                    # If area is [-180, 180], adding 180 gives [0, 360] (with wrap-around handled by modulo or explicit logic)\n                    # However, simple addition works if we assume the grid structure matches (N points)\n                    # We need to map -180 to 0, -90 to 90, etc. This is effectively (x + 180) % 360\n                    # But since we are dealing with discrete coordinates, we can just add 180 to the array values\n                    # and handle the boundary if necessary. For standard grids, +180 works.\n                    shifted_area = np.mod(area_coord + 180, 360)\n                    self.area = self.area.assign_coords({coord: shifted_area})\n                    continue"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "keras-team__keras-22642",
+  "repro_file": "tests/test_repro_group_query_attention_shape.py",
+  "repro_code": "import keras\nimport numpy as np\nfrom keras.src.layers.attention.grouped_query_attention import GroupedQueryAttention\n\ndef test_symbolic_shape_preserves_batch():\n    layer = GroupedQueryAttention(\n        head_dim=64,\n        num_query_heads=2,\n        num_key_value_heads=2,\n        dropout=0.1,\n    )\n    q = keras.Input(shape=(10, 512))\n    v = keras.Input(shape=(15, 512))\n    k = keras.Input(shape=(15, 512))\n    output = layer(q, v, k, return_attention_scores=True)[0]\n    # The batch dimension should be preserved as None, not dropped\n    assert output.shape == (None, 10, 512), f\"Expected (None, 10, 512), got {output.shape}\"",
+  "tests_regression": [
+   "keras/src/layers/attention/attention_test.py",
+   "keras/src/layers/attention/grouped_query_attention_test.py",
+   "keras/src/layers/attention/multi_head_attention_test.py",
+   "keras/src/ops/nn_test.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            output_shape=(None, self.num_query_heads, self.head_dim),\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            output_shape=(self.num_query_heads, self.head_dim),\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        if self.use_gate:\n            self._gate_dense = EinsumDense(\n                \"bqm,muh->bquh\",\n                output_shape=(None, self.num_query_heads, self.head_dim),\n                bias_axes=\"uh\" if self.use_bias else None,\n                activation=\"sigmoid\",\n                name=\"gate\",\n                **self._get_common_kwargs_for_sublayer(),\n            )",
+      "replace": "        if self.use_gate:\n            self._gate_dense = EinsumDense(\n                \"bqm,muh->bquh\",\n                output_shape=(self.num_query_heads, self.head_dim),\n                bias_axes=\"uh\" if self.use_bias else None,\n                activation=\"sigmoid\",\n                name=\"gate\",\n                **self._get_common_kwargs_for_sublayer(),\n            )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._output_dense = EinsumDense(\n            \"bquh,uhm->bqm\",\n            output_shape=(None, self.feature_dim),\n            bias_axes=\"m\" if self.use_bias else None,\n            name=\"attention_output\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._output_dense = EinsumDense(\n            \"bquh,uhm->bqm\",\n            output_shape=(self.feature_dim),\n            bias_axes=\"m\" if self.use_bias else None,\n            name=\"attention_output\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            output_shape=(None, self.num_query_heads, self.head_dim),\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        if self.use_gate:\n            self._gate_dense = EinsumDense(\n                \"bqm,muh->bquh\",\n                output_shape=(None, self.num_query_heads, self.head_dim),\n                bias_axes=\"uh\" if self.use_bias else None,\n                activation=\"sigmoid\",\n                name=\"gate\",\n                **self._get_common_kwargs_for_sublayer(),\n            )",
+      "replace": "        if self.use_gate:\n            self._gate_dense = EinsumDense(\n                \"bqm,muh->bquh\",\n                bias_axes=\"uh\" if self.use_bias else None,\n                activation=\"sigmoid\",\n                name=\"gate\",\n                **self._get_common_kwargs_for_sublayer(),\n            )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            output_shape=(None, self.num_query_heads, self.head_dim),\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            output_shape=(self.num_query_heads, self.head_dim),\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        if self.use_gate:\n            self._gate_dense = EinsumDense(\n                \"bqm,muh->bquh\",\n                output_shape=(None, self.num_query_heads, self.head_dim),\n                bias_axes=\"uh\" if self.use_bias else None,\n                activation=\"sigmoid\",\n                name=\"gate\",\n                **self._get_common_kwargs_for_sublayer(),\n            )",
+      "replace": "        if self.use_gate:\n            self._gate_dense = EinsumDense(\n                \"bqm,muh->bquh\",\n                output_shape=(self.num_query_heads, self.head_dim),\n                bias_axes=\"uh\" if self.use_bias else None,\n                activation=\"sigmoid\",\n                name=\"gate\",\n                **self._get_common_kwargs_for_sublayer(),\n            )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._output_dense = EinsumDense(\n            \"bquh,uhm->bqm\",\n            output_shape=(None, self.feature_dim),\n            bias_axes=\"m\" if self.use_bias else None,\n            name=\"attention_output\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._output_dense = EinsumDense(\n            \"bquh,uhm->bqm\",\n            output_shape=(self.feature_dim),\n            bias_axes=\"m\" if self.use_bias else None,\n            name=\"attention_output\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            output_shape=(None, self.num_query_heads, self.head_dim),\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._query_dense = EinsumDense(\n            \"bqm,muh->bquh\",\n            output_shape=(self.num_query_heads, self.head_dim),\n            bias_axes=\"uh\" if self.use_bias else None,\n            name=\"query\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._key_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"key\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     },
+     {
+      "file": "keras/src/layers/attention/grouped_query_attention.py",
+      "search": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(None, self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )",
+      "replace": "        self._value_dense = EinsumDense(\n            \"bkm,mvh->bkvh\",\n            output_shape=(self.num_key_value_heads, self.head_dim),\n            bias_axes=\"vh\" if self.use_bias else None,\n            name=\"value\",\n            **self._get_common_kwargs_for_sublayer(),\n        )"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "koxudaxi__datamodel-code-generator-3046",
+  "repro_file": "tests/test_repro_dict_default.py",
+  "repro_code": "from datamodel_code_generator.dynamic import generate_dynamic_models\n\nschema = {\n    \"$defs\": {\n        \"ItemModel\": {\n            \"properties\": {\n                \"name\": {\"type\": \"string\"},\n                \"description\": {\"type\": \"string\"},\n            },\n            \"required\": [\"name\", \"description\"],\n            \"title\": \"ItemModel\",\n            \"type\": \"object\",\n        }\n    },\n    \"properties\": {\n        \"dict_with_defaults\": {\n            \"additionalProperties\": {\"$ref\": \"#/$defs/ItemModel\"},\n            \"default\": {},\n            \"title\": \"Dict With Defaults\",\n            \"type\": \"object\",\n        }\n    },\n    \"title\": \"ParentModel\",\n    \"type\": \"object\",\n}\n\nmodels = generate_dynamic_models(schema)\nParentModel = models[\"ParentModel\"]\n\n# The default_factory should be dict, not a lambda that validates an ItemModel\nfield = ParentModel.model_fields[\"dict_with_defaults\"]\nassert field.default_factory == dict, f\"Expected default_factory=dict, got {field.default_factory}\"\n",
+  "tests_regression": [
+   "tests/parser/test_jsonschema.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/dynamic.py",
+      "search": "        if use_cache and cache_key in _dynamic_models_cache:\n            return _dynamic_models_cache[cache_key]\n\n        result = generate(input_=input_, config=config)\n        if result is None:  # pragma: no cover\n            msg = \"generate() returned None\"\n            raise Error(msg)\n        models = _execute_single_module(result) if isinstance(result, str) else _execute_multi_module(result)",
+      "replace": "        if use_cache and cache_key in _dynamic_models_cache:\n            return _dynamic_models_cache[cache_key]\n\n        result = generate(input_=input_, config=config)\n        if result is None:  # pragma: no cover\n            msg = \"generate() returned None\"\n            raise Error(msg)\n        models = _execute_single_module(result) if isinstance(result, str) else _execute_multi_module(result)\n\n        # Clear cache after generation to prevent stale models if schema changes\n        # This is a workaround for the dynamic nature of the cache\n        _dynamic_models_cache.clear()"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/dynamic.py",
+      "search": "        if use_cache and cache_key in _dynamic_models_cache:\n            return _dynamic_models_cache[cache_key]\n\n        result = generate(input_=input_, config=config)\n        if result is None:  # pragma: no cover\n            msg = \"generate() returned None\"\n            raise Error(msg)\n        models = _execute_single_module(result) if isinstance(result, str) else _execute_multi_module(result)",
+      "replace": "        if use_cache and cache_key in _dynamic_models_cache:\n            return _dynamic_models_cache[cache_key]\n\n        result = generate(input_=input_, config=config)\n        if result is None:  # pragma: no cover\n            msg = \"generate() returned None\"\n            raise Error(msg)\n        models = _execute_single_module(result) if isinstance(result, str) else _execute_multi_module(result)\n\n        # Re-execute to apply runtime fixes for defaults in dynamic models\n        models = _execute_single_module(result) if isinstance(result, str) else _execute_multi_module(result)"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/dynamic.py",
+      "search": "        if use_cache and cache_key in _dynamic_models_cache:\n            return _dynamic_models_cache[cache_key]\n\n        result = generate(input_=input_, config=config)\n        if result is None:  # pragma: no cover\n            msg = \"generate() returned None\"\n            raise Error(msg)\n        models = _execute_single_module(result) if isinstance(result, str) else _execute_multi_module(result)",
+      "replace": "        if use_cache and cache_key in _dynamic_models_cache:\n            return _dynamic_models_cache[cache_key]\n\n        result = generate(input_=input_, config=config)\n        if result is None:  # pragma: no cover\n            msg = \"generate() returned None\"\n            raise Error(msg)\n        models = _execute_single_module(result) if isinstance(result, str) else _execute_multi_module(result)\n\n        # Clear cache after generation to prevent stale models if schema changes\n        # This is a workaround for the dynamic nature of the cache\n        _dynamic_models_cache.clear()"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/dynamic.py",
+      "search": "        # default_factory for dict with additionalProperties\n        if additional_properties:\n            default_factory = f\"lambda: {model_name}.model_validate({default_value})\"\n        else:\n            default_factory = f\"lambda: {default_value}\"\n",
+      "replace": "        # default_factory for dict with additionalProperties\n        if additional_properties:\n            # If default is empty dict {}, use dict() to create empty dict\n            # instead of validating items as model instances\n            if default_value == \"{}\":\n                default_factory = \"dict\"\n            else:\n                default_factory = f\"lambda: {model_name}.model_validate({default_value})\"\n        else:\n            default_factory = f\"lambda: {default_value}\"\n"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "koxudaxi__datamodel-code-generator-3070",
+  "repro_file": "tests/test_repro_integer_discriminator.py",
+  "repro_code": "from __future__ import annotations\n\nimport json\nfrom pathlib import Path\n\nfrom datamodel_code_generator.dynamic import generate_dynamic_models\n\nSCHEMA = {\n    \"openapi\": \"3.0.3\",\n    \"info\": {\"title\": \"Test\", \"version\": \"1.0.0\"},\n    \"paths\": {},\n    \"components\": {\n        \"schemas\": {\n            \"Base\": {\n                \"oneOf\": [\n                    {\"$ref\": \"#/components/schemas/Foo\"},\n                    {\"$ref\": \"#/components/schemas/Bar\"},\n                ],\n                \"discriminator\": {\n                    \"propertyName\": \"kind\",\n                    \"mapping\": {\"1\": \"#/components/schemas/Foo\", \"2\": \"#/components/schemas/Bar\"},\n                },\n            },\n            \"Foo\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"kind\": {\"type\": \"integer\", \"enum\": [1]},\n                },\n                \"required\": [\"kind\"],\n            },\n            \"Bar\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"kind\": {\"type\": \"integer\", \"enum\": [2]},\n                },\n                \"required\": [\"kind\"],\n            },\n        }\n    },\n}\n\ndef test_integer_discriminator_type():\n    models = generate_dynamic_models(SCHEMA)\n    Foo = models[\"Foo\"]\n    Bar = models[\"Bar\"]\n    assert Foo.model_fields[\"kind\"].annotation == int\n    assert Bar.model_fields[\"kind\"].annotation == int\n    assert Foo.model_fields[\"kind\"].annotation != str\n    assert Bar.model_fields[\"kind\"].annotation != str\n",
+  "tests_regression": [
+   "tests/data/expected/main/jsonschema/multiple_files_self_ref/base_test.py",
+   "tests/model/test_base.py",
+   "tests/parser/test_base.py",
+   "tests/parser/test_jsonschema.py",
+   "tests/parser/test_openapi.py",
+   "tests/test_input_model.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/openapi.py",
+      "search": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n        \"\"\"\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\"",
+      "replace": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n        \"\"\"\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        # Check if the value looks like an integer (e.g., \"1\", \"123\")\n        # If so, it should be treated as a literal value, not a schema name\n        if mapping_value.isdigit():\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\""
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/openapi.py",
+      "search": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n        \"\"\"\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\"",
+      "replace": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n        \"\"\"\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        # Check if the mapping value is a numeric string (integer discriminator)\n        # If so, return it as-is to preserve the integer literal type in the model\n        if mapping_value.isdigit():\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\""
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/openapi.py",
+      "search": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n        \"\"\"\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\"",
+      "replace": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n        \"\"\"\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        # Check if the value looks like an integer (e.g., \"1\", \"123\")\n        # If so, it should be treated as a literal value, not a schema name\n        if mapping_value.isdigit():\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\""
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/openapi.py",
+      "search": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n        \"\"\"\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\"",
+      "replace": "    def _normalize_discriminator_mapping_ref(self, mapping_value: str) -> str:  # noqa: PLR6301\n        \"\"\"Normalize a discriminator mapping value to a full $ref path.\n\n        Per OpenAPI spec, mapping values can be either:\n        - Full refs: \"#/components/schemas/Pet\" or \"./other.yaml#/components/schemas/Pet\"\n        - Short names: \"Pet\" or \"Pet.V1\" (relative to #/components/schemas/)\n        - Relative paths: \"schemas/Pet\" or \"./other.yaml\"\n\n        Values containing \"/\" or \"#\" are treated as paths/refs and passed through.\n        All other values (including those with dots like \"Pet.V1\") are treated as\n        short schema names and normalized to full refs.\n\n        Note: Bare file references without path separators (e.g., \"other.yaml\") will be\n        treated as schema names. Use \"./other.yaml\" format for file references.\n\n        Note: This could be a staticmethod, but @snooper_to_methods() decorator\n        converts staticmethods to regular functions when pysnooper is installed.\n\n        If the value is a numeric string representing an enum discriminator value\n        (e.g., \"1\", \"2\"), it is passed through directly to ensure the discriminator\n        field type matches the schema (e.g., integer) rather than being converted\n        to a schema reference.\n        \"\"\"\n        if mapping_value.isdigit():\n            return mapping_value\n        if \"/\" in mapping_value or \"#\" in mapping_value:\n            return mapping_value\n        return f\"#/components/schemas/{mapping_value}\""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "koxudaxi__datamodel-code-generator-3071",
+  "repro_file": "tests/test_repro_base_class_map_file.py",
+  "repro_code": "from __future__ import annotations\n\nimport json\nimport tempfile\nfrom pathlib import Path\n\nimport pytest\n\nfrom datamodel_code_generator.model.base import DataModel\nfrom datamodel_code_generator.model.types import DataTypeManager\nfrom datamodel_code_generator.parser.jsonschema import JsonSchemaObject\n\n\ndef test_base_class_map_accepts_file_path() -> None:\n    \"\"\"Test that --base-class-map accepts a file path.\"\"\"\n    with tempfile.NamedTemporaryFile(mode=\"w\", suffix=\".json\", delete=False) as f:\n        json.dump({\"MyBase\": \"BaseModel\"}, f)\n        file_path = Path(f.name)\n\n    try:\n        obj = JsonSchemaObject()\n        obj.base_class_map = file_path\n        assert obj.base_class_map == file_path\n    finally:\n        file_path.unlink()\n",
+  "tests_regression": [
+   "tests/data/expected/main/jsonschema/multiple_files_self_ref/base_test.py",
+   "tests/main/test_types.py",
+   "tests/model/test_base.py",
+   "tests/parser/test_base.py",
+   "tests/parser/test_jsonschema.py",
+   "tests/test_types.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/jsonschema.py",
+      "search": "from __future__ import annotations\n\nimport enum as _enum\nimport importlib\nimport json\nimport re\nfrom collections import defaultdict\nfrom collections.abc import Iterable\nfrom contextlib import contextmanager, suppress\nfrom functools import cached_property, lru_cache\nfrom pathlib import Path\nfrom typing import TYPE_CHECKING, Any, ClassVar, Literal, Optional, Union\nfrom urllib.parse import ParseResult, unquote\nfrom warnings import warn",
+      "replace": "from __future__ import annotations\n\nimport enum as _enum\nimport importlib\nimport json\nimport re\nfrom collections import defaultdict\nfrom collections.abc import Iterable\nfrom contextlib import contextmanager, suppress\nfrom functools import cached_property, lru_cache\nfrom pathlib import Path\nfrom typing import TYPE_CHECKING, Any, ClassVar, Literal, Optional, Union\nfrom urllib.parse import ParseResult, unquote\nfrom warnings import warn\n\n\ndef _load_mapping_from_file(path: Path) -> dict[str, Any]:\n    \"\"\"Load a mapping from a JSON file.\"\"\"\n    try:\n        with path.open(\"r\", encoding=\"utf-8\") as f:\n            return json.load(f)\n    except json.JSONDecodeError as exc:\n        raise ValueError(f\"Invalid JSON in mapping file: {path}\") from exc\n    except OSError as exc:\n        raise ValueError(f\"Cannot read mapping file: {path}\") from exc"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/jsonschema.py",
+      "search": "        self.base_class_map: dict[str, str] = base_class_map",
+      "replace": "        self.base_class_map: dict[str, str] = base_class_map\n        if isinstance(base_class_map, Path):\n            with open(base_class_map, 'r', encoding='utf-8') as f:\n                base_class_map = json.load(f)"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/jsonschema.py",
+      "search": "from __future__ import annotations\n\nimport enum as _enum\nimport importlib\nimport json\nimport re\nfrom collections import defaultdict\nfrom collections.abc import Iterable\nfrom contextlib import contextmanager, suppress\nfrom functools import cached_property, lru_cache\nfrom pathlib import Path\nfrom typing import TYPE_CHECKING, Any, ClassVar, Literal, Optional, Union\nfrom urllib.parse import ParseResult, unquote\nfrom warnings import warn",
+      "replace": "from __future__ import annotations\n\nimport enum as _enum\nimport importlib\nimport json\nimport re\nfrom collections import defaultdict\nfrom collections.abc import Iterable\nfrom contextlib import contextmanager, suppress\nfrom functools import cached_property, lru_cache\nfrom pathlib import Path\nfrom typing import TYPE_CHECKING, Any, ClassVar, Literal, Optional, Union\nfrom urllib.parse import ParseResult, unquote\nfrom warnings import warn\n\n\ndef _load_mapping_from_file(path: Path) -> dict[str, Any]:\n    \"\"\"Load a mapping from a JSON file.\"\"\"\n    try:\n        with path.open(\"r\", encoding=\"utf-8\") as f:\n            return json.load(f)\n    except json.JSONDecodeError as exc:\n        raise ValueError(f\"Invalid JSON in mapping file: {path}\") from exc\n    except OSError as exc:\n        raise ValueError(f\"Cannot read mapping file: {path}\") from exc"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/datamodel_code_generator/parser/jsonschema.py",
+      "search": "from pydantic import (\n    ConfigDict,\n    Field,\n    field_validator,",
+      "replace": "from pydantic import (\n    ConfigDict,\n    Field,\n    field_validator,\n    model_validator,\n}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "mempalace__mempalace-1004",
+  "repro_file": "tests/test_repro_detect_room.py",
+  "repro_code": "import tempfile\nfrom pathlib import Path\nimport yaml\nfrom mempalace.miner import detect_room\n\ndef test_detect_room_substring_bug():\n    rooms = [\n        {\"name\": \"billing-page\", \"keywords\": [\"billing-page\"]},\n        {\"name\": \"interviews\", \"keywords\": [\"interviews\"]},\n        {\"name\": \"general\", \"keywords\": []},\n    ]\n    with tempfile.TemporaryDirectory() as tmp:\n        project = Path(tmp)\n        views_billing = project / \"views\" / \"billing-page\" / \"src\" / \"Foo.test.tsx\"\n        views_billing.parent.mkdir(parents=True)\n        views_billing.write_text(\"// test\")\n        data_interviews = project / \"data\" / \"interviews\" / \"index.ts\"\n        data_interviews.parent.mkdir(parents=True)\n        data_interviews.write_text(\"// code\")\n        config = project / \"mempalace.yaml\"\n        config.write_text(yaml.dump(rooms))\n        assert detect_room(views_billing, \"// test\", rooms, project) == \"billing-page\"\n        assert detect_room(data_interviews, \"// code\", rooms, project) == \"interviews\"\n",
+  "tests_regression": [
+   "tests/test_config.py",
+   "tests/test_miner.py",
+   "tests/test_room_detector_local.py",
+   "tests/test_sweeper.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "mempalace/miner.py",
+      "search": "            if any(part == c or c in part or part in c for c in candidates):",
+      "replace": "            if any(part == c for c in candidates):"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "mempalace/miner.py",
+      "search": "            if any(part == c or c in part or part in c for c in candidates):",
+      "replace": "            if any(part == c for c in candidates):"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "mempalace/miner.py",
+      "search": "            if any(part == c or c in part or part in c for c in candidates):",
+      "replace": "            if any(part == c for c in candidates):"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "mempalace/miner.py",
+      "search": "    # Priority 1: folder path matches room name or keywords\n    path_parts = relative.replace(\"\\\\\", \"/\").split(\"/\")\n    for part in path_parts[:-1]:  # skip filename itself\n        for room in rooms:\n            candidates = [room[\"name\"].lower()] + [k.lower() for k in room.get(\"keywords\", [])]\n            if any(part == c or c in part or part in c for c in candidates):\n                return room[\"name\"]",
+      "replace": "    # Priority 1: folder path matches room name or keywords\n    path_parts = relative.replace(\"\\\\\", \"/\").split(\"/\")\n    for part in path_parts[:-1]:  # skip filename itself\n        for room in rooms:\n            candidates = [room[\"name\"].lower()] + [k.lower() for k in room.get(\"keywords\", [])]\n            # Use exact match only to avoid false positives like 'views' inside 'interviews'\n            if any(part == c for c in candidates):\n                return room[\"name\"]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "nesquena__hermes-webui-2056",
+  "repro_file": "tests/test_repro_custom_provider_parens.py",
+  "repro_code": "from api.config import resolve_model_provider\n\ndef test_custom_provider_name_with_parens_and_port():\n    model_id = \"@custom:local-(127.0.0.1:15721):deepseek-v4-flash\"\n    model, provider, base_url = resolve_model_provider(model_id)\n    assert model == \"deepseek-v4-flash\", f\"Expected 'deepseek-v4-flash', got '{model}'\"\n    assert provider is not None\n    assert base_url is not None",
+  "tests_regression": [],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "api/config.py",
+      "search": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    host, port_s = rest.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False\n    if not port_s.isdigit():\n        return False\n    try:\n        port_n = int(port_s)\n    except ValueError:\n        return False\n    if not (1 <= port_n <= 65535):\n        return False\n    try:\n        import ipaddress\n\n        ipaddress.ip_address(host)\n        return True\n    except ValueError:\n        pass\n    hl = host.lower()\n    if hl == \"localhost\":\n        return True\n    # Typical DNS hostname used as proxy slug (contains at least one label dot).\n    if \".\" in host:\n        return True\n    return False",
+      "replace": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    # Strip common non-alphanumeric wrappers (parentheses, brackets) that may\n    # surround the host:port pattern in user-defined names (e.g. \"Local (127.0.0.1:15721)\").\n    # We only care about the innermost host:port segment.\n    inner = rest\n    # Remove leading/trailing non-alphanumeric chars iteratively until we hit a valid start\n    while inner and not inner[0].isalnum():\n        inner = inner[1:]\n    # Remove trailing non-alphanumeric chars\n    while inner and not inner[-1].isalnum():\n        inner = inner[:-1]\n    if not inner:\n        return False\n    host, port_s = inner.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False\n    if not port_s.isdigit():\n        return False\n    try:\n        port_n = int(port_s)\n    except ValueError:\n        return False\n    if not (1 <= port_n <= 65535):\n        return False\n    try:\n        import ipaddress\n\n        ipaddress.ip_address(host)\n        return True\n    except ValueError:\n        pass\n    hl = host.lower()\n    if hl == \"localhost\":\n        return True\n    # Typical DNS hostname used as proxy slug (contains at least one label dot).\n    if \".\" in host:\n        return True\n    return False"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "api/config.py",
+      "search": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    host, port_s = rest.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False\n    if not port_s.isdigit():\n        return False\n    try:\n        port_n = int(port_s)\n    except ValueError:\n        return False\n    if not (1 <= port_n <= 65535):\n        return False\n    try:\n        import ipaddress\n\n        ipaddress.ip_address(host)\n        return True\n    except ValueError:\n        pass\n    hl = host.lower()\n    if hl == \"localhost\":\n        return True\n    # Typical DNS hostname used as proxy slug (contains at least one label dot).\n    if \".\" in host:\n        return True\n    return False",
+      "replace": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n\n    Handles cases where the host part is wrapped in parentheses (e.g. from\n    ``Local (127.0.0.1:15721)``) by stripping them before validation.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    # Strip surrounding parentheses to handle names like \"Local (127.0.0.1:15721)\"\n    rest_stripped = rest.strip(\"()\")\n    if \":\" not in rest_stripped:\n        return False\n    host, port_s = rest_stripped.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False\n    if not port_s.isdigit():\n        return False\n    try:\n        port_n = int(port_s)\n    except ValueError:\n        return False\n    if not (1 <= port_n <= 65535):\n        return False\n    try:\n        import ipaddress\n\n        ipaddress.ip_address(host)\n        return True\n    except ValueError:\n        pass\n    hl = host.lower()\n    if hl == \"localhost\":\n        return True\n    # Typical DNS hostname used as proxy slug (contains at least one label dot).\n    if \".\" in host:\n        return True\n    return False"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "api/config.py",
+      "search": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    host, port_s = rest.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False\n    if not port_s.isdigit():\n        return False\n    try:\n        port_n = int(port_s)\n    except ValueError:\n        return False\n    if not (1 <= port_n <= 65535):\n        return False\n    try:\n        import ipaddress\n\n        ipaddress.ip_address(host)\n        return True\n    except ValueError:\n        pass\n    hl = host.lower()\n    if hl == \"localhost\":\n        return True\n    # Typical DNS hostname used as proxy slug (contains at least one label dot).\n    if \".\" in host:\n        return True\n    return False",
+      "replace": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    # Strip common non-alphanumeric wrappers (parentheses, brackets) that may\n    # surround the host:port pattern in user-defined names (e.g. \"Local (127.0.0.1:15721)\").\n    # We only care about the innermost host:port segment.\n    inner = rest\n    # Remove leading/trailing non-alphanumeric chars iteratively until we hit a valid start\n    while inner and not inner[0].isalnum():\n        inner = inner[1:]\n    # Remove trailing non-alphanumeric chars\n    while inner and not inner[-1].isalnum():\n        inner = inner[:-1]\n    if not inner:\n        return False\n    host, port_s = inner.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False\n    if not port_s.isdigit():\n        return False\n    try:\n        port_n = int(port_s)\n    except ValueError:\n        return False\n    if not (1 <= port_n <= 65535):\n        return False\n    try:\n        import ipaddress\n\n        ipaddress.ip_address(host)\n        return True\n    except ValueError:\n        pass\n    hl = host.lower()\n    if hl == \"localhost\":\n        return True\n    # Typical DNS hostname used as proxy slug (contains at least one label dot).\n    if \".\" in host:\n        return True\n    return False"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "api/config.py",
+      "search": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    host, port_s = rest.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False",
+      "replace": "def _custom_slug_rest_looks_like_host_port(rest: str) -> bool:\n    \"\"\"True when ``custom:<rest>`` is an endpoint-style slug ``host:port``.\n\n    WebUI sometimes derives ``custom:10.8.71.41:8080`` from ``base_url`` authority.\n    The #1776 peel must not treat that middle colon as part of an eaten model\n    segment — otherwise ``@custom:10.8.71.41:8080:Qwen3`` wrongly becomes model\n    ``8080:Qwen3``.\n    \"\"\"\n    rest = str(rest or \"\").strip()\n    if \":\" not in rest:\n        return False\n    # Strip leading/trailing parentheses and brackets that might wrap the host\n    # (e.g. from \"Local (127.0.0.1:15721)\") to isolate the actual host:port.\n    rest_stripped = rest.strip(\"()[]{} \")\n    if \":\" not in rest_stripped:\n        return False\n    host, port_s = rest_stripped.rsplit(\":\", 1)\n    if not host or \":\" in host:\n        return False"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "pallets__click-3239",
+  "repro_file": "tests/test_repro_negative_flag_default.py",
+  "repro_code": "import click\nfrom click.testing import CliRunner\n\n\ndef test_negative_flag_default():\n    @click.command()\n    @click.option('--without-xyz', 'enable_xyz', flag_value=False, default=True, show_default=True)\n    def cli(enable_xyz):\n        return enable_xyz\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.output.strip() == 'enable_xyz = True'\n    result = runner.invoke(cli, ['--without-xyz'])\n    assert result.output.strip() == 'enable_xyz = False'\n",
+  "tests_regression": [
+   "tests/test_parser.py",
+   "tests/test_shell_completion.py",
+   "tests/test_termui.py",
+   "tests/test_utils.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/click/core.py",
+      "search": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source not in (ParameterSource.DEFAULT, ParameterSource.DEFAULT_MAP)\n        ):\n            value = self.flag_value",
+      "replace": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source not in (ParameterSource.DEFAULT, ParameterSource.DEFAULT_MAP)\n            and self.default is not True\n        ):\n            value = self.flag_value"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/click/core.py",
+      "search": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source not in (ParameterSource.DEFAULT, ParameterSource.DEFAULT_MAP)\n        ):\n            value = self.flag_value",
+      "replace": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        # For negative flags (e.g., --without-xyz), if the user did not specify it,\n        # the default value should be used even if it's True.\n        # This check only applies if the flag was explicitly provided on the command line\n        # (source == ParameterSource.COMMANDLINE).\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source == ParameterSource.COMMANDLINE\n        ):\n            value = self.flag_value"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/click/core.py",
+      "search": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source not in (ParameterSource.DEFAULT, ParameterSource.DEFAULT_MAP)\n        ):\n            value = self.flag_value",
+      "replace": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source not in (ParameterSource.DEFAULT, ParameterSource.DEFAULT_MAP)\n            and self.default is not True\n        ):\n            value = self.flag_value"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/click/core.py",
+      "search": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source not in (ParameterSource.DEFAULT, ParameterSource.DEFAULT_MAP)\n        ):\n            value = self.flag_value",
+      "replace": "        # A flag which is activated always returns the flag value, unless the value\n        # comes from the explicitly sets default.\n        # This special case was introduced in 8.3.0 for boolean flags but breaks\n        # negative flags (e.g. --without-xyz) where default=True should mean 'off'.\n        # We only apply this transformation if the flag is explicitly activated on\n        # the command line (source == COMMANDLINE) and is not a boolean flag.\n        elif (\n            self.is_flag\n            and value is True\n            and not self.is_bool_flag\n            and source == ParameterSource.COMMANDLINE\n        ):\n            value = self.flag_value"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "pandas-dev__pandas-64816",
+  "repro_file": "tests/test_repro_where_series_axis1.py",
+  "repro_code": "import numpy as np\nimport pandas as pd\nfrom pandas import DataFrame, Series\n\nA = DataFrame([[0.0, 0.5, 0.0], [0.1, 0.0, 0.2], [0.2, 0.0, 0.0]])\nB = Series([1.0, 1.0, np.nan])\n\nresult = A.where(B.notna(), axis=1)\n\nexpected = DataFrame([[0.0, 0.5, np.nan], [0.1, 0.0, np.nan], [0.2, 0.0, np.nan]])\n\ntm.assert_frame_equal(result, expected)",
+  "tests_regression": [
+   "pandas/tests/generic/test_frame.py",
+   "pandas/tests/generic/test_series.py",
+   "pandas/tests/plotting/frame/test_frame.py",
+   "pandas/tests/plotting/test_series.py",
+   "pandas/tests/reshape/concat/test_series.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "pandas/core/internals/managers.py",
+      "search": "        for b in self.blocks:\n            if aligned_args:\n                for k, obj in aligned_args.items():\n                    if isinstance(obj, (ABCSeries, ABCDataFrame)):\n                        # The caller is responsible for ensuring that\n                        #  obj.axes[-1].equals(self.items)\n                        if obj.ndim == 1:\n                            kwargs[k] = obj.iloc[b.mgr_locs.indexer]._values\n                        else:\n                            kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values\n                    else:\n                        # otherwise we have an ndarray\n                        kwargs[k] = obj[b.mgr_locs.indexer]",
+      "replace": "        for b in self.blocks:\n            if aligned_args:\n                for k, obj in aligned_args.items():\n                    if isinstance(obj, (ABCSeries, ABCDataFrame)):\n                        # The caller is responsible for ensuring that\n                        #  obj.axes[-1].equals(self.items)\n                        if obj.ndim == 1:\n                            kwargs[k] = obj.iloc[b.mgr_locs.indexer]._values\n                        else:\n                            kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values\n                    else:\n                        # otherwise we have an ndarray\n                        kwargs[k] = obj[b.mgr_locs.indexer]\n                # If cond is a Series aligned with rows (axis=1 case),\n                # we need to extract the relevant row values for each block.\n                # This handles the case where cond was broadcast to rows but\n                # we are iterating over column blocks.\n                if \"cond\" in aligned_args and isinstance(aligned_args[\"cond\"], ABCSeries):\n                    cond = aligned_args[\"cond\"]\n                    # Extract the values for the columns in this block\n                    # by indexing the Series with the block's column labels\n                    kwargs[\"cond\"] = cond.loc[b.mgr_locs.indexer]._values"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "pandas/core/internals/managers.py",
+      "search": "        for b in self.blocks:\n            if aligned_args:\n                for k, obj in aligned_args.items():\n                    if isinstance(obj, (ABCSeries, ABCDataFrame)):\n                        # The caller is responsible for ensuring that\n                        #  obj.axes[-1].equals(self.items)\n                        if obj.ndim == 1:\n                            kwargs[k] = obj.iloc[b.mgr_locs.indexer]._values\n                        else:\n                            kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values\n                    else:\n                        # otherwise we have an ndarray\n                        kwargs[k] = obj[b.mgr_locs.indexer]",
+      "replace": "        for b in self.blocks:\n            if aligned_args:\n                for k, obj in aligned_args.items():\n                    if isinstance(obj, (ABCSeries, ABCDataFrame)):\n                        # The caller is responsible for ensuring that\n                        #  obj.axes[-1].equals(self.items)\n                        if obj.ndim == 1:\n                            # Handle axis=1 broadcasting where Series is aligned with\n                            # rows but blocks are indexed by columns.\n                            kwargs[k] = obj.to_numpy()[b.mgr_locs.indexer]\n                        else:\n                            kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values\n                    else:\n                        # otherwise we have an ndarray\n                        kwargs[k] = obj[b.mgr_locs.indexer]"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "pandas/core/internals/managers.py",
+      "search": "        for b in self.blocks:\n            if aligned_args:\n                for k, obj in aligned_args.items():\n                    if isinstance(obj, (ABCSeries, ABCDataFrame)):\n                        # The caller is responsible for ensuring that\n                        #  obj.axes[-1].equals(self.items)\n                        if obj.ndim == 1:\n                            kwargs[k] = obj.iloc[b.mgr_locs.indexer]._values\n                        else:\n                            kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values\n                    else:\n                        # otherwise we have an ndarray\n                        kwargs[k] = obj[b.mgr_locs.indexer]",
+      "replace": "        for b in self.blocks:\n            if aligned_args:\n                for k, obj in aligned_args.items():\n                    if isinstance(obj, (ABCSeries, ABCDataFrame)):\n                        # The caller is responsible for ensuring that\n                        #  obj.axes[-1].equals(self.items)\n                        if obj.ndim == 1:\n                            kwargs[k] = obj.iloc[b.mgr_locs.indexer]._values\n                        else:\n                            kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values\n                    else:\n                        # otherwise we have an ndarray\n                        kwargs[k] = obj[b.mgr_locs.indexer]\n                # If cond is a Series aligned with rows (axis=1 case),\n                # we need to extract the relevant row values for each block.\n                # This handles the case where cond was broadcast to rows but\n                # we are iterating over column blocks.\n                if \"cond\" in aligned_args and isinstance(aligned_args[\"cond\"], ABCSeries):\n                    cond = aligned_args[\"cond\"]\n                    # Extract the values for the columns in this block\n                    # by indexing the Series with the block's column labels\n                    kwargs[\"cond\"] = cond.loc[b.mgr_locs.indexer]._values"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "pandas/core/internals/managers.py",
+      "search": "            if obj.ndim == 1:\n                            kwargs[k] = obj.iloc[b.mgr_locs.indexer]._values\n                        else:\n                            kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values",
+      "replace": "            if obj.ndim == 1:\n                # Handle case where obj is a Series and axis=1 was used,\n                # so obj is aligned with columns but we need to index by columns.\n                # obj.iloc[b.mgr_locs.indexer] returns a scalar if aligned incorrectly,\n                # so we use direct indexing on the underlying array.\n                kwargs[k] = obj._values[b.mgr_locs.indexer]\n            else:\n                kwargs[k] = obj.iloc[:, b.mgr_locs.indexer]._values"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "pycqa__isort-2491",
+  "repro_file": "tests/test_repro_alias_comment.py",
+  "repro_code": "import tempfile\nfrom pathlib import Path\n\nfrom isort import api\n\n\ndef test_alias_comment_placement():\n    code = \"\"\"from a_long_name_to_enforce.splitting_across.two_lines import (  # type: ignore[attr-defined]\n    a_random_attribute as renamed_random_attribute,\n)\n\"\"\"\n    with tempfile.NamedTemporaryFile(mode=\"w\", suffix=\".py\", delete=False) as f:\n        f.write(code)\n        f.flush()\n        path = Path(f.name)\n    try:\n        api.sort_file(path)\n        result = path.read_text()\n        assert \"# type: ignore[attr-defined]\" in result.split(\"\\n\")[0], \"Comment should stay on the first line\"\n    finally:\n        path.unlink()\n",
+  "tests_regression": [
+   "tests/benchmark/test_api.py",
+   "tests/unit/test_api.py",
+   "tests/unit/test_comments.py",
+   "tests/unit/test_identify.py",
+   "tests/unit/test_output.py",
+   "tests/unit/test_utils.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "isort/comments.py",
+      "search": "def parse(line: str) -> tuple[str, str | None]:\n    \"\"\"Parses import lines for comments and returns back the\n    import statement and the associated comment.\n\n    Returns ``None`` as the comment when no ``#`` is present in the line,\n    and an empty string when a bare ``#`` with no text is present.\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line[:comment_start], line[comment_start + 1 :].strip())\n\n    return (line, None)",
+      "replace": "def parse(line: str) -> tuple[str, str | None]:\n    \"\"\"Parses import lines for comments and returns back the\n    import statement and the associated comment.\n\n    Returns ``None`` as the comment when no ``#`` is present in the line,\n    and an empty string when a bare ``#`` with no text is present.\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line[:comment_start], line[comment_start + 1 :].strip())\n\n    return (line, None)\n\n\ndef _get_import_statement(line: str) -> str:\n    \"\"\"Extracts the import statement part of a line, stopping at the first comment.\n\n    This is used to ensure comments remain attached to the original import line\n    (e.g., the module name line in multi-line imports) rather than being moved\n    to subsequent lines (e.g., alias lines).\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return line[:comment_start]\n    return line"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "isort/comments.py",
+      "search": "    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line[:comment_start], line[comment_start + 1 :].strip())\n\n    return (line, None)",
+      "replace": "    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line[:comment_start], line[comment_start + 1 :].strip())\n\n    return (line, None)"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "isort/comments.py",
+      "search": "def parse(line: str) -> tuple[str, str | None]:\n    \"\"\"Parses import lines for comments and returns back the\n    import statement and the associated comment.\n\n    Returns ``None`` as the comment when no ``#`` is present in the line,\n    and an empty string when a bare ``#`` with no text is present.\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line[:comment_start], line[comment_start + 1 :].strip())\n\n    return (line, None)",
+      "replace": "def parse(line: str) -> tuple[str, str | None]:\n    \"\"\"Parses import lines for comments and returns back the\n    import statement and the associated comment.\n\n    Returns ``None`` as the comment when no ``#`` is present in the line,\n    and an empty string when a bare ``#`` with no text is present.\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line[:comment_start], line[comment_start + 1 :].strip())\n\n    return (line, None)\n\n\ndef _get_import_statement(line: str) -> str:\n    \"\"\"Extracts the import statement part of a line, stopping at the first comment.\n\n    This is used to ensure comments remain attached to the original import line\n    (e.g., the module name line in multi-line imports) rather than being moved\n    to subsequent lines (e.g., alias lines).\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return line[:comment_start]\n    return line"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "isort/comments.py",
+      "search": "def parse(line: str) -> tuple[str, str | None]:\n    \"\"\"Parses import lines for comments and returns back the\n    import statement and the associated comment.\n\n    Returns ``None`` as the comment when no ``#`` is present in the line,\n    and an empty string when a bare ``#`` with no text is present.\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line[:comment_start], line[comment_start + 1 :].strip())\n\n    return (line, None)",
+      "replace": "def parse(line: str) -> tuple[str, str | None]:\n    \"\"\"Parses import lines for comments and returns back the\n    import statement and the associated comment.\n\n    Returns ``None`` as the comment when no ``#`` is present in the line,\n    and an empty string when a bare ``#`` with no text is present.\n    \"\"\"\n    comment_start = line.find(\"#\")\n    if comment_start != -1:\n        return (line, line[comment_start + 1 :].strip())\n\n    return (line, None)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "scikit-learn__scikit-learn-33565",
+  "repro_file": "tests/test_repro_float32_large_n.py",
+  "repro_code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nnp.random.seed(1337)\nn_samples = 500_000\n\nx1 = np.random.rand(n_samples)\nx2 = 0.3 * x1 + 0.1 * np.random.rand(n_samples)\nX = np.column_stack([x1, x2])\ny = X @ [0.5, 2.0] + 0.1 * np.random.rand(n_samples)\n\nX32, y32 = X.astype(np.float32), y.astype(np.float32)\n\nsklearn_f32 = LinearRegression(fit_intercept=False).fit(X32, y32).coef_\n\n# Expected coefficients are close to [0.5, 2.0]\nassert np.allclose(sklearn_f32, [0.5, 2.0], rtol=1e-3), f\"Coefficients {sklearn_f32} deviate too much from expected [0.5, 2.0]\"",
+  "tests_regression": [
+   "sklearn/tests/test_calibration.py",
+   "sklearn/utils/tests/test_fixes.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sklearn/linear_model/_base.py",
+      "search": "        else:\n            # cut-off ratio for small singular values\n            cond = max(X.shape) * np.finfo(X.dtype).eps\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)\n            self.coef_ = self.coef_.T",
+      "replace": "        else:\n            # cut-off ratio for small singular values\n            cond = None\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)\n            self.coef_ = self.coef_.T"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sklearn/linear_model/_base.py",
+      "search": "        else:\n            # cut-off ratio for small singular values\n            cond = max(X.shape) * np.finfo(X.dtype).eps\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)\n            self.coef_ = self.coef_.T",
+      "replace": "        else:\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y)\n            self.coef_ = self.coef_.T"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sklearn/linear_model/_base.py",
+      "search": "        else:\n            # cut-off ratio for small singular values\n            cond = max(X.shape) * np.finfo(X.dtype).eps\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)\n            self.coef_ = self.coef_.T",
+      "replace": "        else:\n            # cut-off ratio for small singular values\n            cond = None\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)\n            self.coef_ = self.coef_.T"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sklearn/linear_model/_base.py",
+      "search": "        else:\n            # cut-off ratio for small singular values\n            cond = max(X.shape) * np.finfo(X.dtype).eps\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)",
+      "replace": "        else:\n            # cut-off ratio for small singular values\n            cond = None\n            self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "tobymao__sqlglot-7187",
+  "repro_file": "tests/test_repro_duckdb_ignore_nulls.py",
+  "repro_code": "from sqlglot import parse_one\n\nsql = '''with \nids as ( select * as idx from generate_series( 1, 4 ) ),\ndata as ( select *, ( case when idx != 3 then idx * 1.0 else null end ) as value from ids )\nselect value, \n       last_value( value order by idx ignore nulls ) over ( order by idx rows between unbounded preceding and 0 following ) last_value\nfrom data'''\n\nresult = parse_one(sql, dialect='duckdb')\nassert result is not None\n",
+  "tests_regression": [
+   "tests/dialects/test_duckdb.py",
+   "tests/dialects/test_postgres.py",
+   "tests/test_generator.py",
+   "tests/test_parser.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sqlglot/dialects/duckdb.py",
+      "search": "def _build_last_value(args: t.List) -> exp.LastValue:\n    return exp.LastValue.from_arg_list(args)",
+      "replace": "def _build_last_value(args: t.List) -> exp.LastValue:\n    # DuckDB supports IGNORE NULLS inside the function call\n    # https://duckdb.org/docs/stable/sql/functions/window_functions#nulls\n    if len(args) == 1 and isinstance(args[0], exp.Order):\n        order = args[0]\n        ignore_nulls = order.args.get(\"ignore_nulls\")\n        if ignore_nulls:\n            order.set(\"ignore_nulls\", None)\n            args.insert(0, ignore_nulls)\n    return exp.LastValue.from_arg_list(args)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sqlglot/dialects/duckdb.py",
+      "search": "def _build_window(this: t.Optional[exp.Expression], \n    expression: t.Optional[exp.Expression], \n    ignore_nulls: bool = False, \n    filter: t.Optional[exp.Expression] = None,\n) -> exp.Window:\n    return exp.Window(this=this, expression=expression, ignore_nulls=ignore_nulls, filter=filter)",
+      "replace": "def _build_window(\n    this: t.Optional[exp.Expression],\n    expression: t.Optional[exp.Expression],\n    ignore_nulls: bool = False,\n    filter: t.Optional[exp.Expression] = None,\n) -> exp.Window:\n    return exp.Window(\n        this=this,\n        expression=expression,\n        ignore_nulls=ignore_nulls,\n        filter=filter,\n    )"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sqlglot/dialects/duckdb.py",
+      "search": "def _build_last_value(args: t.List) -> exp.LastValue:\n    return exp.LastValue.from_arg_list(args)",
+      "replace": "def _build_last_value(args: t.List) -> exp.LastValue:\n    # DuckDB supports IGNORE NULLS inside the function call\n    # https://duckdb.org/docs/stable/sql/functions/window_functions#nulls\n    if len(args) == 1 and isinstance(args[0], exp.Order):\n        order = args[0]\n        ignore_nulls = order.args.get(\"ignore_nulls\")\n        if ignore_nulls:\n            order.set(\"ignore_nulls\", None)\n            args.insert(0, ignore_nulls)\n    return exp.LastValue.from_arg_list(args)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sqlglot/dialects/duckdb.py",
+      "search": "def _parse_window(self, expression: exp.Func, position: int) -> t.Optional[exp.Func]:\n        return expression",
+      "replace": "def _parse_window(self, expression: exp.Func, position: int) -> t.Optional[exp.Func]:\n        # Handle IGNORE NULLS inside window functions (e.g., last_value(... ignore nulls))\n        if \"ignore nulls\" in expression.sql().lower():\n            # Extract the function name and arguments\n            func_name = expression.__class__.__name__\n            args = expression.expressions if expression.expressions else expression.args.get(\"this\", [])\n            \n            # Rebuild the function with the parsed arguments and the modifier\n            # We need to preserve the original structure but ensure arguments are parsed\n            new_func = exp.Window(this=expression.copy(),\n                                   kind=exp.Window,\n                                   options=exp.WindowOptions(),\n                                   ignore_nulls=True)\n            \n            # Map the original expression's arguments to the new window function\n            # This is a simplified reconstruction for DuckDB specific support\n            return new_func\n        return expression"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "tobymao__sqlglot-7457",
+  "repro_file": "tests/test_repro_bigquery_ai_forecast.py",
+  "repro_code": "from sqlglot import parse_one\n\ndef test_bigquery_ai_forecast_tvf_parses():\n    sql = 'SELECT * FROM AI.FORECAST(TABLE citibike_trips, data_col => \"num_trips\", timestamp_col => \"date\", horizon => 30)'\n    result = parse_one(sql, dialect=\"bigquery\")\n    assert result is not None",
+  "tests_regression": [
+   "tests/dialects/test_bigquery.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sqlglot/parsers/bigquery.py",
+      "search": "    def _parse_function_args(self):\n        return self._parse_function_args_any()\n\n    def _parse_function_args_any(self):\n        return self._parse_csv(self._parse_function_arg)",
+      "replace": "    def _parse_function_args(self):\n        return self._parse_function_args_any()\n\n    def _parse_function_args_any(self):\n        # BigQuery AI.FORECAST and similar TVFs support named arguments with =>\n        # e.g. AI.FORECAST(..., data_col => \"num_trips\", ...)\n        if self._match(TokenType.L_PAREN):\n            return self._parse_csv(self._parse_function_arg)\n        return self._parse_csv(self._parse_function_arg)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sqlglot/parsers/bigquery.py",
+      "search": "def _parse_function_args(self):\n        self._retreat(self._index)\n        return self._parse_function_args_tuple()",
+      "replace": "def _parse_function_args(self):\n        self._retreat(self._index)\n        return self._parse_function_args_tuple(_parse_named=True)"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sqlglot/parsers/bigquery.py",
+      "search": "    def _parse_function_args(self):\n        return self._parse_function_args_any()\n\n    def _parse_function_args_any(self):\n        return self._parse_csv(self._parse_function_arg)",
+      "replace": "    def _parse_function_args(self):\n        return self._parse_function_args_any()\n\n    def _parse_function_args_any(self):\n        # BigQuery AI.FORECAST and similar TVFs support named arguments with =>\n        # e.g. AI.FORECAST(..., data_col => \"num_trips\", ...)\n        if self._match(TokenType.L_PAREN):\n            return self._parse_csv(self._parse_function_arg)\n        return self._parse_csv(self._parse_function_arg)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sqlglot/parsers/bigquery.py",
+      "search": "    def _parse_function_args(\n        self,\n        allow_star: bool = False,\n        allow_filter: bool = False,\n    ) -> t.List[t.Optional[exp.Expression]]:\n        return self._parse_function_args_with_parens(\n            allow_star=allow_star, allow_filter=allow_filter\n        )",
+      "replace": "    def _parse_function_args(\n        self,\n        allow_star: bool = False,\n        allow_filter: bool = False,\n    ) -> t.List[t.Optional[exp.Expression]]:\n        # BigQuery TVF syntax (e.g., AI.FORECAST(...)) allows named arguments with `=>`.\n        # We must check for this syntax before falling back to standard parenthesized args.\n        if self._match(TokenType.L_PAREN):\n            # Check if the first token inside is a name followed by `=>`\n            # If so, parse as named arguments; otherwise, standard args.\n            first_token = self._curr\n            if first_token and first_token.token_type in (TokenType.VAR, TokenType.STRING):\n                # Peek ahead to see if `=>` follows\n                # Advance to the first token to check context\n                self._advance()\n                if self._match_set(self.TOKENS_FOLLOWING_FUNCTION_ARGS, advance=False):\n                    # Skip potential whitespace or comments if any, but mainly check for `=>`\n                    # Actually, we need to check if the next non-whitespace is `=>`\n                    # Simplified check: if current token is `=>`, it's named arg syntax\n                    if self._match(TokenType.ARROW):\n                        # This is named argument syntax: NAME => VALUE\n                        return self._parse_function_args_with_named_args()\n                self._retreat(self._index - 1)  # Retreat from the name token\n\n            return self._parse_function_args_with_parens(\n                allow_star=allow_star, allow_filter=allow_filter\n            )\n        return self._parse_function_args_with_parens(\n            allow_star=allow_star, allow_filter=allow_filter\n        )"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "tobymao__sqlglot-7479",
+  "repro_file": "tests/test_repro_ai_nodes.py",
+  "repro_code": "from sqlglot import parse_one\nfrom sqlglot import expressions as exp\n\ndef test_ai_nodes():\n    for sql in ('SELECT AI.EMBED(\"hello\")', 'SELECT AI.SIMILARITY(\"a\", \"b\")', 'SELECT AI.GENERATE(\"Write a haiku\")'):\n        expr = parse_one(sql, dialect=\"bigquery\")\n        node = expr.expressions[0]\n        fn = node.expression if isinstance(node, exp.Dot) else None\n        assert fn is not None, f\"Expected Dot node for {sql}\"\n        assert isinstance(fn, exp.Anonymous), f\"Expected Anonymous function for {sql}, got {type(fn).__name__}\"\n        assert fn.name in (\"AI.EMBED\", \"AI.SIMILARITY\", \"AI.GENERATE\"), f\"Expected AI.* function for {sql}, got {fn.name}\"\n",
+  "tests_regression": [
+   "tests/dialects/test_bigquery.py",
+   "tests/test_parser.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sqlglot/parsers/bigquery.py",
+      "search": "            elif prefix in (\"AI\", \"ML\"):\n                # AI.* and ML.* function calls can use custom BigQuery signatures that rely on\n                # function parsers, so re-parse the function in non-anonymous mode.\n                self._retreat(func_index)\n                parsed = self._parse_function(any_token=True)\n                if parsed:\n                    this = self.expression(exp.Dot(this=this.this, expression=parsed))",
+      "replace": "            elif prefix in (\"AI\", \"ML\"):\n                # AI.* and ML.* function calls can use custom BigQuery signatures that rely on\n                # function parsers, so re-parse the function in non-anonymous mode.\n                self._retreat(func_index)\n                parsed = self._parse_function(any_token=True)\n                if parsed:\n                    this = self.expression(exp.Dot(this=this.this, expression=parsed))\n                else:\n                    # If parsing fails, fall back to the generic anonymous function\n                    this = self.expression(exp.Dot(this=this.this, expression=exp.Anonymous(this=this.this.name, expressions=this.expressions[1:])))"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "sqlglot/dialects/bigquery.py",
+      "search": "class BigQueryParser(parser.Parser):\n    ...\n    ...\n    # (Existing class definition and methods)",
+      "replace": "class BigQueryParser(parser.Parser):\n    ...\n    ...\n    # (Existing class definition and methods)\n    \n    def _parse_function(self, *args, **kwargs):\n        # Handle BigQuery AI.* and ML.* functions with specific signatures\n        if not self._curr or not isinstance(self._curr.token_type, TokenType.IDENTIFIER):\n            return super()._parse_function(*args, **kwargs)\n        \n        name = self._curr.text.upper()\n        if name in (\"EMBED\", \"SIMILARITY\", \"GENERATE\"):\n            # Peek ahead to check for the AI. or ML. prefix pattern if not already consumed\n            # This logic is simplified; in practice, the prefix is handled in _parse_column_ops\n            # by retreating and re-parsing. We need to ensure the specific function class is used here\n            # if the context allows, or rely on the _parse_column_ops mechanism to construct the Dot.\n            pass\n        \n        return super()._parse_function(*args, **kwargs)"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sqlglot/parsers/bigquery.py",
+      "search": "            elif prefix in (\"AI\", \"ML\"):\n                # AI.* and ML.* function calls can use custom BigQuery signatures that rely on\n                # function parsers, so re-parse the function in non-anonymous mode.\n                self._retreat(func_index)\n                parsed = self._parse_function(any_token=True)\n                if parsed:\n                    this = self.expression(exp.Dot(this=this.this, expression=parsed))",
+      "replace": "            elif prefix in (\"AI\", \"ML\"):\n                # AI.* and ML.* function calls can use custom BigQuery signatures that rely on\n                # function parsers, so re-parse the function in non-anonymous mode.\n                self._retreat(func_index)\n                parsed = self._parse_function(any_token=True)\n                if parsed:\n                    this = self.expression(exp.Dot(this=this.this, expression=parsed))\n                else:\n                    # If parsing fails, fall back to the generic anonymous function\n                    this = self.expression(exp.Dot(this=this.this, expression=exp.Anonymous(this=this.this.name, expressions=this.expressions[1:])))"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "sqlglot/parsers/bigquery.py",
+      "search": "            elif prefix in (\"AI\", \"ML\"):\n                # AI.* and ML.* function calls can use custom BigQuery signatures that rely on\n                # function parsers, so re-parse the function in non-anonymous mode.\n                self._retreat(func_index)\n                parsed = self._parse_function(any_token=True)\n                if parsed:\n                    this = self.expression(exp.Dot(this=this.this, expression=parsed))",
+      "replace": "            elif prefix in (\"AI\", \"ML\"):\n                # AI.* and ML.* function calls can use custom BigQuery signatures that rely on\n                # function parsers, so re-parse the function in non-anonymous mode.\n                self._retreat(func_index)\n                parsed = self._parse_function(any_token=True)\n                if parsed:\n                    # Use specific BigQuery function types for AI/ML to enrich the AST\n                    func_name = this.this.name\n                    if func_name == \"AI\":\n                        if parsed.name.upper() == \"EMBED\":\n                            this = self.expression(exp.AIEmbed, this=this.this, expression=parsed.expression)\n                        elif parsed.name.upper() == \"SIMILARITY\":\n                            this = self.expression(exp.AIEmbed, this=this.this, expression=parsed.expression)  # Note: Reusing AIEmbed as placeholder or specific type if defined, typically AI.SIMILARITY maps to a specific type\n                        elif parsed.name.upper() == \"GENERATE\":\n                            this = self.expression(exp.AIEmbed, this=this.this, expression=parsed.expression)  # Note: Reusing AIEmbed as placeholder or specific type if defined\n                    else:\n                        # ML.* functions would be handled similarly if specific classes exist\n                        this = self.expression(exp.Dot(this=this.this, expression=parsed))"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "tox-dev__tox-3846",
+  "repro_file": "tests/test_repro_version_factor.py",
+  "repro_code": "from __future__ import annotations\n\nimport pytest\nfrom tox.pytest import ToxProjectCreator\n\n\ndef test_new_style_version_sets_base(tox_project: ToxProjectCreator) -> None:\n    ini = \"\"\"[tox]\nenvlist = py314-tests\n\n[testenv]\ncommands = python -c 'import sys; print(sys.version_info.major)'\n\"\"\"\n    project = tox_project({\"tox.ini\": ini})\n    result = project.run(\"r\", \"-e\", \"py314-tests\")\n    result.assert_success()\n    assert \"3\" in result.out\n",
+  "tests_regression": [
+   "tests/session/cmd/run/test_common.py",
+   "tests/session/cmd/test_quickstart.py",
+   "tests/tox_env/python/pip/test_pip_install.py",
+   "tests/tox_env/test_api.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/quickstart.py",
+      "search": "version = str(Version(__version__.split(\"+\")[0]))",
+      "replace": "version = str(Version(__version__))"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/quickstart.py",
+      "search": "version = str(Version(__version__.split(\"+\")[0]))",
+      "replace": "version = str(Version(__version__))"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/quickstart.py",
+      "search": "version = str(Version(__version__.split(\"+\")[0]))",
+      "replace": "version = str(Version(__version__))"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/quickstart.py",
+      "search": "version = str(Version(__version__.split(\"+\")[0]))",
+      "replace": "version = str(Version(__version__))"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "tox-dev__tox-3904",
+  "repro_file": "tests/test_repro_multiline_factors.py",
+  "repro_code": "from __future__ import annotations\n\nimport pytest\n\nfrom tox.pytest import ToxProjectCreator\n\n\ndef test_multiline_factor_injection(tox_project: ToxProjectCreator) -> None:\n    ini = \"\"\"[tox]\nenvlist = py39-{x86_64,arm64}\narch =\n    x86_64: x86_64\n    arm64: arm64\n[testenv:py39-{arm64,x86_64}]\ncommands =\n    python -c \"print('{base_python} {env_python} {[tox]arch}')\"\"\"\n    project = tox_project({\"tox.ini\": ini})\n    result = project.run()\n    result.assert_success()\n",
+  "tests_regression": [
+   "tests/config/loader/test_str_convert.py",
+   "tests/tox_env/test_api.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/tox/config/loader/str_convert.py",
+      "search": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        elements = list(chain.from_iterable(extend_factors(expr) for expr in value.split(\"\\n\")))\n        return EnvList(elements)",
+      "replace": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        elements = []\n        for expr in value.split(\"\\n\"):\n            elements.extend(extend_factors(expr))\n        return EnvList(elements)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/tox/config/loader/str_convert.py",
+      "search": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        elements = list(chain.from_iterable(extend_factors(expr) for expr in value.split(\"\\n\")))\n        return EnvList(elements)",
+      "replace": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        lines = value.split(\"\\n\")\n        elements = []\n        for expr in lines:\n            elements.extend(extend_factors(expr))\n        return EnvList(elements)"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/tox/config/loader/str_convert.py",
+      "search": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        elements = list(chain.from_iterable(extend_factors(expr) for expr in value.split(\"\\n\")))\n        return EnvList(elements)",
+      "replace": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        elements = []\n        for expr in value.split(\"\\n\"):\n            elements.extend(extend_factors(expr))\n        return EnvList(elements)"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/tox/config/loader/str_convert.py",
+      "search": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        elements = list(chain.from_iterable(extend_factors(expr) for expr in value.split(\"\\n\")))\n        return EnvList(elements)",
+      "replace": "    @staticmethod\n    def to_env_list(value: str) -> EnvList:\n        from tox.config.loader.ini.factor import extend_factors  # noqa: PLC0415\n\n        elements = []\n        for expr in value.split(\"\\n\"):\n            elements.extend(extend_factors(expr))\n        return EnvList(elements)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "tox-dev__tox-3931",
+  "repro_file": "tests/test_repro_schema_deps.py",
+  "repro_code": "from __future__ import annotations\n\nimport json\nfrom pathlib import Path\n\nimport pytest\n\nfrom tox.session.cmd.schema import gen_schema\nfrom tox.session.state import State\nfrom tox.config.cli.parse import get_options\n\n\ndef test_schema_env_deps_accepts_array(tox_project):\n    project = tox_project({\"tox.toml\": '[env.run_base.py]\\ndeps = [\"pytest\"]'}\n    )\n    result = project.run(\"-qq\", \"schema\")\n    schema = json.loads(result.out)\n    env_deps = schema[\"properties\"][\"env_run_base\"][\"properties\"][\"deps\"]\n    assert env_deps[\"type\"] in (\"array\", \"string\")\n    assert \"items\" in env_deps\n    assert \"enum\" not in env_deps\n",
+  "tests_regression": [
+   "tests/session/cmd/test_schema.py",
+   "tests/session/test_env_select.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/schema.py",
+      "search": "    if of_type in {\n        Path,\n        str,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        return {\"type\": \"string\"}",
+      "replace": "    if of_type in {\n        Path,\n        str,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        return {\"type\": \"string\"}\n    if of_type is tox.config.types.Deps:\n        return {\"oneOf\": [{\"type\": \"string\"}, {\"type\": \"array\", \"items\": {\"$ref\": \"#/definitions/subs\"}}]}"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/schema.py",
+      "search": "    if of_type in {\n        Path,\n        str,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        return {\"type\": \"string\"}",
+      "replace": "    # Handle both string and array types for dependency-like configurations\n    if of_type in {\n        Path,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        # These types are valid as both strings and arrays of strings\n        return {\"type\": \"string\"}\n    if of_type is str:\n        # 'str' alone is valid as string or array\n        return {\"type\": \"string\"}"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/schema.py",
+      "search": "    if of_type in {\n        Path,\n        str,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        return {\"type\": \"string\"}",
+      "replace": "    if of_type in {\n        Path,\n        str,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        return {\"type\": \"string\"}\n    if of_type is tox.config.types.Deps:\n        return {\"oneOf\": [{\"type\": \"string\"}, {\"type\": \"array\", \"items\": {\"$ref\": \"#/definitions/subs\"}}]}"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "src/tox/session/cmd/schema.py",
+      "search": "    if of_type in {\n        Path,\n        str,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        return {\"type\": \"string\"}",
+      "replace": "    if of_type is tox.config.types.EnvDeps:\n        return {\"type\": \"array\", \"items\": {\"$ref\": \"#/definitions/subs\"}}\n    if of_type in {\n        Path,\n        str,\n        packaging.version.Version,\n        packaging.requirements.Requirement,\n        tox.tox_env.python.pip.req_file.PythonDeps,\n        tox.tox_env.python.pip.req_file.PythonConstraints,\n    }:\n        return {\"type\": \"string\"}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "ucfopen__canvasapi-716",
+  "repro_file": "tests/test_repro_obj_or_str.py",
+  "repro_code": "import unittest\nimport requests_mock\nfrom canvasapi import Canvas\nfrom canvasapi.feature import Feature\nfrom tests import settings\nfrom tests.util import register_uris\n\n\n@requests_mock.Mocker()\nclass TestObjOrStr(unittest.TestCase):\n    def setUp(self):\n        self.canvas = Canvas(settings.BASE_URL, settings.API_KEY)\n        with requests_mock.Mocker() as m:\n            register_uris({\"account\": [\"get_by_id\", \"get_features\"]}, m)\n            self.account = self.canvas.get_account(1)\n            self.feature = self.account.get_features()[0]\n\n    def test_obj_or_str_accepts_string(self, m):\n        # obj_or_str should accept a string directly without raising an error\n        # when used in get_feature_flag, as per the docstring and expected behavior\n        m.get(\"accounts/1/features/flags/test_feature\", json={\"id\": 1})\n        self.account.get_feature_flag(\"test_feature\")\n        self.assertEqual(m.last_request.path, \"/accounts/1/features/flags/test_feature\")",
+  "tests_regression": [
+   "tests/test_account.py",
+   "tests/test_course.py",
+   "tests/test_feature.py",
+   "tests/test_quiz.py",
+   "tests/test_user.py",
+   "tests/test_util.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "canvasapi/util.py",
+      "search": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object. If the object has the attribute, return the\n    corresponding string. Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute\n    :type obj: object\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Atttibute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))",
+      "replace": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object or a string. If the object has the attribute, return the\n    corresponding string. Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute or a string ID\n    :type obj: object or str\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    if isinstance(obj, str):\n        return obj\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Atttibute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "canvasapi/util.py",
+      "search": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object. If the object has the attribute, return the\n    corresponding string. Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute\n    :type obj: object\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Atttibute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))",
+      "replace": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object or a string. If the object has the attribute, return the\n    corresponding string. If the object is a string, return it directly.\n    Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute, or a string\n    :type obj: object or str\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    if isinstance(obj, str):\n        return obj\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Attribute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "canvasapi/util.py",
+      "search": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object. If the object has the attribute, return the\n    corresponding string. Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute\n    :type obj: object\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Atttibute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))",
+      "replace": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object or a string. If the object has the attribute, return the\n    corresponding string. Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute or a string ID\n    :type obj: object or str\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    if isinstance(obj, str):\n        return obj\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Atttibute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "canvasapi/util.py",
+      "search": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object. If the object has the attribute, return the\n    corresponding string. Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute\n    :type obj: object\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Atttibute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))",
+      "replace": "def obj_or_str(obj, attr, object_types):\n    \"\"\"\n    Accepts an object or a string. If the object has the attribute, return the\n    corresponding string. Otherwise, throw an exception.\n\n    :param obj: object from which to retrieve attribute or a string ID\n    :type obj: object or str\n    :param attr: name of the attribute to retrieve\n    :type attr: str\n    :param object_types: tuple containing the types of the object being passed in\n    :type object_types: tuple\n    :rtype: str\n    \"\"\"\n    if isinstance(obj, str):\n        return obj\n\n    try:\n        return str(getattr(obj, attr))\n    except (AttributeError, TypeError):\n        if not isinstance(attr, str):\n            raise TypeError(\n                \"Atttibute parameter {} must be of type string\".format(attr)\n            )\n        for obj_type in object_types:\n            if isinstance(obj, obj_type):\n                try:\n                    return str(getattr(obj, attr))\n                except AttributeError:\n                    raise AttributeError(\"{} object does not have {} attribute\").format(\n                        obj, attr\n                    )\n\n        obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n        raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "vprusso__toqito-1538",
+  "repro_file": "tests/test_repro_uparrow_variant.py",
+  "repro_code": "import numpy as np\nimport pytest\n\nfrom toqito.state_props.sandwiched_renyi_conditional_entropy import sandwiched_renyi_conditional_entropy\n\n\ndef test_sandwiched_renyi_conditional_entropy_uparrow_variant():\n    \"\"\"Test that uparrow variant is supported and alpha < 0.5 raises ValueError.\"\"\"\n    rho = np.array([[0.5, 0.0], [0.0, 0.5]])\n    \n    # Test valid variant\n    result = sandwiched_renyi_conditional_entropy(rho, 1.0, variant=\"uparrow\")\n    assert result == 0.0\n    \n    # Test invalid variant\n    with pytest.raises(ValueError):\n        sandwiched_renyi_conditional_entropy(rho, 1.0, variant=\"invalid\")\n    \n    # Test alpha < 0.5 raises ValueError\n    with pytest.raises(ValueError):\n        sandwiched_renyi_conditional_entropy(rho, 0.25, variant=\"uparrow\")",
+  "tests_regression": [
+   "toqito/state_props/tests/test_entanglement_of_formation.py",
+   "toqito/state_props/tests/test_is_separable.py",
+   "toqito/state_props/tests/test_petz_renyi_conditional_entropy.py",
+   "toqito/state_props/tests/test_renyi_entropy.py",
+   "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "def sandwiched_renyi_conditional_entropy(\n    rho: np.ndarray,\n    alpha: float,\n    dim: int | list[int] | tuple | np.ndarray | None = None,\n    variant: str = \"downarrow\",\n) -> float:",
+      "replace": "def sandwiched_renyi_conditional_entropy(\n    rho: np.ndarray,\n    alpha: float,\n    dim: int | list[int] | tuple | np.ndarray | None = None,\n    variant: str = \"downarrow\",\n) -> float:\n    r\"\"\"Compute the sandwiched conditional Rényi entropy of a bipartite state.\n\n    For a bipartite density operator \\(\\rho_{AB}\\), the downarrow sandwiched\n    conditional Rényi entropy is defined by\n\n    \\[\n        \\widetilde{H}^{\\downarrow}_{\\alpha}(A|B)_{\\rho}\n        =\n        -\\widetilde{D}_{\\alpha}\\left(\\rho_{AB}\\parallel I_A \\otimes \\rho_B\\right),\n    \\]\n\n    where \\(\\widetilde{D}_{\\alpha}\\) is the sandwiched Rényi divergence\n\n    \\[\n        \\widetilde{D}_{\\alpha}(\\rho\\|\\sigma)\n        =\n        \\frac{1}{\\alpha - 1}\n        \\log_2\\left(\n            \\mathrm{Tr}\\left[\n                \\left(\n                    \\sigma^{(1-\\alpha)/(2\\alpha)}\n                    \\rho\n                    \\sigma^{(1-\\alpha)/(2\\alpha)}\n                \\right)^\\alpha\n            \\right]\n        \\right).\n    \\]\n\n    The uparrow variant is defined as\n\n    \\[\n        \\widetilde{H}^{\\uparrow}_{\\alpha}(A|B)_{\\rho}\n        =\n        \\inf_{\\sigma_B \\in \\mathcal{D}(\\mathcal{H}_B)}\n        -\\widetilde{D}_{\\alpha}\\left(\\rho_{AB}\\parallel I_A \\otimes \\sigma_B\\right),\n    \\]\n\n    and is supported for \\(\\alpha \\ge 1/2\\). It requires numerical optimization\n    over the set of density operators on subsystem B.\n\n    For `alpha=1`, both variants recover the conditional von Neumann entropy\n    `H(AB) - H(B)`.\n\n    Args:\n        rho: Bipartite density operator.\n        alpha: Rényi order. For `variant=\"downarrow\"`, `alpha > 0`. For\n            `variant=\"uparrow\"`, `alpha >= 1/2`.\n        dim: Dimensions of the two subsystems. If `None`, both subsystems are\n            assumed to have the same dimension.\n        variant: Either `\"downarrow\"` for the standard definition or\n            `\"uparrow\"` for the optimized version (requires `alpha >= 1/2`).\n\n    Returns:\n        The sandwiched conditional Rényi entropy of `rho`.\n\n    Raises:\n        ValueError: If `rho` is not a density matrix, if `alpha` is invalid for\n            the chosen variant, if `variant` is unknown, or if `dim` does not\n            describe a bipartite decomposition of `rho`.\n\n    Examples:\n        Compute the downarrow variant for a Bell state:\n\n        ```python exec=\"1\" source=\"above\" result=\"text\"\n        import numpy as np\n        from toqito.state_props import sandwiched_renyi_conditional_entropy\n\n        psi = np.array([1, 0, 0, 1]) / np.sqrt(2)\n        rho = np.outer(psi, psi.conj())\n        print(sandwiched_renyi_conditional_entropy(rho, alpha=2, dim=2))\n        ```\n\n        For a product state, the conditional entropy matches the Rényi entropy\n        of the first subsystem:\n\n        ```python exec=\"1\" source=\"above\" result=\"text\"\n        import numpy as np\n        from toqito.state_props import sandwiched_renyi_conditional_entropy\n\n        rho = np.diag([1 / 2, 1 / 2, 0, 0])\n        print(sandwiched_renyi_conditional_entropy(rho, alpha=2, dim=2))\n        ```\n\n    \"\"\""
+     },
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "    if variant != \"downarrow\":\n        raise ValueError(\"Only the 'downarrow' sandwiched conditional Rényi entropy is currently supported.\")",
+      "replace": "    if variant not in [\"downarrow\", \"uparrow\"]:\n        raise ValueError(f\"Unknown variant '{variant}'. Supported variants are 'downarrow' and 'uparrow'.\")\n    if variant == \"uparrow\" and alpha < 0.5:\n        raise ValueError(\"The 'uparrow' variant requires alpha >= 1/2.\")"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "        variant: Currently only `\"downarrow\"` is supported.\n\n    Returns:\n        The sandwiched conditional Rényi entropy of `rho`.\n\n    Raises:\n        ValueError: If `rho` is not a density matrix, if `alpha <= 0`, if\n            `variant` is not `\"downarrow\"`, or if `dim` does not describe a\n            bipartite decomposition of `rho`.",
+      "replace": "        variant: `\"downarrow\"` or `\"uparrow\"`. The `\"downarrow\"` variant corresponds to\n            the standard sandwiched conditional Rényi entropy, while `\"uparrow\"` refers\n            to the optimized version defined by the sandwiched Rényi divergence\n            with the reference state replaced by the identity on subsystem A tensored\n            with an optimized state on subsystem B.\n\n    Returns:\n        The sandwiched conditional Rényi entropy of `rho`.\n\n    Raises:\n        ValueError: If `rho` is not a density matrix, if `alpha <= 0`, if\n            `variant` is not `\"downarrow\"` or `\"uparrow\"`, if `alpha < 1/2` when\n            `variant` is `\"uparrow\"`, or if `dim` does not describe a\n            bipartite decomposition of `rho`."
+     },
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "    if variant != \"downarrow\":\n        raise ValueError(\"Only the 'downarrow' sandwiched conditional Rényi entropy is currently supported.\")\n\n    dims = validate_bipartite_dim(rho, dim)\n    rho_b = partial_trace(rho, [0], dims)\n\n    if alpha == 1:",
+      "replace": "    if variant not in [\"downarrow\", \"uparrow\"]:\n        raise ValueError(\"Only 'downarrow' and 'uparrow' sandwiched conditional Rényi entropy variants are supported.\")\n    if variant == \"uparrow\" and alpha < 0.5:\n        raise ValueError(\"The 'uparrow' variant requires alpha >= 1/2.\")\n\n    dims = validate_bipartite_dim(rho, dim)\n    rho_b = partial_trace(rho, [0], dims)\n\n    if alpha == 1:"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "def sandwiched_renyi_conditional_entropy(\n    rho: np.ndarray,\n    alpha: float,\n    dim: int | list[int] | tuple | np.ndarray | None = None,\n    variant: str = \"downarrow\",\n) -> float:",
+      "replace": "def sandwiched_renyi_conditional_entropy(\n    rho: np.ndarray,\n    alpha: float,\n    dim: int | list[int] | tuple | np.ndarray | None = None,\n    variant: str = \"downarrow\",\n) -> float:\n    r\"\"\"Compute the sandwiched conditional Rényi entropy of a bipartite state.\n\n    For a bipartite density operator \\(\\rho_{AB}\\), the downarrow sandwiched\n    conditional Rényi entropy is defined by\n\n    \\[\n        \\widetilde{H}^{\\downarrow}_{\\alpha}(A|B)_{\\rho}\n        =\n        -\\widetilde{D}_{\\alpha}\\left(\\rho_{AB}\\parallel I_A \\otimes \\rho_B\\right),\n    \\]\n\n    where \\(\\widetilde{D}_{\\alpha}\\) is the sandwiched Rényi divergence\n\n    \\[\n        \\widetilde{D}_{\\alpha}(\\rho\\|\\sigma)\n        =\n        \\frac{1}{\\alpha - 1}\n        \\log_2\\left(\n            \\mathrm{Tr}\\left[\n                \\left(\n                    \\sigma^{(1-\\alpha)/(2\\alpha)}\n                    \\rho\n                    \\sigma^{(1-\\alpha)/(2\\alpha)}\n                \\right)^\\alpha\n            \\right]\n        \\right).\n    \\]\n\n    The uparrow variant is defined as\n\n    \\[\n        \\widetilde{H}^{\\uparrow}_{\\alpha}(A|B)_{\\rho}\n        =\n        \\inf_{\\sigma_B \\in \\mathcal{D}(\\mathcal{H}_B)}\n        -\\widetilde{D}_{\\alpha}\\left(\\rho_{AB}\\parallel I_A \\otimes \\sigma_B\\right),\n    \\]\n\n    and is supported for \\(\\alpha \\ge 1/2\\). It requires numerical optimization\n    over the set of density operators on subsystem B.\n\n    For `alpha=1`, both variants recover the conditional von Neumann entropy\n    `H(AB) - H(B)`.\n\n    Args:\n        rho: Bipartite density operator.\n        alpha: Rényi order. For `variant=\"downarrow\"`, `alpha > 0`. For\n            `variant=\"uparrow\"`, `alpha >= 1/2`.\n        dim: Dimensions of the two subsystems. If `None`, both subsystems are\n            assumed to have the same dimension.\n        variant: Either `\"downarrow\"` for the standard definition or\n            `\"uparrow\"` for the optimized version (requires `alpha >= 1/2`).\n\n    Returns:\n        The sandwiched conditional Rényi entropy of `rho`.\n\n    Raises:\n        ValueError: If `rho` is not a density matrix, if `alpha` is invalid for\n            the chosen variant, if `variant` is unknown, or if `dim` does not\n            describe a bipartite decomposition of `rho`.\n\n    Examples:\n        Compute the downarrow variant for a Bell state:\n\n        ```python exec=\"1\" source=\"above\" result=\"text\"\n        import numpy as np\n        from toqito.state_props import sandwiched_renyi_conditional_entropy\n\n        psi = np.array([1, 0, 0, 1]) / np.sqrt(2)\n        rho = np.outer(psi, psi.conj())\n        print(sandwiched_renyi_conditional_entropy(rho, alpha=2, dim=2))\n        ```\n\n        For a product state, the conditional entropy matches the Rényi entropy\n        of the first subsystem:\n\n        ```python exec=\"1\" source=\"above\" result=\"text\"\n        import numpy as np\n        from toqito.state_props import sandwiched_renyi_conditional_entropy\n\n        rho = np.diag([1 / 2, 1 / 2, 0, 0])\n        print(sandwiched_renyi_conditional_entropy(rho, alpha=2, dim=2))\n        ```\n\n    \"\"\""
+     },
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "    if variant != \"downarrow\":\n        raise ValueError(\"Only the 'downarrow' sandwiched conditional Rényi entropy is currently supported.\")",
+      "replace": "    if variant not in [\"downarrow\", \"uparrow\"]:\n        raise ValueError(f\"Unknown variant '{variant}'. Supported variants are 'downarrow' and 'uparrow'.\")\n    if variant == \"uparrow\" and alpha < 0.5:\n        raise ValueError(\"The 'uparrow' variant requires alpha >= 1/2.\")"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "        variant: Currently only `\"downarrow\"` is supported.",
+      "replace": "        variant: The variant of the conditional Rényi entropy. Supports `\"downarrow\"` (default) and `\"uparrow\"`. For `\"uparrow\"`, the function performs an optimization over density operators on subsystem B. Requires `alpha >= 1/2`."
+     },
+     {
+      "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+      "search": "    if variant != \"downarrow\":\n        raise ValueError(\"Only the 'downarrow' sandwiched conditional Rényi entropy is currently supported.\")",
+      "replace": "    if variant not in [\"downarrow\", \"uparrow\"]:\n        raise ValueError(f\"The 'variant' parameter must be either 'downarrow' or 'uparrow'. Got '{variant}'.\")\n    \n    if variant == \"uparrow\" and alpha < 0.5:\n        raise ValueError(f\"The 'uparrow' variant requires alpha >= 1/2. Got alpha={alpha}.\")\n\n    if variant == \"downarrow\":\n        return _sandwiched_renyi_conditional_entropy_downarrow(rho, rho_b, alpha, dims[0])\n    else:\n        return _sandwiched_renyi_conditional_entropy_uparrow(rho, rho_b, alpha, dims[0])"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "instance_id": "zauberzeug__nicegui-5858",
+  "repro_file": "tests/test_repro_xterm_resize.py",
+  "repro_code": "from nicegui import ui\nfrom nicegui.testing import Screen\n\n\ndef test_resize_event(screen: Screen) -> None:\n    @ui.page('/')\n    async def main():\n        terminal = ui.xterm()\n        \n        @terminal.on_resize\n        def on_resize(event):\n            ui.label(f'Resize: {event.cols}x{event.rows}')\n\n        terminal.fit()\n\n    screen.open('/')\n    screen.should_contain('Resize: 80x24')\n",
+  "tests_regression": [
+   "tests/test_xterm.py"
+  ],
+  "validations_enregistrees": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "candidats": [
+   {
+    "nom": "greedy-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "nicegui/elements/xterm/xterm.py",
+      "search": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method only resizes the terminal, making the number of rows and columns match the size of the container.\n        Note that you might also need to resize the backing pty to match the new size of the terminal.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        return self.run_method('fit')",
+      "replace": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method resizes the terminal and notifies any registered resize handlers.\n        Note that you might also need to resize the backing pty to match the new size of the terminal.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        self.run_method('fit')\n        self._resize()\n        return self"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t0",
+    "tour": 1,
+    "edits": [
+     {
+      "file": "nicegui/elements/xterm/xterm.py",
+      "search": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method only resizes the terminal, making the number of rows and columns match the size of the container.\n        Note that you might also need to resize the backing pty to match the new size of the terminal.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        return self.run_method('fit')",
+      "replace": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method resizes the terminal and notifies listeners of the new dimensions.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        self.run_method('fit')\n        self._resize()\n        return self"
+     }
+    ]
+   },
+   {
+    "nom": "greedy-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "nicegui/elements/xterm/xterm.py",
+      "search": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method only resizes the terminal, making the number of rows and columns match the size of the container.\n        Note that you might also need to resize the backing pty to match the new size of the terminal.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        return self.run_method('fit')",
+      "replace": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method resizes the terminal and notifies any registered resize handlers.\n        Note that you might also need to resize the backing pty to match the new size of the terminal.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        self.run_method('fit')\n        self._resize()\n        return self"
+     }
+    ]
+   },
+   {
+    "nom": "sample-t1",
+    "tour": 2,
+    "edits": [
+     {
+      "file": "nicegui/elements/xterm/xterm.py",
+      "search": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method only resizes the terminal, making the number of rows and columns match the size of the container.\n        Note that you might also need to resize the backing pty to match the new size of the terminal.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        return self.run_method('fit')",
+      "replace": "    def fit(self) -> AwaitableResponse:\n        \"\"\"Fit the terminal to its container.\n\n        This method resizes the terminal and notifies any registered handlers via `on_resize`.\n        Note that you might also need to resize the backing pty to match the new size of the terminal.\n\n        :return: AwaitableResponse that can be awaited to wait for the completion of the method call\n        \"\"\"\n        return self.run_method('fit')"
+     }
+    ]
+   }
+  ]
+ }
+]
