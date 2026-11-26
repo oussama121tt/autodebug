@@ -1,0 +1,187 @@
+{
+ "instance_id": "conan-io__conan-19750",
+ "debut": "2026-11-25T22:21:23",
+ "pull_s": 105.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 18,
+   "p2p_total": 18
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2248,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.3,
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "conan/api/subapi/graph.py::GraphAPI.load_graph_consumer",
+   "conan/api/subapi/graph.py::GraphAPI.load_graph",
+   "conan/internal/graph/graph_builder.py::DepsGraphBuilder._create_new_node",
+   "conan/internal/graph/graph_builder.py::DepsGraphBuilder._expand_require",
+   "conan/cli/commands/install.py::_run_install_command"
+  ],
+  "cause": {
+   "cause": "L'assertion échoue car le code suppose que les versions de plage (ranges) ne doivent jamais apparaître dans les définitions de dépendances transitives, mais le profil `[platform_requires]` contient une plage (`dep/[>=1.0]`) qui est propagée sans être résolue ou rejetée avant d'atteindre cette vérification.",
+   "file": "conan/internal/graph/graph.py",
+   "symbol": "Node.propagate_downstream",
+   "line": 139,
+   "evidence": [
+    {
+     "file": "conan/internal/graph/graph.py",
+     "line": 139,
+     "note": "L'assertion `assert not require.version_range` échoue car `require` provient d'un profil `[platform_requires]` contenant une plage de version non résolue."
+    },
+    {
+     "file": "conan/internal/graph/graph_builder.py",
+     "line": 420,
+     "note": "L'appel à `propagate_downstream` se fait depuis `_create_new_node`, indiquant que la propagation de la dépendance (incluant sa plage) a eu lieu avant cette vérification."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "Le test échoue car il manque le fichier conanfile.txt dans le répertoire du client, ce qui génère une erreur 'Conanfile not found' avant même que la logique des version ranges ne soit évaluée. L'échec ne correspond donc pas au bogue décrit (AssertionError sur les version ranges)."
+   },
+   {
+    "essai": 3,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 1057 fichiers, 3262 symboles, 2.106 s",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: juge rejette (Le test échoue car il manque le fichier conanfile.txt dans le répertoire du client, ce qui génère une erreur 'Conanfile )",
+   "reproduce essai 3: ok (échec sur une assertion)",
+   "localize: échoués=['test_export_read_only', 'test_install', 'test_install_version_range_in_platform_requires'] réussis=57 cadres=3",
+   "explain: Node.propagate_downstream (conan/internal/graph/graph.py:139)"
+  ],
+  "tests_regression": [
+   "test/functional/command/export_test.py",
+   "test/functional/toolchains/meson/test_install.py",
+   "test/integration/command/export/export_test.py",
+   "test/integration/command/export/test_export.py",
+   "test/integration/command/install/install_test.py"
+  ],
+  "durees_etapes": {
+   "index": 2.1,
+   "reproduce": 31.1,
+   "localize": 14.2,
+   "explain": 7.5,
+   "generate_patches": 8.9,
+   "validate": 51.8
+  },
+  "bm25_top": [
+   "conan/api/subapi/graph.py::GraphAPI.load_graph_consumer",
+   "conan/api/subapi/graph.py::GraphAPI.load_graph",
+   "conan/internal/graph/graph_builder.py::DepsGraphBuilder._create_new_node",
+   "conan/internal/graph/graph_builder.py::DepsGraphBuilder._expand_require",
+   "conan/cli/commands/install.py::_run_install_command"
+  ],
+  "agent_s": 115.6,
+  "duree_totale_s": 155.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1281,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.5,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32807 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 364.5,
+  "duree_totale_s": 395.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "conan/internal/api/profile/profile_loader.py"
+  ],
+  "fonctions_or": [
+   "conan/internal/api/profile/profile_loader.py::_ProfileValueParser.get_profile"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 591.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 171.6
+}
