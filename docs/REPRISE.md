@@ -92,6 +92,16 @@ diagnostic est limité par le réseau. Garde-fous :
   fusionné, 7,5 Go, régénérables) ; 169,2 Go libres, rejeu relancé. Le disque virtuel de Podman
   fait 136 Go (non compacté).
 
+## Préchargement des images de dev_easy (chef de projet, 26/11 ~11:35)
+
+`python -u -m scripts.prefetch_t3` (journal `data/e4/prefetch_t3.log`) pendant la génération T3' :
+un `podman pull` à la fois, dans l'ordre de passage, jamais la tâche en cours, aucune suppression,
+ordre des tâches inchangé. Disque sous 155 Go ou RAM sous 1 Go : pull interrompu ; **suspendu**
+puis repris au-dessus de 155 Go et 3 Go de RAM (choix : un arrêt définitif au premier creux de RAM
+l'aurait supprimé aussitôt). Aucun effet attendu sur la mesure : les réglages, le prompt et l'ordre
+sont inchangés ; seuls le réseau et le disque sont partagés (les délais dépassés des tests restent
+enregistrés).
+
 ## Ordre après la génération T3' (chef de projet, 26/11 ~09:25)
 
 `t3_eval juger` (9B) → `t3_stats` → explications de référence → juge `gpt-oss-20b`, sans attendre
