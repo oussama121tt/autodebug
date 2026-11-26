@@ -24,16 +24,14 @@
     localisation ratée 6.
 - **Réserves à écrire avec ces chiffres** (constatées après le final, rien n'est changé) :
   - A0 : 41 exécutions sur 79 s'arrêtent sur `ContextWindowExceededError` (contexte fixé à 32k).
-  - A1 : aucun patch sélectionné. 22 tâches reproduites, 44 candidats : 25 échouent au test de
-    reproduction et à la régression, 16 à la reproduction seule, 3 à la régression seule
-    (`conan-io__conan-19750`, `mempalace__mempalace-1004`). La régression de l'agent ne déduit pas
-    les tests déjà en échec avant le patch ; l'effet sur ces 2 tâches n'est pas vérifié par
-    exécution.
-  - La ligne « Interrompue, à refaire : conan-io__conan-17387 » de `final.md` est fausse pour le
-    final : note d'un essai antérieur écrite en dur dans `eval/e4_report.py` (ligne 60), à corriger
-    après l'ablation, puis rapport à régénérer.
-- **En cours** : ablation réduite `loc=complete` (30 tâches), lancée à 01:48 ; `bm25` ensuite.
-  Durée non mesurée.
+  - A1 : aucun patch sélectionné. 22 tâches reproduites, **88 candidats** (2 tours de 2, 62
+    distincts). Correction du 26/11 : « 44 candidats » ne comptait que le dernier tour, seul gardé
+    dans les enregistrements. Détail : `docs/diagnostic_final.md`.
+- **Ablation arrêtée** le 26/11 à 01:55, 0 tâche terminée (écart dans `docs/analyse_prevue.md`
+  § 6). Note fausse sur `conan-17387` retirée de `final.md`.
+- **Nouveau plan** (chef de projet) : aucune modification de l'agent ni nouvelle exécution du
+  final ; diagnostic exploratoire (`python -m eval.diagnostic_final extraire|rejouer|rapport`,
+  reprise par tâche), puis T3', puis explications.
 - **Incidents** : aucune erreur d'infrastructure ni reprise dans le final ; 1 environnement invalide
   (`azure-samples__azure-search-openai-demo-3025` : la suite télécharge un fichier `tiktoken`,
   impossible hors ligne) ; 6 tâches valides au sens ajusté seulement (`astronomy-commons__lsdb-1349`, `destine-climate-dt__aqua-2768`, `geopython__pygeoapi-2338`, `mempalace__mempalace-1004`, `pdm-project__pdm-3759`, `tox-dev__tox-3904`).
@@ -44,12 +42,9 @@
 - **RAM libre minimale** depuis le 25/11 05:17 : 107 Mo ; `data/PAUSE_AUTRE_AGENT` créé sous 1 Go
   et retiré au-dessus de 3 Go, 37 pauses. **Disque libre** : 167,5 Go à 01:51 (minimum 155,2 Go,
   au-dessus du seuil de 150).
-- **Ordre après l'ablation** : le juge est téléchargé, donc **explications d'abord, puis T3'**.
 - **Non comparables** : dev_easy (ancienne installation et ancien parseur) et le final.
-- **Pilotage** : une seule session (celle ouverte le 25/11 après-midi). La file du final et la veille
-  RAM sont des tâches de fond de la session d'origine : ne pas la fermer ni l'archiver avant la fin
-  des calculs. Si la file meurt : `python -u -m scripts.file_attente tout`, une seule copie (reprise
-  par checkpoints).
+- **Pilotage** : une seule session (celle ouverte le 25/11 après-midi). La file est arrêtée : ne
+  pas la relancer. `veille_ram` tourne encore (tâche de fond de la session d'origine).
 
 ## File ajoutée le 25/11 (après l'ablation réduite) : explications et T3'
 
