@@ -247,3 +247,23 @@ tel).
 - **Final** : résultats acceptés tels quels ; aucune modification de l'agent, aucune nouvelle
   exécution (ce serait choisir après coup). Le diagnostic qui suit
   (`docs/diagnostic_final.md`) est **exploratoire**.
+
+### 26/11/2026 : T3', contexte d'entraînement 4 096 au lieu de 6 144
+
+Écrit **avant** l'entraînement complet et avant toute mesure de T3'.
+
+- **Test du pire cas à 6 144** (RTX 5050, 8 151 Mio ; un exemple par pas, gradient checkpointing
+  actif, plus long exemple en premier : 6 032 tokens, dont 5 854 de prompt) : **mémoire dépassée
+  dès cet exemple**. 6,05 Gio alloués et 1,03 Gio réservés libres, 1,09 Gio de plus demandés, pour
+  7,70 Gio autorisés (pic alloué relevé avant l'échec : 6,98 Gio).
+  `eval/results/t3/pire_cas_6144.json`.
+- **À 4 096** : les 16 plus longs exemples, un pas d'optimisation et la validation passent ; pic
+  alloué **6,31 Gio**, réservé 7,70 Gio (au plafond). `eval/results/t3/pire_cas_4096.json`.
+- **Écart** : entraînement à 4 096. Les **15 exemples** plus longs sont retirés (14 d'entraînement,
+  1 de validation), aucun n'est tronqué : 2 782 et 203 exemples.
+- **Sans effet sur le calcul** (gestion de la mémoire) : couche de sortie appliquée aux seules
+  positions de la réponse (perte identique à ``model(**batch).loss`` à 1e-6 près, vérifié sur
+  CPU) ; cache GPU vidé après chaque exemple et chaque évaluation ; mémoire plafonnée à 97 %.
+- **Évaluation inchangée** : même prompt et même contexte de serveur (32 768) pour les trois
+  modèles. Conséquence à signaler : le LoRA n'a vu aucun exemple de plus de 4 096 tokens ; des
+  prompts d'évaluation peuvent être plus longs.

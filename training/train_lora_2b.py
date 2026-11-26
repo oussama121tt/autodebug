@@ -207,15 +207,36 @@ def build_model(args: argparse.Namespace, tok: Any, backend: str) -> tuple[Any, 
     return model, "peft"
 
 
+def perte_reponse(model: Any, batch: dict[str, torch.Tensor]) -> torch.Tensor:
+    """Même perte que ``model(**batch).loss`` (moyenne sur les positions de la réponse), mais la
+    couche de sortie n'est appliquée qu'à ces positions : les logits du prompt, masqués, ne
+    tiendraient pas dans les 8 Go (vocabulaire x longueur)."""
+    labels = batch["labels"]
+    long = labels.shape[1]
+    debut = int((labels != -100).any(dim=0).nonzero()[0]) - 1  # logit qui prédit la 1re cible
+    sortie = model(
+        input_ids=batch["input_ids"],
+        attention_mask=batch["attention_mask"],
+        logits_to_keep=long - debut,
+        use_cache=False,
+    )
+    logits = sortie.logits[:, :-1].float()
+    return torch.nn.functional.cross_entropy(
+        logits.reshape(-1, logits.shape[-1]), labels[:, debut + 1 :].reshape(-1), ignore_index=-100
+    )
+
+
 def evaluate(model: Any, loader: DataLoader, device: torch.device) -> float:
     model.eval()
     total, n = 0.0, 0
     with torch.no_grad():
         for batch in loader:
-            sortie = model(**{k: v.to(device) for k, v in batch.items()})
-            total += float(sortie.loss.item()) * len(batch["input_ids"])
+            perte = perte_reponse(model, {k: v.to(device) for k, v in batch.items()})
+            total += float(perte.item()) * len(batch["input_ids"])
             n += len(batch["input_ids"])
     model.train()
+    if device.type == "cuda":
+        torch.cuda.empty_cache()  # rend les blocs de l'évaluation avant la passe arrière
     return total / max(1, n)
 
 
@@ -299,10 +320,12 @@ def train_manual(
             restants -= 1
             tokens += int(batch["attention_mask"].sum())
             batch = {k: v.to(device) for k, v in batch.items()}
-            sortie = model(**batch)
-            (sortie.loss / args.grad_accum).backward()
-            pertes.append(float(sortie.loss.item()))
+            perte = perte_reponse(model, batch)
+            (perte / args.grad_accum).backward()
+            pertes.append(float(perte.item()))
             accum += 1
+            if cuda:
+                torch.cuda.empty_cache()  # longueurs variables : évite la fragmentation (8 Go)
             # Le dernier lot incomplet de l'époque fait aussi un pas.
             if accum < args.grad_accum and restants:
                 continue
