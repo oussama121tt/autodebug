@@ -366,37 +366,43 @@ def generer(modeles: list[str], limite: int) -> int:
         if libre < DISQUE_MIN_GO:
             print(f"GARDE-FOU DISQUE : {libre:.1f} Go libres, arrêt avant {iid}", flush=True)
             return 1
-        client, image, erreur = None, None, ""
+        image, erreur = None, ""
         try:
             tache = load_task(iid)
             image = f"{tache['docker_image']}:latest"
             try:
                 pull_image(tache["docker_image"])
-                client = docker.DockerClient(base_url=PIPE, timeout=3600)
             except Exception as exc:  # image indisponible : infrastructure, pour les trois
                 erreur = f"{type(exc).__name__}: {str(exc)[:300]}"
             for modele in a_faire:
                 enreg, infra = None, erreur
                 for _ in range(0 if erreur else 2):  # une seule nouvelle tentative
+                    client = None
                     try:
                         serveur.demarrer(modele)
+                        # Client neuf à chaque essai : Podman ferme une connexion restée inactive
+                        # pendant la génération précédente (ConnectionError, 26/11).
+                        client = docker.DockerClient(base_url=PIPE, timeout=3600)
                         enreg = tache_modele(iid, modele, tache, client)
                         break
                     except Exception as exc:
                         infra = f"{type(exc).__name__}: {str(exc)[:300]}"
                     finally:
                         serveur.arreter()
+                        if client is not None:
+                            with contextlib.suppress(Exception):
+                                client.close()
                 if enreg is None:
                     enreg = {"instance_id": iid, "modele": modele, "source": SOURCE, "infra": infra}
                 _ecrire(DATA / modele / "generations.jsonl", enreg)
                 etat = "erreur d'infrastructure" if "infra" in enreg else f"v2={enreg['v2_ok']}"
                 print(f"[{n}/{len(taches)}] {iid} {modele} : {etat}", flush=True)
         finally:
-            if client is not None:
+            if image is not None:
                 with contextlib.suppress(Exception):
-                    client.images.remove(image, force=True)
-                with contextlib.suppress(Exception):
-                    client.close()
+                    menage = docker.DockerClient(base_url=PIPE, timeout=3600)
+                    menage.images.remove(image, force=True)
+                    menage.close()
     print("passe 1 terminée", flush=True)
     return 0
 
