@@ -1,0 +1,150 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-33565",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 2,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [],
+    "fin": "s.cpython-313-x86_64-linux-gnu.so.p/_loss.c:87693:11: note: ‘__pyx_v_p’ was declared here\n87693 |   double *__pyx_v_p;\n      |           ^~~~~~~~~\n[250/251] Linking target sklearn/_loss/_loss.cpython-313-x86_64-linux-gnu.so\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\n\u001b[31mERROR\u001b[0m tests/test_repro_float32_large_n.py - AssertionError: Coefficients [1.1635013  0.43804753] deviate too much from ...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n\u001b[31m\u001b[33m1 warning\u001b[0m, \u001b[31m\u001b[1m1 error\u001b[0m\u001b[31m in 35.11s\u001b[0m\u001b[0m\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [],
+    "fin": "ot checking array_api input\n\u001b[33mSKIPPED\u001b[0m [16] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: array_api_strict is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [8] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: cupy is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [56] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: torch is not installed: not checking array_api input\n\u001b[33m\u001b[32m152 passed\u001b[0m, \u001b[33m\u001b[1m89 skipped\u001b[0m, \u001b[33m\u001b[1m29 warnings\u001b[0m\u001b[33m in 8.65s\u001b[0m\u001b[0m\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "9016 ], dtype=float32), [0.5, 2.0], rtol=0.001)\u001b[0m\n\u001b[1m\u001b[31mE    +    where <function allclose at 0x7c73267e13f0> = <module 'numpy' from '/opt/conda/envs/testbed/lib/python3.13/site-packages/numpy/__init__.py'>.allclose\u001b[0m\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\n\u001b[31mERROR\u001b[0m tests/test_repro_float32_large_n.py - AssertionError: Coefficients [0.4139197 2.429016 ] deviate too much from ex...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n\u001b[31m\u001b[33m1 warning\u001b[0m, \u001b[31m\u001b[1m1 error\u001b[0m\u001b[31m in 1.02s\u001b[0m\u001b[0m\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "ot checking array_api input\n\u001b[33mSKIPPED\u001b[0m [16] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: array_api_strict is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [8] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: cupy is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [56] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: torch is not installed: not checking array_api input\n\u001b[33m\u001b[32m152 passed\u001b[0m, \u001b[33m\u001b[1m89 skipped\u001b[0m, \u001b[33m\u001b[1m29 warnings\u001b[0m\u001b[33m in 8.56s\u001b[0m\u001b[0m\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "9016 ], dtype=float32), [0.5, 2.0], rtol=0.001)\u001b[0m\n\u001b[1m\u001b[31mE    +    where <function allclose at 0x76d81bdf1670> = <module 'numpy' from '/opt/conda/envs/testbed/lib/python3.13/site-packages/numpy/__init__.py'>.allclose\u001b[0m\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\n\u001b[31mERROR\u001b[0m tests/test_repro_float32_large_n.py - AssertionError: Coefficients [0.4139197 2.429016 ] deviate too much from ex...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n\u001b[31m\u001b[33m1 warning\u001b[0m, \u001b[31m\u001b[1m1 error\u001b[0m\u001b[31m in 0.96s\u001b[0m\u001b[0m\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "ot checking array_api input\n\u001b[33mSKIPPED\u001b[0m [16] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: array_api_strict is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [8] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: cupy is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [56] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: torch is not installed: not checking array_api input\n\u001b[33m\u001b[32m152 passed\u001b[0m, \u001b[33m\u001b[1m89 skipped\u001b[0m, \u001b[33m\u001b[1m29 warnings\u001b[0m\u001b[33m in 8.46s\u001b[0m\u001b[0m\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "9016 ], dtype=float32), [0.5, 2.0], rtol=0.001)\u001b[0m\n\u001b[1m\u001b[31mE    +    where <function allclose at 0x7ea3a4df1370> = <module 'numpy' from '/opt/conda/envs/testbed/lib/python3.13/site-packages/numpy/__init__.py'>.allclose\u001b[0m\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\n\u001b[31mERROR\u001b[0m tests/test_repro_float32_large_n.py - AssertionError: Coefficients [0.4139197 2.429016 ] deviate too much from ex...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n\u001b[31m\u001b[33m1 warning\u001b[0m, \u001b[31m\u001b[1m1 error\u001b[0m\u001b[31m in 0.94s\u001b[0m\u001b[0m\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "ot checking array_api input\n\u001b[33mSKIPPED\u001b[0m [16] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: array_api_strict is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [8] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: cupy is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [56] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: torch is not installed: not checking array_api input\n\u001b[33m\u001b[32m152 passed\u001b[0m, \u001b[33m\u001b[1m89 skipped\u001b[0m, \u001b[33m\u001b[1m29 warnings\u001b[0m\u001b[33m in 8.46s\u001b[0m\u001b[0m\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "9016 ], dtype=float32), [0.5, 2.0], rtol=0.001)\u001b[0m\n\u001b[1m\u001b[31mE    +    where <function allclose at 0x787ddfbb94f0> = <module 'numpy' from '/opt/conda/envs/testbed/lib/python3.13/site-packages/numpy/__init__.py'>.allclose\u001b[0m\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\n\u001b[31mERROR\u001b[0m tests/test_repro_float32_large_n.py - AssertionError: Coefficients [0.4139197 2.429016 ] deviate too much from ex...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n\u001b[31m\u001b[33m1 warning\u001b[0m, \u001b[31m\u001b[1m1 error\u001b[0m\u001b[31m in 0.95s\u001b[0m\u001b[0m\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "ot checking array_api input\n\u001b[33mSKIPPED\u001b[0m [16] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: array_api_strict is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [8] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: cupy is not installed: not checking array_api input\n\u001b[33mSKIPPED\u001b[0m [56] ../opt/conda/envs/testbed/lib/python3.13/site-packages/_pytest/unittest.py:502: torch is not installed: not checking array_api input\n\u001b[33m\u001b[32m152 passed\u001b[0m, \u001b[33m\u001b[1m89 skipped\u001b[0m, \u001b[33m\u001b[1m29 warnings\u001b[0m\u001b[33m in 8.45s\u001b[0m\u001b[0m\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 73,
+    "p2p_total": 76,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 73,
+    "p2p_total": 76,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 73,
+    "p2p_total": 76,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 1,
+    "p2p_passent": 73,
+    "p2p_total": 76,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 800.4
+}

@@ -1,0 +1,160 @@
+{
+ "instance_id": "pallets__click-3239",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_negative_flag_default.py::test_negative_flag_default"
+    ],
+    "fin": "xyz', 'enable_xyz', flag_value=False, default=True, show_default=True)\n        def cli(enable_xyz):\n            return enable_xyz\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.output.strip() == 'enable_xyz = True'\nE       AssertionError: assert '' == 'enable_xyz = True'\nE         \nE         - enable_xyz = True\n\ntests/test_repro_negative_flag_default.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_negative_flag_default.py::test_negative_flag_default\n1 failed in 0.01s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 340,
+    "echecs": [],
+    "fin": "sts/test_utils.py::test_iter_keepopenfile\nPASSED tests/test_utils.py::test_styling[styles9-\\x1b[41mx y\\x1b[0m]\nPASSED tests/test_utils.py::test_echo_via_pager[test3-cat ]\nPASSED tests/test_utils.py::test_make_default_short_help[-sentence < max]\nSKIPPED [16] tests/test_termui.py:346: Tests user-input using the msvcrt module.\nSKIPPED [2] tests/test_termui.py:371: Tests user-input using the msvcrt module.\nSKIPPED [2] tests/test_termui.py:515: Windows-specific editor paths\nSKIPPED [3] tests/test_termui.py:356: Tests special character inputs using the msvcrt module.\n380 passed, 23 skipped in 0.57s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_negative_flag_default.py::test_negative_flag_default"
+     ],
+     "fin": "xyz', 'enable_xyz', flag_value=False, default=True, show_default=True)\n        def cli(enable_xyz):\n            return enable_xyz\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.output.strip() == 'enable_xyz = True'\nE       AssertionError: assert '' == 'enable_xyz = True'\nE         \nE         - enable_xyz = True\n\ntests/test_repro_negative_flag_default.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_negative_flag_default.py::test_negative_flag_default\n1 failed in 0.01s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 340,
+     "echecs": [],
+     "fin": "/test_shell_completion.py::test_option_flag\nPASSED tests/test_shell_completion.py::test_nested_group[args0--expect0]\nPASSED tests/test_shell_completion.py::test_absolute_path\nPASSED tests/test_shell_completion.py::test_choice_special_characters\nSKIPPED [16] tests/test_termui.py:346: Tests user-input using the msvcrt module.\nSKIPPED [3] tests/test_termui.py:356: Tests special character inputs using the msvcrt module.\nSKIPPED [2] tests/test_termui.py:515: Windows-specific editor paths\nSKIPPED [2] tests/test_termui.py:371: Tests user-input using the msvcrt module.\n380 passed, 23 skipped in 0.47s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_negative_flag_default.py::test_negative_flag_default"
+     ],
+     "fin": "xyz', 'enable_xyz', flag_value=False, default=True, show_default=True)\n        def cli(enable_xyz):\n            return enable_xyz\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.output.strip() == 'enable_xyz = True'\nE       AssertionError: assert '' == 'enable_xyz = True'\nE         \nE         - enable_xyz = True\n\ntests/test_repro_negative_flag_default.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_negative_flag_default.py::test_negative_flag_default\n1 failed in 0.01s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 340,
+     "echecs": [],
+     "fin": "y::test_parser_default_prefixes\nPASSED tests/test_parser.py::test_split_arg_string[cli a b c-expect0]\nPASSED tests/test_parser.py::test_split_arg_string[cli 'my file'-expect2]\nPASSED tests/test_parser.py::test_split_arg_string[cli my\\\\-expect3]\nSKIPPED [16] tests/test_termui.py:346: Tests user-input using the msvcrt module.\nSKIPPED [3] tests/test_termui.py:356: Tests special character inputs using the msvcrt module.\nSKIPPED [2] tests/test_termui.py:515: Windows-specific editor paths\nSKIPPED [2] tests/test_termui.py:371: Tests user-input using the msvcrt module.\n380 passed, 23 skipped in 0.45s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_negative_flag_default.py::test_negative_flag_default"
+     ],
+     "fin": "xyz', 'enable_xyz', flag_value=False, default=True, show_default=True)\n        def cli(enable_xyz):\n            return enable_xyz\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.output.strip() == 'enable_xyz = True'\nE       AssertionError: assert '' == 'enable_xyz = True'\nE         \nE         - enable_xyz = True\n\ntests/test_repro_negative_flag_default.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_negative_flag_default.py::test_negative_flag_default\n1 failed in 0.02s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 340,
+     "echecs": [],
+     "fin": "ram_name[example.py-None-example.py]\nPASSED tests/test_utils.py::test_styling[styles4-\\x1b[34mx y\\x1b[0m]\nPASSED tests/test_utils.py::test_echo_via_pager[test2- cat ]\nPASSED tests/test_utils.py::test_make_default_short_help[-ignore dot in word]\nSKIPPED [16] tests/test_termui.py:346: Tests user-input using the msvcrt module.\nSKIPPED [2] tests/test_termui.py:515: Windows-specific editor paths\nSKIPPED [2] tests/test_termui.py:371: Tests user-input using the msvcrt module.\nSKIPPED [3] tests/test_termui.py:356: Tests special character inputs using the msvcrt module.\n380 passed, 23 skipped in 0.50s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_negative_flag_default.py::test_negative_flag_default"
+     ],
+     "fin": "xyz', 'enable_xyz', flag_value=False, default=True, show_default=True)\n        def cli(enable_xyz):\n            return enable_xyz\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.output.strip() == 'enable_xyz = True'\nE       AssertionError: assert '' == 'enable_xyz = True'\nE         \nE         - enable_xyz = True\n\ntests/test_repro_negative_flag_default.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_negative_flag_default.py::test_negative_flag_default\n1 failed in 0.02s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 340,
+     "echecs": [],
+     "fin": "st_split_arg_string[cli my\\\\ file-expect4]\nPASSED tests/test_parser.py::test_split_arg_string[cli 'my file'-expect2]\nPASSED tests/test_parser.py::test_split_arg_string[cli a b c-expect0]\nPASSED tests/test_parser.py::test_parser_default_prefixes\nSKIPPED [16] tests/test_termui.py:346: Tests user-input using the msvcrt module.\nSKIPPED [3] tests/test_termui.py:356: Tests special character inputs using the msvcrt module.\nSKIPPED [2] tests/test_termui.py:515: Windows-specific editor paths\nSKIPPED [2] tests/test_termui.py:371: Tests user-input using the msvcrt module.\n380 passed, 23 skipped in 0.50s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 694,
+    "p2p_total": 694,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 685,
+    "p2p_total": 694,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 694,
+    "p2p_total": 694,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 685,
+    "p2p_total": 694,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 461.2
+}

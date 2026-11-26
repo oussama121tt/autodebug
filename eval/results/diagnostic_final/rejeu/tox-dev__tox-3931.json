@@ -1,0 +1,169 @@
+{
+ "instance_id": "tox-dev__tox-3931",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array"
+    ],
+    "fin": "\")\n        schema = json.loads(result.out)\n        env_deps = schema[\"properties\"][\"env_run_base\"][\"properties\"][\"deps\"]\n        assert env_deps[\"type\"] in (\"array\", \"string\")\n>       assert \"items\" in env_deps\nE       AssertionError: assert 'items' in {'type': 'string', 'description': 'python dependencies with optional version specifiers, as specified by PEP-440'}\n\ntests/test_repro_schema_deps.py:20: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array - ...\n1 failed in 0.05s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 85,
+    "echecs": [],
+    "fin": "icit\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[dotted_py_version_with_factor]\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[dotted_py_version_single]\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[explicit_version_format]\nPASSED tests/session/test_env_select.py::test_dotted_env_no_normalized_match_allows_adhoc\nPASSED tests/session/test_env_select.py::test_dotted_env_multiple_suggestions\nSKIPPED [2] tests/session/cmd/test_schema.py:63: tombi not installed\n85 passed, 2 skipped in 1.86s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array"
+     ],
+     "fin": "  packaging.requirements.Requirement,\n            tox.tox_env.python.pip.req_file.PythonDeps,\n            tox.tox_env.python.pip.req_file.PythonConstraints,\n        }:\n            return {\"type\": \"string\"}\n>       if of_type is tox.config.types.Deps:\n                      ^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: module 'tox.config.types' has no attribute 'Deps'\n\nsrc/tox/session/cmd/schema.py:221: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array - ...\n1 failed in 0.05s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 83,
+     "echecs": [
+      "tests/session/cmd/test_schema.py::test_schema_freshness",
+      "tests/session/cmd/test_schema.py::test_show_schema_empty_dir"
+     ],
+     "fin": "nv_name_suggests_normalized[dotted_py_version_single]\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[explicit_version_format]\nPASSED tests/session/test_env_select.py::test_dotted_env_no_normalized_match_allows_adhoc\nPASSED tests/session/test_env_select.py::test_dotted_env_multiple_suggestions\nSKIPPED [2] tests/session/cmd/test_schema.py:63: tombi not installed\nFAILED tests/session/cmd/test_schema.py::test_show_schema_empty_dir - Attribu...\nFAILED tests/session/cmd/test_schema.py::test_schema_freshness - AttributeErr...\n2 failed, 83 passed, 2 skipped in 1.23s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array"
+     ],
+     "fin": "\")\n        schema = json.loads(result.out)\n        env_deps = schema[\"properties\"][\"env_run_base\"][\"properties\"][\"deps\"]\n        assert env_deps[\"type\"] in (\"array\", \"string\")\n>       assert \"items\" in env_deps\nE       AssertionError: assert 'items' in {'type': 'string', 'description': 'python dependencies with optional version specifiers, as specified by PEP-440'}\n\ntests/test_repro_schema_deps.py:20: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array - ...\n1 failed in 0.04s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 85,
+     "echecs": [],
+     "fin": "icit\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[dotted_py_version_with_factor]\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[dotted_py_version_single]\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[explicit_version_format]\nPASSED tests/session/test_env_select.py::test_dotted_env_no_normalized_match_allows_adhoc\nPASSED tests/session/test_env_select.py::test_dotted_env_multiple_suggestions\nSKIPPED [2] tests/session/cmd/test_schema.py:63: tombi not installed\n85 passed, 2 skipped in 1.18s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array"
+     ],
+     "fin": "  packaging.requirements.Requirement,\n            tox.tox_env.python.pip.req_file.PythonDeps,\n            tox.tox_env.python.pip.req_file.PythonConstraints,\n        }:\n            return {\"type\": \"string\"}\n>       if of_type is tox.config.types.Deps:\n                      ^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: module 'tox.config.types' has no attribute 'Deps'\n\nsrc/tox/session/cmd/schema.py:221: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array - ...\n1 failed in 0.05s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 83,
+     "echecs": [
+      "tests/session/cmd/test_schema.py::test_schema_freshness",
+      "tests/session/cmd/test_schema.py::test_show_schema_empty_dir"
+     ],
+     "fin": "nv_name_suggests_normalized[dotted_py_version_single]\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[explicit_version_format]\nPASSED tests/session/test_env_select.py::test_dotted_env_no_normalized_match_allows_adhoc\nPASSED tests/session/test_env_select.py::test_dotted_env_multiple_suggestions\nSKIPPED [2] tests/session/cmd/test_schema.py:63: tombi not installed\nFAILED tests/session/cmd/test_schema.py::test_show_schema_empty_dir - Attribu...\nFAILED tests/session/cmd/test_schema.py::test_schema_freshness - AttributeErr...\n2 failed, 83 passed, 2 skipped in 1.22s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array"
+     ],
+     "fin": " _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nof_type = <class 'tox.config.set_env.SetEnv'>\n\n    def _process_type(of_type: typing.Any) -> dict[str, typing.Any]:  # noqa: C901, PLR0911, PLR0912\n>       if of_type is tox.config.types.EnvDeps:\n                      ^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: module 'tox.config.types' has no attribute 'EnvDeps'\n\nsrc/tox/session/cmd/schema.py:212: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_repro_schema_deps.py::test_schema_env_deps_accepts_array - ...\n1 failed in 0.05s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 83,
+     "echecs": [
+      "tests/session/cmd/test_schema.py::test_schema_freshness",
+      "tests/session/cmd/test_schema.py::test_show_schema_empty_dir"
+     ],
+     "fin": "nv_name_suggests_normalized[dotted_py_version_single]\nPASSED tests/session/test_env_select.py::test_dotted_env_name_suggests_normalized[explicit_version_format]\nPASSED tests/session/test_env_select.py::test_dotted_env_no_normalized_match_allows_adhoc\nPASSED tests/session/test_env_select.py::test_dotted_env_multiple_suggestions\nSKIPPED [2] tests/session/cmd/test_schema.py:63: tombi not installed\nFAILED tests/session/cmd/test_schema.py::test_show_schema_empty_dir - Attribu...\nFAILED tests/session/cmd/test_schema.py::test_schema_freshness - AttributeErr...\n2 failed, 83 passed, 2 skipped in 1.21s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 0,
+    "p2p_total": 2,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 2,
+    "p2p_total": 2,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 0,
+    "p2p_total": 2,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 0,
+    "p2p_total": 2,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 469.9
+}

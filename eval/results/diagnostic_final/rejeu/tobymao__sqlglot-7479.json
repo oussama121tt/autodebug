@@ -1,0 +1,145 @@
+{
+ "instance_id": "tobymao__sqlglot-7479",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_ai_nodes.py::test_ai_nodes"
+    ],
+    "fin": "SIMILARITY\", \"AI.GENERATE\"), f\"Expected AI.* function for {sql}, got {fn.name}\"\nE           AssertionError: Expected AI.* function for SELECT AI.EMBED(\"hello\"), got EMBED\nE           assert 'EMBED' in ('AI.EMBED', 'AI.SIMILARITY', 'AI.GENERATE')\nE            +  where 'EMBED' = Anonymous(\\n  this=EMBED,\\n  expressions=[\\n    Literal(this='hello', is_string=True)]).name\n\ntests/test_repro_ai_nodes.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_ai_nodes.py::test_ai_nodes - AssertionError: Expected...\n1 failed in 0.22s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 121,
+    "echecs": [],
+    "fin": "s/test_parser.py::TestParser::test_transactions\nPASSED tests/test_parser.py::TestParser::test_tuple\nPASSED tests/test_parser.py::TestParser::test_type_literals\nPASSED tests/test_parser.py::TestParser::test_udf_meta\nPASSED tests/test_parser.py::TestParser::test_unary_plus\nPASSED tests/test_parser.py::TestParser::test_union\nPASSED tests/test_parser.py::TestParser::test_unnest\nPASSED tests/test_parser.py::TestParser::test_unnest_projection\nPASSED tests/test_parser.py::TestParser::test_values_as_identifier\nPASSED tests/test_parser.py::TestParser::test_var\n121 passed, 1120 subtests passed in 0.70s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_ai_nodes.py::test_ai_nodes"
+     ],
+     "fin": "SIMILARITY\", \"AI.GENERATE\"), f\"Expected AI.* function for {sql}, got {fn.name}\"\nE           AssertionError: Expected AI.* function for SELECT AI.EMBED(\"hello\"), got EMBED\nE           assert 'EMBED' in ('AI.EMBED', 'AI.SIMILARITY', 'AI.GENERATE')\nE            +  where 'EMBED' = Anonymous(\\n  this=EMBED,\\n  expressions=[\\n    Literal(this='hello', is_string=True)]).name\n\ntests/test_repro_ai_nodes.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_ai_nodes.py::test_ai_nodes - AssertionError: Expected...\n1 failed in 0.05s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 121,
+     "echecs": [],
+     "fin": "s/test_parser.py::TestParser::test_transactions\nPASSED tests/test_parser.py::TestParser::test_tuple\nPASSED tests/test_parser.py::TestParser::test_type_literals\nPASSED tests/test_parser.py::TestParser::test_udf_meta\nPASSED tests/test_parser.py::TestParser::test_unary_plus\nPASSED tests/test_parser.py::TestParser::test_union\nPASSED tests/test_parser.py::TestParser::test_unnest\nPASSED tests/test_parser.py::TestParser::test_unnest_projection\nPASSED tests/test_parser.py::TestParser::test_values_as_identifier\nPASSED tests/test_parser.py::TestParser::test_var\n121 passed, 1120 subtests passed in 0.58s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": false,
+    "detail": "sqlglot/dialects/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_ai_nodes.py::test_ai_nodes"
+     ],
+     "fin": "SIMILARITY\", \"AI.GENERATE\"), f\"Expected AI.* function for {sql}, got {fn.name}\"\nE           AssertionError: Expected AI.* function for SELECT AI.EMBED(\"hello\"), got EMBED\nE           assert 'EMBED' in ('AI.EMBED', 'AI.SIMILARITY', 'AI.GENERATE')\nE            +  where 'EMBED' = Anonymous(\\n  this=EMBED,\\n  expressions=[\\n    Literal(this='hello', is_string=True)]).name\n\ntests/test_repro_ai_nodes.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_ai_nodes.py::test_ai_nodes - AssertionError: Expected...\n1 failed in 0.04s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 121,
+     "echecs": [],
+     "fin": "s/test_parser.py::TestParser::test_transactions\nPASSED tests/test_parser.py::TestParser::test_tuple\nPASSED tests/test_parser.py::TestParser::test_type_literals\nPASSED tests/test_parser.py::TestParser::test_udf_meta\nPASSED tests/test_parser.py::TestParser::test_unary_plus\nPASSED tests/test_parser.py::TestParser::test_union\nPASSED tests/test_parser.py::TestParser::test_unnest\nPASSED tests/test_parser.py::TestParser::test_unnest_projection\nPASSED tests/test_parser.py::TestParser::test_values_as_identifier\nPASSED tests/test_parser.py::TestParser::test_var\n121 passed, 1120 subtests passed in 0.58s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_ai_nodes.py::test_ai_nodes"
+     ],
+     "fin": "                 if func_name == \"AI\":\n                        if parsed.name.upper() == \"EMBED\":\n>                           this = self.expression(exp.AIEmbed, this=this.this, expression=parsed.expression)\n                                                   ^^^^^^^^^^^\nE                           AttributeError: module 'sqlglot.expressions' has no attribute 'AIEmbed'\n\nsqlglot/parsers/bigquery.py:737: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_repro_ai_nodes.py::test_ai_nodes - AttributeError: module '...\n1 failed in 0.71s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 120,
+     "echecs": [
+      "tests/dialects/test_bigquery.py::TestBigQuery::test_ml_functions"
+     ],
+     "fin": "st_tuple\nPASSED tests/test_parser.py::TestParser::test_type_literals\nPASSED tests/test_parser.py::TestParser::test_udf_meta\nPASSED tests/test_parser.py::TestParser::test_unary_plus\nPASSED tests/test_parser.py::TestParser::test_union\nPASSED tests/test_parser.py::TestParser::test_unnest\nPASSED tests/test_parser.py::TestParser::test_unnest_projection\nPASSED tests/test_parser.py::TestParser::test_values_as_identifier\nPASSED tests/test_parser.py::TestParser::test_var\nFAILED tests/dialects/test_bigquery.py::TestBigQuery::test_ml_functions - Ass...\n1 failed, 120 passed, 1120 subtests passed in 0.63s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 57,
+    "p2p_total": 57,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/dialects/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 57,
+    "p2p_total": 57,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 57,
+    "p2p_total": 57,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 489.8
+}

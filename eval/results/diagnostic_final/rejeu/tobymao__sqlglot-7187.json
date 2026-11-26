@@ -1,0 +1,92 @@
+{
+ "instance_id": "tobymao__sqlglot-7187",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 2,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_duckdb_ignore_nulls.py"
+    ],
+    "fin": "r_core.py:165: in raise_error\n    raise error\nE   sqlglot.errors.ParseError: Expecting ). Line 5, Col: 44.\nE      idx * 1.0 else null end ) as value from ids )\nE   select value, \nE          last_value( value order by idx \u001b[4mignore\u001b[0m nulls ) over ( order by idx rows between unbounded preceding and 0 following ) last_value\nE   from data\n=========================== short test summary info ============================\nERROR tests/test_repro_duckdb_ignore_nulls.py - sqlglot.errors.ParseError: Ex...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 1.22s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 133,
+    "echecs": [],
+    "fin": "ts/test_parser.py::TestParser::test_transactions\nPASSED tests/test_parser.py::TestParser::test_tuple\nPASSED tests/test_parser.py::TestParser::test_type_literals\nPASSED tests/test_parser.py::TestParser::test_udf_meta\nPASSED tests/test_parser.py::TestParser::test_unary_plus\nPASSED tests/test_parser.py::TestParser::test_union\nPASSED tests/test_parser.py::TestParser::test_unnest\nPASSED tests/test_parser.py::TestParser::test_unnest_projection\nPASSED tests/test_parser.py::TestParser::test_values_as_identifier\nPASSED tests/test_parser.py::TestParser::test_var\n133 passed, 992 subtests passed in 0.80s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": false,
+    "detail": "sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "sample-t0": {
+    "applique": false,
+    "detail": "sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "greedy-t1": {
+    "applique": false,
+    "detail": "sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "sample-t1": {
+    "applique": false,
+    "detail": "sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)"
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/dialects/duckdb.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   }
+  }
+ },
+ "duree_s": 457.7
+}

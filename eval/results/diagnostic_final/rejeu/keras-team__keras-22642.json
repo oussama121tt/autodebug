@@ -1,0 +1,216 @@
+{
+ "instance_id": "keras-team__keras-22642",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch"
+    ],
+    "fin": "ull diff:\nE           (\nE         -     None,...\nE         \nE         ...Full output truncated (3 lines hidden), use '-vv' to show\n\ntests/test_repro_group_query_attention_shape.py:17: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch\n============================== 1 failed in 0.13s ===============================\nE0000 00:00:1795659755.037973     147 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 405,
+    "echecs": [],
+    "fin": "1] keras/src/layers/attention/multi_head_attention_test.py:720: Flash attention is not supported on tensorflow and numpy.\nSKIPPED [4] keras/src/ops/nn_test.py:1697: Unsupported configuration\nSKIPPED [1] keras/src/ops/nn_test.py:1327: JAX on TPU only\nSKIPPED [12] keras/src/ops/nn_test.py:2463: Flash attention is not supported in tensorflow, numpy, and openvino backends.\n======================= 426 passed, 21 skipped in 14.64s =======================\nE0000 00:00:1795659759.649043     236 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch"
+     ],
+     "fin": ")\nE                   ValueError: Input shape and output shape do not match at shared dimension 'q'. Input shape is 10, and output shape is 2.\n\nkeras/src/layers/core/einsum_dense.py:1704: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch\n============================== 1 failed in 0.11s ===============================\nE0000 00:00:1795659786.654077    1047 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 392,
+     "echecs": [
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_basics",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_disable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_enable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_initializer",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation"
+     ],
+     "fin": ":test_initializer\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation\n================= 13 failed, 413 passed, 21 skipped in 12.86s ==================\nE0000 00:00:1795659791.261001    1095 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch"
+     ],
+     "fin": "wargs_for_sublayer(),\n        )\nE       TypeError: EinsumDense.__init__() missing 1 required positional argument: 'output_shape'\n\nkeras/src/layers/attention/grouped_query_attention.py:164: TypeError\n=========================== short test summary info ============================\nFAILED tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch\n============================== 1 failed in 0.08s ===============================\nE0000 00:00:1795659822.269832    1907 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 392,
+     "echecs": [
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_basics",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_disable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_enable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_initializer",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation"
+     ],
+     "fin": ":test_initializer\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation\n================= 13 failed, 413 passed, 21 skipped in 13.69s ==================\nE0000 00:00:1795659827.074731    1955 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch"
+     ],
+     "fin": ")\nE                   ValueError: Input shape and output shape do not match at shared dimension 'q'. Input shape is 10, and output shape is 2.\n\nkeras/src/layers/core/einsum_dense.py:1704: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch\n============================== 1 failed in 0.09s ===============================\nE0000 00:00:1795659858.941044    2766 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 392,
+     "echecs": [
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_basics",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_disable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_enable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_initializer",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation"
+     ],
+     "fin": ":test_initializer\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation\n================= 13 failed, 413 passed, 21 skipped in 12.79s ==================\nE0000 00:00:1795659863.418415    2814 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch"
+     ],
+     "fin": ")\nE                   ValueError: Input shape and output shape do not match at shared dimension 'q'. Input shape is 10, and output shape is 2.\n\nkeras/src/layers/core/einsum_dense.py:1704: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_group_query_attention_shape.py::test_symbolic_shape_preserves_batch\n============================== 1 failed in 0.10s ===============================\nE0000 00:00:1795659894.599624    3625 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 392,
+     "echecs": [
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_basics",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_with_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_gqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_proj_mha",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_compute_output_shape_without_key_value_proj_mqa",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_disable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_correctness_enable_flash_attention",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_initializer",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal",
+      "keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation"
+     ],
+     "fin": ":test_initializer\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_masking_not_causal\nFAILED keras/src/layers/attention/grouped_query_attention_test.py::GroupedQueryAttentionTest::test_query_mask_propagation\n================= 13 failed, 413 passed, 21 skipped in 13.85s ==================\nE0000 00:00:1795659899.230521    3673 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 2,
+    "p2p_total": 16,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 2,
+    "p2p_total": 16,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 2,
+    "p2p_total": 16,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 2,
+    "p2p_total": 16,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 1755.3
+}
