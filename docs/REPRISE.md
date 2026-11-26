@@ -92,6 +92,13 @@ diagnostic est limité par le réseau. Garde-fous :
   fusionné, 7,5 Go, régénérables) ; 169,2 Go libres, rejeu relancé. Le disque virtuel de Podman
   fait 136 Go (non compacté).
 
+## Ordre après la génération T3' (chef de projet, 26/11 ~09:25)
+
+`t3_eval juger` (9B) → `t3_stats` → explications de référence → juge `gpt-oss-20b`, sans attendre
+d'accord. Juge : vérifier qu'il tient en RAM + VRAM (12 Go, déchargement partiel sur le GPU) ; RAM
+libre sous 1 Go : **réduire son contexte** plutôt que risquer un plantage. Bilan d'export :
+`eval/results/t3/export.json`.
+
 ## T3' : évaluation lancée (26/11, ~06:25)
 
 - Chargement vérifié et gabarit identique octet par octet au format d'entraînement sur les serveurs
