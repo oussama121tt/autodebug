@@ -134,10 +134,26 @@ def analyse_a0(recs: list[dict]) -> dict:
 # ---------------------------------------------------------------- rejeu (Podman)
 
 
-def attendre_ram() -> None:
+def attendre_ram(etape: str = "") -> None:
+    """Entre deux étapes : le rejeu s'arrête tant que le drapeau de la veille RAM est là (sous
+    1 Go), et reprend quand elle le retire (au-dessus de 3 Go). Chaque pause est notée."""
+    if not PAUSE.exists():
+        return
+    debut = dt.datetime.now()
+    motif = PAUSE.read_text(encoding="utf-8").strip()
+    print(f"PAUSE ({etape}) : {motif}", flush=True)
     while PAUSE.exists():
-        print("RAM basse (data/PAUSE_AUTRE_AGENT) : attente", flush=True)
-        time.sleep(60)
+        time.sleep(15)
+    ligne = {
+        "debut": debut.isoformat("T", "seconds"),
+        "duree_s": round((dt.datetime.now() - debut).total_seconds()),
+        "etape": etape,
+        "motif": motif,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    with (OUT / "pauses.jsonl").open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+    print(f"REPRISE après {ligne['duree_s']} s", flush=True)
 
 
 def pytest_statuts(sbx, fichiers: list[str]) -> dict:
@@ -169,6 +185,7 @@ def rejouer_agent(tc, t: dict) -> dict:
         }
     candidats = {}
     for c in t["candidats"]:
+        attendre_ram(f"{t['instance_id']} {c['nom']} (agent)")
         with tc.factory(None, timeout_s=TIMEOUT_S) as sbx:
             sbx.write(t["repro_file"], t["repro_code"])
             try:
@@ -196,6 +213,7 @@ def noter_oracle(cl, image: str, task: dict, t: dict, nom: str) -> dict:
     hsb = PodmanSandbox(image, client=cl, name=nom, network="bridge", mem_limit=MEM_LIMIT)
     try:
         h = SpecHarness(hsb, task)
+        attendre_ram(f"{t['instance_id']} (installation du harnais)")
         if h.setup():
             return {"erreur": f"installation du harnais : rc {h.install_rc}"}
         ref = h.evaluate(task["patch"])
@@ -204,6 +222,7 @@ def noter_oracle(cl, image: str, task: dict, t: dict, nom: str) -> dict:
         for c in t["candidats"]:
             cle = json.dumps(c["edits"])
             if cle not in vus:
+                attendre_ram(f"{t['instance_id']} {c['nom']} (oracle)")
                 r = h.evaluate(agent_edits=[Edit(**e) for e in c["edits"]])
                 vus[cle] = {
                     "strict": bool(r.get("resolu")),
@@ -255,6 +274,7 @@ def rejouer_une(cl, t: dict) -> dict:
         name=nom,
     )
     try:
+        attendre_ram(f"{iid} (installation de l'agent)")
         rc = tc.install(extra_pip=("coverage",))
         agent = {"install_rc": rc, **rejouer_agent(tc, t)}
     finally:
@@ -273,7 +293,7 @@ def rejouer() -> None:
         sortie = REJEU / f"{iid}.json"
         if sortie.exists():
             continue
-        attendre_ram()
+        attendre_ram(f"{iid} (début)")
         libre = shutil.disk_usage(ROOT.anchor).free / 1e9
         if libre < DISQUE_MIN_GO:
             raise SystemExit(f"GARDE-FOU DISQUE : {libre:.1f} Go < {DISQUE_MIN_GO} Go")

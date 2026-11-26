@@ -3,6 +3,9 @@
 La perte est calculée **uniquement sur la sortie** (`prompt` masqué par -100). Évaluation sur la
 validation à chaque demi-époque, sauvegarde du meilleur adaptateur, export GGUF Q4_K_M.
 
+À chaque demi-époque : adaptateur dans ``points/pas_N`` et état d'optimisation (``--resume``
+reprend là ; l'aléa du dropout n'est pas restauré).
+
 Chaque exemple est mis au format de la conversation servie à l'inférence (gabarit du tokenizer,
 raisonnement désactivé, comme ``autodebug.llm``). Sorties : ``pertes.jsonl`` (courbes
 d'entraînement et de validation) et ``train_report.json`` (débit, durée, pic de VRAM). La fusion
@@ -42,7 +45,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import torch  # noqa: E402
-from torch.utils.data import DataLoader, Dataset  # noqa: E402
+from torch.utils.data import DataLoader, Dataset, Sampler  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer, get_linear_schedule_with_warmup  # noqa: E402
 
 
@@ -89,6 +92,40 @@ class ReproDataset(Dataset):
     def __getitem__(self, i: int) -> dict[str, list[int]]:
         ids, labels = self.items[i]
         return {"input_ids": ids, "labels": labels}
+
+
+class OrdreReprenable(Sampler):
+    """Ordre mélangé propre à chaque époque (graine 42 + époque), reprenable au milieu."""
+
+    def __init__(self, n: int) -> None:
+        self.n, self.epoque, self.saut = n, 0, 0
+
+    def regler(self, epoque: int, saut: int) -> None:
+        self.epoque, self.saut = epoque, saut
+
+    def __iter__(self):
+        g = torch.Generator().manual_seed(42 + self.epoque)
+        return iter(torch.randperm(self.n, generator=g).tolist()[self.saut :])
+
+    def __len__(self) -> int:
+        return self.n
+
+
+def dernier_point(out: Path) -> Path | None:
+    """Dernière sauvegarde complète (``etat.pt`` est écrit en dernier)."""
+    points = [p.parent for p in out.glob("points/pas_*/etat.pt")]
+    return max(points, key=lambda p: int(p.name.split("_")[1]), default=None)
+
+
+def sauver_point(model: Any, out: Path, etat: dict[str, Any]) -> None:
+    """Adaptateur de la demi-époque (gardé) et état d'optimisation (seul le dernier est gardé)."""
+    point = out / "points" / f"pas_{etat['pas']}"
+    model.save_pretrained(point)
+    torch.save(etat, point / "etat.tmp")
+    os.replace(point / "etat.tmp", point / "etat.pt")
+    for ancien in out.glob("points/pas_*/etat.pt"):
+        if ancien.parent != point:
+            ancien.unlink()
 
 
 def collate(batch: list[dict[str, list[int]]], pad_id: int) -> dict[str, torch.Tensor]:
@@ -195,6 +232,15 @@ def train_manual(
     model.config.use_cache = False
     if hasattr(model, "enable_input_require_grads"):
         model.enable_input_require_grads()
+    point = dernier_point(out) if args.resume else None
+    etat: dict[str, Any] = {}
+    if point is not None:
+        from peft import load_peft_weights, set_peft_model_state_dict
+
+        etat = torch.load(point / "etat.pt", map_location="cpu", weights_only=True)
+        set_peft_model_state_dict(model, load_peft_weights(str(point), device="cpu"))
+    elif (out / "points").exists():
+        shutil.rmtree(out / "points")
     model.to(device)
     model.train()
 
@@ -210,9 +256,15 @@ def train_manual(
     )
     cuda = device.type == "cuda"
     if cuda:
+        # Erreur mémoire plutôt que débordement silencieux dans la RAM partagée (Windows).
+        torch.cuda.set_per_process_memory_fraction(args.vram_fraction)
         torch.cuda.reset_peak_memory_stats()
     journal = out / "pertes.jsonl"
-    journal.write_text("", encoding="utf-8")
+    if etat:
+        opt.load_state_dict(etat["optimiseur"])
+        sched.load_state_dict(etat["planning"])
+    else:
+        journal.write_text("", encoding="utf-8")
 
     def noter(ligne: dict[str, Any]) -> None:
         with journal.open("a", encoding="utf-8", newline="\n") as fh:
@@ -222,18 +274,27 @@ def train_manual(
     def pic_vram() -> float | None:
         return round(torch.cuda.max_memory_reserved() / 1e9, 2) if cuda else None
 
-    historique: list[dict[str, Any]] = []
-    initiale = evaluate(model, val, device)
-    noter({"pas": 0, "perte_validation": round(initiale, 6)})
-    meilleur = float("inf")
-    step, accum, tokens = 0, 0, 0
+    historique: list[dict[str, Any]] = etat.get("historique", [])
+    if etat:
+        initiale = etat["initiale"]
+        noter({"reprise_au_pas": etat["pas"]})
+    else:
+        initiale = evaluate(model, val, device)
+        noter({"pas": 0, "perte_validation": round(initiale, 6)})
+    meilleur = etat.get("meilleur", float("inf"))
+    step, accum, tokens = etat.get("pas", 0), 0, etat.get("tokens", 0)
     pertes: list[float] = []
-    duree_train = 0.0
+    duree_train = etat.get("duree_s", 0.0)
+    debut_epoque, faits = etat.get("epoque", 0), etat.get("lots_faits", 0)
     t0 = time.perf_counter()
-    for _epoch in range(args.epochs):
+    for epoque in range(debut_epoque, args.epochs):
         if step >= total_steps:
             break
-        restants = len(train)
+        saut = faits if epoque == debut_epoque else 0
+        train.sampler.regler(epoque, saut * args.per_device_batch)
+        restants = len(train) - saut
+        if not restants:
+            continue
         for batch in train:
             restants -= 1
             tokens += int(batch["attention_mask"].sum())
@@ -276,6 +337,24 @@ def train_manual(
                     best = out / "adapter_best"
                     model.save_pretrained(best)
                     tok.save_pretrained(best)
+                sauver_point(
+                    model,
+                    out,
+                    {
+                        "pas": step,
+                        "epoque": epoque,
+                        "lots_faits": len(train) - restants,
+                        "tokens": tokens,
+                        "duree_s": duree_train,
+                        "meilleur": meilleur,
+                        "initiale": initiale,
+                        "historique": historique,
+                        "optimiseur": opt.state_dict(),
+                        "planning": sched.state_dict(),
+                    },
+                )
+                if args.stop_apres and step >= args.stop_apres:
+                    raise SystemExit(f"arrêt demandé au pas {step} (reprise : --resume)")
                 t0 = time.perf_counter()
             if step >= total_steps:
                 break
@@ -403,6 +482,9 @@ def main() -> None:
     ap.add_argument("--max-steps", type=int, default=0, help="0 = toutes les étapes")
     ap.add_argument("--limit-train", type=int, default=None)
     ap.add_argument("--limit-val", type=int, default=None)
+    ap.add_argument("--resume", action="store_true", help="reprendre à la dernière demi-époque")
+    ap.add_argument("--stop-apres", type=int, default=0, help="arrêt après ce pas (test)")
+    ap.add_argument("--vram-fraction", type=float, default=0.97)
     ap.add_argument("--llama-cpp-dir", type=Path, default=None)
     ap.add_argument("--quantize-bin", type=Path, default=None, help="llama-quantize déjà compilé")
     args = ap.parse_args()
@@ -442,7 +524,10 @@ def main() -> None:
     else:
         coll = lambda batch: collate(batch, tok.pad_token_id or tok.eos_token_id)  # noqa: E731
         train_loader = DataLoader(
-            train_ds, batch_size=args.per_device_batch, shuffle=True, collate_fn=coll
+            train_ds,
+            batch_size=args.per_device_batch,
+            sampler=OrdreReprenable(len(train_ds)),
+            collate_fn=coll,
         )
         val_loader = DataLoader(
             val_ds, batch_size=args.per_device_batch, shuffle=False, collate_fn=coll
