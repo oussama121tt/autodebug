@@ -1,0 +1,192 @@
+{
+ "instance_id": "schemathesis__schemathesis-4087",
+ "debut": "2026-11-25T21:52:25",
+ "pull_s": 178.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 105,
+   "p2p_total": 105
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1864,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.6,
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability",
+   "src/schemathesis/cli/commands/run/handlers/output.py::StatusCodeStatistic",
+   "scripts/analyze/metrics.py::FailureRef",
+   "src/schemathesis/checks.py::not_a_server_error",
+   "src/schemathesis/specs/openapi/schemas.py::OpenApiSchema.get_all_operations"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._is_only_4xx_responses"
+   }
+  ],
+  "evenements": [
+   "index: 588 fichiers, 3589 symboles, 2.19 s",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._is_only_4xx_responses)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 2.2,
+   "reproduce": 21.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability",
+   "src/schemathesis/cli/commands/run/handlers/output.py::StatusCodeStatistic",
+   "scripts/analyze/metrics.py::FailureRef",
+   "src/schemathesis/checks.py::not_a_server_error",
+   "src/schemathesis/specs/openapi/schemas.py::OpenApiSchema.get_all_operations"
+  ],
+  "agent_s": 23.7,
+  "duree_totale_s": 65.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1442,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.2,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32800 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/src/schemathesis/specs/openapi/adapter/parameters.py b/src/schemathesis/specs/openapi/adapter/parameters.py\nindex 9c42788a..d6af2be3 100644\n--- a/src/schemathesis/specs/openapi/adapter/parameters.py\n+++ b/src/schemathesis/specs/openapi/adapter/parameters.py\n@@ -1528,7 +1528,7 @@ def _merge_parameters_to_object_schema(\n \n     merged = {\n         \"properties\": properties,\n-        \"additionalProperties\": False,\n+        \"additionalProperties\": location.is_in_header or location == ParameterLocation.QUERY or location == ParameterLocation.COOKIE,\n         \"type\": \"object\",\n     }\n     if required:\n",
+  "agent_s": 393.0,
+  "duree_totale_s": 425.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "schemathesis__schemathesis-4087",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider test/specs/openapi/test_checks.py test/specs/openapi/test_checks.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 2,
+  "p2p_passent": 105,
+  "p2p_total": 105,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/schemathesis/specs/openapi/checks.py"
+  ],
+  "fonctions_or": [
+   "src/schemathesis/specs/openapi/checks.py::has_only_additional_properties_in_non_body_parameters"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 565.9,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 172.1
+}
