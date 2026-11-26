@@ -1,0 +1,50 @@
+{
+  "modele": "data/llm/hf/Qwen3.5-2B",
+  "backend": "peft",
+  "hyperparametres": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "lr": 0.0002,
+    "epochs": 2,
+    "max_length": 4096,
+    "batch_effectif": 16,
+    "gradient_checkpointing": true,
+    "perte": "completion_only"
+  },
+  "exemples": {
+    "entrainement": 2782,
+    "entrainement_trop_longs": 14,
+    "validation": 203,
+    "validation_trop_longs": 1
+  },
+  "resultat": {
+    "perte_validation_initiale": 1.338506,
+    "historique": [
+      {
+        "pas": 87,
+        "perte_validation": 1.072278
+      },
+      {
+        "pas": 174,
+        "perte_validation": 1.092582
+      }
+    ],
+    "meilleure_perte_validation": 1.0722782845273982,
+    "pas": 174,
+    "pas_prevus": 348,
+    "arret_anticipe": {
+      "pas": 174,
+      "perte_validation": 1.092582
+    },
+    "tokens_entrainement": 5819085,
+    "duree_entrainement_s": 7366.1,
+    "tokens_par_s": 790.0,
+    "pic_vram_reservee_go": 8.26,
+    "pic_vram_allouee_go": 7.76
+  },
+  "adaptateur": "training/out_t3/adapter_best",
+  "fusion": "training/out_t3/merged",
+  "gguf_q4_k_m": "training/out_t3/qwen3.5-2b-t3-q4_k_m.gguf",
+  "dry_run": false
+}
