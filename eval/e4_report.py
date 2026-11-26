@@ -266,7 +266,12 @@ def main(ensemble: str = "tuning", f3: str = "toutes", loc: str = "complete") ->
         modes[m] = modes.get(m, 0) + 1
     n_timeout_a0 = sum("timeout" in a0_mode(r) for r in valid)
 
-    interrompues = sorted(p.name.split(".")[0] for p in WORK.glob("*.interrompu.json"))
+    # Les marqueurs restent dans WORK d'un ensemble à l'autre : ne garder que ceux de celui-ci.
+    interrompues = sorted(
+        i
+        for i in (p.name.split(".")[0] for p in WORK.glob("*.interrompu.json"))
+        if i in ids and i not in recs
+    )
     non_faites = [i for i in ids if i not in recs]
     a_refaire = {i: A_REFAIRE[i] for i in non_faites if i in A_REFAIRE and i not in interrompues}
     non_lancees = [i for i in non_faites if i not in A_REFAIRE and i not in interrompues]

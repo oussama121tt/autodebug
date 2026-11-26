@@ -8,9 +8,7 @@
   "env_invalides": {
    "azure-samples__azure-search-openai-demo-3025": ""
   },
-  "interrompues": [
-   "conan-io__conan-17387"
-  ],
+  "interrompues": [],
   "a_refaire": {},
   "non_lancees": [],
   "regle_stricte": {

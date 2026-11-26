@@ -229,3 +229,21 @@ llama-server, Q4_K_M. La base et le LoRA sont convertis des mêmes poids d'origi
 chaîne. Un appel du composant par tâche (le graphe de l'agent peut le rappeler ; à température 0,
 non mesuré ici). Une erreur d'infrastructure (image, conteneur, serveur) est retentée une fois puis
 retirée **pour les trois modèles** ; IC de Wilson et McNemar portent sur les tâches communes.
+
+### 26/11/2026 : ablation arrêtée
+
+Décision du chef de projet, prise **après** lecture des résultats du final (écart à signaler comme
+tel).
+
+- **Fait** : ablation réduite (30 tâches, `loc=complete` puis `bm25`) lancée le 26/11 à 01:48,
+  arrêtée vers 01:55 pour raison de temps. **0 tâche terminée** (première image encore en
+  téléchargement) : aucun résultat, rien n'est compté. L'ablation sur `ablation.txt` n'est pas
+  mesurée.
+- **Motif** : le temps ; et sur le final les résolutions d'A1 sont nulles (0/79), si bien qu'aucun
+  effet mesurable de l'ablation sur les résolutions n'était attendu.
+- **À la place** : la comparaison de localisation (A1 contre BM25 seul) est rapportée sur les 79
+  tâches à environnement valide du final. Elle ne mesure pas l'effet de la localisation sur le
+  reste du pipeline.
+- **Final** : résultats acceptés tels quels ; aucune modification de l'agent, aucune nouvelle
+  exécution (ce serait choisir après coup). Le diagnostic qui suit
+  (`docs/diagnostic_final.md`) est **exploratoire**.
