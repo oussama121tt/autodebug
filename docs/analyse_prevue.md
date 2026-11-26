@@ -267,3 +267,19 @@ tel).
 - **Évaluation inchangée** : même prompt et même contexte de serveur (32 768) pour les trois
   modèles. Conséquence à signaler : le LoRA n'a vu aucun exemple de plus de 4 096 tokens ; des
   prompts d'évaluation peuvent être plus longs.
+
+### 26/11/2026 : T3', arrêt anticipé et export testé tôt
+
+Écrit à ~02:25, entraînement arrêté pour l'ajouter puis relancé de zéro : **aucune perte de
+validation n'avait encore été mesurée** (`pertes.jsonl` vide).
+
+- **Arrêt anticipé, patience 1** : à partir de la fin de l'époque 1 (pas 174 sur 348), si la perte
+  de validation d'une demi-époque est supérieure à la meilleure des demi-époques précédentes,
+  l'entraînement s'arrête. Le **meilleur** adaptateur est gardé dans tous les cas. La courbe
+  complète (`pertes.jsonl`) est rapportée.
+- **Export testé tôt** : dès que le rejeu est fini et que la RAM libre dépasse 4 Go, la chaîne
+  complète (fusion, conversion GGUF, Q4_K_M, chargement quelques secondes dans llama-server) est
+  essayée sur le premier adaptateur sauvegardé, sans arrêter l'entraînement. llama-server y tourne
+  **sans le GPU** (`CUDA_VISIBLE_DEVICES=-1`, `-ngl 0`). RAM libre sous 1 Go : le test est
+  interrompu, jamais l'entraînement. Les fichiers du test sont supprimés. Ce test ne mesure rien
+  sur la qualité du modèle.

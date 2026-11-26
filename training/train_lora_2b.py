@@ -3,6 +3,8 @@
 La perte est calculée **uniquement sur la sortie** (`prompt` masqué par -100). Évaluation sur la
 validation à chaque demi-époque, sauvegarde du meilleur adaptateur, export GGUF Q4_K_M.
 
+Arrêt anticipé (patience 1) à partir de la fin de l'époque 1 ; le meilleur adaptateur est gardé.
+
 À chaque demi-époque : adaptateur dans ``points/pas_N`` et état d'optimisation (``--resume``
 reprend là ; l'aléa du dropout n'est pas restauré).
 
@@ -115,6 +117,12 @@ def dernier_point(out: Path) -> Path | None:
     """Dernière sauvegarde complète (``etat.pt`` est écrit en dernier)."""
     points = [p.parent for p in out.glob("points/pas_*/etat.pt")]
     return max(points, key=lambda p: int(p.name.split("_")[1]), default=None)
+
+
+def doit_arreter(pas: int, pas_par_epoque: int, perte: float, meilleure: float) -> bool:
+    """Arrêt anticipé, patience 1 : à partir de la fin de l'époque 1, une perte de validation de
+    demi-époque supérieure à la meilleure des demi-époques précédentes arrête l'entraînement."""
+    return pas >= pas_par_epoque and perte > meilleure
 
 
 def sauver_point(model: Any, out: Path, etat: dict[str, Any]) -> None:
@@ -307,9 +315,10 @@ def train_manual(
     pertes: list[float] = []
     duree_train = etat.get("duree_s", 0.0)
     debut_epoque, faits = etat.get("epoque", 0), etat.get("lots_faits", 0)
+    arret = etat.get("arret_anticipe")
     t0 = time.perf_counter()
     for epoque in range(debut_epoque, args.epochs):
-        if step >= total_steps:
+        if step >= total_steps or arret:
             break
         saut = faits if epoque == debut_epoque else 0
         train.sampler.regler(epoque, saut * args.per_device_batch)
@@ -355,6 +364,9 @@ def train_manual(
                 ligne = {"pas": step, "perte_validation": round(loss_val, 6)}
                 historique.append(ligne)
                 noter(ligne)
+                if doit_arreter(step, steps_epoch, loss_val, meilleur):
+                    arret = {"pas": step, "perte_validation": ligne["perte_validation"]}
+                    noter({"arret_anticipe": arret})
                 if loss_val < meilleur:
                     meilleur = loss_val
                     best = out / "adapter_best"
@@ -372,6 +384,7 @@ def train_manual(
                         "meilleur": meilleur,
                         "initiale": initiale,
                         "historique": historique,
+                        "arret_anticipe": arret,
                         "optimiseur": opt.state_dict(),
                         "planning": sched.state_dict(),
                     },
@@ -379,7 +392,7 @@ def train_manual(
                 if args.stop_apres and step >= args.stop_apres:
                     raise SystemExit(f"arrêt demandé au pas {step} (reprise : --resume)")
                 t0 = time.perf_counter()
-            if step >= total_steps:
+            if step >= total_steps or arret:
                 break
     duree_train += time.perf_counter() - t0
     return {
@@ -387,6 +400,8 @@ def train_manual(
         "historique": historique,
         "meilleure_perte_validation": meilleur,
         "pas": step,
+        "pas_prevus": total_steps,
+        "arret_anticipe": arret,
         "tokens_entrainement": tokens,
         "duree_entrainement_s": round(duree_train, 1),
         "tokens_par_s": round(tokens / duree_train, 1) if duree_train else None,
