@@ -1,0 +1,8 @@
+{
+ "contexte": 6144,
+ "verdict": "MÉMOIRE DÉPASSÉE à l'exemple 1 : CUDA out of memory. Tried to allocate 1.09 GiB. GPU 0 has a total capacity of 7.93 GiB of which 0 bytes is free. 7.70 GiB allowed; Of the allocated memory 6.05 GiB is allocated by PyTorch, and 1.03 GiB is reserved by PyTorch but unallocated. If reserved but un",
+ "pic_alloue_gio": 6.98,
+ "pic_reserve_gio": 7.09,
+ "plafond_gio": 7.7,
+ "duree_s": 4.3
+}

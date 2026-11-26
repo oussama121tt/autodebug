@@ -46,6 +46,37 @@
 - **Pilotage** : une seule session (celle ouverte le 25/11 après-midi). La file est arrêtée : ne
   pas la relancer. `veille_ram` tourne encore (tâche de fond de la session d'origine).
 
+## Assouplissement du 26/11 : T3' en parallèle du rejeu (chef de projet)
+
+La règle « une seule tâche lourde à la fois » est assouplie : le final est terminé et le rejeu du
+diagnostic est limité par le réseau. Garde-fous :
+
+- Test de fumée GPU d'abord (vrais poids du 2B, quelques pas ; pic de VRAM et de RAM notés). RAM
+  libre sous 1,5 Go pendant le test : le rejeu est arrêté puis relancé (il reprend par tâche).
+- Entraînement : adaptateur et état d'optimisation à chaque demi-époque
+  (`training/out_t3/points/`, reprise par `--resume`, vérifiée sur CPU : mêmes pertes qu'un
+  entraînement ininterrompu, dropout à 0). VRAM plafonnée à 97 % : erreur plutôt que débordement
+  silencieux.
+- RAM sous 1 Go : le **rejeu** se met en pause (jamais l'entraînement) et reprend au-dessus de
+  3 Go ; pauses notées dans `eval/results/diagnostic_final/pauses.jsonl`. La pause prend effet
+  **entre deux étapes** du rejeu (une étape ou un téléchargement en cours se termine).
+- Rejeu sous charge : les délais dépassés des tests sont enregistrés et à vérifier dans le
+  diagnostic.
+- Pas de llama-server pendant l'entraînement. L'évaluation de T3' attend la fin de
+  l'entraînement **et** du rejeu.
+
+## T3' : test du pire cas et lancement (26/11, ~02:25)
+
+- 6 144 : mémoire dépassée sur le plus long exemple ; 4 096 : tient (pic alloué 6,31 Gio). 15
+  exemples retirés. Écart dans `docs/analyse_prevue.md` § 6. Chaîne d'export (fusion, conversion,
+  quantification) **pas encore testée** : si elle échoue après l'entraînement, `--resume` repart du
+  dernier point et la rejoue.
+- Entraînement complet : `training/out_t3/` (journal `train.log`, courbes `pertes.jsonl`, points de
+  reprise `points/`). Durée estimée ~6 h (non mesurée). Reprise : même commande avec `--resume`.
+  Commande : `training/.venv-ft/Scripts/python -u -m training.train_lora_2b --model
+  data/llm/hf/Qwen3.5-2B --out-dir training/out_t3 --max-length 4096 --llama-cpp-dir
+  data/tools/llama-cpp-src/llama.cpp-b12599 --quantize-bin data/tools/llama-cpp/llama-quantize.exe`
+
 ## File ajoutée le 25/11 (après l'ablation réduite) : explications et T3'
 
 Demande du chef de projet (fine-tuning exigé par le cours ; T1 abandonné, seul T3'). Une seule tâche
