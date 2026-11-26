@@ -92,6 +92,14 @@ diagnostic est limité par le réseau. Garde-fous :
   fusionné, 7,5 Go, régénérables) ; 169,2 Go libres, rejeu relancé. Le disque virtuel de Podman
   fait 136 Go (non compacté).
 
+## T3' : évaluation lancée (26/11, ~06:25)
+
+- Chargement vérifié et gabarit identique octet par octet au format d'entraînement sur les serveurs
+  2B et 2B + LoRA (`training.check_gabarit`, 2 exemples).
+- Base 2B reconstruite par la même chaîne que le LoRA (`training.export_base`).
+- `python -m eval.t3_eval generer` (journal `data/e4/t3_gen.log`, reprise par tâche), puis
+  `python -m eval.t3_eval juger`, `python -m eval.t3_stats`. Ensuite : explications, juge.
+
 ## Diagnostic du final terminé (26/11, ~06:20)
 
 `docs/diagnostic_final.md` (exploratoire). 0/88 candidats résolvent à l'oracle ; 4 reproductions
