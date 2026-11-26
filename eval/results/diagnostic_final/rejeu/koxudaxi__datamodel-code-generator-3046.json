@@ -1,0 +1,143 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3046",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 2,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_dict_default.py"
+    ],
+    "fin": "ict, got <function ParentModel.<lambda> at 0x701b1c5593a0>\nE   assert <function ParentModel.<lambda> at 0x701b1c5593a0> == dict\nE    +  where <function ParentModel.<lambda> at 0x701b1c5593a0> = FieldInfo(annotation=Union[dict[str, ItemModel], NoneType], required=False, default_factory=<lambda>, title='Dict With Defaults').default_factory\n=========================== short test summary info ============================\nERROR tests/test_repro_dict_default.py - AssertionError: Expected default_fac...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.37s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 143,
+    "echecs": [],
+    "fin": "_jsonschema.py::test_get_python_type_flags[str-expected22]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[int-expected23]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[CustomType-expected24]\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_not_found\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_no_x_python_import\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_exception_handling\n144 passed in 1.70s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_dict_default.py"
+     ],
+     "fin": "ict, got <function ParentModel.<lambda> at 0x73bb0ed10900>\nE   assert <function ParentModel.<lambda> at 0x73bb0ed10900> == dict\nE    +  where <function ParentModel.<lambda> at 0x73bb0ed10900> = FieldInfo(annotation=Union[dict[str, ItemModel], NoneType], required=False, default_factory=<lambda>, title='Dict With Defaults').default_factory\n=========================== short test summary info ============================\nERROR tests/test_repro_dict_default.py - AssertionError: Expected default_fac...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.29s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 143,
+     "echecs": [],
+     "fin": "_jsonschema.py::test_get_python_type_flags[str-expected22]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[int-expected23]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[CustomType-expected24]\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_not_found\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_no_x_python_import\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_exception_handling\n144 passed in 1.65s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_dict_default.py"
+     ],
+     "fin": "ict, got <function ParentModel.<lambda> at 0x798adc80aca0>\nE   assert <function ParentModel.<lambda> at 0x798adc80aca0> == dict\nE    +  where <function ParentModel.<lambda> at 0x798adc80aca0> = FieldInfo(annotation=Union[dict[str, ItemModel], NoneType], required=False, default_factory=<lambda>, title='Dict With Defaults').default_factory\n=========================== short test summary info ============================\nERROR tests/test_repro_dict_default.py - AssertionError: Expected default_fac...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.29s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 143,
+     "echecs": [],
+     "fin": "_jsonschema.py::test_get_python_type_flags[str-expected22]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[int-expected23]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[CustomType-expected24]\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_not_found\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_no_x_python_import\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_exception_handling\n144 passed in 1.66s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_dict_default.py"
+     ],
+     "fin": "ict, got <function ParentModel.<lambda> at 0x704d38a98900>\nE   assert <function ParentModel.<lambda> at 0x704d38a98900> == dict\nE    +  where <function ParentModel.<lambda> at 0x704d38a98900> = FieldInfo(annotation=Union[dict[str, ItemModel], NoneType], required=False, default_factory=<lambda>, title='Dict With Defaults').default_factory\n=========================== short test summary info ============================\nERROR tests/test_repro_dict_default.py - AssertionError: Expected default_fac...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.28s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 143,
+     "echecs": [],
+     "fin": "_jsonschema.py::test_get_python_type_flags[str-expected22]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[int-expected23]\nPASSED tests/parser/test_jsonschema.py::test_get_python_type_flags[CustomType-expected24]\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_not_found\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_no_x_python_import\nPASSED tests/parser/test_jsonschema.py::test_resolve_type_import_from_defs_exception_handling\n144 passed in 1.64s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": false,
+    "detail": "src/datamodel_code_generator/dynamic.py : SEARCH trouvé 0 fois (attendu : 1)"
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 514,
+    "p2p_total": 514,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 514,
+    "p2p_total": 514,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 514,
+    "p2p_total": 514,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : src/datamodel_code_generator/dynamic.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   }
+  }
+ },
+ "duree_s": 530.2
+}

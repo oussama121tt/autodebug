@@ -1,0 +1,145 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3071",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_base_class_map_file.py::test_base_class_map_accepts_file_path"
+    ],
+    "fin": "assignment']\n        elif name not in cls.__pydantic_fields__:\n            if cls.model_config.get('extra') != 'allow':\n                # TODO - matching error\n>               raise ValueError(f'\"{cls.__name__}\" object has no field \"{name}\"')\nE               ValueError: \"JsonSchemaObject\" object has no field \"base_class_map\"\n\n/opt/conda/envs/testbed/lib/python3.13/site-packages/pydantic/main.py:1095: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_base_class_map_file.py::test_base_class_map_accepts_file_path\n1 failed in 1.04s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 342,
+    "echecs": [],
+    "fin": "ualified_names[foo.Bar | None-expected13]\nPASSED tests/test_types.py::test_extract_qualified_names[a.B | c.D-expected14]\nPASSED tests/test_types.py::test_extract_qualified_names[Dict[str, List[foo.Bar]]-expected15]\nPASSED tests/test_types.py::test_extract_qualified_names[type[datamodel_code_generator.types.DataTypeManager]-expected16]\nPASSED tests/test_types.py::test_extract_qualified_names[foo().bar-expected17]\nPASSED tests/test_types.py::test_extract_qualified_names[func().attr.name-expected18]\nPASSED tests/test_types.py::test_extract_qualified_names[foo.Bar[-expected19]\n362 passed in 2.30s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_base_class_map_file.py::test_base_class_map_accepts_file_path"
+     ],
+     "fin": "assignment']\n        elif name not in cls.__pydantic_fields__:\n            if cls.model_config.get('extra') != 'allow':\n                # TODO - matching error\n>               raise ValueError(f'\"{cls.__name__}\" object has no field \"{name}\"')\nE               ValueError: \"JsonSchemaObject\" object has no field \"base_class_map\"\n\n/opt/conda/envs/testbed/lib/python3.13/site-packages/pydantic/main.py:1095: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_base_class_map_file.py::test_base_class_map_accepts_file_path\n1 failed in 0.93s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 342,
+     "echecs": [],
+     "fin": "ualified_names[foo.Bar | None-expected13]\nPASSED tests/test_types.py::test_extract_qualified_names[a.B | c.D-expected14]\nPASSED tests/test_types.py::test_extract_qualified_names[Dict[str, List[foo.Bar]]-expected15]\nPASSED tests/test_types.py::test_extract_qualified_names[type[datamodel_code_generator.types.DataTypeManager]-expected16]\nPASSED tests/test_types.py::test_extract_qualified_names[foo().bar-expected17]\nPASSED tests/test_types.py::test_extract_qualified_names[func().attr.name-expected18]\nPASSED tests/test_types.py::test_extract_qualified_names[foo.Bar[-expected19]\n362 passed in 2.04s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": false,
+    "detail": "src/datamodel_code_generator/parser/jsonschema.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_base_class_map_file.py::test_base_class_map_accepts_file_path"
+     ],
+     "fin": "assignment']\n        elif name not in cls.__pydantic_fields__:\n            if cls.model_config.get('extra') != 'allow':\n                # TODO - matching error\n>               raise ValueError(f'\"{cls.__name__}\" object has no field \"{name}\"')\nE               ValueError: \"JsonSchemaObject\" object has no field \"base_class_map\"\n\n/opt/conda/envs/testbed/lib/python3.13/site-packages/pydantic/main.py:1095: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_base_class_map_file.py::test_base_class_map_accepts_file_path\n1 failed in 0.91s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 342,
+     "echecs": [],
+     "fin": "ualified_names[foo.Bar | None-expected13]\nPASSED tests/test_types.py::test_extract_qualified_names[a.B | c.D-expected14]\nPASSED tests/test_types.py::test_extract_qualified_names[Dict[str, List[foo.Bar]]-expected15]\nPASSED tests/test_types.py::test_extract_qualified_names[type[datamodel_code_generator.types.DataTypeManager]-expected16]\nPASSED tests/test_types.py::test_extract_qualified_names[foo().bar-expected17]\nPASSED tests/test_types.py::test_extract_qualified_names[func().attr.name-expected18]\nPASSED tests/test_types.py::test_extract_qualified_names[foo.Bar[-expected19]\n362 passed in 2.00s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_base_class_map_file.py"
+     ],
+     "fin": ":197: in exec_module\n    exec(co, module.__dict__)\ntests/test_repro_base_class_map_file.py:11: in <module>\n    from datamodel_code_generator.parser.jsonschema import JsonSchemaObject\nE     File \"/testbed/src/datamodel_code_generator/parser/jsonschema.py\", line 27\nE       }\nE       ^\nE   SyntaxError: closing parenthesis '}' does not match opening parenthesis '(' on line 22\n=========================== short test summary info ============================\nERROR tests/test_repro_base_class_map_file.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.18s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/parser/test_jsonschema.py"
+     ],
+     "fin": "es/_pytest/assertion/rewrite.py:197: in exec_module\n    exec(co, module.__dict__)\ntests/parser/test_jsonschema.py:20: in <module>\n    from datamodel_code_generator.parser.jsonschema import (\nE     File \"/testbed/src/datamodel_code_generator/parser/jsonschema.py\", line 27\nE       }\nE       ^\nE   SyntaxError: closing parenthesis '}' does not match opening parenthesis '(' on line 22\n=========================== short test summary info ============================\nERROR tests/parser/test_jsonschema.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.24s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 8,
+    "p2p_passent": 524,
+    "p2p_total": 524,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : src/datamodel_code_generator/parser/jsonschema.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 8,
+    "p2p_passent": 524,
+    "p2p_total": 524,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 8,
+    "p2p_passent": 9,
+    "p2p_total": 524,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 534.3
+}

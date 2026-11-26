@@ -391,7 +391,7 @@ def rapport() -> None:
         "taches_rejouees": len({x["instance_id"] for x in lignes}),
         "au_moins_un_patch_applique": taches_avec(lambda x: x["applique"]),
         "au_moins_un_patch_passe_la_reproduction": taches_avec(lambda x: x["repro_ok"]),
-        "au_moins_un_patch_sans_echec_de_regression": taches_avec(ok_reg),
+        "au_moins_un_patch_accepte": taches_avec(ok_reg),
         "selectionne": sum(bool(r["a1"].get("patch_selectionne")) for r in recs),
     }
     ecrire(OUT / "entonnoir.json", {"entonnoir": entonnoir, "candidats": lignes})

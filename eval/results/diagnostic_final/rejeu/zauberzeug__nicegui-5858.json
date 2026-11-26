@@ -1,0 +1,174 @@
+{
+ "instance_id": "zauberzeug__nicegui-5858",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "nicegui:nicegui.py:185",
+     "tests/test_repro_xterm_resize.py::test_resize_event"
+    ],
+    "fin": "0, in create_500_error_page\n    raise e\n  File \"/testbed/nicegui/page.py\", line 167, in wait_for_result\n    return await result\n           ^^^^^^^^^^^^\n  File \"/testbed/tests/test_repro_xterm_resize.py\", line 10, in main\n    @terminal.on_resize\n     ^^^^^^^^^^^^^^^^^^\nAttributeError: 'Xterm' object has no attribute 'on_resize'\n=========================== short test summary info ============================\nERROR tests/test_repro_xterm_resize.py::test_resize_event - Failed: There wer...\nFAILED tests/test_repro_xterm_resize.py::test_resize_event - AssertionError: ...\n1 failed, 1 error in 10.05s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 5,
+    "echecs": [],
+    "fin": "--------------------- Captured stdout call -----------------------------\nNiceGUI ready to go on http://localhost:3392\n--------------------------- Captured stdout teardown ---------------------------\nStoring screenshot to screenshots/test_run_terminal_method.png\n=========================== short test summary info ============================\nPASSED tests/test_xterm.py::test_init\nPASSED tests/test_xterm.py::test_write\nPASSED tests/test_xterm.py::test_bell_and_data_events\nPASSED tests/test_xterm.py::test_fit_and_resize_event\nPASSED tests/test_xterm.py::test_run_terminal_method\n5 passed in 10.21s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "nicegui:nicegui.py:185",
+      "tests/test_repro_xterm_resize.py::test_resize_event"
+     ],
+     "fin": "0, in create_500_error_page\n    raise e\n  File \"/testbed/nicegui/page.py\", line 167, in wait_for_result\n    return await result\n           ^^^^^^^^^^^^\n  File \"/testbed/tests/test_repro_xterm_resize.py\", line 10, in main\n    @terminal.on_resize\n     ^^^^^^^^^^^^^^^^^^\nAttributeError: 'Xterm' object has no attribute 'on_resize'\n=========================== short test summary info ============================\nERROR tests/test_repro_xterm_resize.py::test_resize_event - Failed: There wer...\nFAILED tests/test_repro_xterm_resize.py::test_resize_event - AssertionError: ...\n1 failed, 1 error in 10.08s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 4,
+     "echecs": [
+      "nicegui:app.py:160",
+      "tests/test_xterm.py::test_fit_and_resize_event"
+     ],
+     "fin": "go on http://localhost:3392\n--------------------------- Captured stdout teardown ---------------------------\nStoring screenshot to screenshots/test_run_terminal_method.png\n=========================== short test summary info ============================\nPASSED tests/test_xterm.py::test_init\nPASSED tests/test_xterm.py::test_write\nPASSED tests/test_xterm.py::test_bell_and_data_events\nPASSED tests/test_xterm.py::test_fit_and_resize_event\nPASSED tests/test_xterm.py::test_run_terminal_method\nERROR tests/test_xterm.py::test_fit_and_resize_event - Failed: There were une...\n5 passed, 1 error in 10.11s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "nicegui:nicegui.py:185",
+      "tests/test_repro_xterm_resize.py::test_resize_event"
+     ],
+     "fin": "0, in create_500_error_page\n    raise e\n  File \"/testbed/nicegui/page.py\", line 167, in wait_for_result\n    return await result\n           ^^^^^^^^^^^^\n  File \"/testbed/tests/test_repro_xterm_resize.py\", line 10, in main\n    @terminal.on_resize\n     ^^^^^^^^^^^^^^^^^^\nAttributeError: 'Xterm' object has no attribute 'on_resize'\n=========================== short test summary info ============================\nERROR tests/test_repro_xterm_resize.py::test_resize_event - Failed: There wer...\nFAILED tests/test_repro_xterm_resize.py::test_resize_event - AssertionError: ...\n1 failed, 1 error in 10.03s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 4,
+     "echecs": [
+      "nicegui:app.py:160",
+      "tests/test_xterm.py::test_fit_and_resize_event"
+     ],
+     "fin": "go on http://localhost:3392\n--------------------------- Captured stdout teardown ---------------------------\nStoring screenshot to screenshots/test_run_terminal_method.png\n=========================== short test summary info ============================\nPASSED tests/test_xterm.py::test_init\nPASSED tests/test_xterm.py::test_write\nPASSED tests/test_xterm.py::test_bell_and_data_events\nPASSED tests/test_xterm.py::test_fit_and_resize_event\nPASSED tests/test_xterm.py::test_run_terminal_method\nERROR tests/test_xterm.py::test_fit_and_resize_event - Failed: There were une...\n5 passed, 1 error in 10.14s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "nicegui:nicegui.py:185",
+      "tests/test_repro_xterm_resize.py::test_resize_event"
+     ],
+     "fin": "30, in create_500_error_page\n    raise e\n  File \"/testbed/nicegui/page.py\", line 167, in wait_for_result\n    return await result\n           ^^^^^^^^^^^^\n  File \"/testbed/tests/test_repro_xterm_resize.py\", line 10, in main\n    @terminal.on_resize\n     ^^^^^^^^^^^^^^^^^^\nAttributeError: 'Xterm' object has no attribute 'on_resize'\n=========================== short test summary info ============================\nERROR tests/test_repro_xterm_resize.py::test_resize_event - Failed: There wer...\nFAILED tests/test_repro_xterm_resize.py::test_resize_event - AssertionError: ...\n1 failed, 1 error in 9.97s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 4,
+     "echecs": [
+      "nicegui:app.py:160",
+      "tests/test_xterm.py::test_fit_and_resize_event"
+     ],
+     "fin": "go on http://localhost:3392\n--------------------------- Captured stdout teardown ---------------------------\nStoring screenshot to screenshots/test_run_terminal_method.png\n=========================== short test summary info ============================\nPASSED tests/test_xterm.py::test_init\nPASSED tests/test_xterm.py::test_write\nPASSED tests/test_xterm.py::test_bell_and_data_events\nPASSED tests/test_xterm.py::test_fit_and_resize_event\nPASSED tests/test_xterm.py::test_run_terminal_method\nERROR tests/test_xterm.py::test_fit_and_resize_event - Failed: There were une...\n5 passed, 1 error in 10.16s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "nicegui:nicegui.py:185",
+      "tests/test_repro_xterm_resize.py::test_resize_event"
+     ],
+     "fin": "0, in create_500_error_page\n    raise e\n  File \"/testbed/nicegui/page.py\", line 167, in wait_for_result\n    return await result\n           ^^^^^^^^^^^^\n  File \"/testbed/tests/test_repro_xterm_resize.py\", line 10, in main\n    @terminal.on_resize\n     ^^^^^^^^^^^^^^^^^^\nAttributeError: 'Xterm' object has no attribute 'on_resize'\n=========================== short test summary info ============================\nERROR tests/test_repro_xterm_resize.py::test_resize_event - Failed: There wer...\nFAILED tests/test_repro_xterm_resize.py::test_resize_event - AssertionError: ...\n1 failed, 1 error in 10.10s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 5,
+     "echecs": [],
+     "fin": "--------------------- Captured stdout call -----------------------------\nNiceGUI ready to go on http://localhost:3392\n--------------------------- Captured stdout teardown ---------------------------\nStoring screenshot to screenshots/test_run_terminal_method.png\n=========================== short test summary info ============================\nPASSED tests/test_xterm.py::test_init\nPASSED tests/test_xterm.py::test_write\nPASSED tests/test_xterm.py::test_bell_and_data_events\nPASSED tests/test_xterm.py::test_fit_and_resize_event\nPASSED tests/test_xterm.py::test_run_terminal_method\n5 passed in 10.09s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 3,
+    "p2p_total": 3,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 3,
+    "p2p_total": 3,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 3,
+    "p2p_total": 3,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 3,
+    "p2p_total": 3,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 877.3
+}

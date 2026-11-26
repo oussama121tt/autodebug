@@ -92,6 +92,12 @@ diagnostic est limité par le réseau. Garde-fous :
   fusionné, 7,5 Go, régénérables) ; 169,2 Go libres, rejeu relancé. Le disque virtuel de Podman
   fait 136 Go (non compacté).
 
+## Diagnostic du final terminé (26/11, ~06:20)
+
+`docs/diagnostic_final.md` (exploratoire). 0/88 candidats résolvent à l'oracle ; 4 reproductions
+sur 22 sans fonction de test ; 7 candidats rejetés pour des tests déjà en échec (aucun bon).
+Disque : minimum relevé 146,9 Go pendant la fusion de T3' (fichier d'échange).
+
 ## File ajoutée le 25/11 (après l'ablation réduite) : explications et T3'
 
 Demande du chef de projet (fine-tuning exigé par le cours ; T1 abandonné, seul T3'). Une seule tâche

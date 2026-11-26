@@ -1,0 +1,125 @@
+{
+ "instance_id": "nesquena__hermes-webui-2056",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port"
+    ],
+    "fin": "\n>       assert model == \"deepseek-v4-flash\", f\"Expected 'deepseek-v4-flash', got '{model}'\"\nE       AssertionError: Expected 'deepseek-v4-flash', got '15721):deepseek-v4-flash'\nE       assert '15721):deepseek-v4-flash' == 'deepseek-v4-flash'\nE         \nE         - deepseek-v4-flash\nE         + 15721):deepseek-v4-flash\nE         ? +++++++\n\ntests/test_repro_custom_provider_parens.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port\n1 failed in 0.89s\n"
+   },
+   "regression": null
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port"
+     ],
+     "fin": "t():\n        model_id = \"@custom:local-(127.0.0.1:15721):deepseek-v4-flash\"\n        model, provider, base_url = resolve_model_provider(model_id)\n        assert model == \"deepseek-v4-flash\", f\"Expected 'deepseek-v4-flash', got '{model}'\"\n        assert provider is not None\n>       assert base_url is not None\nE       assert None is not None\n\ntests/test_repro_custom_provider_parens.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port\n1 failed in 0.88s\n"
+    },
+    "regression": null
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port"
+     ],
+     "fin": "t():\n        model_id = \"@custom:local-(127.0.0.1:15721):deepseek-v4-flash\"\n        model, provider, base_url = resolve_model_provider(model_id)\n        assert model == \"deepseek-v4-flash\", f\"Expected 'deepseek-v4-flash', got '{model}'\"\n        assert provider is not None\n>       assert base_url is not None\nE       assert None is not None\n\ntests/test_repro_custom_provider_parens.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port\n1 failed in 0.88s\n"
+    },
+    "regression": null
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port"
+     ],
+     "fin": "t():\n        model_id = \"@custom:local-(127.0.0.1:15721):deepseek-v4-flash\"\n        model, provider, base_url = resolve_model_provider(model_id)\n        assert model == \"deepseek-v4-flash\", f\"Expected 'deepseek-v4-flash', got '{model}'\"\n        assert provider is not None\n>       assert base_url is not None\nE       assert None is not None\n\ntests/test_repro_custom_provider_parens.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port\n1 failed in 0.88s\n"
+    },
+    "regression": null
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port"
+     ],
+     "fin": "t():\n        model_id = \"@custom:local-(127.0.0.1:15721):deepseek-v4-flash\"\n        model, provider, base_url = resolve_model_provider(model_id)\n        assert model == \"deepseek-v4-flash\", f\"Expected 'deepseek-v4-flash', got '{model}'\"\n        assert provider is not None\n>       assert base_url is not None\nE       assert None is not None\n\ntests/test_repro_custom_provider_parens.py:8: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_custom_provider_parens.py::test_custom_provider_name_with_parens_and_port\n1 failed in 0.88s\n"
+    },
+    "regression": null
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 3,
+    "p2p_passent": 54,
+    "p2p_total": 54,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 3,
+    "p2p_passent": 54,
+    "p2p_total": 54,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 3,
+    "p2p_passent": 54,
+    "p2p_total": 54,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 3,
+    "p2p_passent": 54,
+    "p2p_total": 54,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 463.5
+}

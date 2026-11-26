@@ -3,3 +3,4 @@
 {"debut": "2026-11-26T04:01:49", "duree_s": 135, "etape": "mempalace__mempalace-1004 greedy-t0 (agent)", "motif": "RAM libre 934 Mo à 2026-11-26T04:01:24"}
 {"debut": "2026-11-26T04:29:49", "duree_s": 135, "etape": "pandas-dev__pandas-64816 greedy-t0 (agent)", "motif": "RAM libre 619 Mo à 2026-11-26T04:29:40"}
 {"debut": "2026-11-26T04:41:01", "duree_s": 45, "etape": "pycqa__isort-2491 sample-t1 (oracle)", "motif": "RAM libre 238 Mo à 2026-11-26T04:40:56"}
+{"debut": "2026-11-26T05:58:34", "duree_s": 15, "etape": "vprusso__toqito-1538 greedy-t0 (agent)", "motif": "RAM libre 897 Mo à 2026-11-26T05:58:11"}

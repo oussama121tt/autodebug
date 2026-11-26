@@ -1,0 +1,92 @@
+{
+ "instance_id": "tobymao__sqlglot-7457",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_bigquery_ai_forecast.py::test_bigquery_ai_forecast_tvf_parses"
+    ],
+    "fin": "ighlight=highlight,\n            end_context=end_context,\n        )\n    \n        if self.error_level == ErrorLevel.IMMEDIATE:\n>           raise error\nE           sqlglot.errors.ParseError: Invalid expression / Unexpected token. Line 1, Col: 59.\nE             SELECT * FROM AI.FORECAST(TABLE citibike_trips, data_col \u001b[4m=>\u001b[0m \"num_trips\", timestamp_col => \"date\", horizon => 30)\n\nsqlglot/parser.py:1967: ParseError\n=========================== short test summary info ============================\nFAILED tests/test_repro_bigquery_ai_forecast.py::test_bigquery_ai_forecast_tvf_parses\n1 failed in 0.39s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 58,
+    "echecs": [],
+    "fin": "dialects/test_bigquery.py::TestBigQuery::test_unix_millis\nPASSED tests/dialects/test_bigquery.py::TestBigQuery::test_unix_seconds\nPASSED tests/dialects/test_bigquery.py::TestBigQuery::test_unnest\nPASSED tests/dialects/test_bigquery.py::TestBigQuery::test_unnest_with_offset\nPASSED tests/dialects/test_bigquery.py::TestBigQuery::test_user_defined_functions\nPASSED tests/dialects/test_bigquery.py::TestBigQuery::test_warnings\nPASSED tests/dialects/test_bigquery.py::TestBigQuery::test_week\nPASSED tests/dialects/test_bigquery.py::TestBigQuery::test_with_offset\n58 passed, 1049 subtests passed in 0.61s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": false,
+    "detail": "sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "sample-t0": {
+    "applique": false,
+    "detail": "sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "greedy-t1": {
+    "applique": false,
+    "detail": "sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)"
+   },
+   "sample-t1": {
+    "applique": false,
+    "detail": "sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)"
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "édits non applicables : sqlglot/parsers/bigquery.py : SEARCH trouvé 0 fois (attendu : 1)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": null
+   }
+  }
+ },
+ "duree_s": 463.6
+}

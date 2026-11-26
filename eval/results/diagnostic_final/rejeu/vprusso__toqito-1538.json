@@ -1,0 +1,180 @@
+{
+ "instance_id": "vprusso__toqito-1538",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant"
+    ],
+    "fin": "ed conditional Rényi entropy is only defined for positive orders.\")\n        if variant != \"downarrow\":\n>           raise ValueError(\"Only the 'downarrow' sandwiched conditional Rényi entropy is currently supported.\")\nE           ValueError: Only the 'downarrow' sandwiched conditional Rényi entropy is currently supported.\n\ntoqito/state_props/sandwiched_renyi_conditional_entropy.py:102: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant\n1 failed in 0.68s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 176,
+    "echecs": [],
+    "fin": "the final 'inconclusive' fallback. The fixture this test consumed used to be broken (see #1507); the fixture is now correct but the mock scaffolding below needs a rewrite before the test can be re-enabled.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_separable_rank1_perturbation_full_rank_catches_xfail - Rank-1 perturbation for full-rank path may be numerically sensitive.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_breuer_hall_on_dB_only_mocked_first_xfail - Breuer-Hall mock test for 2x4 Horodecki state not fully supported.\n176 passed, 6 skipped, 2 xfailed in 13.34s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant"
+     ],
+     "fin": "ication.\"\"\"\n        n = rho.shape[0]\n    \n        if dim is None:\n            d = int(round(np.sqrt(n)))\n            if d * d != n:\n>               raise ValueError(\"Cannot infer bipartite subsystem dimensions directly. Please provide `dim`.\")\nE               ValueError: Cannot infer bipartite subsystem dimensions directly. Please provide `dim`.\n\ntoqito/state_props/_renyi_utils.py:15: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant\n1 failed in 0.66s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 175,
+     "echecs": [
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_unsupported_uparrow"
+     ],
+     "fin": "elow needs a rewrite before the test can be re-enabled.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_separable_rank1_perturbation_full_rank_catches_xfail - Rank-1 perturbation for full-rank path may be numerically sensitive.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_breuer_hall_on_dB_only_mocked_first_xfail - Breuer-Hall mock test for 2x4 Horodecki state not fully supported.\nFAILED toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_unsupported_uparrow\n1 failed, 175 passed, 6 skipped, 2 xfailed in 11.08s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant"
+     ],
+     "fin": "ication.\"\"\"\n        n = rho.shape[0]\n    \n        if dim is None:\n            d = int(round(np.sqrt(n)))\n            if d * d != n:\n>               raise ValueError(\"Cannot infer bipartite subsystem dimensions directly. Please provide `dim`.\")\nE               ValueError: Cannot infer bipartite subsystem dimensions directly. Please provide `dim`.\n\ntoqito/state_props/_renyi_utils.py:15: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant\n1 failed in 0.63s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 175,
+     "echecs": [
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_unsupported_uparrow"
+     ],
+     "fin": "elow needs a rewrite before the test can be re-enabled.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_separable_rank1_perturbation_full_rank_catches_xfail - Rank-1 perturbation for full-rank path may be numerically sensitive.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_breuer_hall_on_dB_only_mocked_first_xfail - Breuer-Hall mock test for 2x4 Horodecki state not fully supported.\nFAILED toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_unsupported_uparrow\n1 failed, 175 passed, 6 skipped, 2 xfailed in 10.76s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant"
+     ],
+     "fin": "ication.\"\"\"\n        n = rho.shape[0]\n    \n        if dim is None:\n            d = int(round(np.sqrt(n)))\n            if d * d != n:\n>               raise ValueError(\"Cannot infer bipartite subsystem dimensions directly. Please provide `dim`.\")\nE               ValueError: Cannot infer bipartite subsystem dimensions directly. Please provide `dim`.\n\ntoqito/state_props/_renyi_utils.py:15: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant\n1 failed in 0.65s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 175,
+     "echecs": [
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_unsupported_uparrow"
+     ],
+     "fin": "elow needs a rewrite before the test can be re-enabled.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_separable_rank1_perturbation_full_rank_catches_xfail - Rank-1 perturbation for full-rank path may be numerically sensitive.\nXFAIL toqito/state_props/tests/test_is_separable.py::test_breuer_hall_on_dB_only_mocked_first_xfail - Breuer-Hall mock test for 2x4 Horodecki state not fully supported.\nFAILED toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_unsupported_uparrow\n1 failed, 175 passed, 6 skipped, 2 xfailed in 10.72s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant"
+     ],
+     "fin": "yi_conditional_entropy_downarrow(rho, rho_b, alpha, dims[0])\n        else:\n>           return _sandwiched_renyi_conditional_entropy_uparrow(rho, rho_b, alpha, dims[0])\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           NameError: name '_sandwiched_renyi_conditional_entropy_uparrow' is not defined\n\ntoqito/state_props/sandwiched_renyi_conditional_entropy.py:110: NameError\n=========================== short test summary info ============================\nFAILED tests/test_repro_uparrow_variant.py::test_sandwiched_renyi_conditional_entropy_uparrow_variant\n1 failed in 0.63s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 163,
+     "echecs": [
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_invalid_input[rho2-1.5-dim2-exactly",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_invalid_input[rho3-1.5-dim3-product",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_invalid_input[rho4-1.5-None-Cannot",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_maximally_entangled[0.5]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_maximally_entangled[1.0]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_maximally_entangled[1.5]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_maximally_entangled[2.0]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_product_state[0.5]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_product_state[1.0]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_product_state[1.5]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_product_state[2.0]",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_scalar_dim",
+      "toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_unsupported_uparrow"
+     ],
+     "fin": "rrow\nFAILED toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_invalid_input[rho2-1.5-dim2-exactly two subsystem dimensions]\nFAILED toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_invalid_input[rho3-1.5-dim3-product of `dim`]\nFAILED toqito/state_props/tests/test_sandwiched_renyi_conditional_entropy.py::test_sandwiched_renyi_conditional_entropy_invalid_input[rho4-1.5-None-Cannot infer bipartite subsystem dimensions]\n13 failed, 163 passed, 6 skipped, 2 xfailed in 10.76s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 14,
+    "f2p_total": 15,
+    "p2p_passent": 16,
+    "p2p_total": 16,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 14,
+    "f2p_total": 15,
+    "p2p_passent": 16,
+    "p2p_total": 16,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 14,
+    "f2p_total": 15,
+    "p2p_passent": 16,
+    "p2p_total": 16,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 15,
+    "p2p_passent": 3,
+    "p2p_total": 16,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 624.5
+}
