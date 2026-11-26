@@ -283,3 +283,17 @@ validation n'avait encore été mesurée** (`pertes.jsonl` vide).
   **sans le GPU** (`CUDA_VISIBLE_DEVICES=-1`, `-ngl 0`). RAM libre sous 1 Go : le test est
   interrompu, jamais l'entraînement. Les fichiers du test sont supprimés. Ce test ne mesure rien
   sur la qualité du modèle.
+
+### 26/11/2026 : T3', le 2B de base passe par la même chaîne que le LoRA
+
+Écrit **avant** toute mesure sur `dev_easy`.
+
+- **Constat** : la conversion directe des poids d'origine différait du LoRA fusionné hors LoRA —
+  18 normes en float32 arrondies en bf16 par la chaîne de fusion (écart maximal relevé 0,003) et
+  15 tenseurs de la couche de prédiction multi-tokens, absents du modèle fusionné.
+- **Choix** : la base est chargée en bf16, sauvegardée, convertie et quantifiée **comme le LoRA,
+  sans adaptateur** (`training/export_base.py`). Vérifié : mêmes 284 tenseurs, mêmes formes et
+  types ; **seuls les poids visés par le LoRA diffèrent**.
+- **Portée du LoRA** : les MLP des 24 couches et l'attention des 6 couches à attention complète ;
+  les 18 couches à attention linéaire n'ont pas de LoRA sur leur attention.
+- Empreintes SHA-256 (début) : base `18775d8c64b57371`, LoRA `b22f43a19699b8dc`.
