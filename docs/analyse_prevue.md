@@ -297,3 +297,12 @@ validation n'avait encore été mesurée** (`pertes.jsonl` vide).
 - **Portée du LoRA** : les MLP des 24 couches et l'attention des 6 couches à attention complète ;
   les 18 couches à attention linéaire n'ont pas de LoRA sur leur attention.
 - Empreintes SHA-256 (début) : base `18775d8c64b57371`, LoRA `b22f43a19699b8dc`.
+
+### 26/11/2026 : T3', défaut d'infrastructure du script de génération
+
+Constaté à la 1re tâche, avant tout verdict du juge : un client Podman partagé par les trois
+modèles réutilisait une connexion fermée côté Podman (`ConnectionError`, deux essais) pour le
+modèle suivant. Corrigé dans `eval/t3_eval.py` (client neuf à chaque essai). **L'essai en erreur
+(`Delgan__loguru-1306`, 2B + LoRA) est rejoué** ; sa ligne d'origine est gardée dans
+`data/t3_eval/2b-lora/generations_infra_archive.jsonl`. Les générations des deux autres modèles
+sont conservées. Aucun changement de prompt, de critère ni de réglage.
