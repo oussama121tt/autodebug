@@ -331,3 +331,24 @@ tâche n'a été jugée sur une sortie de Docker Desktop. Correction : VM Podman
 tient de nouveau `docker_engine`). **Les 6 essais sont rejoués** ; leurs lignes d'origine sont
 gardées dans `data/t3_eval/<modele>/generations_infra_archive.jsonl`. Aucun changement de prompt,
 de critère ni de réglage.
+
+### 09/12/2026 : juge des explications, réglage du serveur de gpt-oss-20b
+
+Fixé après deux essais techniques de chargement et **avant toute note du juge**. Le GGUF
+`gpt-oss-20b` MXFP4 (12 Go) ne tient pas entier dans la VRAM de la machine (8 Go). Réglage retenu
+pour llama-server : `-ngl 99 -ncmoe 10` (experts MoE de 10 couches sur le CPU), **contexte
+20 480**, **un seul slot** (`-np 1`) ; autres options identiques à l'évaluation (`--flash-attn on`,
+cache KV `q8_0`). Essai : 7,6 Go de VRAM, invite de 6 263 tokens traitée avec 300 tokens de sortie
+en 23 s. Les invites réelles, après coupes, font au plus 17 082 caractères : elles tiennent dans le
+contexte avec les 6 000 tokens de sortie. **Prompt (empreinte inchangée), température 0, graine 42
+et coupes inchangés** ; seul l'hébergement du modèle est fixé ici (`scripts/chaine_explain.ps1`).
+
+### 09/12/2026 : explications, comparaison sur 21 tâches seulement (limite)
+
+Constaté à la construction du kit, avant toute note. La version de référence a expliqué **79 des
+80 tâches** du final (1 ignorée : aucun candidat, ni A1 ni BM25). A1 n'explique que quand il a
+reproduit (fiche `RootCause`) : 59 rapports du final n'en ont pas et sont écartés par
+`build_kit.py` (liste dans `eval/results/explain/manifeste.json`). **La comparaison A/B porte donc
+sur 21 tâches**, celles où A1 a reproduit : sous-ensemble choisi par l'agent, non représentatif du
+final, et effectif faible (tests appariés peu puissants). Les résultats sont descriptifs pour ce
+sous-ensemble ; ils ne disent rien des 58 autres tâches.
