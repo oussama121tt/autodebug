@@ -85,6 +85,16 @@
     `candidats`, `ensemble`, `instance_id`, `issue`, `patch`), les 21 pages `taches/*.html`,
     `index.html` et `notes_juge.csv` ne contiennent ni le mapping ni le nom des sources (seule
     occurrence du mot « mapping » : le texte de l'issue de datamodel-code-generator-3070).
+- **Après la file (09/12, demande de l'utilisateur)** :
+  - `analyse_prevue.md` § 6 : écart « réglage du serveur du juge » et limite « explications sur
+    21 tâches » ajoutés.
+  - Analyse **exploratoire** de l'échec de T3' : `eval/results/t3/analyse_echec.md` (script
+    `eval/t3_analyse_echec.py`, lecture seule). Principaux constats : réponses coupées à 1 500
+    tokens et en boucle (première cause des deux 2B) ; le LoRA écrit des tests à fixtures
+    absentes, motif présent dans 34 % des exemples d'entraînement ; un tiers des prompts des 2B
+    dépasse 4 096 tokens ; 67 % de l'entraînement est synthétique (SWE-smith).
+  - **En attente** : « rapport PRÊT » de DeepSeek (`f-integration`), puis étape 5 : fusion de
+    `f-integration`, ruff + tests, gel, démo, puis « PRÊT POUR MAIN ».
   - **Toute la file est terminée** (T3', explications de référence, juge). Reste ouvert : la
     veille RAM tourne encore dans sa fenêtre `cmd` (à fermer quand l'utilisateur le décide).
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
