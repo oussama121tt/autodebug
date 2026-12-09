@@ -391,6 +391,32 @@ Lecture : les jouets sont trop peu nombreux et trop simples pour trancher ; le b
 seule paire de passes et est probablement sous-estimé. Ces chiffres ne sont pas une évaluation sur de
 vrais bugs.
 
+#### 5.3.1 Agent gelé sur les jouets : bugs contrôlés contre bugs réels (exploratoire)
+
+Analyse **ajoutée après le final** (09/12/2026), sans aucune modification de l'agent (`gel-agent`,
+F3 `secours,fenetres`, 9B local). Les tableaux précédents portent sur des versions d'avant le gel ;
+seuls ceux-ci sont ceux de l'agent gelé. Source :
+[`eval/results/toybugs_final/toybugs_final.md`](../../eval/results/toybugs_final/toybugs_final.md)
+(détail par cas et par famille) ; écart daté dans `docs/analyse_prevue.md` § 6. IC 95 % de Wilson.
+
+| Mesure | Jouets, agent gelé | dont simples | dont difficiles | Final, vrais bugs (§ 6.1) |
+|---|---|---|---|---|
+| Reproduit | 23/27 [68 ; 94 %] | 14/15 | 9/12 | 22/79 [19 ; 39 %] |
+| Bonne fonction dans le top 5 | 27/27 [88 ; 100 %] | 15/15 | 12/12 | 37/79 [36 ; 58 %] |
+| Correctif vérifié par reproduction | 23/27 [68 ; 94 %] | 14/15 | 9/12 | aucun patch sélectionné |
+| Correct (test caché / harnais SWE) | 20/27 [55 ; 87 %] | 13/15 | 7/12 | 0/79 [0 ; 5 %] |
+
+Durée : 512 s pour les 27 jouets. Échecs de reproduction : les deux jouets « gestion d'erreur »,
+`bug_api_json` et `bug_retour_scan`. Trois correctifs vérifiés par la reproduction échouent au
+test caché : `bug_exception_config`, `bug_none_price` et `bug_types_quantity`. Le test de
+reproduction de l'agent ne garantit donc pas un correctif juste.
+
+**Lecture.** Sur des bugs contrôlés (un seul fichier, quelques fonctions, issue précise), le même
+agent gelé localise toujours et corrige 74 % des cas. Sur de vrais dépôts, il reproduit 28 % des
+tâches et n'en résout aucune. L'écart vient de la taille et de la complexité des dépôts réels, du
+flou des issues et des environnements. Ce n'est pas une différence de configuration. Les jouets
+valident la chaîne de bout en bout, pas la performance sur de vrais bugs (§ 10.0).
+
 ### 5.4 Pilote synthétique `synth60` (15 cas, boltons)
 
 Pilote classé **défectueux** : 7 issues sur 15 sont incohérentes avec le code d'origine, et le gel
