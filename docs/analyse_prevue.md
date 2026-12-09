@@ -306,3 +306,15 @@ modèle suivant. Corrigé dans `eval/t3_eval.py` (client neuf à chaque essai). 
 (`Delgan__loguru-1306`, 2B + LoRA) est rejoué** ; sa ligne d'origine est gardée dans
 `data/t3_eval/2b-lora/generations_infra_archive.jsonl`. Les générations des deux autres modèles
 sont conservées. Aucun changement de prompt, de critère ni de réglage.
+
+### 09/12/2026 : T3', reprise de la génération sous 150 Go libres (seuil d'arrêt 50 Go)
+
+Écrit avant la reprise de la génération (22/39 tâches faites le 26/11, rien n'a tourné depuis).
+Le disque C: n'a plus que **103 Go libres** (168 Go à l'arrêt du 26/11) : Docker Desktop
+(installé le 26/11 au soir, 19 Go) et Ollama (03/12, 5,5 Go) sont apparus, sans lien avec le
+projet ; le disque virtuel de Podman occupe 136 Go pour 9 Go de données. Sa compaction a été
+refusée par les permissions de la session. **Décision de l'utilisateur (09/12)** : continuer sous
+150 Go. Seuil d'arrêt choisi : **50 Go libres** (contrôlé avant chaque tâche ; le script
+supprime l'image après chaque tâche, une seule image présente à la fois). **Sans préchargement**
+des images. Seuil réglé par la variable `T3_DISQUE_MIN_GO` (défaut inchangé : 150). Aucun
+changement de prompt, de critère, de réglage ni d'ordre des tâches : seul le garde-fou change.
