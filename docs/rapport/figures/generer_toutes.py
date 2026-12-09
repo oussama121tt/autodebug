@@ -38,8 +38,8 @@ def _chemins(data_root: Path | None) -> dict[str, Path]:
         return {
             "final": chemin("eval", "results", "final.json"),
             "ablation_dir": chemin("eval", "results"),
-            "t3_stats_eval": chemin("data", "t3_eval", "t3_stats.json"),
-            "score": chemin("data", "explain_eval_test", "scoring", "score.json"),
+            "t3_stats_eval": chemin("eval", "results", "t3", "t3_stats.json"),
+            "score": chemin("eval", "results", "explain", "score_2annot", "score.json"),
             "sets_dir": chemin("eval", "sets"),
             "loc200": chemin("eval", "results", "localize_bm25_loc200_resume.json"),
             "loc_pairs": chemin("eval", "results", "loc_pairs", "loc_pairs.json"),

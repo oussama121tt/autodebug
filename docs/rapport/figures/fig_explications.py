@@ -12,7 +12,7 @@ from pathlib import Path
 
 from commun import BLEU, ORANGE, chemin, lire_json, note, nouvelle_figure, sauvegarder, titre
 
-SCORE = "data/explain_eval_test/scoring/score.json"
+SCORE = "eval/results/explain/score_2annot/score.json"
 CRITERES = (
     ("cause", "Cause"),
     ("emplacement", "Emplacement"),
@@ -59,7 +59,7 @@ def generer(out_dir, score: str | Path | None = None) -> tuple[Path, Path] | Non
                 fontsize=8,
             )
     ax.set_xticks(x, [libelle for _, libelle in CRITERES])
-    ax.set_ylim(0, 10.5)
+    ax.set_ylim(0, 5.5)
     ax.set_ylabel("Note moyenne (IC 95 % bootstrap)")
     ax.legend(frameon=False)
     compte = donnees["preference"]["comptage"]

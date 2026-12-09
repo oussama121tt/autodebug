@@ -2,10 +2,11 @@
 
 **Agent de débogage autonome pour Python, 100 % local**
 
-Date : 9 décembre 2026. Branche : `f-integration`. Périmètre : rapport final, mesure de
-localisation sur les 400 paires minées, étiquetage de `final` / `ablation`, évaluation finale,
-fine-tuning T3' et évaluation des explications. L'ablation n'a pas été complétée (arrêtée le 26/11
-avec 0 tâche terminée, § 4.3 et § 6.2).
+Date : 9 décembre 2026. Branche : `f-agent` (fusion de `f-integration`). Périmètre : rapport
+final, mesure de localisation sur les 400 paires minées, étiquetage de `final` / `ablation`,
+évaluation finale, fine-tuning T3', évaluation des explications et complément exploratoire
+« pré-traitement et embeddings ». L'ablation n'a pas été complétée (arrêtée le 26/11 avec 0 tâche
+terminée, § 4.3 et § 6.2).
 
 Convention de lecture : un chiffre est toujours accompagné de sa source et de son effectif. Ce qui
 n'a pas été mesuré est écrit « non mesuré », jamais estimé. Les ensembles de `eval/sets/` sont figés :
@@ -28,6 +29,11 @@ leurs huit SHA-256 ont été revérifiés le 25 novembre 2026 avant la clôture.
 - **E** — 21 paires d'explications, deux annotateurs LLM : préférences 4 / 4 / 13 égalités chez
   chacun, accord inter-annotateurs kappa 0,19 à 0,60 selon le critère, Wilcoxon non informatif,
   aucune supériorité démontrée ; accord humain non mesuré. Voir la section 8.5.
+- **NLP** (exploratoire) — sur `loc200`, retirer les mots vides améliore un peu BM25 (Acc@5 fichier
+  0,744 → 0,794) ; stemming et lemmatisation ne changent presque rien ; les embeddings statiques
+  moyens (Word2Vec, FastText, GloVe) font nettement moins bien (0,51 à 0,52). Voir la section 5.7.
+- **Fil rouge** — la capacité du modèle local limite le système (correctifs, explications, T3') ;
+  la localisation et la reproduction fonctionnent en partie. Voir la section 10.
 
 ---
 
@@ -54,6 +60,18 @@ appel LLM distant, aucun GPU loué. Le modèle de l'agent est **Qwen3.5-9B Q4_K_
 L'objectif de ce rapport est triple : décrire les données et le protocole, rassembler **tous les
 résultats déjà mesurés** avec leur fichier source, et préparer l'analyse pré-enregistrée des
 résultats finaux sans les extrapoler.
+
+### 1.1 Correspondance avec le programme du cours
+
+| Semaine | Thème du cours | Ce que le projet en fait | Mesure ou preuve | Section |
+|---|---|---|---|---|
+| S1 | Introduction au NLP | Tâche de langage naturel vers code : une issue GitHub en anglais devient un test, une localisation, une explication et un patch | Final A1 / A0 sur 80 tâches réelles | § 1, § 6.1 |
+| S2 | Pré-traitement | Tokenisation des identifiants (snake_case, CamelCase) pour BM25 ; mots vides, stemming Porter et lemmatisation WordNet évalués | `loc200` : Acc@5 fichier 0,744 → 0,794 sans mots vides | § 4.2, § 5.1, § 5.7 |
+| S3 | Embeddings de mots | Word2Vec skip-gram et FastText entraînés sur le code, GloVe 6B pré-entraîné ; recherche par moyenne TF-IDF et fusion RRF ; voisins et hors-vocabulaire | `loc200` : Acc@5 fichier 0,51 à 0,52 contre 0,744 pour BM25 | § 5.7 |
+| S4 | Transformers | Qwen3.5-9B et 2B (agent, juge de reproduction, explications), gpt-oss-20b (juge des explications), servis en local par llama.cpp | Modèles, quantification, contexte 32k | § 3.2, § 7, § 8 |
+| S5 | LLM : avantages et limites | Pipeline structuré A1 contre agent libre A0 avec le même modèle ; diagnostic des échecs | A1 0/79, A0 3/79 ; causes d'échec ; diagnostic exploratoire | § 6.1, § 10 |
+| S6 | Prompt engineering, RAG, fine-tuning | Prompts figés par nœud ; RAG sur le code (BM25, graphe d'appels, SBFL, fenêtres) ; LoRA du 2B pour la reproduction | T3' : 5/39 contre 6/39 (p = 1,0) | § 3.1, § 7 |
+| S7 | Validation | Ensembles figés et hashés, analyse pré-enregistrée, IC Wilson et bootstrap, McNemar, Wilcoxon, kappa, écarts datés | `docs/analyse_prevue.md` § 6 | § 2.2, § 4, § 8 |
 
 ---
 
@@ -408,6 +426,55 @@ test faux 2, patch faux 3. Aucune tâche n'atteint l'évaluation du patch.
 | E4, par tâche valide | 25 à 50 min (estimation de reprise, non mesurée sur les 12 terminées) | `docs/REPRISE.md`, § 5 |
 | Appels LLM, jetons | **non mesuré** (pas de compteur consolidé dans les résultats cités) | — |
 | Disque C: au 25/11 | 183,7 Go libres ; garde-fou 150 Go pour la mesure de localisation | mesure de session |
+
+### 5.7 Pré-traitement et embeddings de mots (complément exploratoire, `loc200`)
+
+**Exploratoire, sans règle de succès** : étude comparative ajoutée le 09/12/2026 pour couvrir les
+semaines 2 (pré-traitement) et 3 (embeddings de mots) du cours. Elle ne modifie ni l'agent gelé ni
+aucun résultat existant. Source unique de tous les chiffres de cette section :
+[`eval/results/nlp_complement/rapport.md`](../../eval/results/nlp_complement/rapport.md) et
+`resultats.json` (commit `10d8543`), scripts `eval/nlp_complement/`.
+
+**Protocole.** Ensemble `loc200` (199 tâches mesurées ; vérité : fichiers `.py` non-test du patch
+de référence, et au niveau fonction le symbole le plus interne contenant chaque ligne modifiée,
+198 tâches). Les symboles sont extraits par l'indexeur de l'agent gelé, appelé sans modification :
+le rang v4 recalculé est **identique au rang publié pour 199/199 tâches**. Référence : BM25 v4.
+Variantes appliquées à l'issue **et** aux symboles : (a) mots vides anglais retirés (NLTK) ;
+(b) stemming Porter ; (c) lemmatisation WordNet ; (d) mots vides + lemmes + Porter. Embeddings
+(dimension 100) : Word2Vec skip-gram et FastText entraînés sur le code des dépôts de `loc200`
+(identifiants découpés, docstrings, commentaires ; ni issue, ni patch, ni tests ; 235 407 phrases,
+34,4 millions de mots), GloVe 6B 100d pré-entraîné ; vecteur = moyenne pondérée TF-IDF, cosinus ;
+puis fusion RRF BM25 + Word2Vec. IC 95 % bootstrap (10 000, graine 42) ; McNemar exact sur Acc@5
+contre la référence, **non corrigé** pour les 8 comparaisons.
+
+| Méthode | Acc@5 fichier [IC 95 %] | MRR fichier | Acc@5 fonction [IC 95 %] | MRR fonction | McNemar Acc@5 fichier (réf. seule / var. seule) |
+|---|---|---:|---|---:|---|
+| BM25 v4 (référence) | 0,744 [0,683 ; 0,804] | 0,563 | 0,490 [0,424 ; 0,561] | 0,350 | — |
+| (a) mots vides retirés | 0,794 [0,734 ; 0,849] | 0,604 | 0,515 [0,444 ; 0,581] | 0,372 | 5 / 15, p = 0,041 |
+| (b) stemming Porter | 0,759 [0,699 ; 0,814] | 0,562 | 0,495 [0,424 ; 0,561] | 0,359 | 5 / 8, p = 0,581 |
+| (c) lemmatisation WordNet | 0,754 [0,694 ; 0,814] | 0,566 | 0,490 [0,419 ; 0,561] | 0,347 | 7 / 9, p = 0,804 |
+| (d) mots vides + lemmes + Porter | 0,799 [0,744 ; 0,854] | 0,607 | 0,515 [0,444 ; 0,586] | 0,381 | 5 / 16, p = 0,027 |
+| Word2Vec skip-gram (code) | 0,513 [0,442 ; 0,583] | 0,379 | 0,237 [0,177 ; 0,298] | 0,185 | 56 / 10, p < 0,001 |
+| FastText (code) | 0,523 [0,452 ; 0,593] | 0,378 | 0,227 [0,172 ; 0,288] | 0,164 | 56 / 12, p < 0,001 |
+| GloVe 6B 100d | 0,513 [0,442 ; 0,583] | 0,337 | 0,172 [0,121 ; 0,227] | 0,133 | 58 / 12, p < 0,001 |
+| RRF BM25 + Word2Vec | 0,603 [0,538 ; 0,673] | 0,433 | 0,353 [0,288 ; 0,424] | 0,237 | 36 / 8, p < 0,001 |
+
+Exemples de tokens : `getUserNames` → `getusernames get user names` (référence) ; avec Porter
+`getusernam get user name` ; avec lemmes `getusernames get user name`. Voisins les plus proches de
+`timeout` : Word2Vec *touchtime, settimeout, recvtimeout, gettimeout, retries* ; FastText
+*wtimeout, ctimeout, recvtimeout, idletimeout, timeouts* ; GloVe *timeouts, intermission, buzzer,
+halftime, time-out*. Hors vocabulaire : 9,3 % des sous-mots des issues sont absents de GloVe,
+4,4 % de Word2Vec ; FastText leur donne un vecteur par n-grammes. **67 %** des 110 682 mots du
+vocabulaire du code sont absents de GloVe.
+
+**Lecture.** Retirer les mots vides aide un peu au niveau fichier (+5 points d'Acc@5, 15 tâches
+gagnées contre 5) ; stemming et lemmatisation seuls ne changent presque rien, car le découpage des
+identifiants donne déjà des mots courts. Aucun écart ne survit à une correction de Bonferroni
+(seuil 0,006). Les embeddings statiques moyens perdent 22 à 24 points d'Acc@5 fichier : la moyenne
+efface les mots rares et discriminants (noms de fonctions, messages d'erreur) que BM25 exploite, et
+la fusion RRF dégrade aussi la référence. Cela soutient le choix d'une localisation lexicale pour
+l'agent. Limites : corpus petit (157 dépôts), 5 époques sans réglage, moyenne de vecteurs naïve ;
+l'agent gelé n'est pas modifié (retirer les mots vides serait à évaluer sur un nouvel ensemble).
 
 ---
 
@@ -845,6 +912,26 @@ son dernier essai ; les liens proposés (troncature et boucles, fixtures apprise
 longs, domaine synthétique) sont des hypothèses compatibles avec les fichiers, pas des causes
 démontrées. Aucune nouvelle génération n'a été faite.
 
+#### 7.8.2 Pistes d'amélioration (non testées)
+
+Tirées des constats de § 7.8.1 ; ce sont des hypothèses à évaluer sur un **nouvel** ensemble, pas
+sur les 39 tâches déjà lues.
+
+1. **Arrêter les boucles** : pénalité de répétition ou arrêt sur segment répété, et contrôle de la
+   fermeture du JSON ; c'est la première cause d'échec des deux 2B (17 et 13 tâches mal formées
+   sur 39).
+2. **Nettoyer les cibles d'entraînement** : retirer ou réécrire les 947 tests à arguments de
+   fixture (34 %), ou inclure la fixture dans la cible, pour ne pas apprendre un motif qui échoue
+   hors du dépôt d'origine.
+3. **Aligner les longueurs** : entraîner sur des contextes plus longs que 4 096 tokens, ou couper
+   les prompts de l'évaluation à la même borne (35 % des appels du 2B la dépassent).
+4. **Rapprocher le domaine** : plus de bugs réels (SWE-rebench) que synthétiques (67 % SWE-smith
+   aujourd'hui), et mesurer la perte de validation par source.
+5. **Entraîner sur les relances** : des exemples avec le retour d'erreur de l'essai précédent,
+   puisque l'évaluation relance jusqu'à 3 fois avec ce retour.
+
+Le 9B fait 17/39 sans ajustement : la capacité du modèle reste le facteur principal (§ 10).
+
 **Export et environnement GPU** : l'export GGUF Q4_K_M a réussi sur le meilleur adaptateur
 (pas 87) — **1 285 207 680 octets**, SHA-256 tronqué `b22f43a19699b8dc` ; le 2B de base a suivi
 la même chaîne sans adaptateur (`18775d8c64b57371`). llama-server a chargé les deux modèles le
@@ -967,7 +1054,8 @@ sur les preuves (0,19) et la clarté (0,20). Le champ `paires` de `score.py` vau
 paire d'annotateurs, pas les tâches ; chaque kappa porte bien sur 21 tâches, séparément pour A1 et
 la référence.
 
-**Préférences.** Chacun des deux annotateurs donne **4 A1 / 4 référence / 13 égalités**. Ils sont
+**Préférences.** Chacun des deux annotateurs donne **4 A1 / 4 référence / 13 égalités**, soit
+**8 / 8 / 26** sur les 42 annotations (`score_2annot/score.md`). Ils sont
 d'accord sur **13/21** paires (les 13 égalités) ; les 8 désaccords opposent toujours une égalité à
 une préférence, jamais A1 à référence. Kappa non pondéré sur la préférence : **0,30** (accord
 observé 0,619 ; attendu 0,456).
@@ -977,10 +1065,8 @@ informatifs** (p ≥ 0,36 ; emplacement n = 1) et **aucune supériorité n'est d
 annotateur est un LLM, pas un humain ; son aveuglement est imparfait (une entrée du mapping avait
 été vue plus tôt, `e0be7f1`).
 
-**Accord humain** : `[À COMPLÉTER — accord humain]`
-
-Les deux annotateurs sont des LLM ; aucun humain n'a noté les paires. L'accord humain / juge reste
-donc **non mesuré**. Si les 21 paires sont annotées par un humain, le kappa pondéré et l'accord avec
+**Accord humain : non mesuré.** Les deux annotateurs sont des LLM ; aucun humain n'a noté les
+paires (`docs/analyse_prevue.md` § 6, « deuxième annotateur = Claude », `071c653`). Si les 21 paires sont annotées par un humain, le kappa pondéré et l'accord avec
 le juge pourront être calculés sans changer le kit.
 
 **Écarts et limites.**
@@ -1050,6 +1136,28 @@ le juge pourront être calculés sans changer le kit.
 
 ## 10. Conclusion et prochaines étapes
 
+### 10.0 Fil rouge : la capacité du modèle local est le facteur limitant
+
+Les étapes qui demandent surtout de **retrouver** fonctionnent en partie. Celles qui demandent
+au modèle de **raisonner et d'écrire du code juste** échouent. Les chiffres viennent des sections
+citées.
+
+- **Ce qui fonctionne en partie.** La localisation trouve le bon fichier dans le top 5 pour
+  **58/79** tâches du final (73 %) et la bonne fonction pour **37/79** (47 %) (§ 6.1). BM25 seul
+  fait presque aussi bien (57 et 34), et sur `loc200` un simple pré-traitement lexical compte plus
+  que des embeddings statiques (§ 5.7). La reproduction réussit sur **22/79** tâches (28 %)
+  (§ 6.1).
+- **Ce qui bloque : produire un correctif.** Les 22 reproductions donnent **88 candidats**, mais
+  **aucun ne résout** la tâche (A1 0/79). L'agent libre A0, avec le même 9B, résout 3/79 (§ 6.1).
+- **Ce qui bloque : expliquer.** Sur 21 paires, l'explication de A1, nourrie par l'exécution, n'est
+  pas jugée meilleure que celle produite sans exécution. Les notes de cause restent sous 3/5 (§ 8.5).
+- **Ce qui bloque : ajuster un petit modèle.** Le 2B, même avec LoRA, réussit **5 à 6** tâches de
+  reproduction sur 39, contre **17/39** pour le 9B ; ses réponses partent en boucle jusqu'à la
+  limite de tokens (§ 7.8, § 7.8.1). Le fine-tuning ne compense pas l'écart de capacité.
+
+Le facteur limitant est donc la capacité du modèle servi sur une machine de 8 Go de VRAM, plus que
+l'outillage autour : l'index, le bac à sable et le protocole sont validés (§ 5.2, § 4).
+
 ### 10.1 Ce qui est établi
 
 - Le harnais SWE est valide sur les trois tâches de contrôle (référence 3/3, patch vide 0/3) et le
@@ -1082,6 +1190,9 @@ le juge pourront être calculés sans changer le kit.
   non mesuré.
 - Les 140 étiquettes T sont figées et hashées ; l'échantillon stratifié de 60 tâches est tiré mais
   non relu, et les accords inter-passes / humain restent « non mesurés ».
+- Pré-traitement et embeddings (exploratoire, `loc200`, 199 tâches) : sans les mots vides, Acc@5
+  fichier 0,794 contre 0,744 pour BM25 v4 (McNemar 15 / 5, p = 0,041, non corrigé) ; Word2Vec,
+  FastText et GloVe en moyenne TF-IDF : 0,51 à 0,52 (§ 5.7).
 
 ### 10.2 Ce qui n'est pas encore établi
 
@@ -1112,15 +1223,19 @@ le juge pourront être calculés sans changer le kit.
    (`claude_annotateur2`) fournit déjà un accord inter-annotateurs de 0,19 à 0,60.
 3. Décider, sur ces chiffres seulement, de la suite : consolidation du pipeline, recherche dense,
    ou arrêt de l'axe « agent » au profit de la localisation.
-4. Si un nouvel entraînement T3' est tenté, augmenter les données et réduire le taux
-   d'apprentissage avant de relancer une évaluation appariée ; ne pas réutiliser les 39 tâches
-   comme jeu de sélection.
+4. Si un nouvel entraînement T3' est tenté, suivre les pistes de § 7.8.2 (boucles, fixtures,
+   longueurs, domaine, relances), augmenter les données et réduire le taux d'apprentissage avant
+   de relancer une évaluation appariée ; ne pas réutiliser les 39 tâches comme jeu de sélection.
+5. Évaluer le retrait des mots vides dans la localisation sur un ensemble neuf (pas sur `loc200`,
+   déjà lu) ; une recherche dense utile demanderait des embeddings contextuels de code, pas une
+   moyenne de vecteurs statiques (§ 5.7).
 
 ### 10.4 État des livrables de cette session
 
 | Livrable | État | Emplacement |
 |---|---|---|
-| Rapport de projet | rédigé et assemblé ; final, T3', analyse exploratoire de l'échec et explications inclus ; une seule case restante, l'accord humain | [`docs/rapport/rapport.md`](rapport.md) |
+| Rapport de projet | rédigé et assemblé ; final, T3', analyse exploratoire de l'échec, explications et complément NLP inclus ; aucune case à compléter (accord humain : non mesuré) | [`docs/rapport/rapport.md`](rapport.md) |
+| Complément NLP (pré-traitement, embeddings) | exploratoire, terminé sur `loc200` (199 tâches) | [`eval/results/nlp_complement/rapport.md`](../../eval/results/nlp_complement/rapport.md) |
 | Mesure de localisation sur 400 paires | terminée : 399 mesurées, 1 exclue ; `ruff` passe | [`eval/loc_pairs.py`](../../eval/loc_pairs.py), [`eval/results/loc_pairs/loc_pairs.json`](../../eval/results/loc_pairs/loc_pairs.json) |
 | Étiquettes `final` / `ablation` | terminées : 140 étiquettes, 80 / 60 ; échantillon tiré non relu | [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl), [`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md) |
 | Kit d'évaluation des explications (E) | lancé sur `final` : 21 paires, deux annotateurs LLM (juge `gpt-oss-20b` et Claude) ; accord humain non mesuré | [`eval/explain_eval/`](../../eval/explain_eval/), [`eval/results/explain/score_2annot/score.md`](../../eval/results/explain/score_2annot/score.md) |

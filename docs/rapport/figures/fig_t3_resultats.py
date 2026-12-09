@@ -1,6 +1,7 @@
 """Figure différée : résultats de l'évaluation reproduction seule (T3').
 
-Source vérifiée dans ``eval/t3_stats.py`` : ``data/t3_eval/t3_stats.json`` avec
+Source vérifiée dans ``eval/t3_stats.py`` : ``eval/results/t3/t3_stats.json`` (copie de
+``data/t3_eval/t3_stats.json``) avec
 ``modeles.<modele> = {n, reussites, taux, ic95_wilson}`` et
 ``mcnemar_2b_vs_2b_lora = {paires_appariees, discordantes, base_ok_lora_echec,
 base_echec_lora_ok, p_exact_bilateral}``. Les JSONL par tâche ne sont pas lus.
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from commun import BLEU, ORANGE, VERT, chemin, lire_json, note, nouvelle_figure, sauvegarder, titre
 
-STATS = "data/t3_eval/t3_stats.json"
+STATS = "eval/results/t3/t3_stats.json"
 MODELES = (("2b", "2B base", BLEU), ("2b-lora", "2B + LoRA", ORANGE), ("9b", "9B (réf.)", VERT))
 
 
@@ -75,7 +76,7 @@ def generer(out_dir, stats: str | Path | None = None) -> tuple[Path, Path] | Non
     titre(
         ax,
         "T3' — reproduction seule (39 tâches au plus)",
-        sous_titre="Source : data/t3_eval/t3_stats.json (aucun résultat de final lu)",
+        sous_titre="Source : eval/results/t3/t3_stats.json (aucun résultat de final lu)",
     )
     note(axes[0], "9B : référence descriptive, exclu de la règle de succès.", y=-0.2)
     note(

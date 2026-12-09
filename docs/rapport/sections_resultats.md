@@ -134,3 +134,13 @@ en boucle à 1 500 tokens (2B : 153/196 appels ; LoRA : 120/183), fixtures appri
 valides du LoRA contre 1/43 pour la base), un tiers des prompts des 2B au-delà de 4 096 tokens,
 67 % d'entraînement synthétique. Ces causes restent des hypothèses compatibles avec les fichiers ;
 elles ne changent ni la règle ni le résultat négatif.
+
+Explications (21 paires, deux annotateurs LLM) : préférences 4 / 4 / 13 chez chacun (8 / 8 / 26 sur
+42 annotations), kappa pondéré 0,19 à 0,60 selon le critère, accord humain non mesuré (rapport
+§ 8.5). Complément exploratoire sur `loc200` : sans mots vides, Acc@5 fichier 0,794 contre 0,744
+pour BM25 v4 ; embeddings statiques moyens 0,51 à 0,52 (rapport § 5.7,
+`eval/results/nlp_complement/rapport.md`).
+
+**Fil rouge** (rapport § 10.0) : la capacité du modèle local est le facteur limitant (aucun des
+88 candidats ne résout ; 2B à 5-6/39 contre 17/39 pour le 9B) ; la localisation (Acc@5 fichier
+58/79) et la reproduction (22/79) fonctionnent en partie.
