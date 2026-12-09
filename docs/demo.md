@@ -28,7 +28,7 @@ python -m uv run python -m scripts.fetch_assets --groupe n2 --yes
 | 2:00–2:45 | Ouvrir `data\reports\bug_units_kib.md` (ou `Get-Content data\reports\bug_units_kib.md`). | 45 s (parole) | Verdict, emplacement `pkg/sizes.py :: to_bytes`, cause, diff du patch retenu, test de reproduction et non-régression, durées. |
 | 2:45–3:30 | `python -m uv run autodebug ui`, ouvrir `http://127.0.0.1:8765/analyse/<id>` ; écran Système avant/après si le temps le permet. | 45 s | Frise des 8 étapes en direct et jauges Système (llama-server, GPU, Podman, disque). Ne pas arrêter le serveur pendant la démo. |
 | 3:30–4:30 | `python -m uv run autodebug-entree ui`, onglet « Nouvelle analyse » ; montrer les trois modes sans lancer d'analyse. | 60 s (parole) | Les champs « Dossier local » (chemin + issue) et « Lien GitHub » (URL + référence + issue). Rappeler : dossier sans `.git` copié dans `data\inputs\<nom>\`, original inchangé ; GitHub public, clone superficiel ≤ 500 Mo. |
-| 4:30–5:00 | Fermer par les limites. | 30 s (parole) | `docs/rapport/sections_resultats.md` : 0/79 résolu pour A1, 22/79 reproductions, aucun patch sélectionné, 41/79 A0 tronqués à 32k. Annoncer `[À COMPLÉTER — diagnostic]` et `[À COMPLÉTER — T3']`. |
+| 4:30–5:00 | Fermer par les limites. | 30 s (parole) | `docs/rapport/sections_resultats.md` : 0/79 résolu pour A1, 22/79 reproductions, aucun patch sélectionné, 41/79 A0 tronqués à 32k. Annoncer le diagnostic (aucun des 88 candidats ne résout à l'oracle, `docs/diagnostic_final.md`) et T3' (2B + LoRA 5/39 contre 2B 6/39, p = 1,0 ; 9B 17/39, `eval/results/t3/t3_stats.md`). |
 
 Commande de la ligne « 1:15 » seule, si l'on veut aller droit au but :
 

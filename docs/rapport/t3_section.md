@@ -199,6 +199,21 @@ Principaux constats (détail, exemples et limites dans la source) :
 Limites : analyse a posteriori, catégories définies dans le script, 39 tâches par modèle, aucun
 test, classement par dernier essai, causes proposées non démontrées.
 
+### 8.2 Pistes d'amélioration (non testées)
+
+Hypothèses tirées de § 8.1, à évaluer sur un **nouvel** ensemble (pas sur les 39 tâches déjà
+lues) ; détail dans le rapport assemblé, § 7.8.2 :
+
+1. arrêter les boucles (pénalité de répétition, arrêt sur segment répété, contrôle de la fermeture
+   du JSON) : 17 et 13 tâches mal formées sur 39 pour les deux 2B ;
+2. nettoyer les cibles d'entraînement à arguments de fixture (947/2 796, 34 %) ;
+3. aligner les longueurs : contextes d'entraînement au-delà de 4 096 tokens, ou prompts coupés à
+   la même borne (35 % des appels du 2B la dépassent) ;
+4. plus de bugs réels (aujourd'hui 67 % SWE-smith), avec une perte de validation par source ;
+5. des exemples avec le retour d'erreur de l'essai précédent, comme à l'évaluation.
+
+Le 9B fait 17/39 sans ajustement : la capacité du modèle reste le facteur principal.
+
 **Export et environnement GPU** : l'export GGUF Q4_K_M a réussi sur le meilleur adaptateur
 (pas 87) — **1 285 207 680 octets**, SHA-256 tronqué `b22f43a19699b8dc` ; le 2B de base a suivi
 la même chaîne sans adaptateur (`18775d8c64b57371`). llama-server a chargé les deux modèles le

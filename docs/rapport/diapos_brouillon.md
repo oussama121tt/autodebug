@@ -1,16 +1,17 @@
 # Brouillon de diaporama de soutenance — autodebug
 
-Statut : 18 diapositives, environ 12 minutes de présentation + 5 minutes de démonstration +
+Statut : 20 diapositives, environ 13 minutes de présentation + 5 minutes de démonstration +
 5 minutes de questions. Sources utilisées : `docs/rapport/soutenance_plan.md` et
 `docs/rapport/sections_methodes.md` (protocole T3' complété par `docs/rapport/t3_section.md`) ;
-les diapositives 13 et 14 s'appuient sur `docs/rapport/sections_resultats.md` et
+les diapositives 14 et 15 s'appuient sur `docs/rapport/sections_resultats.md` et
 `docs/diagnostic_final.md`.
 
 > Les résultats du final sont recopiés de `eval/results/final.md`, `docs/REPRISE.md` et
 > `docs/diagnostic_final.md` (diagnostic **exploratoire**) ; aucune estimation, aucun checkpoint lu.
 > L'entraînement, l'évaluation T3' (résultat négatif, 5/39 contre 6/39) et son analyse
 > exploratoire de l'échec sont renseignés, ainsi que les 21 paires d'explications (deux annotateurs
-> LLM). Il ne reste qu'une case : `[À COMPLÉTER — accord humain]`. L'ablation a été arrêtée
+> LLM), ainsi que le complément exploratoire « pré-traitement et embeddings ». Aucune case ne reste
+> à compléter : l'accord humain est « non mesuré » (aucun annotateur humain). L'ablation a été arrêtée
 > (0 tâche terminée) et est documentée comme écart au protocole.
 
 Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3 à 5 points affichés.
@@ -137,7 +138,22 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 9 — Étape 5 : explication de la cause racine
+## Diapositive 9 — Pré-traitement et embeddings (complément exploratoire)
+
+**Points**
+- `loc200` (199 tâches, vérité connue) ; BM25 v4 de l'agent comme référence, reproduite à l'identique (199/199).
+- Pré-traitement : sans mots vides, Acc@5 fichier **0,744 → 0,794** (15 tâches gagnées contre 5, p = 0,041 non corrigé) ; Porter et lemmes WordNet : presque rien.
+- Embeddings (dimension 100, moyenne TF-IDF) : Word2Vec et FastText entraînés sur le code, GloVe 6B : Acc@5 fichier **0,51 à 0,52** ; la fusion RRF reste sous BM25 (0,60).
+- Voisins de `timeout` : GloVe *halftime, buzzer* ; FastText *recvtimeout, idletimeout* ; 67 % du vocabulaire du code absent de GloVe.
+- Lecture : la moyenne de vecteurs efface les mots rares que BM25 exploite ; le choix lexical de l'agent tient.
+
+**Figure proposée** : tableau Acc@5 / MRR des 9 méthodes (rapport § 5.7), voisins en encart.
+
+**Notes orales** : « C'est une étude exploratoire, sans règle de succès : elle sert à montrer ce que le pré-traitement et les embeddings statiques apportent, et pourquoi l'agent garde BM25. »
+
+---
+
+## Diapositive 10 — Étape 5 : explication de la cause racine
 
 **Points**
 - Fiche RootCause : cause, fichier, symbole, ligne et éléments de preuve.
@@ -147,7 +163,8 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Résultats : **21 paires** (A1 n'explique que s'il a reproduit) ; préférences A1 4 / référence 4 /
   égalité 13 chez chacun des deux annotateurs ; notes proches (cause 2,81 contre 2,86 ; preuves
   2,14 contre 2,05) ; Wilcoxon non informatif (p ≥ 0,5) ; accord inter-annotateurs kappa 0,19 à
-  0,60 selon le critère. Deux annotateurs LLM, aucun humain : `[À COMPLÉTER — accord humain]`. `[E]`
+  0,60 selon le critère ; 8 / 8 / 26 sur les 42 annotations. Deux annotateurs LLM, aucun humain :
+  accord humain **non mesuré**. `[E]`
 
 **Figure proposée** : `fig_explication.png` et `fig_explications_scores.png` (notes par critère) ; flux A/B anonymisé en rappel.
 
@@ -155,7 +172,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 10 — Étape 6 : patch, validation et rapport
+## Diapositive 11 — Étape 6 : patch, validation et rapport
 
 **Points**
 - Éditions SEARCH/REPLACE minimales : extrait exact unique, une ou deux éditions par candidat.
@@ -170,7 +187,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 11 — Données et ensembles figés
+## Diapositive 12 — Données et ensembles figés
 
 **Points**
 - Sources : SWE-rebench `filtered` et `test`, SWE-bench-Live, leaderboard et 400 paires minées.
@@ -185,7 +202,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 12 — Protocole d'évaluation
+## Diapositive 13 — Protocole d'évaluation
 
 **Points**
 - Pré-enregistrement du 23 novembre : métrique principale = taux résolu, IC 95 % de Wilson.
@@ -200,7 +217,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 13 — Résultats du final
+## Diapositive 14 — Résultats du final
 
 **Points**
 - Résolu A1 : **0/73** en règle stricte, **0/79** en règle ajustée (Wilson 95 % : 0 ; 5 %). `[F]`
@@ -216,7 +233,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 14 — Diagnostic du final — analyse exploratoire
+## Diapositive 15 — Diagnostic du final — analyse exploratoire
 
 **Points**
 - **Exploratoire** : décidé après lecture du final, non pré-enregistré ; aucun chiffre ci-dessous n'est un « résolu par A1 ». `[D]`
@@ -231,14 +248,14 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 15 — Fine-tuning T3'
+## Diapositive 16 — Fine-tuning T3'
 
 **Points**
 - Objectif : spécialiser seulement le nœud reproduction ; 2B base contre 2B + LoRA, avec le 9B comme référence descriptive.
 - Données : 3 000 exemples, 2 796 entraînement et 204 validation, à partir de SWE-smith MIT et SWE-rebench CC BY 4.0.
 - Entrée construite avec le template exact `reproduce.md` ; 193 dépôts répartis sans chevauchement train/validation.
 - Contrôles anti-fuite : 0 fuite de test cible sur 3 000, 0 intersection avec les huit ensembles, format identique 5/5.
-- LoRA `r=16`, `alpha=32`, dropout 0,05, `lr=2e-4`, 2 époques prévues ; succès si taux supérieur et McNemar `p<0,05`.
+- LoRA `r=16`, `alpha=32`, dropout 0,05, `lr=2e-4`, 2 époques prévues ; règle écrite avant mesure : succès si 2B + LoRA > 2B base (McNemar rapporté, sans seuil de p ; `docs/analyse_prevue.md` § 6).
 - Entraînement : arrêt anticipé au pas **174/348** ; validation **1,3385 → 1,0723** (pas 87, adaptateur gardé) → **1,0926** ; 2 h 03, pic VRAM 8,26 Go, export Q4_K_M réussi.
 - Évaluation reproduction : 2B base **6/39** (15,4 %), 2B + LoRA **5/39** (12,8 %), 9B **17/39**
   (43,6 %, descriptif) ; McNemar 3 / 2, **p = 1,0000** : règle non remplie, **résultat négatif**.
@@ -247,6 +264,8 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
   pour la base), un tiers des prompts des 2B au-delà de 4 096 tokens, 67 % d'entraînement
   synthétique. Causes compatibles avec les fichiers, non démontrées ; le résultat négatif ne change
   pas.
+- Pistes (non testées, rapport § 7.8.2) : arrêter les boucles, nettoyer les cibles à fixtures,
+  aligner les longueurs, plus de bugs réels, entraîner sur les relances.
 
 **Figure proposée** : `fig_t3_schema.png` ; `fig_t3_resultats.png` pour les taux et le McNemar ; `fig_t3_sources`, `fig_t3_longueurs`, `fig_t3_depots` en annexe.
 
@@ -254,7 +273,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 16 — Démonstration : les deux entrées
+## Diapositive 17 — Démonstration : les deux entrées
 
 **Points**
 - Interface « Nouvelle analyse » : Bug jouet historique, Dossier local, Lien GitHub public.
@@ -269,10 +288,10 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 17 — Limites et menaces à la validité
+## Diapositive 18 — Limites et menaces à la validité
 
 **Points**
-- Le final est terminé (80/80) mais le résultat est négatif ; l'ablation est arrêtée (0 tâche) et la comparaison A1 / BM25 seul sur 79 tâches (fichier 58 vs 57, fonction 37 vs 34) est descriptive ; T3' est négatif (5/39 contre 6/39, p = 1) et son analyse exploratoire ne change pas ce constat ; les explications ont deux annotateurs LLM, mais l'accord humain reste `[À COMPLÉTER — accord humain]`.
+- Le final est terminé (80/80) mais le résultat est négatif ; l'ablation est arrêtée (0 tâche) et la comparaison A1 / BM25 seul sur 79 tâches (fichier 58 vs 57, fonction 37 vs 34) est descriptive ; T3' est négatif (5/39 contre 6/39, p = 1) et son analyse exploratoire ne change pas ce constat ; les explications ont deux annotateurs LLM et l'accord humain est **non mesuré**.
 - Biais temporel : 392 paires sur 400 datent de novembre 2026.
 - Environnements invalides exclus ; dépendances ou paquets système d'un dépôt GitHub arbitraire non garantis.
 - Étiquettes T à une seule passe : accord inter-passes et accord humain non mesurés.
@@ -284,24 +303,41 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 18 — Travaux futurs et synthèse
+## Diapositive 19 — Correspondance avec le programme du cours
+
+| Semaine | Thème | Dans le projet |
+|---|---|---|
+| S1 | Introduction au NLP | Issue en langage naturel → test, localisation, explication, patch |
+| S2 | Pré-traitement | Tokenisation des identifiants ; mots vides, Porter, lemmes évalués (§ 5.7) |
+| S3 | Embeddings | Word2Vec, FastText, GloVe évalués sur `loc200` (§ 5.7) |
+| S4 | Transformers | Qwen3.5 9B et 2B, gpt-oss-20b en local (llama.cpp) |
+| S5 | LLM : avantages et limites | A1 structuré contre A0 libre (0/79 contre 3/79) ; diagnostic |
+| S6 | Prompt engineering, RAG, fine-tuning | Prompts figés ; RAG sur le code (BM25, graphe, SBFL) ; LoRA T3' |
+| S7 | Validation | Ensembles figés, analyse pré-enregistrée, IC, McNemar, Wilcoxon, kappa |
+
+**Notes orales** : « Chaque semaine du cours a une trace mesurée dans le projet ; le détail est dans la section 1.1 du rapport. »
+
+---
+
+## Diapositive 20 — Travaux futurs et synthèse
 
 **Points**
 - Ce qui est établi : harnais valide, localisation mesurée sur 399 paires, final 80/80, T3' évalué sur 39 tâches, explications comparées sur 21 paires.
 - Résultat central : A1 **0/79**, A0 **3/79** (McNemar p = 0,25) ; T3' **5/39** contre **6/39** (p = 1,0000) ; aucune supériorité démontrée.
-- Ce qui reste : `[À COMPLÉTER — accord humain]` sur les 21 paires ; l'analyse de l'échec T3' est publiée et reste exploratoire.
+- Fil rouge : la **capacité du modèle local** est le facteur limitant (aucun des 88 candidats ne résout ; explications non meilleures ; 2B à 5-6/39 contre 17/39 pour le 9B) ; la **localisation** (Acc@5 fichier 58/79) et la **reproduction** (22/79) fonctionnent en partie (rapport § 10.0).
+- Non mesuré : l'accord humain sur les 21 paires ; l'analyse de l'échec T3' est publiée et reste exploratoire.
 - Prochaine étape : faire annoter les 21 paires par un humain ; ne pas relancer l'ablation (0 tâche terminée) et ne pas relire l'analyse T3' comme un nouveau résultat.
 - À plus long terme : recherche dense, environnements GitHub plus variés, étiquetage multi-passes.
 
-**Figure proposée** : synthèse en trois puces « harnais valide — localisation mesurée — résultats négatifs assumés », avec la case restante visible.
+**Figure proposée** : synthèse en trois puces « harnais valide — localisation et reproduction en partie — capacité du modèle limitante ».
 
-**Notes orales** : « Ce qui est solide, c'est le protocole et la traçabilité. Les résultats sont négatifs et je les présente comme tels ; il reste une mesure à publier, pas à réinterpréter. »
+**Notes orales** : « Ce qui est solide, c'est le protocole et la traçabilité. Les résultats sont négatifs et je les présente comme tels : avec un modèle de 9 milliards de paramètres sur 8 Go de VRAM, retrouver marche en partie, corriger ne marche pas encore. »
 
 ---
 
 ## À faire avant projection
 
-1. Faire annoter les 21 paires par un humain et publier l'accord humain : c'est la seule case restante du rapport et du deck ; l'analyse de l'échec T3' est déjà publiée.
+1. Facultatif : faire annoter les 21 paires par un humain pour mesurer l'accord humain (aujourd'hui « non mesuré ») ; aucune case ne reste à compléter dans le rapport ni le deck.
 2. Vérifier que les 19 figures générées sont à jour ; l'ablation reste sans figure (0 tâche terminée).
-3. Vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 14 sans figure nouvelle.
+3. Vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 15 sans figure nouvelle.
 4. Vérifier qu'aucun mapping d'anonymisation ni checkpoint de `final` n'apparaît dans les exports projetés.

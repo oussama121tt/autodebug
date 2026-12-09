@@ -261,7 +261,7 @@ def _limites():
     for x, nom, couleur in colonnes:
         boite(ax, x, 4.9, 3.2, 0.8, nom, couleur=couleur)
     lignes = [
-        ("Passes non terminées", "Conclusions bornées", "[À COMPLÉTER]"),
+        ("Ablation arrêtée (0 tâche)", "Effet non mesuré", "A1 / BM25 sur 79 tâches"),
         ("Biais temporel pairs", "Generalisation", "392/400 signalés"),
         ("Environnements invalides", "Dénominateur", "Exclus et documentés"),
         ("Étiquettes à une passe", "Accord non mesuré", "A/B en aveugle"),
