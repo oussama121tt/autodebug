@@ -418,17 +418,67 @@ marquée « exploratoire ».
 
 ### 6.1 Évaluation finale A1 / A0 (`final.txt`, 80 tâches)
 
-| Mesure | A1 (gelé) | A0 (baseline) | Comparaison |
+Cadre : `final.txt` (80 tâches), A1 au tag `gel-agent`, configuration F3 = `secours,fenetres`,
+modèle local Qwen3.5-9B Q4_K_M, contexte 32k ; A0 = mini-swe-agent 2.4.6, même modèle et même
+conteneur de tâche. Sources : `[F]` `eval/results/final.md` (`bd72e5b`) ; `[R]` `docs/REPRISE.md`
+(`4f78962`) ; `[P]` `docs/analyse_prevue.md` § 6 (`bb8d2bd`) ; `[C]`
+`eval/results/diagnostic_final/candidats.json` (`588bbc7`) ; `[D]` `docs/diagnostic_final.md`
+(`744e83e`).
+
+**Résolu : A1 contre A0**
+
+| Mesure | Règle stricte | Règle ajustée | Source |
 |---|---:|---:|---|
-| Tâches mesurées | `[À COMPLÉTER]` | `[À COMPLÉTER]` | appariées par tâche |
-| Environnements invalides | `[À COMPLÉTER]` | `[À COMPLÉTER]` | exclus, avec raison |
-| Résolu, règle stricte | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER : McNemar exact, p]` |
-| Résolu, règle ajustée | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER : McNemar exact, p]` |
-| IC 95 % de Wilson | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
-| Reproduction | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
-| Acc@1 / Acc@5 / MRR fichier | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
-| Explication correcte (juge v2) | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
-| Coût, durée | `[À COMPLÉTER]` | `[À COMPLÉTER]` | tertiaire |
+| Tâches | 73 | 79 | `[F]` |
+| Résolu A1 | 0/73 = 0 % [Wilson 95 % : 0 ; 5 %] | 0/79 = 0 % [Wilson 95 % : 0 ; 5 %] | `[F]` |
+| Résolu A0 (évaluations fiables) | 3/73 = 4 % [Wilson 95 % : 1 ; 11 %] ; non mesuré : 0 | 3/79 = 4 % [Wilson 95 % : 1 ; 11 %] ; non mesuré : 0 | `[F]` |
+| McNemar exact A0 seul / A1 seul | 73 paires, 3 / 0, p = 0,25 | 79 paires, 3 / 0, p = 0,25 | `[F]` |
+
+Règles : **stricte** = patch + `test_patch`, tous les `FAIL_TO_PASS` et tous les `PASS_TO_PASS`
+passent ; **ajustée** = tous les `FAIL_TO_PASS` et les `PASS_TO_PASS` qui passent avec la référence
+ici. `[F]`
+
+**Reproduction et localisation (tâches à environnement valide)**
+
+| Mesure | A1 | BM25 seul | Source |
+|---|---:|---:|---|
+| Reproduction | 22/79 = 28 % [Wilson 95 % : 19 ; 39 %] | — | `[F]` |
+| Acc@5 fichier | 58/79 = 73 % [Wilson 95 % : 63 ; 82 %] | 57/79 = 72 % [Wilson 95 % : 61 ; 81 %] | `[F]` |
+| Acc@5 fonction | 37/79 = 47 % [Wilson 95 % : 36 ; 58 %] | 34/79 = 43 % [Wilson 95 % : 33 ; 54 %] | `[F]` |
+
+Acc@1 et MRR ne figurent pas dans `final.md` : ils ne sont pas rapportés ici. Une tâche non
+reproduite a des candidats seulement avec la correction `secours` (liste tirée de l'issue, sans
+exécuter de test). `[F]`
+
+**Environnements**
+
+- Terminées : **80/80** ; environnement valide : **79/80**, dont **73 au sens strict** ; invalide :
+  **1**. `[F]`
+- Tâche invalide : `azure-samples__azure-search-openai-demo-3025` — la suite télécharge un fichier
+  `tiktoken`, impossible hors ligne. `[R]`
+- Six tâches valides au sens ajusté seulement : `astronomy-commons__lsdb-1349`,
+  `destine-climate-dt__aqua-2768`, `geopython__pygeoapi-2338`, `mempalace__mempalace-1004`,
+  `pdm-project__pdm-3759`, `tox-dev__tox-3904`. `[R]`
+- Installation : `dev_easy` a tourné avec l'ancienne procédure, le final avec la nouvelle (seule
+  `install`) ; les taux d'environnements valides ne sont pas directement comparables. `[F] [R]`
+
+**Réserves**
+
+- **A0** : 41 exécutions sur 79 s'arrêtent sur `ContextWindowExceededError` (contexte fixé à 32k).
+  `[R]`
+- **A1** : aucun patch sélectionné ; 22 tâches reproduites, **88 candidats** (2 tours de 2,
+  **62 distincts**) ; « 44 candidats » ne comptait que le dernier tour. `[R] [C]`
+- **Tests déjà en échec non déduits** (analyse exploratoire) : **7 candidats sur 2 tâches** rejetés
+  seulement pour cela, et **aucun des 7 ne résout**. `[D]`
+- **Ablation** : arrêtée avec **0 tâche terminée** ; aucun résultat (§ 6.2). `[P] [R] [F]`
+- **Causes d'échec A1** (première cause) : non reproduit 42 ; patch faux 16 ; test faux 15 ;
+  localisation ratée 6. `[F]`
+
+**Durées** (secondes, médianes sur 79 tâches valides) : A0 **360 s**, A1 **130 s**, tâche entière
+**637 s** (pull + harnais + A0 + A1 + évaluations). `[F]`
+
+**Explication correcte (juge v2)** : non mesurée à ce stade ; l'évaluation des explications est en
+attente.
 
 ### 6.2 Ablation (30 premières tâches de `ablation.txt`) — non mesurée
 
