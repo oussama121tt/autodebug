@@ -46,6 +46,14 @@
     horodatées), `t3_gen.log`, `t3_juge.log`, `t3_stats.log`.
   - **11:23 : génération terminée**, 39/39 tâches pour les trois modèles, aucun doublon, aucune
     erreur d'infrastructure. 11:23:44 : jugement 9B lancé (journal `t3_juge.log`).
+  - **11:25 : jugement 9B et `t3_stats` terminés**, chaîne sans erreur (aucun « juge
+    indisponible », aucune erreur d'infrastructure). Statistiques copiées dans
+    `eval/results/t3/t3_stats.{json,md}`. Sur 39 tâches communes : 2B base 6/39 (0,154,
+    IC [0,073 ; 0,297]), 2B + LoRA 5/39 (0,128, IC [0,056 ; 0,267]), 9B 17/39 (0,436,
+    IC [0,293 ; 0,590]) ; McNemar base/LoRA : 3 contre 2 discordantes, p = 1,0.
+  - **Règle de succès écrite avant mesure** (2B + LoRA > 2B de base) : **non remplie, T3' est un
+    échec** (5 < 6). Comparaison avec le 9B : descriptive.
+  - Suite : explications de référence (9B) puis juge `gpt-oss-20b`, lancés de la même manière.
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
     commande (`Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
     '-NoExit','-File','scripts\chaine_t3.ps1'`) ; chaque passe reprend par tâche.
