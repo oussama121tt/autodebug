@@ -2,25 +2,32 @@
 
 **Agent de débogage autonome pour Python, 100 % local**
 
-Date : 25 novembre 2026. Branche : `f-analyse`. Périmètre : rapport, mesure de localisation sur les
-400 paires minées et étiquetage de `final` / `ablation`. Les résultats du final sont rapportés dans
-`sections_resultats.md` ; l'ablation n'a pas été complétée (arrêtée le 26/11 avec 0 tâche terminée,
-§ 4.3 et § 6.2).
+Date : 9 décembre 2026. Branche : `f-integration`. Périmètre : rapport final, mesure de
+localisation sur les 400 paires minées, étiquetage de `final` / `ablation`, évaluation finale,
+fine-tuning T3' et évaluation des explications. L'ablation n'a pas été complétée (arrêtée le 26/11
+avec 0 tâche terminée, § 4.3 et § 6.2).
 
 Convention de lecture : un chiffre est toujours accompagné de sa source et de son effectif. Ce qui
 n'a pas été mesuré est écrit « non mesuré », jamais estimé. Les ensembles de `eval/sets/` sont figés :
 leurs huit SHA-256 ont été revérifiés le 25 novembre 2026 avant la clôture.
 
-### Résumé de cette session (R / L / T)
+### Résumé de cette session (R / L / T / T3' / E)
 
-- **R** — le rapport rassemble les résultats déjà mesurés et leurs sources ; aucune valeur n'est
-  inventée pour les passes encore en attente. Voir les sections 5 à 9.
+- **R** — le rapport rassemble les résultats mesurés et leurs sources ; aucune valeur n'est
+  inventée. Voir les sections 5 à 10.
 - **L** — mesure terminée sur 399 des 400 paires minées (1 dépôt introuvable, exclu) : v1 et v4
   sont équivalents en Acc@1, Acc@5 et MRR. Voir la section 5.1 et
   [`eval/results/loc_pairs/loc_pairs.md`](../../eval/results/loc_pairs/loc_pairs.md).
 - **T** — 140 étiquettes figées après confirmation du tag `gel-agent` : 80 `final`, 60 `ablation`,
   une passe manuelle déterministe, accord inter-passes et accord humain « non mesurés ». Voir
   la section 6.3 et [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl).
+- **T3'** — 2B + LoRA **5/39** contre 2B base **6/39**, McNemar p = **1,0000** : résultat négatif,
+  la règle pré-enregistrée n'est pas remplie. L'analyse exploratoire de l'échec est publiée
+  (§ 7.8.1) : réponses coupées en boucle, fixtures apprises, prompts plus longs qu'à
+  l'entraînement. Voir la section 7.
+- **E** — 21 paires d'explications, deux annotateurs LLM : préférences 4 / 4 / 13 égalités chez
+  chacun, accord inter-annotateurs kappa 0,19 à 0,60 selon le critère, Wilcoxon non informatif,
+  aucune supériorité démontrée ; accord humain non mesuré. Voir la section 8.5.
 
 ---
 
@@ -408,10 +415,9 @@ test faux 2, patch faux 3. Aucune tâche n'atteint l'évaluation du patch.
 
 État au 9 décembre 2026 : le tag `gel-agent` est **confirmé sur `origin`** (`ce6fcc4a8875…`). Les
 étiquettes T sont figées et hashées (section 6.3). Les résultats du final (**80/80** terminées) sont
-établis et rapportés dans `sections_resultats.md` ; le tableau 6.1 en est le recopiage prévu lors de
-l'assemblage. L'ablation n'a pas été mesurée : **arrêtée le 26/11 avec 0 tâche terminée** (§ 6.2).
-Les chiffres intermédiaires de `dev_easy` ne sont pas des résultats publiables et ne sont pas repris
-ici.
+établis et repris en 6.1. L'ablation n'a pas été mesurée : **arrêtée le 26/11 avec 0 tâche
+terminée** (§ 6.2). Les chiffres intermédiaires de l'agent sur `dev_easy` ne sont pas repris ici ;
+les résultats T3' sur `dev_easy` sont rapportés en § 7.
 
 Les croisements de la section 6.3 restent descriptifs ; toute métrique ajoutée après coup sera
 marquée « exploratoire ».
@@ -477,8 +483,11 @@ exécuter de test). `[F]`
 **Durées** (secondes, médianes sur 79 tâches valides) : A0 **360 s**, A1 **130 s**, tâche entière
 **637 s** (pull + harnais + A0 + A1 + évaluations). `[F]`
 
-**Explication correcte (juge v2)** : non mesurée à ce stade ; l'évaluation des explications est en
-attente.
+**Explication correcte (juge v2)** : mesurée sur les **21 paires** où A1 a reproduit et produit une
+fiche `RootCause` (§ 8.5). Les notes moyennes sont proches de la référence (cause 2,81 contre 2,86 ;
+emplacement 2,86 contre 2,86 ; preuves 2,14 contre 2,05 ; clarté 2,90 contre 2,90), les préférences
+sont 4 / 4 / 13 égalités et le test de Wilcoxon est non informatif (p ≥ 0,5) : **aucune supériorité
+démontrée**. Ce sous-ensemble est choisi par l'agent et n'est pas représentatif du final.
 
 ### 6.2 Ablation (30 premières tâches de `ablation.txt`) — non mesurée
 
@@ -526,20 +535,332 @@ SHA-256 consignés avant l'ouverture des résultats (aussi dans [`docs/F2_notes.
 | `data/analysis/labels_final.json` (local, non versionné) | `07248242b4cad34f3717b50543195db30fb150288518e7b7ea877714a00553c0` |
 | `data/analysis/labels_ablation.json` (local, non versionné) | `118314cac74d9f27210fa1a3fb162cbcc84154a3966a3111d6b6df0c994862a2` |
 
-`[À COMPLÉTER après les passes : tableaux par nature, famille, étendue, source, mois, dépôt, taille
-du patch, nombre de FAIL_TO_PASS, présence d'un test_patch ; effectifs et taux, sans test pour les
-sous-groupes de moins de 10 tâches.]`
+**Croisements descriptifs sur les 79 tâches valides.** Les tableaux ci-dessous joignent les 79
+tâches valides de `eval/results/final.json` (`bd72e5b`), leurs 80 étiquettes
+`eval/labels/labels.jsonl` (`fc980ca`) et les métadonnées mensuelles du leaderboard
+(`data/raw/nebius__SWE-rebench-leaderboard/data/*.parquet`, copie locale non versionnée :
+`created_at`, `patch`, `FAIL_TO_PASS`, `test_patch`). La tâche invalide
+`azure-samples__azure-search-openai-demo-3025` est exclue. La taille du patch est le nombre de
+lignes du patch de référence ; la médiane est **69 lignes**. Les 80 étiquettes portent toutes
+`source: SWE-rebench-leaderboard` : ce champ ne crée donc aucun sous-groupe. Tous les croisements
+sont **descriptifs** : aucun test n'est conduit, et les sous-groupes de moins de 10 tâches ne sont
+pas concluants. A1 ne résout **aucune** tâche dans tous les sous-groupes (0/79 au total) ; la colonne
+A0 rappelle les 3 résolutions.
+
+**Nature**
+
+| Groupe | n | A1 résolu | A0 résolu | A1 reproduit | Acc@5 fichier | Acc@5 fonction |
+|---|---:|---:|---:|---:|---:|---:|
+| bug | 58 | 0/58 | 2/58 (3 %) | 18/58 (31 %) | 43/58 (74 %) | 24/58 (41 %) |
+| fonctionnalité | 21 | 0/21 | 1/21 (5 %) | 4/21 (19 %) | 15/21 (71 %) | 13/21 (62 %) |
+
+**Famille** (10 familles représentées dans les 79 tâches valides)
+
+| Groupe | n | A1 résolu | A0 résolu | A1 reproduit | Acc@5 fichier | Acc@5 fonction |
+|---|---:|---:|---:|---:|---:|---:|
+| API mal utilisée | 19 | 0/19 | 2/19 (11 %) | 7/19 (37 %) | 15/19 (79 %) | 11/19 (58 %) |
+| condition | 19 | 0/19 | 1/19 (5 %) | 4/19 (21 %) | 14/19 (74 %) | 7/19 (37 %) |
+| types et conversions | 11 | 0/11 | 0/11 | 3/11 (27 %) | 6/11 (55 %) | 4/11 (36 %) |
+| gestion d'erreur | 8 | 0/8 | 0/8 | 1/8 (12 %) | 4/8 (50 %) | 3/8 (38 %) |
+| texte/encodage/regex | 8 | 0/8 | 0/8 | 4/8 (50 %) | 7/8 (88 %) | 6/8 (75 %) |
+| état mutable | 5 | 0/5 | 0/5 | 0/5 (0 %) | 4/5 (80 %) | 2/5 (40 %) |
+| None ou vide | 4 | 0/4 | 0/4 | 0/4 (0 %) | 3/4 (75 %) | 2/4 (50 %) |
+| constante ou calcul | 3 | 0/3 | 0/3 | 2/3 (67 %) | 3/3 (100 %) | 1/3 (33 %) |
+| exception inattendue | 1 | 0/1 | 0/1 | 0/1 (0 %) | 1/1 (100 %) | 1/1 (100 %) |
+| mauvaise valeur de retour | 1 | 0/1 | 0/1 | 1/1 (100 %) | 1/1 (100 %) | 0/1 (0 %) |
+
+**Étendue**
+
+| Groupe | n | A1 résolu | A0 résolu | A1 reproduit | Acc@5 fichier | Acc@5 fonction |
+|---|---:|---:|---:|---:|---:|---:|
+| plusieurs fichiers | 46 | 0/46 | 1/46 (2 %) | 13/46 (28 %) | 34/46 (74 %) | 20/46 (43 %) |
+| plusieurs fonctions | 17 | 0/17 | 1/17 (6 %) | 5/17 (29 %) | 10/17 (59 %) | 7/17 (41 %) |
+| 1 fonction | 15 | 0/15 | 1/15 (7 %) | 3/15 (20 %) | 13/15 (87 %) | 10/15 (67 %) |
+| 1 ligne | 1 | 0/1 | 0/1 | 1/1 (100 %) | 1/1 (100 %) | 0/1 (0 %) |
+
+**Mois de création de la tâche** (`created_at` du leaderboard)
+
+| Groupe | n | A1 résolu | A0 résolu | A1 reproduit | Acc@5 fichier | Acc@5 fonction |
+|---|---:|---:|---:|---:|---:|---:|
+| 2026-03 | 33 | 0/33 | 2/33 (6 %) | 12/33 (36 %) | 23/33 (70 %) | 13/33 (39 %) |
+| 2026-04 | 32 | 0/32 | 1/32 (3 %) | 8/32 (25 %) | 23/32 (72 %) | 15/32 (47 %) |
+| 2026-05 | 14 | 0/14 | 0/14 (0 %) | 2/14 (14 %) | 12/14 (86 %) | 9/14 (64 %) |
+
+**Taille du patch de référence**
+
+| Groupe | n | A1 résolu | A0 résolu | A1 reproduit | Acc@5 fichier | Acc@5 fonction |
+|---|---:|---:|---:|---:|---:|---:|
+| 60+ lignes | 46 | 0/46 | 2/46 (4 %) | 14/46 (30 %) | 34/46 (74 %) | 25/46 (54 %) |
+| 30-59 lignes | 30 | 0/30 | 1/30 (3 %) | 7/30 (23 %) | 22/30 (73 %) | 11/30 (37 %) |
+| 10-29 lignes | 3 | 0/3 | 0/3 | 1/3 (33 %) | 2/3 (67 %) | 1/3 (33 %) |
+
+**Nombre de `FAIL_TO_PASS`**
+
+| Groupe | n | A1 résolu | A0 résolu | A1 reproduit | Acc@5 fichier | Acc@5 fonction |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 32 | 0/32 | 2/32 (6 %) | 9/32 (28 %) | 25/32 (78 %) | 14/32 (44 %) |
+| 2-3 | 20 | 0/20 | 0/20 | 5/20 (25 %) | 15/20 (75 %) | 11/20 (55 %) |
+| 4+ | 27 | 0/27 | 1/27 (4 %) | 8/27 (30 %) | 18/27 (67 %) | 12/27 (44 %) |
+
+**Confiance de l'étiquette**
+
+| Groupe | n | A1 résolu | A0 résolu | A1 reproduit | Acc@5 fichier | Acc@5 fonction |
+|---|---:|---:|---:|---:|---:|---:|
+| haute | 73 | 0/73 | 3/73 (4 %) | 22/73 (30 %) | 53/73 (73 %) | 34/73 (47 %) |
+| moyenne | 6 | 0/6 | 0/6 | 0/6 (0 %) | 5/6 (83 %) | 3/6 (50 %) |
+
+**Dépôts.** Les 79 tâches valides couvrent **59 dépôts** ; aucun dépôt ne dépasse **3 tâches**
+(`sqlfluff/sqlfluff`, `tox-dev/tox`, `schemathesis/schemathesis`, `tobymao/sqlglot`,
+`pandas-dev/pandas`, `koxudaxi/datamodel-code-generator`). Tous les croisements par dépôt sont donc
+descriptifs et ne sont pas détaillés tâche par tâche.
+
+**Présence d'un `test_patch`.** Les **79/79** tâches valides en ont un : ce champ ne permet aucun
+sous-groupe.
+
+**Lecture.** A1 reste à 0 résolution partout ; les 3 résolutions de A0 se concentrent sur des bugs
+d'API mal utilisée ou de condition, et sur les mois 2026-03/04. La reproduction de A1 est plus
+fréquente sur les bugs (31 %) que sur les fonctionnalités (19 %), et sur les patchs de 60+ lignes
+(30 %) que sur 30-59 lignes (23 %), sans tendance nette selon le nombre de `FAIL_TO_PASS`
+(25-30 %). L'Acc@5 fichier reste autour de 70-75 % dans presque tous les groupes ; l'Acc@5
+fonction varie de 37 % (condition) à 75 % (texte/encodage/regex). Ces écarts ne sont pas testés :
+effectifs faibles, comparaisons multiples et aucune hypothèse pré-enregistrée sur ces croisements.
 
 ---
 
-## 7. Protocole d'évaluation des explications
+## 7. Fine-tuning T3' — reproduction seule
+
+### 7.1 Objectif
+
+T3' spécialise **le composant reproduction seul** de l'agent : à partir de l'issue et du dépôt,
+le modèle doit écrire **un unique test pytest** au format exact du nœud `reproduce` de l'agent
+gelé, `{"file": "tests/test_repro_<nom>.py", "code": "<contenu>"}`. Le reste du pipeline
+(localisation, explication, patchs) n'est ni modifié ni réentraîné. L'objectif est de mesurer si
+un LoRA 2B approprié améliore ce composant par rapport au même 2B non entraîné, sur les mêmes
+tâches et avec le même prompt, le même critère et le même nombre d'essais.
+
+### 7.2 Sources et licences
+
+| Élément | Licence | Rôle |
+|---|---|---|
+| SWE-smith-py (`SWE-bench/SWE-smith-py`) | MIT | 2 000 exemples d'entraînement cibles |
+| SWE-rebench (`nebius/SWE-rebench`), split `test` | CC BY 4.0 | 1 000 exemples, dont la date de création est antérieure au 2026-03-02 |
+| Qwen3.5-2B (`Qwen/Qwen3.5-2B`) | Apache 2.0 | base du fine-tuning et tokenizer |
+
+Les licences ont été vérifiées via l'API Hugging Face et consignées dans `docs/F2_notes.md`,
+section 7. Les dépendances CPU (`torch 2.5.1+cpu`, `transformers 4.51.3`, `peft 0.15.2`,
+`accelerate 1.6.0`) ont été installées dans `.venv` local ; `pyproject.toml` et `uv.lock` n'ont
+pas été modifiés.
+
+### 7.3 Construction des données (FT2)
+
+`training/audit_t3_sources.py` puis `training/build_t3_data.py` produisent 3 000 exemples :
+2 796 entraînement et 204 validation. Par source : SWE-smith 1 886 + 114, SWE-rebench
+910 + 90. Les 193 dépôts amont sont répartis en 174 dépôts d'entraînement et 19 de validation,
+sans chevauchement ; 2 092 fonctions de test cibles distinctes, chaque cible apparaissant au
+plus 3 fois.
+
+L'entrée est le template exact `prompts/reproduce.md` avec `feedback = "(aucun)"`, l'issue, le
+contexte des 3 premiers symboles BM25 de la version **avec le bug** (`exclude_tests=True`) et,
+via `autodebug.context.reproduction_context`, les chemins d'import réels et 1 à 2 tests
+existants du module. La sortie est le JSON attendu par le nœud `reproduce`. Un test est rejeté
+s'il utilise une API privée, si sa syntaxe est invalide ou s'il fait moins de 5 ou plus de 60
+lignes ; un prompt est rejeté à partir de 6 000 tokens (tokenizer Qwen3.5-2B). Empreintes :
+`data/ft/t3_train.jsonl` =
+`b10054ce892920f0db2d06faa3b2b6f266a1d88c5b162336a9f8c5e0e4e8587d` ;
+`data/ft/t3_val.jsonl` =
+`c6d6bbbe44c7a63039f81a30790b9d4f3f963a98560002fca18535692427ff22`.
+
+### 7.4 Contrôles anti-fuite
+
+`training/check_t3_data.py` importe en lecture seule les constructeurs de l'agent gelé et
+reconstruit 10 prompts sur les commits bogués. Résultat global **OK**, rapport local
+`data/ft/t3_checks.json` :
+
+- fuite du test cible : **0 / 3 000** ; nom et corps normalisés absents de l'entrée, tests
+  existants choisis hors `FAIL_TO_PASS` ;
+- version avec le bug : **10 / 10** vérifiés (5 SWE-smith miroir figé, 5 SWE-rebench au
+  `base_commit`) ;
+- cibles : occurrence maximale **3**, **0** cible au-delà et **0** cible commune train/validation ;
+- exclusions : **0** intersection avec les huit ensembles figés (582 dépôts exclus en amont) ;
+- format : **5 / 5** entrées identiques octet pour octet à
+  `autodebug.llm.load_prompt("reproduce", ...)` importé en lecture seule ;
+- les tests cibles ne sont pas réexécutés : **non vérifié par exécution** (aucune mesure du
+  taux auquel ils échouent sur le code bogué).
+
+### 7.5 Hyperparamètres (FT3)
+
+`training/train_lora_2b.py` : bf16, perte calculée sur la **sortie seulement**, LoRA `r = 16`,
+`alpha = 32`, `dropout = 0.05`, `lr = 2e-4`, 2 époques, contexte 4 096 tokens (6 144 prévu : mémoire
+GPU dépassée, `docs/analyse_prevue.md` § 6 ; 15 exemples retirés), batch effectif
+16 (1 par appareil × 16 accumulation), gradient checkpointing, évaluation tous les demi-époques,
+conservation du meilleur adaptateur. Commande GPU exacte et export GGUF en deux phases
+(`convert_hf_to_gguf.py --outtype f16` puis `llama-quantize ... Q4_K_M`) sont documentés dans
+`docs/F2_notes.md`, section 8.2. L'export GGUF réel et le chargement dans llama-server ont réussi
+après l'entraînement (§ 7.8) ; aucune mesure de qualité sur GPU n'est faite ici.
+
+#### 7.5.1 Déroulement et résultats d'entraînement
+
+L'entraînement a duré **7 366,1 s** (environ 2 h 03, hors validations), sur **5 819 085 tokens**
+à **790 tokens/s** ; pic de VRAM réservée **8,26 Go** (allouée 7,76 Go). Sources :
+`eval/results/t3/train_report.json`, `eval/results/t3/pertes.jsonl`.
+
+| Pas | Perte de validation | Perte d'entraînement |
+|---:|---:|---:|
+| 0 | 1,3385 | — |
+| 87 (fin de la 1re demi-époque) | **1,0723** (meilleure) | 0,8245 |
+| 174 (fin de l'époque 1) | 1,0926 | 0,6666 |
+
+L'arrêt anticipé (patience 1, évalué à chaque demi-époque à partir de la fin de l'époque 1) a
+interrompu l'entraînement au pas **174 sur 348 prévus**. Le meilleur adaptateur (pas 87) est celui
+qui a été conservé, exporté et évalué. Lecture descriptive : la perte d'entraînement baisse encore
+entre les pas 87 et 174 (0,82 → 0,67) alors que la perte de validation remonte (1,07 → 1,09) ;
+avec 2 782 exemples seulement et `lr = 2e-4`, le modèle ajuste vite les données d'entraînement.
+C'est une interprétation sur deux points de validation, pas une mesure de généralisation.
+
+### 7.6 Protocole d'évaluation
+
+`eval/t3_eval.py` évalue le composant reproduction **seul** :
+
+- **Jeu** : `eval/sets/dev_easy.txt` (40 identifiants figés) moins la tâche dont l'environnement
+  est invalide selon `eval/results/validation_harnais.json`, soit **39 tâches**. Aucun résultat
+  de `final` n'est ouvert ; les champs interdits (`patch`, `test_patch`, `FAIL_TO_PASS`,
+  `PASS_TO_PASS`) ne franchissent pas `autodebug.task_spec.agent_view`.
+- **Même chaîne que l'agent gelé** : prompt, contrainte d'API publique, critère v2, trois essais et
+  retour d'erreur viennent de `RealSteps.reproduce`, importé en lecture seule. Le contexte est
+  « repro », celui des exemples d'entraînement ; l'agent gelé (`secours,fenetres`) ne l'active
+  pas.
+- **Seul l'auteur du test change** (2B, 2B + LoRA fusionné, 9B). Le juge est toujours le 9B, en
+  seconde passe : un rejet du juge est un échec, sans nouvel essai (écart,
+  `docs/analyse_prevue.md` § 6). Les taux ne sont pas ceux de l'agent.
+- **Réglages communs** : température 0, contexte 32768, 1500 tokens de sortie,
+  `enable_thinking: false`, Q4_K_M, mêmes options de llama-server ; base et LoRA convertis des
+  mêmes poids d'origine.
+- **Commandes** : `python -m eval.t3_eval generer`, puis `python -m eval.t3_eval juger`. Les trois
+  modèles passent tâche par tâche (une seule récupération d'image).
+- **Sortie et reprise** : `data/t3_eval/<modele>/generations.jsonl` (tests, sorties pytest) puis
+  `resultats.jsonl` (verdicts). Une tâche déjà présente est sautée. Une erreur d'infrastructure est
+  retentée une fois puis retirée pour les trois modèles.
+- **Test à blanc** : `python -m eval.t3_eval --dry-run` joue deux dépôts jouets
+  (`bug_pagination`, `bug_none_name`) avec un faux client LLM et un bac à sable local, sans
+  GPU, Podman ni llama-server. Aucune tâche de `dev_easy` n'est exécutée dans ce brouillon.
+- **Agrégation** : `eval/t3_stats.py` calcule les taux avec IC 95 % de Wilson et le test de
+  McNemar exact bilatéral apparié ; il écrit `data/t3_eval/t3_stats.json` et un tableau
+  Markdown `data/t3_eval/t3_stats.md` destiné au rapport.
+
+### 7.7 Règle de succès (écrite avant mesure)
+
+Le critère principal est le **taux de reproduction** (test validé selon le critère v2 et juge
+cohérent) sur les 39 tâches appariées. Le 9B sert de référence descriptive et n'entre pas dans
+la règle.
+
+Règle du chef de projet, écrite avant la mesure : **T3' est un succès si `taux(2b-lora) >
+taux(2b)`**, le test de McNemar exact bilatéral étant rapporté sur les tâches appariées. Une
+différence non significative est dite telle, et les intervalles de Wilson ne sont pas lus comme une
+preuve d'équivalence. Le nombre de tâches sans verdict est indiqué à côté des taux.
+
+### 7.8 Résultats
+
+Les **39 tâches** appariées ont été évaluées pour les trois modèles (39/39 générations, aucune erreur
+d'infrastructure ; reprise `f26c857`). Le juge est le **9B** pour les trois, en seconde passe : un
+rejet du juge est un échec, sans nouvel essai. Les taux ci-dessous ne sont donc pas ceux de l'agent.
+
+| Modèle | Tâches | Passent v2 avant juge | Réussites | Taux | IC 95 % (Wilson) |
+|---|---:|---:|---:|---:|---|
+| 2B base | 39 | 15 | 6 | 15,4 % | [7,3 ; 29,7 %] |
+| 2B + LoRA | 39 | 8 | 5 | 12,8 % | [5,6 ; 26,7 %] |
+| 9B (référence) | 39 | 24 | 17 | 43,6 % | [29,3 ; 59,0 %] |
+
+Le 9B est une **référence descriptive**, exclue de la règle de succès. Source :
+`eval/results/t3/t3_stats.md` et `eval/results/t3/t3_stats.json`, commit `b81fccc` sur
+`origin/f-agent`.
+
+**McNemar exact bilatéral, 2B base contre 2B + LoRA, sur les tâches appariées** : 39 paires ;
+2B base réussi / LoRA échoué : **3** ; 2B base échoué / LoRA réussi : **2** ; p exact bilatéral :
+**1,0000**.
+
+**Décision selon la règle de la section 7.7** : la règle **n'est pas remplie**. Le taux du 2B + LoRA
+(5/39 = 12,8 %) n'est pas supérieur à celui du 2B de base (6/39 = 15,4 %) ; le test de McNemar ne
+montre aucune différence détectable (3 paires contre 2, p = 1,0000) et les intervalles de Wilson se
+recouvrent largement. C'est un **résultat négatif** : l'hypothèse d'un gain du LoRA sur la
+reproduction seule n'est pas soutenue par ces 39 tâches. On ne conclut pas non plus à une
+équivalence : l'échantillon est petit, le critère est binaire et les IC sont larges.
+
+#### 7.8.1 Analyse de l'échec (exploratoire)
+
+Source : [`eval/results/t3/analyse_echec.md`](../../eval/results/t3/analyse_echec.md), commit
+`41389c9`, script `eval/t3_analyse_echec.py` (lecture seule, CPU ; sortie
+`data/t3_eval/analyse_echec.json`). Cette analyse a été écrite **après** la lecture du résultat ;
+elle est **exploratoire** et ne change ni la règle de la section 7.7 ni le résultat négatif
+ci-dessus.
+
+**Issue par tâche (39 tâches par modèle).** Une tâche est classée par son issue : réussite, rejet
+par le juge 9B, sinon par la cause du dernier essai.
+
+| Issue | 2B base | 2B + LoRA | 9B |
+|---|---:|---:|---:|
+| Réussite (v2 puis juge) | 6 | 5 | 17 |
+| Rejet par le juge 9B (le test passait v2) | 9 | 3 | 7 |
+| Réponse mal formée (JSON coupé, aucun test collecté) | 17 | 13 | 1 |
+| Erreur d'import ou de syntaxe | 1 | 3 | 4 |
+| API privée (refusée par la règle de l'agent) | 4 | 4 | 7 |
+| Test qui passe sur le code bogué | 0 | 2 | 3 |
+| Test qui échoue pour une autre raison | 2 | 9 | 0 |
+
+**Constats.**
+
+- **Réponses coupées.** Toutes les réponses invalides s'arrêtent à la limite de **1 500 tokens**
+  (2B : 153 appels sur 196 ; LoRA : 120 sur 183 ; 9B : 6 sur 78). La plupart **bouclent** : la fin
+  répète le même segment (2B : 139 sur 153 ; LoRA : 105 sur 120 ; 9B : 6 sur 6), et le JSON n'est
+  jamais fermé. C'est la première cause d'échec des deux 2B ; le LoRA ne la supprime pas.
+- **Le LoRA échoue autrement.** Il produit des sorties valides plus courtes (médiane **117 tokens**,
+  contre **289** pour la base) et moins de tests qui passent v2 (**8** contre **15**). Ses tests
+  échouent surtout pour des raisons propres au test : fixture absente (13 essais), `ImportError`
+  (12), `NameError` (8).
+- **Fixtures héritées de l'entraînement.** Dans les données d'entraînement, **947 tests attendus
+  sur 2 796 (34 %)** sont des fonctions avec arguments (fixtures du dépôt d'origine, `conftest.py`),
+  et aucun ne définit lui-même sa fixture ni un `parametrize`. Le LoRA reproduit ce motif dans
+  **22 de ses 63 sorties valides (35 %)**, contre 1 sur 43 pour la base et 1 sur 72 pour le 9B.
+  Hors de leur dépôt, ces arguments font échouer le test (« fixture not found »). Lien plausible,
+  non démontré.
+- **Prompts plus longs qu'à l'entraînement.** L'entraînement s'est fait sur **4 096 tokens au plus**
+  (prompt + réponse) ; environ **un tiers** des appels des 2B dépasse 4 096 tokens de prompt
+  (2B : 68/196, 35 % ; LoRA : 57/183, 31 % ; 9B : 10/78, 13 %). Les 2B relancent davantage, et
+  chaque relance ajoute le retour d'erreur au prompt.
+- **Écart de domaine.** **Deux tiers de l'entraînement** viennent de bugs synthétiques (SWE-smith :
+  1 886/2 796, 67 %) ; l'évaluation ne porte que sur des bugs réels (SWE-rebench : 39/39, 100 %).
+  La perte de validation par source n'est pas mesurée : `pertes.jsonl` et `train_report.json` ne
+  donnent que la perte globale (1,339 au départ, 1,072 au meilleur point, pas 87 ; arrêt anticipé
+  au pas 174 sur 348).
+- **Juge.** Parmi les tests qui passent v2, le juge 9B en rejette **9 sur 15** pour la base, **3 sur
+  8** pour le LoRA et **7 sur 24** pour le 9B.
+
+Deux exemples sont détaillés dans la source : `Lucas-C__pre-commit-hooks-98` (le 2B passe v2 mais
+est rejeté par le juge ; le LoRA produit trois réponses coupées ; le 9B réussit au premier essai)
+et `macbre__sql-metadata-387` (la base et le 9B réussissent ; le LoRA échoue sur une fixture
+`query` absente).
+
+**Limites.** Analyse a posteriori : les catégories sont définies dans le script et ne faisaient pas
+partie du protocole ; 39 tâches par modèle, petits comptes, aucun test ; une tâche est classée par
+son dernier essai ; les liens proposés (troncature et boucles, fixtures apprises, prompts plus
+longs, domaine synthétique) sont des hypothèses compatibles avec les fichiers, pas des causes
+démontrées. Aucune nouvelle génération n'a été faite.
+
+**Export et environnement GPU** : l'export GGUF Q4_K_M a réussi sur le meilleur adaptateur
+(pas 87) — **1 285 207 680 octets**, SHA-256 tronqué `b22f43a19699b8dc` ; le 2B de base a suivi
+la même chaîne sans adaptateur (`18775d8c64b57371`). llama-server a chargé les deux modèles le
+26/11 à 06:24 avec les options de l'évaluation. Aucune mesure de qualité GPU supplémentaire.
+Source : `eval/results/t3/export.json`.
+
+---
+
+## 8. Protocole d'évaluation des explications
 
 Objectif : comparer en aveugle la fiche RootCause de A1 avec celle de la version de référence
 (même modèle, **un seul appel**, entrée = issue + top 5 des fonctions fourni par la localisation,
-**sans preuves d'exécution**). Les explications de référence seront produites plus tard par
-l'autre agent dans `eval/results/baseline_explain/` ; aucun chiffre de qualité n'est publié ici.
+**sans preuves d'exécution**). Les explications de référence ont été produites dans
+`eval/results/baseline_explain/` (**79/80**) ; les résultats de la comparaison sont en § 8.5.
 
-### 7.1 Construction des paires
+### 8.1 Construction des paires
 
 `build_kit.py` joint les rapports A1 (`a1.cause`, `a1.candidats`) et les explications de référence,
 récupère l'issue et le patch de référence via `eval.swe_harness.load_task`, tire l'ordre A/B avec la
@@ -547,7 +868,7 @@ graine 42 et refuse toute fiche contenant un marqueur de provenance. Il écrit `
 `mapping.json` **séparé** (jamais joint aux fiches ni aux CSV), une page HTML par tâche et un
 manifeste avec empreintes. Les deux fiches ont exactement les mêmes champs et la même mise en forme.
 
-### 7.2 Grille et feuille d'annotation
+### 8.2 Grille et feuille d'annotation
 
 Quatre critères notés de 1 à 5 — cause correcte, emplacement correct, preuves vérifiables et
 pertinentes, clarté — plus une préférence globale A / B / égalité. La grille est ancrée sur le patch
@@ -556,15 +877,17 @@ de référence, ouvert à l'annotateur seulement : il ne doit voir ni `test_patc
 référence en est également privée). La feuille `annoter.html` est autonome, hors ligne, sauvegarde
 localement et exporte un CSV par fiche.
 
-### 7.3 Scoring
+### 8.3 Scoring
 
 `score.py` désanonymise via `mapping.json` puis calcule : moyennes par source et par critère avec
 IC 95 % bootstrap (graine 42, 2 000 rééchantillonnages), test de Wilcoxon apparié bilatéral sur
 `A1 − référence` (exact jusqu'à 20 différences, approximation normale au-delà), kappa de Cohen
 pondéré (poids quadratiques) entre annotateurs, préférence globale désanonymisée, et kappa
-humain / juge dès que les notes du juge LLM existent. Tant qu'elles n'existent pas, l'accord
-humain / juge est **non mesuré**. Les comparaisons par critère ne sont pas corrigées pour la
-multiplicité et restent descriptives.
+humain / juge. Les 21 paires ont été notées par **deux annotateurs LLM** : le juge `gpt-oss-20b`
+(analyse principale, 21 annotations) et un second annotateur (`claude_annotateur2`, 21 annotations,
+`7f45d31`). L'accord inter-annotateurs est donc mesuré ; **aucun annotateur humain** n'a participé,
+donc l'accord humain / juge reste **non mesuré**. Les comparaisons par critère ne sont pas corrigées
+pour la multiplicité et restent descriptives.
 
 **Limites.**
 
@@ -575,23 +898,107 @@ multiplicité et restent descriptives.
   après coup (écart au protocole : [`docs/analyse_prevue.md`](../analyse_prevue.md) § 6) ; il ne
   sait pas quel système a produit quelle fiche.
 
-### 7.4 État du test
+### 8.4 État du test
 
 Test fonctionnel sur `dev_easy` uniquement : 14 rapports avec fiche A1 appariés à des explications
 de référence **factices** générées par `selftest.py`, deux annotateurs factices et un juge factice.
 La chaîne complète passe (déterminisme graine 42, anonymisation, pages hors ligne, export CSV,
-désanonymisation, IC, Wilcoxon, kappas). Ces notes sont synthétiques : aucune mesure de qualité
-n'est publiée. Le kit sera lancé sur `final` après les 80 tâches et le dépôt des explications de
-référence réelles ; les étiquettes T ne sont ni transmises à l'agent ni injectées dans le kit.
+désanonymisation, IC, Wilcoxon, kappas). Ces notes sont synthétiques et ne sont pas reprises comme
+mesures. Le kit a ensuite été lancé sur `final` avec les explications de référence réelles ; les
+résultats sont en § 8.5. Les étiquettes T ne sont ni transmises à l'agent ni injectées dans le kit.
 
 Code et protocole : [`eval/explain_eval/`](../../eval/explain_eval/),
 [`grille.md`](../../eval/explain_eval/grille.md),
 [`annoter.html`](../../eval/explain_eval/annoter.html),
 [`README.md`](../../eval/explain_eval/README.md).
 
+### 8.5 Résultats sur `final` (21 paires)
+
+La version de référence a produit **79 explications sur 80** ; la tâche
+`azure-samples__azure-search-openai-demo-3025` est ignorée (aucun candidat, ni A1 ni BM25). A1
+n'explique que lorsqu'il a reproduit et produit une fiche `RootCause` : **21 paires** seulement
+sont comparables, sur les 79 tâches valides. Ce sous-ensemble est **choisi par l'agent**, donc non
+représentatif du final ; il ne dit rien des 59 autres tâches. Sources :
+`eval/results/explain/score/score.md` et `score.json` (juge seul, `8b4c9a8`),
+`eval/results/explain/score_2annot/score.md` et `score.json` (deux annotateurs, `071c653`),
+`notes_annotateur2_claude.csv` (`7f45d31`), `manifeste.json` ; synthèse `e0be7f1`. Explications de
+référence `a322b22`.
+
+**Analyse principale : notes du juge `gpt-oss-20b` (21 annotations)**
+
+| Critère | A1 : moyenne [IC 95 %] | Référence : moyenne [IC 95 %] | Wilcoxon : n | p |
+|---|---|---:|---:|---:|
+| Cause correcte | 2,8095 [2,1417 ; 3,5238] | 2,8571 [2,1905 ; 3,5714] | 3 | 1,0 |
+| Emplacement correct | 2,8571 [2,1429 ; 3,5250] | 2,8571 [2,1429 ; 3,5250] | 0 | non mesuré |
+| Preuves vérifiables | 2,1429 [1,6190 ; 2,7143] | 2,0476 [1,5714 ; 2,5714] | 4 | 0,5 |
+| Clarté | 2,9048 [2,3810 ; 3,3810] | 2,9048 [2,3810 ; 3,4286] | 3 | 1,0 |
+
+**Préférence globale** : A1 **4**, référence **4**, égalité **13**.
+
+Le test de Wilcoxon porte sur `A1 − référence` et n'est conduit que sur les différences non nulles :
+**3, 0, 4 et 3** paires selon le critère. Il est **non informatif** (p ≥ 0,5 ; emplacement non
+mesuré) : un p élevé n'établit pas une égalité. Les notes des deux sources sont presque identiques
+(écarts ≤ 0,10 point sur cause, emplacement et clarté ; +0,10 pour A1 sur les preuves), avec des IC
+larges. Conclusion descriptive : **aucune supériorité démontrée** de l'une des deux explications
+sur ce sous-ensemble de 21 tâches.
+
+**Robustesse : second annotateur LLM (21 annotations de plus).** Un second annotateur
+(`claude_annotateur2`) a noté les mêmes 21 paires à l'aveugle. Les notes agrégées sur les deux
+annotateurs (42 annotations) sont :
+
+| Critère | A1 : moyenne [IC 95 %] | Référence : moyenne [IC 95 %] | Wilcoxon : n | p |
+|---|---|---|---:|---:|
+| Cause correcte | 2,8810 [2,3810 ; 3,3815] | 2,8095 [2,3333 ; 3,2857] | 6 | 0,9062 |
+| Emplacement correct | 2,7857 [2,2381 ; 3,3810] | 2,8333 [2,2857 ; 3,4048] | 1 | 1,0 |
+| Preuves vérifiables | 2,3095 [1,9286 ; 2,7381] | 2,1905 [1,8810 ; 2,5238] | 9 | 0,3633 |
+| Clarté | 3,1667 [2,8333 ; 3,5000] | 3,0952 [2,7857 ; 3,4048] | 11 | 1,0 |
+
+**Accord inter-annotateurs (kappa pondéré, 21 tâches par source) :**
+
+| Critère | A1 | Référence | Moyenne |
+|---|---:|---:|---:|
+| Cause correcte | 0,3414 | 0,2734 | 0,3074 |
+| Emplacement correct | 0,6273 | 0,5723 | 0,5998 |
+| Preuves vérifiables | 0,3080 | 0,0735 | 0,1908 |
+| Clarté | 0,2936 | 0,1139 | 0,2038 |
+
+L'accord est **faible à modéré** selon le critère ; il est meilleur sur l'emplacement (0,60) que
+sur les preuves (0,19) et la clarté (0,20). Le champ `paires` de `score.py` vaut 1 : il compte la
+paire d'annotateurs, pas les tâches ; chaque kappa porte bien sur 21 tâches, séparément pour A1 et
+la référence.
+
+**Préférences.** Chacun des deux annotateurs donne **4 A1 / 4 référence / 13 égalités**. Ils sont
+d'accord sur **13/21** paires (les 13 égalités) ; les 8 désaccords opposent toujours une égalité à
+une préférence, jamais A1 à référence. Kappa non pondéré sur la préférence : **0,30** (accord
+observé 0,619 ; attendu 0,456).
+
+La conclusion ne change pas : les notes restent proches, les tests de Wilcoxon sont **non
+informatifs** (p ≥ 0,36 ; emplacement n = 1) et **aucune supériorité n'est démontrée**. Le second
+annotateur est un LLM, pas un humain ; son aveuglement est imparfait (une entrée du mapping avait
+été vue plus tôt, `e0be7f1`).
+
+**Accord humain** : `[À COMPLÉTER — accord humain]`
+
+Les deux annotateurs sont des LLM ; aucun humain n'a noté les paires. L'accord humain / juge reste
+donc **non mesuré**. Si les 21 paires sont annotées par un humain, le kappa pondéré et l'accord avec
+le juge pourront être calculés sans changer le kit.
+
+**Écarts et limites.**
+
+- **Réglage du serveur du juge** (écart daté du 09/12/2026, fixé avant toute note) : le GGUF
+  `gpt-oss-20b` MXFP4 (12 Go) ne tient pas dans 8 Go de VRAM ; llama-server a été lancé avec
+  `-ngl 99 -ncmoe 10` (experts de 10 couches sur CPU), contexte **20 480**, **un seul slot**
+  (`-np 1`), `--flash-attn on`, cache KV `q8_0`. Essai : 7,6 Go de VRAM, invite de 6 263 tokens
+  traitée en 23 s. Prompt, température 0, graine 42 et coupes sont inchangés
+  (`docs/analyse_prevue.md` § 6, commit `461efb4`).
+- Depuis le 25/11/2026, le juge reçoit le **patch de référence** pour noter cause et emplacement ;
+  il lit `paires.jsonl` seulement, jamais `mapping.json`, et ignore quel système a produit la fiche.
+- La comparaison porte sur **21 tâches** seulement, choisies par la capacité de A1 à reproduire :
+  effectif faible, tests appariés peu puissants, résultats descriptifs pour ce sous-ensemble.
+
 ---
 
-## 8. Limites et menaces
+## 9. Limites et menaces
 
 1. **Tailles d'échantillon** : `final` = 80, ablation prévue = 30 (non mesurée, au lieu de 60 dans
    le plan initial), `synth60` = 15, jouets = 27. Les IC sont larges ; les sous-groupes fins ne sont
@@ -621,21 +1028,29 @@ Code et protocole : [`eval/explain_eval/`](../../eval/explain_eval/),
    liste des champs exposés ; une fuite par les prompts ou par un journal n'est pas mesurée ici.
 9. **Matériel et outils** : une seule machine Windows, un seul GPU 8 Go, Podman rootful. Les temps
    ne sont pas transposables à un autre poste. La recherche dense (Qwen3-Embedding-0.6B) n'est pas
-   implémentée ; le LoRA T3' est entraîné, mais son évaluation reste en attente.
-10. **Ce qui n'est pas mesuré** : coût en jetons consolidé, taux de réussite par dépôt (les tableaux
-    par dépôt seront descriptifs), qualité des explications au-delà du juge v2, robustesse à des
-    issues non anglophones, et généralisation à des dépôts hors Python.
+   implémentée ; le LoRA T3' est entraîné et évalué, avec un résultat négatif sur 39 tâches
+   (5/39 contre 6/39, p = 1,0000), sans conclusion d'équivalence.
+10. **Ce qui n'est pas mesuré** : coût en jetons consolidé, qualité des explications au-delà du juge
+    v2, accord humain / juge, robustesse à des issues non anglophones, et généralisation à des
+    dépôts hors Python. Les croisements par dépôt restent descriptifs (59 dépôts, 3 tâches au plus
+    par dépôt).
 11. **Ablation non mesurée** : l'ablation réduite (30 tâches, A1 complet contre BM25 seul) a été
     arrêtée le 26/11 avec **0 tâche terminée** ; aucun effet de la localisation sur les résolutions
     n'est donc mesuré. La comparaison A1 / BM25 seul sur les **79 tâches valides du final** (Acc@5
     fichier **58 contre 57**, fonction **37 contre 34**) est descriptive et ne remplace pas
     l'ablation. `[P] [R] [F]`
+12. **T3' et explications** : T3' porte sur **39 tâches** binaires ; l'absence de différence
+    significative n'établit pas une équivalence, et l'analyse exploratoire de l'échec (§ 7.8.1) ne
+    change pas ce constat. Les explications portent sur **21 paires** choisies par la capacité de
+    A1 à reproduire, avec **deux annotateurs LLM** : l'accord inter-annotateurs est mesuré (kappa
+    0,19 à 0,60 selon le critère), mais aucun humain n'a participé ; l'accord humain n'est pas
+    mesuré et les comparaisons par critère ne sont pas corrigées pour la multiplicité.
 
 ---
 
-## 9. Conclusion et prochaines étapes
+## 10. Conclusion et prochaines étapes
 
-### 9.1 Ce qui est établi
+### 10.1 Ce qui est établi
 
 - Le harnais SWE est valide sur les trois tâches de contrôle (référence 3/3, patch vide 0/3) et le
   bac à sable Podman atteint le critère sur 2/2 tâches réelles.
@@ -650,44 +1065,66 @@ Code et protocole : [`eval/explain_eval/`](../../eval/explain_eval/),
 - Sur les 400 paires minées, 399 sont mesurées : Acc@1 0,5915 [0,5439 ; 0,6391], Acc@5 0,8221
   [0,7845 ; 0,8571], MRR 0,6914 [0,6542 ; 0,7289] en v1 ; v4 est équivalent (McNemar p = 1,0000
   pour Acc@1 et Acc@5). Une paire est exclue pour dépôt introuvable.
+- Sur `final` (80/80 terminées), A1 résout **0/79** (0 %, Wilson 0 ; 5 %) et A0 **3/79** (4 %,
+  Wilson 1 ; 11 %) ; McNemar exact 3 / 0, p = 0,25. A1 reproduit **22/79** (28 %) et sa
+  localisation Acc@5 est fichier **58/79** contre BM25 **57/79**, fonction **37/79** contre
+  **34/79**. Le résultat est négatif et la comparaison A0/A1 reste à sensibilité limitée.
+- T3' (reproduction seule, 39 tâches appariées) : 2B + LoRA **5/39** (12,8 %) contre 2B base
+  **6/39** (15,4 %), McNemar 3 / 2, p = **1,0000** ; le 9B donne 17/39 (43,6 %), à titre
+  descriptif. La règle pré-enregistrée n'est pas remplie : **résultat négatif**, sans conclusion
+  d'équivalence. L'analyse exploratoire de l'échec (§ 7.8.1) est publiée : réponses coupées en
+  boucle (2B : 153/196 appels ; LoRA : 120/183), fixtures apprises (22/63 sorties valides du LoRA
+  contre 1/43 pour la base), un tiers des prompts des 2B au-delà de 4 096 tokens.
+- Explications (21 paires, deux annotateurs LLM) : notes moyennes proches de la référence
+  (cause 2,81 contre 2,86 ; emplacement 2,86 contre 2,86 ; preuves 2,14 contre 2,05 ; clarté 2,90
+  contre 2,90), préférences 4 / 4 / 13 égalités chez chacun ; accord inter-annotateurs kappa 0,19 à
+  0,60 ; Wilcoxon non informatif (p ≥ 0,5). Aucune supériorité démontrée ; l'accord humain reste
+  non mesuré.
 - Les 140 étiquettes T sont figées et hashées ; l'échantillon stratifié de 60 tâches est tiré mais
   non relu, et les accords inter-passes / humain restent « non mesurés ».
 
-### 9.2 Ce qui n'est pas encore établi
+### 10.2 Ce qui n'est pas encore établi
 
-- Le taux de résolution sur de vrais bugs : A1 est à 0/11 sur les tâches valides de `tuning`, mais
-  l'ensemble est partiel (12/20) et A0 n'est pas mesuré. Aucune conclusion A0/A1 n'est possible.
+- Le taux de résolution sur de vrais bugs : A1 est à **0/79** sur `final`, A0 à **3/79**, avec des
+  IC larges et 41 exécutions de A0 tronquées par le contexte 32k. Aucune supériorité de l'un ou
+  l'autre système n'est établie.
 - L'effet des corrections F3 sur `dev_easy` : la file d'attente continue n'a pas fini ; les
-  chiffres intermédiaires ne sont pas publiables.
-- Les résultats sur `final.txt` sont établis et rapportés dans `sections_resultats.md` ; ils restent
-  à recopier dans la section 6.1 lors de l'assemblage. L'ablation réduite (30 tâches) n'est **pas
-  mesurée** : arrêtée le 26/11 avec **0 tâche terminée**, aucun effet de la localisation sur les
-  résolutions n'est établi ; la comparaison A1 / BM25 seul sur les 79 tâches du final (fichier 58
-  contre 57, fonction 37 contre 34) est descriptive.
+  chiffres intermédiaires de l'agent ne sont pas publiables (les résultats T3' sont un autre
+  dispositif, § 7).
+- L'ablation réduite (30 tâches) n'est **pas mesurée** : arrêtée le 26/11 avec **0 tâche terminée**,
+  aucun effet de la localisation sur les résolutions n'est établi ; la comparaison A1 / BM25 seul
+  sur les 79 tâches du final (fichier 58 contre 57, fonction 37 contre 34) est descriptive.
+- T3' : le résultat négatif sur 39 tâches n'établit pas une équivalence entre 2B base et 2B + LoRA ;
+  l'analyse exploratoire de l'échec est publiée (§ 7.8.1), mais ses causes restent des hypothèses
+  compatibles avec les fichiers, pas des mécanismes démontrés.
+- Les explications : le sous-ensemble de 21 paires est choisi par la capacité de A1 à reproduire ;
+  les deux annotateurs sont des LLM (juge et Claude), avec un aveuglement imparfait pour le second ;
+  l'accord humain n'est pas mesuré (§ 8.5).
 - La fiabilité des étiquettes T : une seule passe manuelle, sans relecture de l'échantillon ; les
   accords inter-passes et humain ne sont pas mesurés.
 
-### 9.3 Prochaines étapes
+### 10.3 Prochaines étapes
 
-1. Terminer les passes restantes (évaluation T3', explications) sans lire leurs résultats détaillés
-   avant la fin ; l'ablation reste arrêtée (0 tâche, écart documenté en § 4.3 et § 6.2).
-2. Recopier les résultats du final dans la section 6.1 et les croisements de la section 6.3 avec les
-   taux, IC de Wilson, McNemar et sous-groupes prévus, en croisant avec `eval/labels/labels.jsonl` ;
-   marquer toute analyse ajoutée après coup comme exploratoire.
-3. Après les 80 tâches, déposer les explications de la version de référence dans
-   `eval/results/baseline_explain/`, lancer le kit E sur `final` et remplir la section 7.4 avec les
-   notes réelles ; l'accord humain / juge reste « non mesuré » tant que le juge n'a pas été lancé.
-4. Décider, sur ces chiffres seulement, de la suite : consolidation du pipeline, recherche dense,
+1. Conserver l'analyse exploratoire de l'échec T3' telle quelle, sans changer la règle ni le
+   résultat négatif ; l'ablation reste arrêtée (0 tâche, écart documenté en § 4.3 et § 6.2).
+2. Faire relire les 21 paires d'explications par un annotateur humain, puis calculer le kappa
+   pondéré et l'accord avec le juge ; le kit n'a pas à être modifié. Le second annotateur LLM
+   (`claude_annotateur2`) fournit déjà un accord inter-annotateurs de 0,19 à 0,60.
+3. Décider, sur ces chiffres seulement, de la suite : consolidation du pipeline, recherche dense,
    ou arrêt de l'axe « agent » au profit de la localisation.
+4. Si un nouvel entraînement T3' est tenté, augmenter les données et réduire le taux
+   d'apprentissage avant de relancer une évaluation appariée ; ne pas réutiliser les 39 tâches
+   comme jeu de sélection.
 
-### 9.4 État des livrables de cette session
+### 10.4 État des livrables de cette session
 
 | Livrable | État | Emplacement |
 |---|---|---|
-| Rapport de projet | rédigé et clos pour R / L / T ; résultats agent en attente | [`docs/rapport/rapport.md`](rapport.md) |
+| Rapport de projet | rédigé et assemblé ; final, T3', analyse exploratoire de l'échec et explications inclus ; une seule case restante, l'accord humain | [`docs/rapport/rapport.md`](rapport.md) |
 | Mesure de localisation sur 400 paires | terminée : 399 mesurées, 1 exclue ; `ruff` passe | [`eval/loc_pairs.py`](../../eval/loc_pairs.py), [`eval/results/loc_pairs/loc_pairs.json`](../../eval/results/loc_pairs/loc_pairs.json) |
 | Étiquettes `final` / `ablation` | terminées : 140 étiquettes, 80 / 60 ; échantillon tiré non relu | [`eval/labels/labels.jsonl`](../../eval/labels/labels.jsonl), [`eval/labels/echantillon_humain.md`](../../eval/labels/echantillon_humain.md) |
-| Kit d'évaluation des explications (E) | prêt et testé sur `dev_easy` avec données factices ; non lancé sur `final` | [`eval/explain_eval/`](../../eval/explain_eval/), [`grille.md`](../../eval/explain_eval/grille.md) |
+| Kit d'évaluation des explications (E) | lancé sur `final` : 21 paires, deux annotateurs LLM (juge `gpt-oss-20b` et Claude) ; accord humain non mesuré | [`eval/explain_eval/`](../../eval/explain_eval/), [`eval/results/explain/score_2annot/score.md`](../../eval/results/explain/score_2annot/score.md) |
+| T3' — reproduction seule | entraîné et évalué sur 39 tâches : résultat négatif (5/39 contre 6/39, p = 1,0000) ; analyse exploratoire de l'échec publiée | [`docs/rapport/t3_section.md`](t3_section.md), [`eval/results/t3/t3_stats.md`](../../eval/results/t3/t3_stats.md), [`analyse_echec.md`](../../eval/results/t3/analyse_echec.md) |
 | Ensembles figés | inchangés, 8 SHA-256 revérifiés | [`eval/sets/`](../../eval/sets/) |
 
 ---
