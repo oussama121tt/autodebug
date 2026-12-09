@@ -1,5 +1,36 @@
 # Démonstration de soutenance — 5 minutes
 
+## Commandes qui marchent (vérifiées le 09/12/2026)
+
+Sur ce poste, Windows bloque les lanceurs `.exe` que `uv sync` recrée (`autodebug.exe`,
+`autodebug-entree.exe`, `pytest.exe` : « Failed to spawn … os error 4551 », stratégie de contrôle
+des applications). **Contournement : toujours passer par `python -m <module>`**, jamais par le
+lanceur ; `scripts\demo_e2e.ps1` appelle le lanceur et échoue donc ici. Depuis la racine du dépôt,
+PowerShell :
+
+```powershell
+# 1. Serveur LLM (fenêtre à part), puis attendre {"status":"ok"} (~20 s)
+powershell -ExecutionPolicy Bypass -File scripts\llama-server.ps1 -Model 9b
+Invoke-RestMethod http://127.0.0.1:8080/health
+
+# 2. Pipeline en direct sur le jouet (17,9 s le 09/12 ; rapport data\reports\bug_units_kib.md)
+python -m uv run python -m autodebug.cli e2e tests\fixtures\toybugs\bug_units_kib --journal data\logs\e2e_bug_units_kib.jsonl
+
+# 3. Interface historique (suivi en direct, rapport, système) : http://127.0.0.1:8765
+python -m uv run python -m autodebug.cli ui
+
+# 4. Interface d'entrée (Dossier local, Lien GitHub), même port : arrêter la 3 avant (Ctrl+C)
+python -m uv run python -m autodebug_entree.cli ui
+
+# Plan B sans LLM : rejeu du journal enregistré
+python -m uv run python -m autodebug.cli e2e tests\fixtures\toybugs\bug_units_kib --replay data\logs\e2e_bug_units_kib.jsonl
+```
+
+Les deux interfaces écoutent sur `127.0.0.1:8765` : en lancer une seule à la fois. Tests :
+`python -m uv run python -m pytest -q`. Dans le déroulé ci-dessous, remplacer chaque
+`uv run autodebug …`, `uv run autodebug-entree …` et `scripts\demo_e2e.ps1` par la ligne
+correspondante ci-dessus.
+
 Objectif : montrer le pipeline **complet** sur un bug jouet réellement joué en direct auparavant, puis montrer le rapport et les deux entrées de dépôt. **Aucune mesure nouvelle** n'est faite pendant la démo. Le scénario ci-dessous n'a **pas été exécuté** pendant sa rédaction (GPU occupé) : les durées sont celles des essais déjà consignés dans `docs/avancement.md` et `docs/ui.md`.
 
 ## Cas choisi : `bug_units_kib`
