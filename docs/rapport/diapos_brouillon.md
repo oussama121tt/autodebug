@@ -24,11 +24,11 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Un agent Python local qui reproduit, localise, explique et répare un bug.
 - 100 % local : llama.cpp + Qwen3.5-9B sur GPU 8 Go, Podman rootful, aucun cloud.
 - Évaluation pré-enregistrée sur de vraies tâches, avec ensembles et prompts gelés.
-- Démonstration annoncée avec deux entrées : dossier local ou lien GitHub public.
+- Démonstration annoncée sur un bug jouet, puis l'entrée « dossier local ».
 
 **Figure proposée** : bandeau sobre avec le nom `autodebug`, sous-titre « 100 % local — GPU 8 Go — Podman rootful », référence au rapport en pied de slide.
 
-**Notes orales** : « Je présente un agent de débogage qui reste sur la machine, du modèle à l'évaluation. Je terminerai par une démo sur un dossier local et un lien GitHub. »
+**Notes orales** : « Je présente un agent de débogage qui reste sur la machine, du modèle à l'évaluation. Je terminerai par une démo sur un bug jouet et sur un dossier local. »
 
 ---
 
@@ -64,7 +64,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 ## Diapositive 4 — Architecture globale
 
 **Points**
-- Entrée : dossier local ou URL GitHub, puis `ingest → index → reproduce → localize → explain → patches → validate → select → report`.
+- Entrée : bug jouet ou dossier local, puis `ingest → index → reproduce → localize → explain → patches → validate → select → report`.
 - Chaque étape émet des événements : un échec est attribuable à un nœud précis.
 - Anti-fuite : l'agent ne voit que `instance_id`, `repo`, `base_commit`, `problem_statement`, `docker_image`.
 - Deux bacs à sable : instantanés de fichiers en local, conteneur Podman isolé pour les tâches SWE.
@@ -79,15 +79,14 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 ## Diapositive 5 — Étape 1 : entrée et ingestion
 
 **Points**
-- Exactement une source : `--repo-path` existant ou `--repo-url` GitHub HTTPS publique.
-- Clone superficiel `--depth 1`, référence branche/tag/commit facultative, limite de 500 Mo.
-- L'historique cloné est remplacé par `git init` + un commit initial ; un dossier local sans `.git` est copié dans `data/inputs/<nom>/` avant ce traitement.
+- Source : un dossier local existant (`--repo-path`) ou un bug jouet du dépôt.
+- Un dossier local sans `.git` est copié dans `data/inputs/<nom>/`, puis `git init` + un commit initial ; l'original n'est jamais modifié.
 - L'issue et la spécification forment la vue agent, sans `patch`, `test_patch` ni `FAIL_TO_PASS`.
 - Le pipeline reçoit un dossier local ordinaire : aucun nœud ni prompt n'est modifié.
 
-**Figure proposée** : diagramme « dossier local / URL GitHub → résolveur → dossier local git minimal → `run_case` », à produire (`docs/ui/fig_entree.svg`).
+**Figure proposée** : diagramme « dossier local → copie de travail git minimale → `run_case` » (`docs/ui/fig_entree.svg`).
 
-**Notes orales** : « Les deux entrées convergent vers le même dossier local. Pour le mode GitHub, on garde un `.git` neuf parce que Podman utilise `git apply` et `git checkout`. »
+**Notes orales** : « Le pipeline reçoit toujours un dossier local ordinaire, avec un `.git` neuf pour pouvoir appliquer et annuler les patchs ; l'original de l'utilisateur n'est jamais touché. »
 
 ---
 
@@ -273,16 +272,16 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 17 — Démonstration : les deux entrées
+## Diapositive 17 — Démonstration : bug jouet et dossier local
 
 **Points**
-- Interface « Nouvelle analyse » : Bug jouet historique, Dossier local, Lien GitHub public.
+- Pipeline en direct sur `bug_units_kib` (17,9 s le 09/12, patch vérifié par reproduction).
+- Interface « Nouvelle analyse » : Bug jouet historique et Dossier local.
 - Option locale : chemin existant → copie dans `data/inputs/<nom>/` si sans `.git` → `run_case` sur la copie.
-- Option GitHub : URL + référence facultative → clone superficiel → `.git` neuf → même `run_case`.
-- CLI équivalent : `python -m autodebug_entree.cli run --repo-path … --issue …` ou `--repo-url … --ref …`.
+- CLI équivalent : `python -m autodebug_entree.cli run --repo-path … --issue …`.
 - Parcours montré : journal en direct, top-5 de localisation, fiche RootCause, patch, export CSV du kit E.
 
-**Figure proposée** : capture à jour de la page « Nouvelle analyse » montrant les deux modes, puis `docs/ui/analyse-direct-clair.png` et `docs/ui/rapport-clair.png`.
+**Figure proposée** : capture à jour de la page « Nouvelle analyse », puis `docs/ui/analyse-direct-clair.png` et `docs/ui/rapport-clair.png`.
 
 **Notes orales** : « La démo dure cinq minutes. Le LLM local est démarré par l'opérateur avant la séance ; je n'utilise ni `final` ni les étiquettes T. »
 
@@ -293,7 +292,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 **Points**
 - Le final est terminé (80/80) mais le résultat est négatif ; l'ablation est arrêtée (0 tâche) et la comparaison A1 / BM25 seul sur 79 tâches (fichier 58 vs 57, fonction 37 vs 34) est descriptive ; T3' est négatif (5/39 contre 6/39, p = 1) et son analyse exploratoire ne change pas ce constat ; les explications ont deux annotateurs LLM et l'accord humain est **non mesuré**.
 - Biais temporel : 392 paires sur 400 datent de novembre 2026.
-- Environnements invalides exclus ; dépendances ou paquets système d'un dépôt GitHub arbitraire non garantis.
+- Environnements invalides exclus ; dépendances ou paquets système d'un dépôt arbitraire non garantis.
 - Étiquettes T à une seule passe : accord inter-passes et accord humain non mesurés.
 - Anti-fuite testée mais non prouvée par exécution ; appels par type et recherche dense non couverts.
 
@@ -327,7 +326,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Fil rouge : la **capacité du modèle local** est le facteur limitant (aucun des 88 candidats ne résout ; explications non meilleures ; 2B à 5-6/39 contre 17/39 pour le 9B) ; la **localisation** (Acc@5 fichier 58/79) et la **reproduction** (22/79) fonctionnent en partie (rapport § 10.0).
 - Non mesuré : l'accord humain sur les 21 paires ; l'analyse de l'échec T3' est publiée et reste exploratoire.
 - Prochaine étape : faire annoter les 21 paires par un humain ; ne pas relancer l'ablation (0 tâche terminée) et ne pas relire l'analyse T3' comme un nouveau résultat.
-- À plus long terme : recherche dense, environnements GitHub plus variés, étiquetage multi-passes.
+- À plus long terme : recherche dense, construction d'environnement (Podman) pour des dépôts arbitraires, étiquetage multi-passes.
 
 **Figure proposée** : synthèse en trois puces « harnais valide — localisation et reproduction en partie — capacité du modèle limitante ».
 

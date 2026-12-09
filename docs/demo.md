@@ -19,7 +19,7 @@ python -m uv run python -m autodebug.cli e2e tests\fixtures\toybugs\bug_units_ki
 # 3. Interface historique (suivi en direct, rapport, système) : http://127.0.0.1:8765
 python -m uv run python -m autodebug.cli ui
 
-# 4. Interface d'entrée (Dossier local, Lien GitHub), même port : arrêter la 3 avant (Ctrl+C)
+# 4. Interface d'entrée (Bug jouet, Dossier local), même port : arrêter la 3 avant (Ctrl+C)
 python -m uv run python -m autodebug_entree.cli ui
 
 # Plan B sans LLM : rejeu du journal enregistré
@@ -58,7 +58,7 @@ python -m uv run python -m scripts.fetch_assets --groupe n2 --yes
 | 1:30–2:00 | Laisser tourner ; ne rien taper. | **24,6 s mesurées** sur ce cas (`docs/avancement.md`). Répartition observée sur un autre jouet en direct, à titre d'ordre de grandeur : reproduire 6,6 s, localiser 2,8 s, expliquer 4,4 s, générer 2,6 s, valider 5,5 s (`docs/ui.md`, essai `bug_pagination`). | Le défilement des étapes et la ligne finale `Duree totale : … s`. Insister sur la reproduction valide puis le patch validé. |
 | 2:00–2:45 | Ouvrir `data\reports\bug_units_kib.md` (ou `Get-Content data\reports\bug_units_kib.md`). | 45 s (parole) | Verdict, emplacement `pkg/sizes.py :: to_bytes`, cause, diff du patch retenu, test de reproduction et non-régression, durées. |
 | 2:45–3:30 | `python -m uv run autodebug ui`, ouvrir `http://127.0.0.1:8765/analyse/<id>` ; écran Système avant/après si le temps le permet. | 45 s | Frise des 8 étapes en direct et jauges Système (llama-server, GPU, Podman, disque). Ne pas arrêter le serveur pendant la démo. |
-| 3:30–4:30 | `python -m uv run autodebug-entree ui`, onglet « Nouvelle analyse » ; montrer les trois modes sans lancer d'analyse. | 60 s (parole) | Les champs « Dossier local » (chemin + issue) et « Lien GitHub » (URL + référence + issue). Rappeler : dossier sans `.git` copié dans `data\inputs\<nom>\`, original inchangé ; GitHub public, clone superficiel ≤ 500 Mo. |
+| 3:30–4:30 | `python -m uv run autodebug-entree ui`, onglet « Nouvelle analyse » ; montrer « Bug jouet » et « Dossier local » sans lancer d'analyse. | 60 s (parole) | Les champs « Dossier local » (chemin + issue). Rappeler : dossier sans `.git` copié dans `data\inputs\<nom>\`, original inchangé. Ne pas montrer « Lien GitHub » (non validé de bout en bout, rapport § 3.3). |
 | 4:30–5:00 | Fermer par les limites. | 30 s (parole) | `docs/rapport/sections_resultats.md` : 0/79 résolu pour A1, 22/79 reproductions, aucun patch sélectionné, 41/79 A0 tronqués à 32k. Annoncer le diagnostic (aucun des 88 candidats ne résout à l'oracle, `docs/diagnostic_final.md`) et T3' (2B + LoRA 5/39 contre 2B 6/39, p = 1,0 ; 9B 17/39, `eval/results/t3/t3_stats.md`). |
 
 Commande de la ligne « 1:15 » seule, si l'on veut aller droit au but :
@@ -87,7 +87,7 @@ Plan A joué une fois en entier sur ce poste, 9B sur GPU :
   s'appelait elle-même après le remplacement fait par `cmd_ui`). Corrigé dans
   `src/autodebug_entree/ui_app.py` (hors gel), test de non-régression ajouté
   (`tests/test_github_interface.py::test_create_app_apres_remplacement_par_cmd_ui`) ; ensuite
-  HTTP 200, formulaire avec « Dossier local » et « Lien GitHub ».
+  HTTP 200, formulaire servi.
 
 **Le jour J, si les `.exe` restent bloqués** : remplacer `uv run autodebug …` par
 `python -m uv run python -m autodebug.cli …`, et `autodebug-entree ui` par
