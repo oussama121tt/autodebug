@@ -3,9 +3,9 @@
 **Agent de débogage autonome pour Python, 100 % local**
 
 Date : 25 novembre 2026. Branche : `f-analyse`. Périmètre : rapport, mesure de localisation sur les
-400 paires minées et étiquetage de `final` / `ablation`. Les mesures de l'agent sur `final.txt` et
-`ablation.txt` ne sont pas encore disponibles ; leurs emplacements restent marqués
-`[À COMPLÉTER : …]`.
+400 paires minées et étiquetage de `final` / `ablation`. Les résultats du final sont rapportés dans
+`sections_resultats.md` ; l'ablation n'a pas été complétée (arrêtée le 26/11 avec 0 tâche terminée,
+§ 4.3 et § 6.2).
 
 Convention de lecture : un chiffre est toujours accompagné de sa source et de son effectif. Ce qui
 n'a pas été mesuré est écrit « non mesuré », jamais estimé. Les ensembles de `eval/sets/` sont figés :
@@ -211,6 +211,14 @@ contre A1 gelé sans pile d'appels ni SBFL (localisation BM25 seule), avec l'int
 `AUTODEBUG_LOC=bm25` ajouté avant le gel ([`docs/REPRISE.md`](../REPRISE.md), § 0000000). Le plan du
 23/11 prévoyait 60 tâches ; les deux versions sont signalées, la version courante est 30.
 
+**Écart au protocole, daté du 26 novembre 2026.** L'ablation réduite (30 tâches, A1 complet contre
+localisation BM25 seule) a été lancée le 26/11 à 01:48 puis **arrêtée vers 01:55 pour raison de
+temps** : **0 tâche terminée**, aucun résultat compté. Avec **0 résolution sur le final (0/79)**,
+elle n'aurait pas eu d'effet mesurable sur les résolutions. À la place, la comparaison de
+localisation A1 contre BM25 seul est rapportée sur les **79 tâches valides du final** : Acc@5
+fichier **58 contre 57**, Acc@5 fonction **37 contre 34**. Elle ne mesure pas l'effet de la
+localisation sur le reste du pipeline. `[P] [R] [F]`
+
 ### 4.4 Étiquetage différé
 
 L'étiquetage des tâches de `final` et `ablation` (nature, famille, étendue) suit les définitions de
@@ -396,17 +404,17 @@ test faux 2, patch faux 3. Aucune tâche n'atteint l'évaluation du patch.
 
 ---
 
-## 6. Analyse pré-enregistrée de `final` et `ablation` — à compléter
+## 6. Analyse pré-enregistrée de `final` et `ablation`
 
-État au 25 novembre 2026 : le tag `gel-agent` est **confirmé sur `origin`** (`ce6fcc4a8875…`). Les
-étiquettes T sont figées et hashées (section 6.3), mais la file d'attente de l'agent d'évaluation
-n'a pas terminé les passes : les résultats détaillés de `final.txt` et `ablation.txt` ne sont pas
-encore lus pour ce rapport. Les chiffres intermédiaires de `dev_easy` ne sont pas des résultats
-publiables et ne sont pas repris ici.
+État au 9 décembre 2026 : le tag `gel-agent` est **confirmé sur `origin`** (`ce6fcc4a8875…`). Les
+étiquettes T sont figées et hashées (section 6.3). Les résultats du final (**80/80** terminées) sont
+établis et rapportés dans `sections_resultats.md` ; le tableau 6.1 en est le recopiage prévu lors de
+l'assemblage. L'ablation n'a pas été mesurée : **arrêtée le 26/11 avec 0 tâche terminée** (§ 6.2).
+Les chiffres intermédiaires de `dev_easy` ne sont pas des résultats publiables et ne sont pas repris
+ici.
 
-Les tableaux 6.1 et 6.2 et les croisements de la section 6.3 seront remplis **après** la fin des
-passes, sans changer les règles ni les sous-groupes. Toute métrique ajoutée après coup sera marquée
-« exploratoire ».
+Les croisements de la section 6.3 restent descriptifs ; toute métrique ajoutée après coup sera
+marquée « exploratoire ».
 
 ### 6.1 Évaluation finale A1 / A0 (`final.txt`, 80 tâches)
 
@@ -422,17 +430,18 @@ passes, sans changer les règles ni les sous-groupes. Toute métrique ajoutée a
 | Explication correcte (juge v2) | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
 | Coût, durée | `[À COMPLÉTER]` | `[À COMPLÉTER]` | tertiaire |
 
-### 6.2 Ablation (30 premières tâches de `ablation.txt`)
+### 6.2 Ablation (30 premières tâches de `ablation.txt`) — non mesurée
 
-| Mesure | A1 gelé complet | A1 gelé, BM25 seul (`AUTODEBUG_LOC=bm25`) | Comparaison |
-|---|---:|---:|---|
-| Tâches mesurées | `[À COMPLÉTER]` | `[À COMPLÉTER]` | mêmes 30 tâches |
-| Résolu | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER : McNemar exact, p]` |
-| Reproduction | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
-| Acc@1 / Acc@5 / MRR | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
-| Explication | `[À COMPLÉTER]` | `[À COMPLÉTER]` | — |
+L'ablation prévue portait sur les **30 premières tâches** de `ablation.txt` : A1 complet contre A1
+avec localisation BM25 seule (`AUTODEBUG_LOC=bm25`). Elle a été **lancée le 26/11 à 01:48 et arrêtée
+vers 01:55 pour raison de temps**, avec **0 tâche terminée** (la première image était encore en
+téléchargement) : **aucun résultat d'ablation n'est disponible ni compté**. Avec **0 résolution sur
+le final (0/79)**, elle n'aurait pas eu d'effet mesurable sur les résolutions. À la place, la
+comparaison de localisation A1 contre BM25 seul est rapportée sur les **79 tâches valides du
+final** : Acc@5 fichier **58 contre 57**, Acc@5 fonction **37 contre 34** (`[F]`). Cette comparaison
+ne mesure pas l'effet de la localisation sur le reste du pipeline. `[P] [R] [F]`
 
-Aucune comparaison entre `final` et `ablation` ne sera faite : ensembles différents, fenêtres
+Aucune comparaison entre `final` et `ablation` n'est faite : ensembles différents, fenêtres
 différentes, aucune inférence absolue depuis l'ablation.
 
 ### 6.3 Sous-groupes et étiquettes
@@ -534,8 +543,9 @@ Code et protocole : [`eval/explain_eval/`](../../eval/explain_eval/),
 
 ## 8. Limites et menaces
 
-1. **Tailles d'échantillon** : `final` = 80, ablations = 30 (au lieu de 60 dans le plan initial),
-   `synth60` = 15, jouets = 27. Les IC sont larges ; les sous-groupes fins ne sont pas concluants.
+1. **Tailles d'échantillon** : `final` = 80, ablation prévue = 30 (non mesurée, au lieu de 60 dans
+   le plan initial), `synth60` = 15, jouets = 27. Les IC sont larges ; les sous-groupes fins ne sont
+   pas concluants.
 2. **Biais temporel des paires minées** : 392 issues sur 400 datent de novembre 2026. Les résultats
    de localisation décrivent cette fenêtre, pas l'évolution des dépôts.
 3. **Localisation au niveau fichier** : un fichier correct avec un symbole faux compte comme
@@ -561,10 +571,15 @@ Code et protocole : [`eval/explain_eval/`](../../eval/explain_eval/),
    liste des champs exposés ; une fuite par les prompts ou par un journal n'est pas mesurée ici.
 9. **Matériel et outils** : une seule machine Windows, un seul GPU 8 Go, Podman rootful. Les temps
    ne sont pas transposables à un autre poste. La recherche dense (Qwen3-Embedding-0.6B) n'est pas
-   implémentée ; le LoRA n'est pas entraîné.
+   implémentée ; le LoRA T3' est entraîné, mais son évaluation reste en attente.
 10. **Ce qui n'est pas mesuré** : coût en jetons consolidé, taux de réussite par dépôt (les tableaux
     par dépôt seront descriptifs), qualité des explications au-delà du juge v2, robustesse à des
     issues non anglophones, et généralisation à des dépôts hors Python.
+11. **Ablation non mesurée** : l'ablation réduite (30 tâches, A1 complet contre BM25 seul) a été
+    arrêtée le 26/11 avec **0 tâche terminée** ; aucun effet de la localisation sur les résolutions
+    n'est donc mesuré. La comparaison A1 / BM25 seul sur les **79 tâches valides du final** (Acc@5
+    fichier **58 contre 57**, fonction **37 contre 34**) est descriptive et ne remplace pas
+    l'ablation. `[P] [R] [F]`
 
 ---
 
@@ -594,18 +609,21 @@ Code et protocole : [`eval/explain_eval/`](../../eval/explain_eval/),
   l'ensemble est partiel (12/20) et A0 n'est pas mesuré. Aucune conclusion A0/A1 n'est possible.
 - L'effet des corrections F3 sur `dev_easy` : la file d'attente continue n'a pas fini ; les
   chiffres intermédiaires ne sont pas publiables.
-- Les résultats sur `final.txt` (80 tâches) et l'ablation réduite (30 tâches) : les sections 6.1,
-  6.2 et les croisements de la 6.3 restent `[À COMPLÉTER]` tant que les passes ne sont pas terminées.
+- Les résultats sur `final.txt` sont établis et rapportés dans `sections_resultats.md` ; ils restent
+  à recopier dans la section 6.1 lors de l'assemblage. L'ablation réduite (30 tâches) n'est **pas
+  mesurée** : arrêtée le 26/11 avec **0 tâche terminée**, aucun effet de la localisation sur les
+  résolutions n'est établi ; la comparaison A1 / BM25 seul sur les 79 tâches du final (fichier 58
+  contre 57, fonction 37 contre 34) est descriptive.
 - La fiabilité des étiquettes T : une seule passe manuelle, sans relecture de l'échantillon ; les
   accords inter-passes et humain ne sont pas mesurés.
 
 ### 9.3 Prochaines étapes
 
-1. Laisser l'agent d'évaluation terminer la file continue (configuration gelée, `final`, ablation),
-   sans lire ses résultats détaillés avant la fin.
-2. Remplir les sections 6.1, 6.2 et les croisements de la section 6.3 avec les taux, IC de Wilson,
-   McNemar et sous-groupes prévus, en croisant avec `eval/labels/labels.jsonl` ; marquer toute
-   analyse ajoutée après coup comme exploratoire.
+1. Terminer les passes restantes (évaluation T3', explications) sans lire leurs résultats détaillés
+   avant la fin ; l'ablation reste arrêtée (0 tâche, écart documenté en § 4.3 et § 6.2).
+2. Recopier les résultats du final dans la section 6.1 et les croisements de la section 6.3 avec les
+   taux, IC de Wilson, McNemar et sous-groupes prévus, en croisant avec `eval/labels/labels.jsonl` ;
+   marquer toute analyse ajoutée après coup comme exploratoire.
 3. Après les 80 tâches, déposer les explications de la version de référence dans
    `eval/results/baseline_explain/`, lancer le kit E sur `final` et remplir la section 7.4 avec les
    notes réelles ; l'accord humain / juge reste « non mesuré » tant que le juge n'a pas été lancé.

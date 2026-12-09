@@ -8,8 +8,9 @@ les diapositives 13 et 14 s'appuient sur `docs/rapport/sections_resultats.md` et
 
 > Les résultats du final sont recopiés de `eval/results/final.md`, `docs/REPRISE.md` et
 > `docs/diagnostic_final.md` (diagnostic **exploratoire**) ; aucune estimation, aucune figure
-> générée, aucun checkpoint lu. L'entraînement T3' est renseigné (courbe et export), mais son
-> évaluation, l'ablation et l'évaluation des explications restent `[À COMPLÉTER]`.
+> générée, aucun checkpoint lu. L'entraînement T3' est renseigné (courbe et export) ; son évaluation
+> et celle des explications restent `[À COMPLÉTER]`. L'ablation a été arrêtée (0 tâche terminée) et
+> est documentée comme écart au protocole.
 
 Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3 à 5 points affichés.
 
@@ -200,7 +201,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - A0 (évaluations fiables) : **3/73** et **3/79** = 4 % [Wilson 95 % : 1 ; 11 %] ; McNemar exact : 3 paires A0 seul / 0 A1 seul, **p = 0,25**. `[F]`
 - Reproduction A1 : **22/79** = 28 % [19 ; 39 %] ; **88 candidats** produits, **0 patch sélectionné**. `[F] [R]`
 - Localisation Acc@5 : fichier **58/79** (73 %) contre BM25 **57/79** ; fonction **37/79** (47 %) contre **34/79**. `[F]`
-- Réserves : environnement invalide 1/80, ablation arrêtée (0 tâche terminée), T3' `[À COMPLÉTER]` ; aucune estimation. `[F] [P] [R]`
+- Réserves : environnement invalide 1/80, ablation arrêtée (0 tâche terminée, écart § 6), T3' `[À COMPLÉTER]` ; aucune estimation. `[F] [P] [R]`
 
 **Figure proposée** : tableau « résolu / reproduction / localisation » recopié de `docs/rapport/sections_resultats.md` §§ 1.1-1.3 ; aucune figure générée, aucun checkpoint lu.
 
@@ -258,7 +259,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 ## Diapositive 17 — Limites et menaces à la validité
 
 **Points**
-- Le final est terminé (80/80) mais le résultat est négatif ; l'ablation, T3' et les annotations restent à compléter.
+- Le final est terminé (80/80) mais le résultat est négatif ; l'ablation est arrêtée (0 tâche) et la comparaison A1 / BM25 seul sur 79 tâches (fichier 58 vs 57, fonction 37 vs 34) est descriptive ; T3' et les annotations restent à compléter.
 - Biais temporel : 392 paires sur 400 datent de novembre 2026.
 - Environnements invalides exclus ; dépendances ou paquets système d'un dépôt GitHub arbitraire non garantis.
 - Étiquettes T à une seule passe : accord inter-passes et accord humain non mesurés.
@@ -273,9 +274,9 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 ## Diapositive 18 — Travaux futurs et synthèse
 
 **Points**
-- Terminer T3', l'ablation et les annotations, remplir les `[À COMPLÉTER]` restants et ne publier que les chiffres vérifiés.
+- Terminer les annotations, remplir les `[À COMPLÉTER]` restants et ne publier que les chiffres vérifiés.
 - Déposer les explications de référence, lancer le kit E anonymisé et mettre à jour la diapositive 9.
-- Compléter T3' : export GGUF Q4_K_M, mesure GPU et décision selon la règle pré-enregistrée.
+- Terminer l'évaluation T3' et appliquer la règle pré-enregistrée (export Q4_K_M déjà réussi).
 - Étendre l'indexeur : résolution des appels par type, symboles de module, recherche dense reportée.
 - Élargir l'entrée : environnements GitHub plus variés, sous-modules et étiquetage multi-passes.
 
@@ -287,7 +288,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ## À faire avant projection
 
-1. Terminer T3', l'ablation et l'évaluation des explications, puis remplir les cases restantes du rapport et des diapositives 9, 15 et 18.
+1. Terminer l'évaluation T3' et l'évaluation des explications, puis remplir les cases restantes du rapport et des diapositives 9, 15 et 18 ; l'ablation reste arrêtée (0 tâche, écart documenté).
 2. Recopier les valeurs de localisation depuis `eval/results/loc_pairs/` après vérification de l'empreinte.
 3. Générer les figures marquées « à produire » et vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 14 sans figure nouvelle.
 4. Vérifier qu'aucun mapping d'anonymisation ni checkpoint de `final` n'apparaît dans les exports projetés.
