@@ -1,0 +1,17 @@
+{
+ "instance_id": "tobymao__sqlglot-7457",
+ "cause": "Le parseur BigQuery ne gère pas la syntaxe des arguments nommés (`nom => valeur`) dans les appels de fonctions de type table-valued (TVF) comme `AI.FORECAST`, car la logique de parsing des arguments attend soit une liste de colonnes, soit une syntaxe spécifique non implémentée pour ce cas d'usage.",
+ "file": "sqlglot/parsers/bigquery.py",
+ "symbol": "BigQueryParser._parse_function",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "sqlglot/__init__.py::parse_one",
+  "sqlglot/parser.py::Parser.raise_error",
+  "sqlglot/parsers/bigquery.py::BigQueryParser._parse_table_part",
+  "sqlglot/parsers/bigquery.py::BigQueryParser._parse_table_parts",
+  "sqlglot/parser.py::Parser._parse_batch_statements"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,28 @@
+{
+ "instance_id": "alibaba__opensandbox-426",
+ "cause": "La fonction impose une restriction stricte (`if self.network_mode not in {HOST_NETWORK_MODE, BRIDGE_NETWORK_MODE}`) qui rejette tout mode réseau personnalisé valide (comme un nom de réseau utilisateur), empêchant ainsi l'initialisation du service lorsque `network_mode` est défini sur un nom de réseau spécifique.",
+ "file": "server/src/services/docker.py",
+ "symbol": "DockerSandboxService.__init__",
+ "line": 105,
+ "evidence": [
+  {
+   "file": "server/src/services/docker.py",
+   "line": 105,
+   "note": "La condition `if self.network_mode not in {HOST_NETWORK_MODE, BRIDGE_NETWORK_MODE}` bloque explicitement les valeurs autres que 'host' ou 'bridge', causant la crash lors de l'initialisation avec un réseau personnalisé."
+  },
+  {
+   "file": "server/src/config.py",
+   "line": 379,
+   "note": "La définition du champ `network_mode` dans `DockerConfig` utilise `Literal["
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "server/src/config.py::DockerConfig",
+  "server/src/services/docker.py::DockerSandboxService._ensure_network_policy_support",
+  "server/src/services/docker.py::DockerSandboxService._start_egress_sidecar",
+  "server/src/services/docker.py::DockerSandboxService.get_endpoint",
+  "server/src/services/docker.py::DockerSandboxService._base_host_config_kwargs"
+ ],
+ "candidats_absents": []
+}

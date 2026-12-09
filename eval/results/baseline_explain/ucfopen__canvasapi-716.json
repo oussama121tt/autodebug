@@ -1,0 +1,33 @@
+{
+ "instance_id": "ucfopen__canvasapi-716",
+ "cause": "La fonction `obj_or_str` ne gère pas le cas où l'argument `obj` est déjà une chaîne de caractères (`str`), car la boucle de vérification `isinstance(obj, obj_type)` échoue pour un `str` et l'exception `AttributeError` n'est pas levée pour un `str` (qui n'a pas d'attribut nommé), empêchant ainsi le retour de la chaîne elle-même.",
+ "file": "canvasapi/util.py",
+ "symbol": "obj_or_str",
+ "line": 156,
+ "evidence": [
+  {
+   "file": "canvasapi/util.py",
+   "line": 156,
+   "note": "La boucle `for obj_type in object_types` ne vérifie jamais si `obj` est une instance de `str`, ce qui est nécessaire pour accepter une chaîne de caractères directement."
+  },
+  {
+   "file": "canvasapi/util.py",
+   "line": 160,
+   "note": "Si `obj` est un `str`, la boucle termine sans retourner de valeur, et l'exception finale est levée car `isinstance(obj, obj_type)` est faux pour tous les types attendus."
+  },
+  {
+   "file": "canvasapi/account.py",
+   "line": 1099,
+   "note": "L'appel `obj_or_str(feature, "
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "canvasapi/account.py::Account.get_feature_flag",
+  "canvasapi/util.py::obj_or_str",
+  "canvasapi/feature.py::FeatureFlag.set_feature_flag",
+  "canvasapi/feature.py::FeatureFlag",
+  "canvasapi/account.py::Account"
+ ],
+ "candidats_absents": []
+}

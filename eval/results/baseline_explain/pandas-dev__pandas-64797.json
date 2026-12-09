@@ -1,0 +1,43 @@
+{
+ "instance_id": "pandas-dev__pandas-64797",
+ "cause": "La fonction _get_join_target pour les RangeIndex et MultiIndex effectue une conversion en tableau numpy qui crée une copie de données, rendant l'utilisation des fastpaths de libjoin inefficace car elle annule le bénéfice de performance attendu.",
+ "file": "pandas/core/indexes/base.py",
+ "symbol": "Index._get_join_target",
+ "line": 5314,
+ "evidence": [
+  {
+   "file": "pandas/core/indexes/base.py",
+   "line": 5314,
+   "note": "Le commentaire TODO indique explicitement que le cas ABCRangeIndex est exclu car il copie les données lors de la conversion."
+  },
+  {
+   "file": "pandas/core/indexes/base.py",
+   "line": 5314,
+   "note": "La ligne retourne le résultat de _get_engine_target, qui pour les RangeIndex/MultiIndex implique une conversion coûteuse en copie."
+  },
+  {
+   "file": "pandas/core/indexes/base.py",
+   "line": 5065,
+   "note": "La fonction _can_use_libjoin retourne True pour ces types si monotones, sans vérifier si la conversion subséquente fait une copie."
+  },
+  {
+   "file": "pandas/core/indexes/base.py",
+   "line": 5098,
+   "note": "Le code actuel exclut seulement les types convertissant vers object dtype, mais pas ceux nécessitant une copie pour la conversion numpy."
+  },
+  {
+   "file": "pandas/core/indexes/base.py",
+   "line": 5293,
+   "note": "Le début de la fonction montre qu'elle gère les MaskedArray et ArrowExtensionArray, mais laisse passer les autres types (comme RangeIndex) vers _get_engine_target."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "pandas/core/indexes/base.py::Index._can_use_libjoin",
+  "pandas/core/indexes/base.py::Index._get_join_target",
+  "pandas/core/indexes/multi.py::MultiIndex._get_codes_for_sorting",
+  "pandas/core/indexes/multi.py::MultiIndex.remove_unused_levels",
+  "pandas/core/indexes/base.py::Index._union"
+ ],
+ "candidats_absents": []
+}

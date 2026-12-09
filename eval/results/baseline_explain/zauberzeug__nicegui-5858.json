@@ -1,0 +1,43 @@
+{
+ "instance_id": "zauberzeug__nicegui-5858",
+ "cause": "La méthode `fit()` de la classe `Xterm` ne déclenche aucun événement de redimensionnement ni ne met à jour les dimensions internes du terminal, laissant le processus pseudo-terminal (pty) avec des dimensions par défaut (0x0) alors que le composant frontend s'ajuste.",
+ "file": "nicegui/elements/xterm/xterm.py",
+ "symbol": "Xterm.fit",
+ "line": 114,
+ "evidence": [
+  {
+   "file": "nicegui/elements/xterm/xterm.py",
+   "line": 114,
+   "note": "La méthode `fit` est définie ici mais son implémentation (tronquée dans l'extrait) ne contient aucune logique pour notifier le pty ou émettre un événement de resize."
+  },
+  {
+   "file": "nicegui/elements/xterm/xterm.py",
+   "line": 115,
+   "note": "L'absence de code dans cette méthode confirme qu'elle ne communique pas la taille ajustée au backend."
+  },
+  {
+   "file": "examples/xterm/main.py",
+   "line": 28,
+   "note": "L'exemple montre que la lecture des données du pty (`pty_to_terminal`) se fait sans jamais informer le pty de la taille réelle du terminal frontend."
+  },
+  {
+   "file": "examples/xterm/main.py",
+   "line": 35,
+   "note": "L'événement `on_data` envoie des données mais ne gère pas la synchronisation de la taille du terminal."
+  },
+  {
+   "file": "nicegui/elements/xterm/xterm.py",
+   "line": 41,
+   "note": "La docstring mentionne l'existence d'une méthode `fit`, mais ne précise pas qu'elle synchronise la taille avec le pty, créant une ambiguïté sur son comportement réel."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "nicegui/client.py::Client.check_existence",
+  "nicegui/elements/xterm/xterm.py::Xterm",
+  "examples/xterm/main.py::_page",
+  "nicegui/client.py::Client.handle_exception",
+  "nicegui/dependencies.py::Resource"
+ ],
+ "candidats_absents": []
+}

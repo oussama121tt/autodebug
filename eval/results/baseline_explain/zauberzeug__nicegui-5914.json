@@ -1,0 +1,43 @@
+{
+ "instance_id": "zauberzeug__nicegui-5914",
+ "cause": "L'accès à `context.client` dans la gestion des exceptions tente de récupérer le client via la pile de slots (`context.slot.parent`), mais le slot parent a été supprimé de l'arbre DOM lors du rafraîchissement, provoquant une erreur d'accès à un parent inexistant.",
+ "file": "nicegui/context.py",
+ "symbol": "Client.client",
+ "line": 41,
+ "evidence": [
+  {
+   "file": "nicegui/context.py",
+   "line": 41,
+   "note": "La propriété `client` tente d'accéder à `self.slot.parent.client`, ce qui lève une exception si le parent du slot a été supprimé."
+  },
+  {
+   "file": "nicegui/slot.py",
+   "line": 31,
+   "note": "La propriété `parent` lève explicitement `RuntimeError` avec le message 'The parent element this slot belongs to has been deleted.' lorsque le parent n'existe plus."
+  },
+  {
+   "file": "nicegui/sub_pages_router.py",
+   "line": 62,
+   "note": "L'appel à `refresh()` déclenche la navigation qui modifie l'arbre des éléments, rendant le contexte initial invalide."
+  },
+  {
+   "file": "nicegui/background_tasks.py",
+   "line": 91,
+   "note": "La fonction `_handle_exceptions` appelle `task.result()` qui propage l'exception remontant depuis la gestion des événements."
+  },
+  {
+   "file": "nicegui/events.py",
+   "line": 461,
+   "note": "La gestion des exceptions tente d'accéder au contexte (`context.client`) pour traiter l'erreur, réactivant ainsi le bug d'accès au parent supprimé."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "nicegui/sub_pages_router.py::SubPagesRouter._handle_open",
+  "nicegui/sub_pages_router.py::SubPagesRouter._can_resolve_full_path",
+  "nicegui/sub_pages_router.py::SubPagesRouter.refresh",
+  "nicegui/background_tasks.py::_handle_exceptions",
+  "nicegui/page.py::page._wrap.decorated"
+ ],
+ "candidats_absents": []
+}

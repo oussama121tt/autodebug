@@ -1,0 +1,33 @@
+{
+ "instance_id": "meltano__meltano-9950",
+ "cause": "La fonction `refresh` utilise une affectation de dictionnaire imbriquée (`kwargs = {..., **kwargs}`) qui fusionne les arguments par défaut de l'instance avec les nouveaux arguments, ce qui entraîne une perte de l'état précédent (comme les options CLI catégorisées) au lieu de les préserver ou de les mettre à jour de manière sélective.",
+ "file": "src/meltano/core/project.py",
+ "symbol": "Project.refresh",
+ "line": 106,
+ "evidence": [
+  {
+   "file": "src/meltano/core/project.py",
+   "line": 106,
+   "note": "L'affectation `kwargs = {..., **kwargs}` fusionne les valeurs par défaut de l'instance avec les nouveaux arguments, écrasant potentiellement les états précédents nécessaires à la catégorisation des options."
+  },
+  {
+   "file": "src/meltano/core/project.py",
+   "line": 107,
+   "note": "L'inclusion de `self.environment` et `self.readonly` dans le nouveau dictionnaire sans vérification préalable peut ignorer des paramètres spécifiques passés dans `kwargs`."
+  },
+  {
+   "file": "src/meltano/core/project.py",
+   "line": 110,
+   "note": "Le commentaire indique que cette méthode invalide les informations obsolètes, mais le mécanisme de fusion des dictionnaires ne gère pas la préservation des contextes complexes comme les groupes d'options CLI."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/meltano/core/project.py::Project.refresh",
+  "src/meltano/cli/elt.py::ELOptions",
+  "src/meltano/core/block/block_parser.py::BlockParser.__init__",
+  "src/meltano/core/project_dirs_service.py::ProjectDirsService.plugin",
+  "src/meltano/cli/run.py::run"
+ ],
+ "candidats_absents": []
+}

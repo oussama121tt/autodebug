@@ -1,0 +1,28 @@
+{
+ "instance_id": "pypsa__pypsa-1653",
+ "cause": "La fonction `opex` de `NetworkCollection` appelle `Network.statistics.opex` avec le paramètre `groupby` par défaut fixé à `",
+ "file": "pypsa/collection.py",
+ "symbol": "NetworkCollection.statistics.opex",
+ "line": 385,
+ "evidence": [
+  {
+   "file": "pypsa/collection.py",
+   "line": 385,
+   "note": "Appel à `self.network.statistics.opex(..., groupby=groupby)` qui hérite de la valeur par défaut de la méthode sous-jacente."
+  },
+  {
+   "file": "pypsa/statistics/expressions.py",
+   "line": 1535,
+   "note": "Définition de `groupby` avec une valeur par défaut de `\"carrier\"` qui ne gère pas correctement les noms de composants comme `\"name\"` dans le contexte de `NetworkCollection`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "pypsa/statistics/expressions.py::StatisticsAccessor.opex",
+  "pypsa/collection.py::NetworkCollection",
+  "pypsa/common.py::_check_for_update",
+  "pypsa/examples.py::_repo_url",
+  "pypsa/optimization/expressions.py::StatisticExpressionsAccessor.opex"
+ ],
+ "candidats_absents": []
+}

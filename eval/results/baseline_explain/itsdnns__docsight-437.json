@@ -1,0 +1,23 @@
+{
+ "instance_id": "itsdnns__docsight-437",
+ "cause": "Le rendu du graphique d'erreurs est déclenché sans vérifier si les compteurs d'erreurs DOCSIS sont supportés par le modem ou si les données sont disponibles, contrairement aux autres modules qui filtrent ces cas.",
+ "file": "app/modules/comparison/static/main.js",
+ "symbol": "_cmpRenderCharts",
+ "line": 1,
+ "evidence": [
+  {
+   "file": "app/modules/comparison/static/main.js",
+   "line": 1,
+   "note": "La fonction _cmpRenderCharts() est responsable du rendu du canvas cmp-chart-errors sans condition préalable vérifiant le support des erreurs DOCSIS."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "app/blueprints/segment_bp.py::api_segment_utilization_range",
+  "app/blueprints/data_bp.py::api_export",
+  "app/prometheus.py::format_metrics",
+  "app/modules/reports/report.py::_format_comparison_evidence",
+  "app/path_safety.py::safe_manifest_subpath"
+ ],
+ "candidats_absents": []
+}

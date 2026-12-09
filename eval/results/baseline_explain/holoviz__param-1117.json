@@ -1,0 +1,28 @@
+{
+ "instance_id": "holoviz__param-1117",
+ "cause": "Le mécanisme d'invalidation dans `_setup_invalidations` ne partage pas l'objet de cache (`shared_obj`) entre les branches créées par `.rx.pipe()`, ce qui force la réévaluation de la fonction racine pour chaque nouveau nœud de la chaîne plutôt que de réutiliser le résultat unique.",
+ "file": "param/reactive.py",
+ "symbol": "rx._setup_invalidations",
+ "line": 1598,
+ "evidence": [
+  {
+   "file": "param/reactive.py",
+   "line": 1600,
+   "note": "Le commentaire indique que seul le nœud racine doit invalider la fonction pour éviter les évaluations multiples, mais l'implémentation suivante ne garantit pas le partage de l'état de cache entre les branches créées par `pipe`."
+  },
+  {
+   "file": "param/reactive.py",
+   "line": 652,
+   "note": "La méthode `pipe` crée de nouveaux objets `rx` sans expliciter le partage de l'objet de cache interne (`_shared_obj`) avec la source `shared_rx`, isolant ainsi les pipelines."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "numbergen/__init__.py::RandomDistribution",
+  "param/reactive.py::reactive_ops.pipe",
+  "param/parameters.py::Number",
+  "param/reactive.py::rx._setup_invalidations",
+  "param/_utils.py::_get_min_max_value"
+ ],
+ "candidats_absents": []
+}

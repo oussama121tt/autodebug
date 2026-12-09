@@ -1,0 +1,28 @@
+{
+ "instance_id": "agentscope-ai__qwenpaw-3278",
+ "cause": "L'utilisation de `open(..., ",
+ "file": "src/qwenpaw/app/runner/session.py",
+ "symbol": "SafeJSONSession.save_session_state",
+ "line": 81,
+ "evidence": [
+  {
+   "file": "src/qwenpaw/app/runner/session.py",
+   "line": 81,
+   "note": "L'ouverture du fichier en mode écriture synchrone (`"
+  },
+  {
+   "file": "src/qwenpaw/app/runner/session.py",
+   "line": 82,
+   "note": "L'écriture synchrone (`f.write`) interagit mal avec les lectures asynchrones (`aiofiles`) concurrentes, provoquant des écritures entrelacées."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/qwenpaw/app/runner/session.py::SafeJSONSession.update_session_state",
+  "src/qwenpaw/app/runner/session.py::SafeJSONSession",
+  "src/qwenpaw/app/runner/session.py::SafeJSONSession.save_session_state",
+  "src/qwenpaw/app/runner/session.py::SafeJSONSession.load_session_state",
+  "src/qwenpaw/app/runner/session.py::SafeJSONSession.get_session_state_dict"
+ ],
+ "candidats_absents": []
+}

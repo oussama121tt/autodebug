@@ -1,0 +1,33 @@
+{
+ "instance_id": "oemof__tespy-921",
+ "cause": "L'objet `Ref` stocke une référence statique à un objet `Connection` initial et ne met pas à jour la valeur de référence lorsque cet objet est modifié ultérieurement, car la logique de recalcul n'est pas déclenchée lors de la modification des attributs de la connexion référencée.",
+ "file": "src/tespy/connections/connection.py",
+ "symbol": "Ref.__init__",
+ "line": 2010,
+ "evidence": [
+  {
+   "file": "src/tespy/connections/connection.py",
+   "line": 2010,
+   "note": "Définition de la classe `Ref` qui initialise la référence sans mécanisme de surveillance des changements futurs sur l'objet référencé."
+  },
+  {
+   "file": "src/tespy/connections/connection.py",
+   "line": 2020,
+   "note": "Le constructeur stocke l'objet `ref_obj` mais ne s'inscrit pas à ses événements de modification pour recalculer la valeur de référence dynamiquement."
+  },
+  {
+   "file": "src/tespy/connections/connection.py",
+   "line": 2025,
+   "note": "La validation des paramètres se fait ici, mais aucune logique de liaison dynamique n'est établie pour suivre les mises à jour de `ref_obj`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/tespy/networks/network.py::Network.add_conns",
+  "src/tespy/components/nodes/node.py::Node",
+  "src/tespy/connections/connection.py::Ref",
+  "src/tespy/networks/network.py::Network",
+  "tutorial/advanced/starting_values.py::generate_network_with_starting_values"
+ ],
+ "candidats_absents": []
+}

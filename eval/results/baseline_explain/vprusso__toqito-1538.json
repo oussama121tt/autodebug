@@ -1,0 +1,17 @@
+{
+ "instance_id": "vprusso__toqito-1538",
+ "cause": "La fonction `sandwiched_renyi_conditional_entropy` ne gère pas le cas `variant=",
+ "file": "toqito/state_props/sandwiched_renyi_conditional_entropy.py",
+ "symbol": "sandwiched_renyi_conditional_entropy",
+ "line": 16,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "toqito/state_props/sandwiched_renyi_conditional_entropy.py::sandwiched_renyi_conditional_entropy",
+  "toqito/matrix_props/is_density.py::is_density",
+  "toqito/state_props/petz_renyi_conditional_entropy.py::petz_renyi_conditional_entropy",
+  "toqito/matrix_props/is_hermitian.py::is_hermitian",
+  "toqito/state_props/renyi_entropy.py::renyi_entropy"
+ ],
+ "candidats_absents": []
+}

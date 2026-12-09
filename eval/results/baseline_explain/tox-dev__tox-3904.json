@@ -1,0 +1,43 @@
+{
+ "instance_id": "tox-dev__tox-3904",
+ "cause": "La fonction `expand_factors` injecte des guillemets simples dans les chaînes de caractères pour les facteurs, ce qui casse la syntaxe Python lorsqu'une commande contient déjà des guillemets simples (comme dans `print('...')`).",
+ "file": "src/tox/config/loader/ini/factor.py",
+ "symbol": "expand_factors",
+ "line": 25,
+ "evidence": [
+  {
+   "file": "src/tox/config/loader/ini/factor.py",
+   "line": 25,
+   "note": "L'ajout de `current.add` dans ce commit introduit une logique qui modifie la manière dont les facteurs sont injectés dans les commandes, provoquant une double encapsulation des guillemets."
+  },
+  {
+   "file": "src/tox/config/loader/ini/factor.py",
+   "line": 27,
+   "note": "La logique de construction de la chaîne de commande ici est responsable de l'injection des valeurs des facteurs, qui devient incorrecte après le changement."
+  },
+  {
+   "file": "src/tox/tox_env/api.py",
+   "line": 515,
+   "note": "L'erreur `SyntaxError: EOL while scanning string literal` se produit ici car la commande générée contient des guillemets mal échappés."
+  },
+  {
+   "file": "src/tox/tox_env/api.py",
+   "line": 492,
+   "note": "La version précédente (avant le commit) fonctionnait correctement, générant une chaîne correctement échappée."
+  },
+  {
+   "file": "Issue",
+   "line": 1,
+   "note": "L'issue décrit explicitement que le bug est apparu après un changement dans `factor.py`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/tox/pytest.py::ToxRunOutcome.assert_success",
+  "src/tox/tox_env/python/virtual_env/api.py::VirtualEnv",
+  "src/tox/tox_env/python/virtual_env/api.py::VirtualEnv._get_python",
+  "src/tox/tox_env/python/api.py::Python",
+  "src/tox/config/loader/str_convert.py::StrConvert.to_env_list"
+ ],
+ "candidats_absents": []
+}

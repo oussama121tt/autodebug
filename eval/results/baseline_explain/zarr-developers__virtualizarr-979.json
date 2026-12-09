@@ -1,0 +1,33 @@
+{
+ "instance_id": "zarr-developers__virtualizarr-979",
+ "cause": "Le mécanisme de sérialisation en format Kerchunk implémenté dans `to_kerchunk` génère systématiquement des références 'inlined' (contenues dans le fichier JSON) pour les métadonnées et les données, car la logique actuelle ne distingue pas entre les variables chargées et virtualisées lors de la construction du dictionnaire de références, rendant la lecture de ce fichier par `open_virtual_dataset` impossible.",
+ "file": "virtualizarr/accessor.py",
+ "symbol": "_VirtualiZarrDatasetAccessor.to_kerchunk",
+ "line": 160,
+ "evidence": [
+  {
+   "file": "virtualizarr/accessor.py",
+   "line": 160,
+   "note": "Début de la méthode `to_kerchunk` qui initialise la sérialisation sans option pour éviter l'inlining des données."
+  },
+  {
+   "file": "virtualizarr/accessor.py",
+   "line": 175,
+   "note": "La méthode construit le dictionnaire de références en itérant sur les variables, incluant potentiellement les données brutes dans le format JSON."
+  },
+  {
+   "file": "virtualizarr/xarray.py",
+   "line": 230,
+   "note": "La fonction `open_virtual_dataset` tente de lire les références générées et lève une `NotImplementedError` car le support de lecture des données inlined n'est pas implémenté."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "virtualizarr/xarray.py::open_virtual_dataset",
+  "virtualizarr/accessor.py::_VirtualiZarrDatasetAccessor.to_kerchunk",
+  "virtualizarr/xarray.py::open_virtual_datatree",
+  "virtualizarr/writers/icechunk.py::virtual_dataset_to_icechunk",
+  "virtualizarr/writers/icechunk.py::virtual_datatree_to_icechunk"
+ ],
+ "candidats_absents": []
+}

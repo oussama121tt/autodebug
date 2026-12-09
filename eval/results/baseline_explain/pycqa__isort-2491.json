@@ -1,0 +1,23 @@
+{
+ "instance_id": "pycqa__isort-2491",
+ "cause": "La fonction `parse` extrait le commentaire en utilisant `line.find('#')` sur chaque ligne individuellement, ce qui ne détecte pas que le commentaire appartient à la ligne de début d'import multi-lignes et le déplace donc sur la ligne suivante lors de la reconstruction.",
+ "file": "isort/comments.py",
+ "symbol": "parse",
+ "line": 6,
+ "evidence": [
+  {
+   "file": "isort/comments.py",
+   "line": 6,
+   "note": "L'utilisation de `line.find('#')` sur une ligne isolée (ex: la ligne de continuation) détecte le commentaire présent dans cette ligne, sans vérifier s'il s'agit d'un commentaire d'import multi-lignes attaché à la première ligne."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "isort/comments.py::parse",
+  "isort/output.py::_with_from_imports",
+  "isort/api.py::sort_file",
+  "isort/core.py::process",
+  "isort/api.py::sort_stream"
+ ],
+ "candidats_absents": []
+}

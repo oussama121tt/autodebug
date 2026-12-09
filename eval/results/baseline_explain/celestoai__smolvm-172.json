@@ -1,0 +1,43 @@
+{
+ "instance_id": "celestoai__smolvm-172",
+ "cause": "La fonction `packaged_asset_root` ne gère pas le cas où le fichier de marqueur `_LINUX_SCRIPT` est absent dans le dossier `_setup_assets` (ex: image bake-time) tout en retournant le chemin du dossier de package, ce qui conduit à l'exécution d'un script inexistant ou incorrect si le fallback vers le dépôt source échoue ou n'est pas prévu.",
+ "file": "src/smolvm/host/setup.py",
+ "symbol": "packaged_asset_root",
+ "line": 61,
+ "evidence": [
+  {
+   "file": "src/smolvm/host/setup.py",
+   "line": 43,
+   "note": "Définition du chemin `pkg_dir` vers `_setup_assets`, présent dans les wheels mais potentiellement vide ou incomplet lors de la bake."
+  },
+  {
+   "file": "src/smolvm/host/setup.py",
+   "line": 50,
+   "note": "Vérification `marker.is_file()` qui échoue si le script Linux n'est pas inclus dans le package distribué."
+  },
+  {
+   "file": "src/smolvm/host/setup.py",
+   "line": 51,
+   "note": "Retour prématuré de `pkg_dir` même si le fichier de marqueur n'existe pas, forçant l'utilisation d'un chemin invalide."
+  },
+  {
+   "file": "src/smolvm/host/setup.py",
+   "line": 54,
+   "note": "Le fallback vers le dépôt source (`repo_scripts`) n'est jamais atteint si `marker.is_file()` retourne False, bloquant l'accès aux scripts."
+  },
+  {
+   "file": "src/smolvm/host/setup.py",
+   "line": 61,
+   "note": "Retour final de `pkg_dir` qui pointe vers un dossier contenant potentiellement aucun script exécutable valide."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/smolvm/host/setup.py::packaged_asset_root",
+  "src/smolvm/host/manager.py::HostManager",
+  "src/smolvm/cli/main.py::build_parser",
+  "src/smolvm/images/builder.py::ImageBuilder._base_init_script",
+  "src/smolvm/images/builder.py::ImageBuilder.build_openclaw_rootfs"
+ ],
+ "candidats_absents": []
+}

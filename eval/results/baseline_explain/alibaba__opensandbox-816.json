@@ -1,0 +1,33 @@
+{
+ "instance_id": "alibaba__opensandbox-816",
+ "cause": "L'utilisation de `os.path.normpath` pour la normalisation des chemins permet de passer des liens symboliques sans les résoudre, ce qui laisse passer des attaques par élévation de privilège via des chemins pointant vers des emplacements non autorisés (comme `/`).",
+ "file": "server/opensandbox_server/services/docker.py",
+ "symbol": "DockerSandboxService._validate_host_volume",
+ "line": 1469,
+ "evidence": [
+  {
+   "file": "server/opensandbox_server/services/docker.py",
+   "line": 1469,
+   "note": "L'appel à `os.path.normpath` normalise le chemin mais ne résout pas les liens symboliques, permettant à un attaquant de contourner la validation des préfixes autorisés."
+  },
+  {
+   "file": "server/opensandbox_server/services/docker.py",
+   "line": 1470,
+   "note": "Le chemin résultant est ensuite vérifié contre la liste blanche, mais comme le lien n'a pas été résolu, il apparaît comme étant dans le chemin autorisé alors qu'il pointe vers un emplacement dangereux."
+  },
+  {
+   "file": "server/opensandbox_server/services/validators.py",
+   "line": 1565,
+   "note": "Le code de validation des volumes PVC utilise `os.path.realpath(strict=True)` pour résoudre les liens symboliques, ce qui montre que la fonction `_validate_host_volume` manque cette protection cruciale."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_host_volume",
+  "server/opensandbox_server/services/validators.py::ensure_valid_host_path",
+  "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_pvc_volume",
+  "server/opensandbox_server/services/docker.py::DockerSandboxService._validate_volumes",
+  "server/opensandbox_server/services/validators.py::ensure_volumes_valid"
+ ],
+ "candidats_absents": []
+}

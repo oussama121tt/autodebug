@@ -1,0 +1,43 @@
+{
+ "instance_id": "ultraplot__ultraplot-696",
+ "cause": "Lorsque la légende est placée à l'extérieur (`loc='r'`), la fonction `_add_alt` ne gère pas correctement la visibilité des étiquettes d'axe partagées pour les axes secondaires, car elle ne vérifie pas si l'ajout de la légende externe masque les labels partagés via le mécanisme de `sharey='labs'`.",
+ "file": "ultraplot/axes/cartesian.py",
+ "symbol": "CartesianAxes._add_alt",
+ "line": 616,
+ "evidence": [
+  {
+   "file": "ultraplot/axes/cartesian.py",
+   "line": 616,
+   "note": "Début de la méthode `_add_alt` qui gère l'ajout d'axes alternatifs et de leurs paramètres, mais qui ne contient pas de logique spécifique pour préserver la visibilité des labels partagés quand une légende externe est ajoutée."
+  },
+  {
+   "file": "ultraplot/axes/cartesian.py",
+   "line": 620,
+   "note": "La méthode définit la logique de placement des spines (`sy`), ce qui influence la géométrie mais ne prévient pas le masquage des labels y-axis dans ce cas d'usage spécifique."
+  },
+  {
+   "file": "ultraplot/axes/cartesian.py",
+   "line": 625,
+   "note": "Initialisation des arguments par défaut pour les spines, sans vérification de l'interaction avec les labels partagés (`sharey`) lors du placement de légende externe."
+  },
+  {
+   "file": "ultraplot/figure.py",
+   "line": 2964,
+   "note": "La fonction `_update_super_labels` gère les labels partagés, mais son appel ou sa logique n'est pas déclenchée correctement par l'ajout de la légende externe dans `_add_alt`."
+  },
+  {
+   "file": "ultraplot/axes/cartesian.py",
+   "line": 661,
+   "note": "Fin de la méthode `_add_alt` où la configuration finale des axes est appliquée, laissant le bug de masquage des labels se produire."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "ultraplot/axes/cartesian.py::CartesianAxes._add_alt",
+  "ultraplot/figure.py::Figure.subplots",
+  "ultraplot/figure.py::Figure._update_super_labels",
+  "ultraplot/ui.py::subplots",
+  "ultraplot/axes/container.py::ExternalAxesContainer.plot"
+ ],
+ "candidats_absents": []
+}

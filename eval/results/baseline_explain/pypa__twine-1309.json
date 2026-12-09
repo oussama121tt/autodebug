@@ -1,0 +1,23 @@
+{
+ "instance_id": "pypa__twine-1309",
+ "cause": "La fonction tente de convertir un code d'état HTTP (499) en objet `http.HTTPStatus`, mais cet objet n'est défini que pour les codes 100-599 avec des valeurs spécifiques ; 499 n'est pas une valeur valide dans l'énumération standard de Python 3.12, provoquant une erreur `ValueError` lors de la création de l'objet.",
+ "file": "twine/__main__.py",
+ "symbol": "main",
+ "line": 40,
+ "evidence": [
+  {
+   "file": "twine/__main__.py",
+   "line": 40,
+   "note": "La ligne tente d'instancier `http.HTTPStatus(status_code)` avec `status_code` égal à 499, ce qui déclenche l'erreur car 499 n'est pas une valeur valide dans l'énumération `HTTPStatus` de la bibliothèque standard Python."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "twine/__main__.py::main",
+  "twine/commands/upload.py::upload",
+  "twine/utils.py::check_status_code",
+  "twine/commands/upload.py::main",
+  "twine/utils.py::get_file_size"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,28 @@
+{
+ "instance_id": "astronomy-commons__lsdb-1349",
+ "cause": "Le mécanisme de génération des chemins de fichiers pour les pixels n'inclut pas de logique conditionnelle pour ajouter le suffixe de répertoire 'Npix' basé sur la propriété HATS `npix_suffix`, contrairement au code de lecture qui le fait.",
+ "file": "src/lsdb/io/to_hats.py",
+ "symbol": "to_hats",
+ "line": 342,
+ "evidence": [
+  {
+   "file": "src/lsdb/loaders/hats/read_hats.py",
+   "line": 105,
+   "note": "La fonction de lecture utilise `hc.io.pixel_catalog_file` qui gère la logique de suffixe `Npix` via les propriétés HATS."
+  },
+  {
+   "file": "src/lsdb/io/to_hats.py",
+   "line": 342,
+   "note": "La fonction `to_hats` appelle `hc.io.pixel_catalog_file` directement sans passer de paramètre ou de contexte pour activer le comportement `npix_suffix`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/lsdb/catalog/dataset/healpix_dataset.py::HealpixDataset.write_catalog",
+  "src/lsdb/catalog/catalog.py::Catalog.write_catalog",
+  "src/lsdb/io/to_hats.py::to_hats",
+  "src/lsdb/loaders/hats/read_hats.py::open_catalog",
+  "src/lsdb/catalog/margin_catalog.py::MarginCatalog.write_catalog"
+ ],
+ "candidats_absents": []
+}
