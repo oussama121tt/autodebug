@@ -1,0 +1,191 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-33565",
+ "debut": "2026-11-26T01:36:53",
+ "pull_s": 363.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 76,
+   "p2p_total": 76
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2577,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.9,
+  "install_rc": 0,
+  "install_s": 6.2,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "build_tools/get_comment.py::get_message",
+   "sklearn/utils/fixes.py::_in_unstable_openblas_configuration",
+   "sklearn/linear_model/_base.py::LinearRegression",
+   "sklearn/calibration.py::_sigmoid_calibration",
+   "sklearn/linear_model/_ridge.py::ridge_regression"
+  ],
+  "cause": {
+   "cause": "Le paramètre `cond` est calculé en utilisant la norme de la matrice X, ce qui fait que sa valeur augmente linéairement avec le nombre de lignes (n_samples). Pour de grands ensembles de données (ex: 500k lignes), cette valeur devient trop grande et élimine artificiellement les valeurs singulières importantes, dégradant la précision de la solution.",
+   "file": "sklearn/linear_model/_base.py",
+   "symbol": "LinearRegression._fit_intercept",
+   "line": 702,
+   "evidence": [
+    {
+     "file": "sklearn/linear_model/_base.py",
+     "line": 702,
+     "note": "La ligne définit `cond = np.linalg.norm(X)`, ce qui crée une dépendance linéaire par rapport au nombre de lignes de X."
+    },
+    {
+     "file": "sklearn/linear_model/_base.py",
+     "line": 703,
+     "note": "La ligne suivante passe cette valeur `cond` à `scipy.linalg.lstsq`, forçant un seuil de conditionnement trop strict pour les grands jeux de données."
+    },
+    {
+     "file": "sklearn/linear_model/_base.py",
+     "line": 701,
+     "note": "Le contexte montre que cette logique est spécifique à la méthode `_fit_intercept` qui centre les données."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 992 fichiers, 5297 symboles, 4.649 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=[] réussis=0 cadres=0",
+   "explain: LinearRegression._fit_intercept (sklearn/linear_model/_base.py:702)"
+  ],
+  "tests_regression": [
+   "sklearn/tests/test_calibration.py",
+   "sklearn/utils/tests/test_fixes.py"
+  ],
+  "durees_etapes": {
+   "index": 4.6,
+   "reproduce": 68.5,
+   "localize": 10.8,
+   "explain": 9.8,
+   "generate_patches": 14.2,
+   "validate": 99.8
+  },
+  "bm25_top": [
+   "build_tools/get_comment.py::get_message",
+   "sklearn/utils/fixes.py::_in_unstable_openblas_configuration",
+   "sklearn/linear_model/_base.py::LinearRegression",
+   "sklearn/calibration.py::_sigmoid_calibration",
+   "sklearn/linear_model/_ridge.py::ridge_regression"
+  ],
+  "agent_s": 207.8,
+  "duree_totale_s": 240.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 3025,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.0,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (34189 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 000000000..21cdb364e\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,32 @@\n+import numpy as np\n+from scipy import linalg\n+from sklearn.linear_model import LinearRegression\n+\n+np.random.seed(1337)\n+n_samples = 500_000\n+\n+x1 = np.random.rand(n_samples)\n+x2 = 0.3 * x1 + 0.1 * np.random.rand(n_samples)\n+X = np.column_stack([x1, x2])\n+y = X @ [0.5, 2.0] + 0.1 * np.random.rand(n_samples)\n+assert X.dtype == np.float64 and y.dtype == np.float64\n+\n+X32, y32 = X.astype(np.float32), y.astype(np.float32)\n+\n+scipy_f64 = linalg.lstsq(X, y)[0]\n+scipy_f32 = linalg.lstsq(X32, y32)[0]  # pdb -> cond defaults to np.float32(1.1920929e-07)\n+numpy_f64 = np.linalg.lstsq(X, y)[0]\n+numpy_f32 = np.linalg.lstsq(X32, y32)[0]  # pdb -> rcond defaults to np.float64(1.1102230246251565e-10)\n+sklearn_f64 = LinearRegression(fit_intercept=False).fit(X, y).coef_\n+sklearn_f32 = LinearRegression(fit_intercept=False).fit(X32, y32).coef_  # pdb -> sklearn sets cond to np.float32(0.059604645)\n+\n+print(f\"scipy float64:    {scipy_f64}, residue: {linalg.norm(y - X @ scipy_f64):.2f}\")\n+print(f\"scipy float32:    {scipy_f32}, residue: {linalg.norm(y32 - X32 @ scipy_f32):.2f}\")\n+print(f\"numpy float64:    {numpy_f64}, residue: {linalg.norm(y - X @ numpy_f64):.2f}\")\n+print(f\"numpy float32:    {numpy_f32}, residue: {linalg.norm(y32 - X32 @ numpy_f32):.2f}\")\n+print(f\"sklearn float64:  {sklearn_f64}, residue: {linalg.norm(y - X @ sklearn_f64):.2f}\")\n+print(f\"sklearn float32:  {sklearn_f32}, residue: {linalg.norm(y32 - X32 @ sklearn_f32):.2f}  <--------\")\n+\n+# Check if sklearn_f32 matches scipy_f32\n+print(f\"\\nDifference between sklearn_f32 and scipy_f32: {np.linalg.norm(sklearn_f32 - scipy_f32)}\")\n+print(f\"Expected: ~0, Actual: {np.linalg.norm(sklearn_f32 - scipy_f32)}\")\ndiff --git a/sklearn/linear_model/_base.py b/sklearn/linear_model/_base.py\nindex 01b2205b6..3230097fe 100644\n--- a/sklearn/linear_model/_base.py\n+++ b/sklearn/linear_model/_base.py\n@@ -739,7 +739,7 @@ class LinearRegression(RegressorMixin, MultiOutputLinearModel):\n                 self.coef_ = np.vstack([out[0] for out in outs])\n         else:\n             # cut-off ratio for small singular values\n-            cond = max(X.shape) * np.finfo(X.dtype).eps\n+            cond = None  # Use default cond to avoid issues with float32 and large n_samples\n             self.coef_, _, self.rank_, self.singular_ = linalg.lstsq(X, y, cond=cond)\n             self.coef_ = self.coef_.T\n \ndiff --git a/test_cond_issue.py b/test_cond_issue.py\nnew file mode 100644\nindex 000000000..e67eada50\n--- /dev/null\n+++ b/test_cond_issue.py\n@@ -0,0 +1,38 @@\n+import numpy as np\n+from scipy import linalg\n+\n+# Test with sample_weight=0 for some samples\n+np.random.seed(1337)\n+n_samples, n_features = 100, 100\n+X = np.random.rand(n_samples, n_features)\n+y = np.random.rand(n_samples)\n+\n+sample_weight = np.random.uniform(low=0.01, high=2, size=X.shape[0])\n+sample_weight_0 = sample_weight.copy()\n+sample_weight_0[-5:] = 0\n+y_0 = y.copy()\n+y_0[-5:] *= 1000\n+\n+# Test with cond=None\n+result_none, _, rank_none, s_none = linalg.lstsq(X, y_0, cond=None)\n+print(f\"cond=None: residue={linalg.norm(y_0 - X @ result_none):.2e}, rank={rank_none}\")\n+\n+# Test with cond=0 (no cutoff)\n+result_0, _, rank_0, s_0 = linalg.lstsq(X, y_0, cond=0)\n+print(f\"cond=0: residue={linalg.norm(y_0 - X @ result_0):.2e}, rank={rank_0}\")\n+\n+# Test with cond=1e-10\n+result_1e10, _, rank_1e10, s_1e10 = linalg.lstsq(X, y_0, cond=1e-10)\n+print(f\"cond=1e-10: residue={linalg.norm(y_0 - X @ result_1e10):.2e}, rank={rank_1e10}\")\n+\n+# Test with cond=1e-12\n+result_1e12, _, rank_1e12, s_1e12 = linalg.lstsq(X, y_0, cond=1e-12)\n+print(f\"cond=1e-12: residue={linalg.norm(y_0 - X @ result_1e12):.2e}, rank={rank_1e12}\")\n+\n+# Test with cond=1e-14\n+result_1e14, _, rank_1e14, s_1e14 = linalg.lstsq(X, y_0, cond=1e-14)\n+print(f\"cond=1e-14: residue={linalg.norm(y_0 - X @ result_1e14):.2e}, rank={rank_1e14}\")\n+\n+# Check singular values\n+print(f\"\\nSingular values: {s_none}\")\n+print(f\"Ratio of largest to smallest: {s_none[0]/s_none[-1]}\")\ndiff --git a/test_cond_none.py b/test_cond_none.py\nnew file mode 100644\nindex 000000000..8327611df\n--- /dev/null\n+++ b/test_cond_none.py\n@@ -0,0 +1,20 @@\n+import numpy as np\n+from scipy import linalg\n+from sklearn.linear_model import LinearRegression\n+\n+# Test with small dataset (like the test)\n+np.random.seed(1337)\n+n_samples, n_features = 100, 100\n+\n+X = np.random.rand(n_samples, n_features)\n+y = np.random.rand(n_samples)\n+\n+# Test with cond=None\n+reg = LinearRegression(fit_intercept=False).fit(X, y)\n+print(f\"coef with cond=None: {reg.coef_}\")\n+print(f\"residue: {linalg.norm(y - X @ reg.coef_):.2f}\")\n+\n+# Compare with scipy\n+scipy_result = linalg.lstsq(X, y)[0]\n+print(f\"scipy result: {scipy_result}\")\n+print(f\"Difference: {np.linalg.norm(reg.coef_ - scipy_result)}\")\ndiff --git a/test_cond_small.py b/test_cond_small.py\nnew file mode 100644\nindex 000000000..8e7803d2c\n--- /dev/null\n+++ b/test_cond_small.py\n@@ -0,0 +1,26 @@\n+import numpy as np\n+from scipy import linalg\n+from sklearn.linear_model import LinearRegression\n+\n+# Test with small dataset (like the test)\n+np.random.seed(1337)\n+n_samples, n_features = 100, 100\n+\n+X = np.random.rand(n_samples, n_features)\n+y = np.random.rand(n_samples)\n+\n+# Test with original cond value\n+cond = max(X.shape) * np.finfo(X.dtype).eps\n+print(f\"cond = {cond}\")\n+\n+result, _, rank, s = linalg.lstsq(X, y, cond=cond)\n+print(f\"coef with cond: {result}\")\n+print(f\"residue: {linalg.norm(y - X @ result):.2f}, rank={rank}\")\n+\n+# Compare with cond=None\n+result2, _, rank2, s2 = linalg.lstsq(X, y, cond=None)\n+print(f\"coef with cond=None: {result2}\")\n+print(f\"residue: {linalg.norm(y - X @ result2):.2f}, rank={rank2}\")\n+\n+# Check if they're the same\n+print(f\"Difference: {np.linalg.norm(result - result2)}\")\ndiff --git a/test_cond_values.py b/test_cond_values.py\nnew file mode 100644\nindex 000000000..0804da702\n--- /dev/null\n+++ b/test_cond_values.py\n@@ -0,0 +1,26 @@\n+import numpy as np\n+from scipy import linalg\n+\n+np.random.seed(1337)\n+n_samples = 500_000\n+\n+x1 = np.random.rand(n_samples)\n+x2 = 0.3 * x1 + 0.1 * np.random.rand(n_samples)\n+X = np.column_stack([x1, x2])\n+y = X @ [0.5, 2.0] + 0.1 * np.random.rand(n_samples)\n+\n+X32, y32 = X.astype(np.float32), y.astype(np.float32)\n+\n+# Test different cond values\n+for cond_val in [None, 1e-10, 1e-7, 1e-5, 1e-3, 0.059604645, 0.1, 0.5]:\n+    result, _, rank, s = linalg.lstsq(X32, y32, cond=cond_val)\n+    residue = linalg.norm(y32 - X32 @ result)\n+    cond_str = str(cond_val) if cond_val is not None else \"None\"\n+    print(f\"cond={cond_str:10s}: coef={result}, residue={residue:.2f}, rank={rank}\")\n+\n+# Also test with float64\n+for cond_val in [None, 1e-10, 1e-7, 1e-5, 1e-3, 0.059604645, 0.1, 0.5]:\n+    result, _, rank, s = linalg.lstsq(X, y, cond=cond_val)\n+    residue = linalg.norm(y - X @ result)\n+    cond_str = str(cond_val) if cond_val is not None else \"None\"\n+    print(f\"cond={cond_str:10s}: coef={result}, residue={residue:.2f}, rank={rank}\")\ndiff --git a/test_original_cond.py b/test_original_cond.py\nnew file mode 100644\nindex 000000000..c7bda66ae\n--- /dev/null\n+++ b/test_original_cond.py\n@@ -0,0 +1,32 @@\n+import numpy as np\n+from scipy import linalg\n+from sklearn.linear_model import LinearRegression\n+\n+# Test with sample_weight=0 for some samples\n+np.random.seed(1337)\n+n_samples, n_features = 100, 100\n+X = np.random.rand(n_samples, n_features)\n+y = np.random.rand(n_samples)\n+\n+sample_weight = np.random.uniform(low=0.01, high=2, size=X.shape[0])\n+sample_weight_0 = sample_weight.copy()\n+sample_weight_0[-5:] = 0\n+y_0 = y.copy()\n+y_0[-5:] *= 1000\n+\n+# Test with original cond value\n+cond = max(X.shape) * np.finfo(X.dtype).eps\n+print(f\"cond = {cond}\")\n+\n+reg6 = LinearRegression(fit_intercept=False).fit(X, y_0, sample_weight=sample_weight_0)\n+coef_0 = reg6.coef_.copy()\n+reg7 = LinearRegression(fit_intercept=False).fit(X[:-5], y_0[:-5], sample_weight=sample_weight[:-5])\n+diff = np.linalg.norm(coef_0 - reg7.coef_)\n+print(f\"diff with sw=0: {diff:.2e}\")\n+\n+# Test with cond=None\n+reg8 = LinearRegression(fit_intercept=False).fit(X, y_0, sample_weight=sample_weight_0)\n+coef_0_2 = reg8.coef_.copy()\n+reg9 = LinearRegression(fit_intercept=False).fit(X[:-5], y_0[:-5], sample_weight=sample_weight[:-5])\n+diff2 = np.linalg.norm(coef_0_2 - reg9.coef_)\n+print(f\"diff with cond=None: {diff2:.2e}\")\ndiff --git a/test_sample_weight.py b/test_sample_weight.py\nnew file mode 100644\nindex 000000000..676fde5d5\n--- /dev/null\n+++ b/test_sample_weight.py\n@@ -0,0 +1,34 @@\n+import numpy as np\n+from scipy import linalg\n+from sklearn.linear_model import LinearRegression\n+\n+# Test with small dataset (like the test)\n+np.random.seed(1337)\n+n_samples, n_features = 100, 100\n+\n+X = np.random.rand(n_samples, n_features)\n+y = np.random.rand(n_samples)\n+\n+# Test with cond=None\n+reg = LinearRegression(fit_intercept=False).fit(X, y)\n+coef = reg.coef_.copy()\n+\n+# Test with sample_weight=ones\n+reg2 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=np.ones_like(y))\n+print(f\"coef without sw: {coef}\")\n+print(f\"coef with sw=ones: {reg2.coef_}\")\n+print(f\"Difference: {np.linalg.norm(coef - reg2.coef_)}\")\n+\n+# Test with sample_weight=123\n+reg3 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=123.0)\n+print(f\"coef with sw=123: {reg3.coef_}\")\n+print(f\"Difference from original: {np.linalg.norm(coef - reg3.coef_)}\")\n+\n+# Test with sample_weight=uniform\n+sample_weight = np.random.uniform(low=0.01, high=2, size=X.shape[0])\n+reg4 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=sample_weight)\n+coef4 = reg4.coef_.copy()\n+reg5 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=np.pi * sample_weight)\n+print(f\"coef with sw=uniform: {reg4.coef_}\")\n+print(f\"coef with sw=pi*uniform: {reg5.coef_}\")\n+print(f\"Difference: {np.linalg.norm(coef4 - reg5.coef_)}\")\ndiff --git a/test_sample_weight_consistency.py b/test_sample_weight_consistency.py\nnew file mode 100644\nindex 000000000..2e9a1906e\n--- /dev/null\n+++ b/test_sample_weight_consistency.py\n@@ -0,0 +1,46 @@\n+import numpy as np\n+from scipy import linalg\n+from sklearn.linear_model import LinearRegression\n+\n+# Test with different X shapes (like the test)\n+X_shapes = [(10, 5), (10, 20), (100, 100)]\n+\n+for n_samples, n_features in X_shapes:\n+    np.random.seed(1337)\n+    X = np.random.rand(n_samples, n_features)\n+    y = np.random.rand(n_samples)\n+    \n+    # Test with cond=None\n+    reg = LinearRegression(fit_intercept=False).fit(X, y)\n+    coef = reg.coef_.copy()\n+    \n+    # Test with sample_weight=ones\n+    reg2 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=np.ones_like(y))\n+    diff = np.linalg.norm(coef - reg2.coef_)\n+    print(f\"X_shape={X_shapes}: diff with sw=ones: {diff:.2e}\")\n+    \n+    # Test with sample_weight=123\n+    reg3 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=123.0)\n+    diff = np.linalg.norm(coef - reg3.coef_)\n+    print(f\"X_shape={X_shapes}: diff with sw=123: {diff:.2e}\")\n+    \n+    # Test with sample_weight=uniform\n+    sample_weight = np.random.uniform(low=0.01, high=2, size=X.shape[0])\n+    reg4 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=sample_weight)\n+    coef4 = reg4.coef_.copy()\n+    reg5 = LinearRegression(fit_intercept=False).fit(X, y, sample_weight=np.pi * sample_weight)\n+    diff = np.linalg.norm(coef4 - reg5.coef_)\n+    print(f\"X_shape={X_shapes}: diff with sw=uniform/pi*uniform: {diff:.2e}\")\n+    \n+    # Test with sample_weight=0 for some samples\n+    sample_weight_0 = sample_weight.copy()\n+    sample_weight_0[-5:] = 0\n+    y_0 = y.copy()\n+    y_0[-5:] *= 1000\n+    reg6 = LinearRegression(fit_intercept=False).fit(X, y_0, sample_weight=sample_weight_0)\n+    coef_0 = reg6.coef_.copy()\n+    reg7 = LinearRegression(fit_intercept=False).fit(X[:-5], y_0[:-5], sample_weight=sample_weight[:-5])\n+    diff = np.linalg.norm(coef_0 - reg7.coef_)\n+    print(f\"X_shape={X_shapes}: diff with sw=0: {diff:.2e}\")\n+    \n+    print()\ndiff --git a/test_scipy_default.py b/test_scipy_default.py\nnew file mode 100644\nindex 000000000..b15d066d1\n--- /dev/null\n+++ b/test_scipy_default.py\n@@ -0,0 +1,23 @@\n+import numpy as np\n+from scipy import linalg\n+\n+np.random.seed(1337)\n+n_samples = 500_000\n+\n+x1 = np.random.rand(n_samples)\n+x2 = 0.3 * x1 + 0.1 * np.random.rand(n_samples)\n+X = np.column_stack([x1, x2])\n+y = X @ [0.5, 2.0] + 0.1 * np.random.rand(n_samples)\n+\n+X32, y32 = X.astype(np.float32), y.astype(np.float32)\n+\n+# Test with default cond (None)\n+result, _, rank, s = linalg.lstsq(X32, y32)\n+print(f\"Default (None): coef={result}, residue={linalg.norm(y32 - X32 @ result):.2f}, rank={rank}\")\n+print(f\"Singular values: {s}\")\n+print(f\"Ratio of largest to smallest: {s[0]/s[-1]}\")\n+\n+# Check what numpy's default rcond is\n+print(f\"\\nnp.finfo(np.float32).eps = {np.finfo(np.float32).eps}\")\n+print(f\"max(X.shape) = {max(X32.shape)}\")\n+print(f\"max(X.shape) * eps = {max(X32.shape) * np.finfo(np.float32).eps}\")\n",
+  "agent_s": 319.5,
+  "duree_totale_s": 340.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "scikit-learn__scikit-learn-33565",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider sklearn/linear_model/tests/test_base.py sklearn/linear_model/tests/test_base.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 1,
+  "f2p_total": 1,
+  "p2p_passent": 73,
+  "p2p_total": 76,
+  "p2p_echecs": [
+   "sklearn/linear_model/tests/test_base.py::test_linear_regression_sample_weight_consistency[42-False-None-X_shape2]",
+   "sklearn/linear_model/tests/test_base.py::test_linear_regression_sample_weight_consistency[42-True-None-X_shape1]",
+   "sklearn/linear_model/tests/test_base.py::test_linear_regression_sample_weight_consistency[42-True-None-X_shape2]"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "sklearn/linear_model/_base.py"
+  ],
+  "fonctions_or": [
+   "sklearn/linear_model/_base.py::LinearRegression.fit"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 697.2,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 167.4
+}

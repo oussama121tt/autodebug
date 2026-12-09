@@ -1,0 +1,182 @@
+{
+ "instance_id": "genericmappingtools__pygmt-4463",
+ "debut": "2026-11-25T23:54:24",
+ "pull_s": 841.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 125.4,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 9,
+   "f2p_total": 9,
+   "p2p_passent": 0,
+   "p2p_total": 0
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1867,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.5,
+  "install_rc": 0,
+  "install_s": 80.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pygmt/figure.py::Figure.region",
+   "pygmt/src/nearneighbor.py::nearneighbor",
+   "pygmt/src/binstats.py::binstats",
+   "pygmt/xarray/accessor.py::GMTDataArrayAccessor.registration",
+   "pygmt/src/config.py::config"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 373 fichiers, 317 symboles, 0.636 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.6,
+   "reproduce": 48.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pygmt/src/nearneighbor.py::nearneighbor",
+   "pygmt/src/binstats.py::binstats",
+   "pygmt/src/select.py::select",
+   "pygmt/src/sphdistance.py::sphdistance",
+   "pygmt/src/grdimage.py::grdimage"
+  ],
+  "agent_s": 48.7,
+  "duree_totale_s": 155.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1268,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 86.5,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32782 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 878.2,
+  "duree_totale_s": 980.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pygmt/__init__.py",
+   "pygmt/src/__init__.py",
+   "pygmt/src/grdmask.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 2156.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 155.3
+}

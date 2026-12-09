@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche d'annotation — apache__iceberg-python-3295</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { margin: 0 auto; max-width: 1180px; padding: 1.2rem; color: #1b1f24; background: #f7f8fa; }
+    h1 { font-size: 1.35rem; margin-bottom: .2rem; }
+    h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+    h3 { font-size: 1rem; margin: 0 0 .5rem; }
+    a { color: #174a7e; }
+    .meta { color: #5c6670; font-size: .9rem; margin-bottom: 1rem; }
+    .rappel { border-left: 4px solid #174a7e; background: #eef4fa; padding: .6rem .9rem; margin: .8rem 0; }
+    .colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .carte { background: #fff; border: 1px solid #d6dbe1; border-radius: 8px; padding: .9rem; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: .86rem; line-height: 1.45; }
+    .explication { min-height: 12rem; background: #fafbfc; border: 1px solid #e3e7eb; border-radius: 6px; padding: .7rem; }
+    details { background: #fff; border: 1px solid #d6dbe1; border-radius: 8px; padding: .6rem .9rem; margin: .8rem 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    label { display: inline-block; margin: .25rem .7rem .25rem 0; font-size: .92rem; }
+    select, input[type="text"], textarea { font: inherit; padding: .3rem .4rem; }
+    textarea { width: 100%; min-height: 4rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+    th, td { border-bottom: 1px solid #dfe4e9; padding: .35rem .45rem; text-align: left; }
+    th:not(:first-child), td:not(:first-child) { text-align: center; width: 6rem; }
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+    button { font: inherit; padding: .45rem .8rem; cursor: pointer; }
+    #statut { font-weight: 600; }
+    @media (max-width: 760px) { .colonnes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1 id="titre">Fiche d'annotation</h1>
+  <div class="meta" id="meta"></div>
+  <div class="rappel">
+    Noter A et B sur quatre critères de 1 à 5, puis donner une préférence globale. Le patch de
+    référence est ouvert pour vous, jamais pour l'agent. Aucune fiche ne révèle sa source.
+    <a href="../grille.md">Grille complète</a>.
+  </div>
+
+  <details>
+    <summary>Issue</summary>
+    <pre id="issue"></pre>
+  </details>
+  <details>
+    <summary>Cinq fonctions proposées au proposeur</summary>
+    <ol id="candidats"></ol>
+  </details>
+  <details>
+    <summary>Patch de référence (étalon de l'annotateur)</summary>
+    <pre id="patch"></pre>
+  </details>
+
+  <div class="colonnes">
+    <section class="carte" id="carte-A">
+      <h3>Explication A</h3>
+      <pre class="explication" id="texte-A"></pre>
+      <table>
+        <thead><tr><th>Critère</th><th>Note</th></tr></thead>
+        <tbody id="notes-A"></tbody>
+      </table>
+    </section>
+    <section class="carte" id="carte-B">
+      <h3>Explication B</h3>
+      <pre class="explication" id="texte-B"></pre>
+      <table>
+        <thead><tr><th>Critère</th><th>Note</th></tr></thead>
+        <tbody id="notes-B"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <h2>Préférence globale et commentaire</h2>
+  <label>Annotateur : <input type="text" id="annotateur" placeholder="nom ou initiales"></label>
+  <label>Préférence :
+    <select id="preference">
+      <option value="">— choisir —</option>
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="egalite">Égalité</option>
+    </select>
+  </label>
+  <p><label>Commentaire :<br><textarea id="commentaire" placeholder="Doutes, éléments vérifiés, désaccord éventuel"></textarea></label></p>
+
+  <div class="actions">
+    <button id="sauvegarder" type="button">Sauvegarder localement</button>
+    <button id="exporter" type="button">Exporter CSV</button>
+    <span id="statut"></span>
+  </div>
+  <p>Fichier hors ligne : les données sont intégrées à la page, aucun réseau n'est utilisé.</p>
+
+  <script>
+    const data = {"instance_id": "apache__iceberg-python-3295", "ensemble": "final", "issue": "copy.deepcopy() raises TypeError on And, Or, Not expressions\n### Apache Iceberg version\n\nNone\n\n### Please describe the bug 🐞\n\n`copy.deepcopy()` on `And`, `Or`, or `Not` raises `TypeError` because Pydantic v2's `BaseModel.__deepcopy__` calls `cls.__new__(cls)` with no args, but these classes require positional arguments in `__new__`.\n\n  ```python\n  import copy\n  from pyiceberg.expressions import And, EqualTo\n\n  copy.deepcopy(And(EqualTo(\"x\", 1), EqualTo(\"y\", 2)))\n  # TypeError: And.__new__() missing 2 required positional arguments: 'left' and 'right'\n```\n\n**Use case**\nWe use PyIceberg to load data for model training in [Ray](https://docs.ray.io/en/latest/index.html). As part of this we have PyIceberg filters that are pushed down to dataset reads as part of a config object. Ray is doing a deep copy and we hit this issue. Other PyIceberg filters don't have this issue because they don't override `__new__`.\n\n```\nFile \"/export/apps/python/3.12/lib/python3.12/site-packages/ray/train/v2/api/data_parallel_trainer.py\", line 179, in fit\n      callbacks=self._create_default_callbacks(),\n    File \"/export/apps/python/3.12/lib/python3.12/site-packages/ray/train/v2/api/data_parallel_trainer.py\", line 206, in _create_default_callbacks\n      datasets_callback = DatasetsSetupCallback(\n    File \"/export/apps/python/3.12/lib/python3.12/site-packages/ray/train/v2/_internal/callbacks/datasets.py\", line 54, in __init__\n      self._data_config = copy.deepcopy(train_run_context.dataset_config)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 162, in deepcopy\n      y = _reconstruct(x, memo, *rv)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 259, in _reconstruct\n      state = deepcopy(state, memo)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 136, in deepcopy\n      y = copier(x, memo)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 221, in _deepcopy_dict\n      y[deepcopy(key, memo)] = deepcopy(value, memo)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 136, in deepcopy\n      y = copier(x, memo)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 196, in _deepcopy_list\n      append(deepcopy(a, memo))\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 162, in deepcopy\n      y = _reconstruct(x, memo, *rv)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 259, in _reconstruct\n      state = deepcopy(state, memo)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 136, in deepcopy\n      y = copier(x, memo)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 221, in _deepcopy_dict\n      y[deepcopy(key, memo)] = deepcopy(value, memo)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 162, in deepcopy\n      y = _reconstruct(x, memo, *rv)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 253, in _reconstruct\n      y = func(*args)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 252, in <genexpr>\n      args = (deepcopy(arg, memo) for arg in args)\n    File \"/export/apps/python/3.12/lib/python3.12/copy.py\", line 143, in deepcopy\n      y = copier(memo)\n    File \"/export/apps/python/3.12/lib/python3.12/site-packages/pydantic/main.py\", line 977, in __deepcopy__\n      m = cls.__new__(cls)\n  TypeError: And.__new__() missing 2 required positional arguments: 'left' and 'right'\n```\n### Willingness to contribute\n\n- [ ] I can contribute a fix for this bug independently\n- [ ] I would be willing to contribute a fix for this bug with guidance from the Iceberg community\n- [ ] I cannot contribute a fix for this bug at this time", "candidats": ["pyiceberg/utils/singleton.py::Singleton", "pyiceberg/expressions/__init__.py::And.__init__", "pyiceberg/utils/singleton.py::Singleton.__deepcopy__", "pyiceberg/expressions/__init__.py::And", "pyiceberg/expressions/__init__.py::And.__new__"], "patch": "diff --git a/pyiceberg/expressions/__init__.py b/pyiceberg/expressions/__init__.py\nindex 3910a146c7..ef4cb2506e 100644\n--- a/pyiceberg/expressions/__init__.py\n+++ b/pyiceberg/expressions/__init__.py\n@@ -17,6 +17,7 @@\n \n from __future__ import annotations\n \n+import copy\n from abc import ABC, abstractmethod\n from collections.abc import Callable, Iterable, Sequence\n from functools import cached_property\n@@ -339,6 +340,10 @@ def __invert__(self) -> BooleanExpression:\n         # De Morgan's law: not (A and B) = (not A) or (not B)\n         return Or(~self.left, ~self.right)\n \n+    def __deepcopy__(self, memo: dict[int, Any]) -> And:\n+        \"\"\"Return a deep copy of the And expression.\"\"\"\n+        return And(copy.deepcopy(self.left, memo), copy.deepcopy(self.right, memo))\n+\n     def __getnewargs__(self) -> tuple[BooleanExpression, BooleanExpression]:\n         \"\"\"Pickle the And class.\"\"\"\n         return (self.left, self.right)\n@@ -386,6 +391,10 @@ def __invert__(self) -> BooleanExpression:\n         # De Morgan's law: not (A or B) = (not A) and (not B)\n         return And(~self.left, ~self.right)\n \n+    def __deepcopy__(self, memo: dict[int, Any]) -> Or:\n+        \"\"\"Return a deep copy of the Or expression.\"\"\"\n+        return Or(copy.deepcopy(self.left, memo), copy.deepcopy(self.right, memo))\n+\n     def __getnewargs__(self) -> tuple[BooleanExpression, BooleanExpression]:\n         \"\"\"Pickle the Or class.\"\"\"\n         return (self.left, self.right)\n@@ -428,6 +437,10 @@ def __invert__(self) -> BooleanExpression:\n         \"\"\"Transform the Expression into its negated version.\"\"\"\n         return self.child\n \n+    def __deepcopy__(self, memo: dict[int, Any]) -> Not:\n+        \"\"\"Return a deep copy of the Not expression.\"\"\"\n+        return Not(copy.deepcopy(self.child, memo))\n+\n     def __getnewargs__(self) -> tuple[BooleanExpression]:\n         \"\"\"Pickle the Not class.\"\"\"\n         return (self.child,)\n", "A": "La méthode `__new__` de la classe `And` exige des arguments positionnels obligatoires (`left` et `right`), mais `copy.deepcopy` (via Pydantic) l'appelle sans arguments pour créer une instance vide avant de remplir l'état.\n\nFichier : pyiceberg/expressions/__init__.py\nSymbole : And.__new__\nLigne : 313\n\nPreuves :\n1. Définition de `__new__` exigeant `left` et `right` comme arguments obligatoires. (pyiceberg/expressions/__init__.py:313)\n2. Le flux de contrôle atteint `super().__new__(cls)` uniquement si les conditions logiques sont remplies, mais l'appel initial par `deepcopy` échoue avant d'entrer dans cette logique car les arguments sont manquants. (pyiceberg/expressions/__init__.py:323)", "B": "La méthode __new__ de la classe And exige des arguments positionnels obligatoires (left et right), mais la méthode __deepcopy__ de Pydantic v2 (héritée via BaseModel) appelle cls.__new__(cls) sans aucun argument pour reconstruire l'instance.\n\nFichier : pyiceberg/expressions/__init__.py\nSymbole : And.__new__\nLigne : 313\n\nPreuves :\n1. Définition de __new__ exigeant 'left' et 'right' comme arguments obligatoires. (pyiceberg/expressions/__init__.py:313)\n2. Le flux de contrôle termine par 'return super().__new__(cls)', qui échoue car les arguments requis n'ont pas été fournis par l'appel de Pydantic. (pyiceberg/expressions/__init__.py:323)\n3. Le __init__ tente de contourner le problème en appelant super().__init__, mais cela ne sauve pas l'instance créée par __new__ sans args. (pyiceberg/expressions/__init__.py:309)", "criteres": ["cause", "emplacement", "preuves", "clarte"]};
+    const NOMS = {
+      cause: "Cause correcte",
+      emplacement: "Emplacement correct",
+      preuves: "Preuves vérifiables et pertinentes",
+      clarte: "Clarté"
+    };
+    const CLES = data.criteres;
+    const CHAMP = "annotation_explain_" + data.instance_id;
+    const statut = document.getElementById("statut");
+
+    function dire(message) { statut.textContent = message; }
+
+    document.getElementById("titre").textContent = "Fiche d'annotation — " + data.instance_id;
+    document.getElementById("meta").textContent = "Ensemble : " + data.ensemble + " — graine 42 — une fiche par tâche";
+    document.getElementById("issue").textContent = data.issue;
+    document.getElementById("patch").textContent = data.patch;
+    document.getElementById("texte-A").textContent = data.A;
+    document.getElementById("texte-B").textContent = data.B;
+    const liste = document.getElementById("candidats");
+    data.candidats.forEach(function (c) {
+      const li = document.createElement("li");
+      li.textContent = c;
+      liste.appendChild(li);
+    });
+
+    CLES.forEach(function (critere) {
+      ["A", "B"].forEach(function (cote) {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.textContent = NOMS[critere] || critere;
+        const td = document.createElement("td");
+        const select = document.createElement("select");
+        select.id = "note_" + cote + "_" + critere;
+        const vide = document.createElement("option");
+        vide.value = "";
+        vide.textContent = "—";
+        select.appendChild(vide);
+        for (let n = 1; n <= 5; n++) {
+          const option = document.createElement("option");
+          option.value = String(n);
+          option.textContent = String(n);
+          select.appendChild(option);
+        }
+        td.appendChild(select);
+        tr.appendChild(th);
+        tr.appendChild(td);
+        document.getElementById("notes-" + cote).appendChild(tr);
+      });
+    });
+
+    function valeurs() {
+      const out = {
+        instance_id: data.instance_id,
+        annotateur: document.getElementById("annotateur").value.trim(),
+        preference: document.getElementById("preference").value,
+        commentaire: document.getElementById("commentaire").value.trim(),
+        horodatage: new Date().toISOString()
+      };
+      CLES.forEach(function (critere) {
+        ["A", "B"].forEach(function (cote) {
+          out[cote + "_" + critere] = document.getElementById("note_" + cote + "_" + critere).value;
+        });
+      });
+      return out;
+    }
+
+    function charger() {
+      try {
+        const brut = localStorage.getItem(CHAMP);
+        if (!brut) return;
+        const v = JSON.parse(brut);
+        document.getElementById("annotateur").value = v.annotateur || "";
+        document.getElementById("preference").value = v.preference || "";
+        document.getElementById("commentaire").value = v.commentaire || "";
+        CLES.forEach(function (critere) {
+          ["A", "B"].forEach(function (cote) {
+            document.getElementById("note_" + cote + "_" + critere).value = v[cote + "_" + critere] || "";
+          });
+        });
+        dire("Annotation locale restaurée.");
+      } catch (e) { dire("Restauration impossible : " + e.message); }
+    }
+
+    function cellule(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+
+    function exporter() {
+      const v = valeurs();
+      if (!v.annotateur) { dire("Indiquer un annotateur avant l'export."); return; }
+      if (!v.preference) { dire("Choisir la préférence globale avant l'export."); return; }
+      for (const critere of CLES) {
+        for (const cote of ["A", "B"]) {
+          if (!v[cote + "_" + critere]) { dire("Noter les quatre critères pour A et B."); return; }
+        }
+      }
+      const colonnes = [
+        "instance_id", "annotateur", "preference", "commentaire", "horodatage"
+      ];
+      CLES.forEach(function (critere) {
+        colonnes.push("A_" + critere, "B_" + critere);
+      });
+      const csv = "\ufeff" + [
+        colonnes.map(cellule).join(","),
+        colonnes.map(function (c) { return cellule(v[c]); }).join(",")
+      ].join("\r\n") + "\r\n";
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = data.instance_id + "_" + v.annotateur.replace(/[^\w-]+/g, "_") + "_annotation.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      localStorage.setItem(CHAMP, JSON.stringify(v));
+      dire("CSV exporté.");
+    }
+
+    document.getElementById("sauvegarder").addEventListener("click", function () {
+      localStorage.setItem(CHAMP, JSON.stringify(valeurs()));
+      dire("Annotation sauvegardée dans ce navigateur.");
+    });
+    document.getElementById("exporter").addEventListener("click", exporter);
+    charger();
+  </script>
+</body>
+</html>

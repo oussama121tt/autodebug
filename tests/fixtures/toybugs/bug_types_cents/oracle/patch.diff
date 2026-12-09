@@ -1,0 +1,8 @@
+--- a/invoices/parsing.py
++++ b/invoices/parsing.py
+@@ -3,4 +3,4 @@
+ 
+ def as_amount(text):
+     """Montant en euros, arrondi au centime."""
+-    return int(text.replace(",", "."))
++    return round(float(text.replace(",", ".")), 2)

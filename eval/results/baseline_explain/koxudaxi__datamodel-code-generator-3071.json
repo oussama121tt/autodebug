@@ -1,0 +1,17 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3071",
+ "cause": "",
+ "file": "",
+ "symbol": "",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/datamodel_code_generator/model/types.py::DataTypeManager.get_data_type",
+  "src/datamodel_code_generator/parser/jsonschema.py::JsonSchemaObject.validate_null_type",
+  "src/datamodel_code_generator/model/base.py::DataModel.__init__",
+  "src/datamodel_code_generator/__init__.py::cached_path_exists",
+  "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser._normalize_discriminator_mapping_ref"
+ ],
+ "candidats_absents": []
+}

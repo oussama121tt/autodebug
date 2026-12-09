@@ -1,0 +1,192 @@
+{
+ "instance_id": "delgan__loguru-1451",
+ "debut": "2026-11-25T19:37:38",
+ "pull_s": 528.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.7,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 22,
+   "p2p_total": 22
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2062,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 6.2,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "loguru/_logger.py::Logger.level",
+   "loguru/_logger.py::Logger.remove",
+   "loguru/_logger.py::Logger.exception",
+   "loguru/_logger.py::Logger.bind",
+   "loguru/_colorizer.py::try_formatting"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : loguru._logger"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : loguru._colorizer"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : loguru._logger"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : loguru._colorizer"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : loguru._logger"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : loguru._colorizer"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 169 fichiers, 262 symboles, 0.254 s",
+   "reproduce essai 1: rejet (import depuis un module privé : loguru._logger)",
+   "reproduce essai 2: rejet (import depuis un module privé : loguru._colorizer)",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: rejet (import depuis un module privé : loguru._logger)",
+   "reproduce essai 2: rejet (import depuis un module privé : loguru._colorizer)",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: rejet (import depuis un module privé : loguru._logger)",
+   "reproduce essai 2: rejet (import depuis un module privé : loguru._colorizer)",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 35.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "loguru/_colorizer.py::try_formatting",
+   "loguru/_logger.py::Logger.configure",
+   "loguru/_logger.py::Logger.opt",
+   "loguru/_logger.py::Logger.patch",
+   "loguru/_logger.py::Logger.remove"
+  ],
+  "agent_s": 35.3,
+  "duree_totale_s": 70.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1609,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32788 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/loguru/_error_interceptor.py b/loguru/_error_interceptor.py\nindex 9f63d3d..5d31491 100644\n--- a/loguru/_error_interceptor.py\n+++ b/loguru/_error_interceptor.py\n@@ -26,6 +26,30 @@ class ErrorInterceptor:\n             except Exception:\n                 record_repr = \"/!\\\\ Unprintable record /!\\\\\"\n             sys.stderr.write(\"Record was: %s\\n\" % record_repr)\n+\n+            # Check if this is a KeyError related to format string\n+            if isinstance(value, KeyError):\n+                missing_key = str(value)\n+                sys.stderr.write(\"The error is caused by a missing key in the format string.\\n\")\n+                sys.stderr.write(\"Missing key: %r\\n\" % missing_key)\n+                sys.stderr.write(\"Available keys in the record:\\n\")\n+                if record is not None:\n+                    available_keys = list(record.keys())\n+                    # Filter out special keys that are not typically used in format strings\n+                    common_keys = {\n+                        \"elapsed\", \"exception\", \"extra\", \"file\", \"function\",\n+                        \"level\", \"line\", \"message\", \"module\", \"name\",\n+                        \"process\", \"thread\", \"time\"\n+                    }\n+                    # Show all keys, but highlight common ones\n+                    for key in available_keys:\n+                        if key in common_keys:\n+                            sys.stderr.write(\"  - %r (common key)\\n\" % key)\n+                        else:\n+                            sys.stderr.write(\"  - %r\\n\" % key)\n+                sys.stderr.write(\"\\nTo add custom keys, use logger.bind(key=value) and reference them as extra[key].\\n\")\n+                sys.stderr.write(\"Or use logger.patch() to add attributes to the record.\\n\")\n+\n             traceback.print_exception(type_, value, traceback_, None, sys.stderr)\n             sys.stderr.write(\"--- End of logging error ---\\n\")\n         except OSError:\ndiff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 0000000..c168597\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,6 @@\n+from loguru import logger\n+\n+logger.remove()\n+logger.add(lambda msg: print(msg), format=\"{nonexistent}\")\n+\n+logger.info(\"Hello world\")\ndiff --git a/test_edge_cases.py b/test_edge_cases.py\nnew file mode 100644\nindex 0000000..66752dd\n--- /dev/null\n+++ b/test_edge_cases.py\n@@ -0,0 +1,43 @@\n+from loguru import logger\n+\n+print(\"=\" * 60)\n+print(\"Test 1: catch=False (should raise KeyError with guidance)\")\n+print(\"=\" * 60)\n+logger.remove()\n+try:\n+    logger.add(lambda msg: print(msg), format=\"{nonexistent}\", catch=False)\n+    logger.info(\"Hello world\")\n+except KeyError as e:\n+    print(f\"KeyError raised as expected: {e}\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"Test 2: Valid format string (should work normally)\")\n+print(\"=\" * 60)\n+logger.remove()\n+logger.add(lambda msg: print(msg), format=\"{message} - {level.name}\")\n+logger.info(\"Hello world\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"Test 3: Custom key with logger.bind() (should work)\")\n+print(\"=\" * 60)\n+logger.remove()\n+logger.add(lambda msg: print(msg), format=\"{message} - {extra.mykey}\")\n+logger.bind(mykey=\"custom_value\").info(\"Hello world\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"Test 4: Missing key with custom key (should show error)\")\n+print(\"=\" * 60)\n+logger.remove()\n+logger.add(lambda msg: print(msg), format=\"{message} - {extra.nonexistent}\")\n+logger.bind(mykey=\"custom_value\").info(\"Hello world\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"Test 5: catch=True (should print error but not crash)\")\n+print(\"=\" * 60)\n+logger.remove()\n+logger.add(lambda msg: print(msg), format=\"{nonexistent}\", catch=True)\n+logger.info(\"Hello world\")\n+\n+print(\"\\n\" + \"=\" * 60)\n+print(\"All tests completed!\")\n+print(\"=\" * 60)\ndiff --git a/test_extra.py b/test_extra.py\nnew file mode 100644\nindex 0000000..5e598f3\n--- /dev/null\n+++ b/test_extra.py\n@@ -0,0 +1,5 @@\n+from loguru import logger\n+\n+logger.remove()\n+logger.add(lambda msg: print(msg), format=\"{message} - {extra['mykey']}\")\n+logger.bind(mykey=\"custom_value\").info(\"Hello world\")\n",
+  "agent_s": 341.9,
+  "duree_totale_s": 365.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "delgan__loguru-1451",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_add_option_format.py tests/test_add_option_format.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 1,
+  "f2p_total": 2,
+  "p2p_passent": 22,
+  "p2p_total": 22,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "loguru/_handler.py"
+  ],
+  "fonctions_or": [
+   "loguru/_handler.py::Handler.emit"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 487.1,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 173.3
+}

@@ -1,0 +1,194 @@
+{
+ "instance_id": "getmoto__moto-9841",
+ "debut": "2026-11-25T17:30:27",
+ "pull_s": 129.5,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 149,
+   "p2p_total": 149
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2184,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 14.0,
+  "install_rc": 0,
+  "install_s": 6.0,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "moto/dynamodb/models/dynamo_type.py::DynamoType.pop",
+   "moto/kms/models.py::KmsBackend.update_alias",
+   "moto/kms/models.py::Alias",
+   "moto/s3/utils.py::_VersionedKeyStore.pop",
+   "moto/kms/responses.py::KmsResponse.list_aliases"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 2499 fichiers, 22218 symboles, 8.233 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 8.2,
+   "reproduce": 61.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "moto/kms/models.py::KmsBackend.update_alias",
+   "moto/kms/models.py::Alias",
+   "moto/kms/responses.py::KmsResponse.list_aliases",
+   "moto/kms/models.py::Alias.cloudformation_type",
+   "moto/kms/models.py::Alias.update_from_cloudformation_json"
+  ],
+  "agent_s": 69.3,
+  "duree_totale_s": 105.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1883,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.0,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (33098 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/moto/apigateway/models.py b/moto/apigateway/models.py\nindex c96a8e146..929d18029 100644\n--- a/moto/apigateway/models.py\n+++ b/moto/apigateway/models.py\n@@ -12,12 +12,15 @@ import responses\n try:\n     # Recommended as of 0.7.x\n     from openapi_spec_validator import validate  # type: ignore\n+    from openapi_spec_validator.validation.exceptions import OpenAPIValidationError\n except ImportError:\n     # Only used in < 0.7.x\n     # (Also exists in 0.7.0, but throws a warning)\n     from openapi_spec_validator import validate_spec as validate  # type: ignore\n \n-from openapi_spec_validator.validation.exceptions import OpenAPIValidationError\n+    # Fallback for older versions\n+    class OpenAPIValidationError(Exception):\n+        pass\n \n from moto.apigateway.exceptions import MethodNotFoundException\n from moto.core.base_backend import BackendDict, BaseBackend\ndiff --git a/moto/kms/models.py b/moto/kms/models.py\nindex d773be1d0..7c3ede89d 100644\n--- a/moto/kms/models.py\n+++ b/moto/kms/models.py\n@@ -511,14 +511,20 @@ class KmsBackend(BaseBackend):\n         return key.aliases[alias_name]\n \n     def update_alias(self, target_key_id: str, alias_name: str) -> Alias:\n+        # Normalize target_key_id to get the raw key ID\n+        raw_key_id = self.get_key_id(target_key_id)\n         for key in self.keys.values():\n-            if alias_name in key.aliases and target_key_id != key.id:\n-                # Updating the Key that this is an alias of\n-                alias = key.aliases.pop(alias_name)\n-                self.keys[target_key_id].aliases[alias_name] = alias\n-                return alias\n-        # TargetKeyId hasn't changed - nothing to update\n-        return self.keys[target_key_id].aliases[alias_name]\n+            if alias_name in key.aliases:\n+                # Check if we need to update the alias to a different key\n+                if raw_key_id != key.id:\n+                    # Updating the Key that this is an alias of\n+                    alias = key.aliases.pop(alias_name)\n+                    self.keys[raw_key_id].aliases[alias_name] = alias\n+                    return alias\n+                # Alias already exists on the same key, return it\n+                return key.aliases[alias_name]\n+        # Alias doesn't exist - this shouldn't happen\n+        raise Exception(f\"Alias {alias_name} not found\")\n \n     def delete_alias(self, alias_name: str) -> None:\n         \"\"\"Delete the alias.\"\"\"\ndiff --git a/test_issue.py b/test_issue.py\nnew file mode 100644\nindex 000000000..6586ebda2\n--- /dev/null\n+++ b/test_issue.py\n@@ -0,0 +1,39 @@\n+import boto3\n+from moto import mock_aws\n+\n+@mock_aws\n+def test_update_alias_with_full_arn():\n+    \"\"\"Test that update_alias supports full ARN as TargetKeyId\"\"\"\n+    client = boto3.client(\"kms\", region_name=\"ap-southeast-2\")\n+    \n+    # Create a key\n+    response = client.create_key(Policy=\"my policy\")\n+    key_id = response[\"KeyMetadata\"][\"KeyId\"]\n+    print(f\"Created key: {key_id}\")\n+    \n+    # Create an alias with the key ID\n+    client.create_alias(AliasName=\"alias/test-alias\", TargetKeyId=key_id)\n+    print(\"Created alias with key ID\")\n+    \n+    # Verify alias exists\n+    aliases = client.list_aliases(KeyId=key_id)[\"Aliases\"]\n+    assert len(aliases) == 1\n+    assert aliases[0][\"AliasName\"] == \"alias/test-alias\"\n+    print(\"Verified alias exists\")\n+    \n+    # Now update the alias using a full ARN\n+    full_arn = f\"arn:aws:kms:ap-southeast-2:123456789012:key/{key_id}\"\n+    print(f\"Updating alias with full ARN: {full_arn}\")\n+    client.update_alias(AliasName=\"alias/test-alias\", TargetKeyId=full_arn)\n+    print(\"Updated alias with full ARN\")\n+    \n+    # Verify alias still exists\n+    aliases = client.list_aliases(KeyId=key_id)[\"Aliases\"]\n+    assert len(aliases) == 1\n+    assert aliases[0][\"AliasName\"] == \"alias/test-alias\"\n+    print(\"Verified alias still exists after update with full ARN\")\n+    \n+    print(\"SUCCESS: All tests passed!\")\n+\n+if __name__ == \"__main__\":\n+    test_update_alias_with_full_arn()\n",
+  "agent_s": 396.6,
+  "duree_totale_s": 420.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "getmoto__moto-9841",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_kms/test_kms.py tests/test_kms/test_kms_cloudformation.py tests/test_kms/test_kms.py tests/test_kms/test_kms_cloudformation.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 2,
+  "p2p_passent": 149,
+  "p2p_total": 149,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "moto/kms/models.py",
+   "moto/kms/responses.py"
+  ],
+  "fonctions_or": [
+   "moto/kms/models.py::KmsBackend.update_alias",
+   "moto/kms/responses.py::KmsResponse._set_alias"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 609.0,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 175.2
+}

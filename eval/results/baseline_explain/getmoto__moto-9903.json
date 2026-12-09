@@ -1,0 +1,33 @@
+{
+ "instance_id": "getmoto__moto-9903",
+ "cause": "La fonction `update_continuous_backups` ne définit pas la clé `RecoveryPeriodInDays` dans le dictionnaire retourné, même lorsque la récupération par point dans le temps est activée. Le code ne contient aucune logique pour initialiser cette valeur par défaut (35 jours) ni pour la lire depuis la spécification fournie.",
+ "file": "moto/dynamodb/models/__init__.py",
+ "symbol": "DynamoDBBackend.update_continuous_backups",
+ "line": 759,
+ "evidence": [
+  {
+   "file": "moto/dynamodb/models/__init__.py",
+   "line": 759,
+   "note": "La fonction retourne uniquement `table.continuous_backups` sans ajouter la clé `RecoveryPeriodInDays`."
+  },
+  {
+   "file": "moto/dynamodb/models/__init__.py",
+   "line": 746,
+   "note": "Lors de l'activation du PITR, seules les clés `PointInTimeRecoveryStatus`, `EarliestRestorableDateTime` et `LatestRestorableDateTime` sont définies."
+  },
+  {
+   "file": "moto/dynamodb/models/__init__.py",
+   "line": 752,
+   "note": "Lors de la désactivation du PITR, seule la clé `PointInTimeRecoveryStatus` est définie."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "moto/dynamodb/models/__init__.py::DynamoDBBackend.update_continuous_backups",
+  "moto/dynamodb/responses.py::DynamoHandler.update_continuous_backups",
+  "moto/dynamodb/responses.py::DynamoHandler.create_table",
+  "moto/moto_api/_internal/moto_random.py::MotoRandom.uuid4",
+  "moto/dynamodb/models/table.py::Table.create_from_cloudformation_json"
+ ],
+ "candidats_absents": []
+}

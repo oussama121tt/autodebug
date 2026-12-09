@@ -1,0 +1,5 @@
+{% from "macros.html" import icon %}
+<div class="alert {{ 'alert-ok' if result.ok else 'alert-fail' }}">
+  {{ icon("check" if result.ok else "x") }}
+  <div><strong>{{ "Fait" if result.ok else "Échec" }} :</strong> {{ result.message }}</div>
+</div>

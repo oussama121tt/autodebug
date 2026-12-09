@@ -1,0 +1,43 @@
+{
+ "instance_id": "pallets__click-3239",
+ "cause": "La logique de résolution des valeurs par défaut pour les flags a été modifiée pour interpréter `default=True` comme une activation du flag (retour de `flag_value`) plutôt que comme la valeur Python `True`, ce qui brise le cas des flags négatifs.",
+ "file": "src/click/core.py",
+ "symbol": "Option.consume_value",
+ "line": 3285,
+ "evidence": [
+  {
+   "file": "src/click/core.py",
+   "line": 3285,
+   "note": "Cette ligne retourne `self.flag_value` lorsque le flag est activé, mais la logique précédente (avant 8.3) permettait de retourner `default` si celui-ci était `True` et que le flag n'était pas activé, ce qui est ici ignoré."
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3286,
+   "note": "Le commentaire indique que le flag prend sa valeur par défaut (`flag_value`) si activé, mais ne gère pas le cas où `default=True` doit prévaloir en l'absence d'activation pour les flags négatifs."
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3287,
+   "note": "La source est marquée comme `COMMANDLINE` même si la valeur provient du défaut, masquant l'origine réelle de la valeur."
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3288,
+   "note": "Le code ne vérifie pas si `value` est `None` (flag non activé) pour appliquer la valeur `default` fournie par l'utilisateur."
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3289,
+   "note": "La logique actuelle force l'utilisation de `flag_value` dès que le flag est présent, sans considérer la valeur `default` explicite pour les cas négatifs."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/click/core.py::Context.invoke",
+  "src/click/core.py::Command.main",
+  "src/click/core.py::Option.consume_value",
+  "src/click/core.py::Option.value_from_envvar",
+  "src/click/core.py::Option.__init__"
+ ],
+ "candidats_absents": []
+}

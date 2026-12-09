@@ -1,0 +1,189 @@
+{
+ "instance_id": "keras-team__keras-22642",
+ "debut": "2026-11-25T09:04:34",
+ "pull_s": 1230.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 35.7,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 16,
+   "p2p_total": 16
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1757,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.6,
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.call",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.build",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.get_config",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.__init__",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention._compute_attention"
+  ],
+  "cause": {
+   "cause": "La fonction `build` définit les `output_shape` des sous-couches `EinsumDense` avec une dimension de lot fixe à `None` (ex: `(None, self.num_query_heads, self.head_dim)`). Lors de l'appel avec des tenseurs symboliques, cette contrainte explicite force le calcul de la forme de sortie à ignorer la dimension de lot dynamique fournie par les entrées, la fixant ainsi à `None` au lieu de la propager comme `None` dynamique.",
+   "file": "keras/src/layers/attention/grouped_query_attention.py",
+   "symbol": "GroupedQueryAttention.build",
+   "line": 165,
+   "evidence": [
+    {
+     "file": "keras/src/layers/attention/grouped_query_attention.py",
+     "line": 165,
+     "note": "Définition de `output_shape` pour la couche de requête avec `(None, ...)` qui impose une dimension de lot fixe lors de la construction, empêchant la propagation correcte de la dimension de lot symbolique."
+    },
+    {
+     "file": "keras/src/layers/attention/grouped_query_attention.py",
+     "line": 180,
+     "note": "Définition de `output_shape` pour la couche de clé avec `(None, ...)` souffrant du même problème de fixation de la dimension de lot."
+    },
+    {
+     "file": "keras/src/layers/attention/grouped_query_attention.py",
+     "line": 190,
+     "note": "Définition de `output_shape` pour la couche de valeur avec `(None, ...)` souffrant du même problème de fixation de la dimension de lot."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 962 fichiers, 8892 symboles, 4.631 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_symbolic_shape_preserves_batch'] réussis=319 cadres=1",
+   "explain: GroupedQueryAttention.build (keras/src/layers/attention/grouped_query_attention.py:165)"
+  ],
+  "tests_regression": [
+   "keras/src/layers/attention/attention_test.py",
+   "keras/src/layers/attention/grouped_query_attention_test.py",
+   "keras/src/layers/attention/multi_head_attention_test.py",
+   "keras/src/ops/nn_test.py"
+  ],
+  "durees_etapes": {
+   "index": 4.6,
+   "reproduce": 18.9,
+   "localize": 54.4,
+   "explain": 9.2,
+   "generate_patches": 60.4,
+   "validate": 152.9
+  },
+  "bm25_top": [
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.call",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.build",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.get_config",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.__init__",
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention._compute_attention"
+  ],
+  "agent_s": 300.6,
+  "duree_totale_s": 350.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 3084,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (33089 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/debug_shapes.py b/debug_shapes.py\nnew file mode 100644\nindex 000000000..b2b796e9d\n--- /dev/null\n+++ b/debug_shapes.py\n@@ -0,0 +1,52 @@\n+import keras\n+import numpy as np\n+import tensorflow as tf\n+\n+layer = keras.layers.GroupQueryAttention(\n+    head_dim=64,\n+    num_query_heads=2,\n+    num_key_value_heads=2,\n+    dropout=0.1,\n+)\n+\n+# Symbolic tensors\n+print(\"Symbolic tensors call:\")\n+q = keras.Input(shape=(10, 512))\n+v = keras.Input(shape=(15, 512))\n+k = keras.Input(shape=(15, 512))\n+\n+# Build the layer first\n+layer.build((None, 10, 512), (None, 15, 512))\n+\n+# Check shapes after projection\n+q_proj = layer._query_dense(q)\n+k_proj = layer._key_dense(k)\n+v_proj = layer._value_dense(v)\n+\n+print(f\"q_proj shape: {q_proj.shape}\")\n+print(f\"k_proj shape: {k_proj.shape}\")\n+print(f\"v_proj shape: {v_proj.shape}\")\n+\n+# Check after repeat\n+k_repeated = keras.ops.repeat(k_proj, layer.num_repeats, axis=2)\n+v_repeated = keras.ops.repeat(v_proj, layer.num_repeats, axis=2)\n+print(f\"k_repeated shape: {k_repeated.shape}\")\n+print(f\"v_repeated shape: {v_repeated.shape}\")\n+\n+# Check attention mask\n+attention_mask = layer._compute_attention_mask(q_proj, v_proj, k_proj)\n+print(f\"attention_mask: {attention_mask}\")\n+\n+# Check scores computation\n+scores = keras.ops.einsum(\n+    layer._dot_product_equation, q_proj, k_repeated\n+)\n+print(f\"scores shape: {scores.shape}\")\n+\n+# Check softmax\n+scores_softmax = layer._softmax(scores)\n+print(f\"scores_softmax shape: {scores_softmax.shape}\")\n+\n+# Check output computation\n+output = keras.ops.einsum(layer._combine_equation, scores_softmax, v_repeated)\n+print(f\"output shape: {output.shape}\")\ndiff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 000000000..d7b97c38b\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,37 @@\n+import keras\n+import numpy as np\n+import tensorflow as tf\n+\n+layer = keras.layers.GroupQueryAttention(\n+    head_dim=64,\n+    num_query_heads=2,\n+    num_key_value_heads=2,\n+    dropout=0.1,\n+)\n+\n+# Eager tensors\n+q = tf.constant(np.random.randn(2, 10, 512), dtype=tf.float32)\n+v = tf.constant(np.random.randn(2, 15, 512), dtype=tf.float32)\n+k = tf.constant(np.random.randn(2, 15, 512), dtype=tf.float32)\n+print(\"Eager tensor call:\")\n+result = layer(q, v, k, return_attention_scores=True)\n+print(f\"  Output shape: {result[0].shape}\")\n+print(f\"  Expected: (2, 10, 512)\")\n+\n+# Symbolic tensors\n+print(\"\\nSymbolic tensors call:\")\n+q = keras.Input(shape=(10, 512))\n+v = keras.Input(shape=(15, 512))\n+k = keras.Input(shape=(15, 512))\n+result = layer(q, v, k, return_attention_scores=True)\n+print(f\"  Output shape: {result[0].shape}\")\n+print(f\"  Expected: (None, 10, 512)\")\n+\n+# Test without return_attention_scores\n+print(\"\\nSymbolic tensors call (without return_attention_scores):\")\n+q = keras.Input(shape=(10, 512))\n+v = keras.Input(shape=(15, 512))\n+k = keras.Input(shape=(15, 512))\n+result = layer(q, v, k)\n+print(f\"  Output shape: {result.shape}\")\n+print(f\"  Expected: (None, 10, 512)\")\n",
+  "agent_s": 665.4,
+  "duree_totale_s": 700.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "keras-team__keras-22642",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider keras/src/layers/attention/grouped_query_attention_test.py keras/src/layers/attention/grouped_query_attention_test.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 16,
+  "p2p_total": 16,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "keras/src/layers/attention/grouped_query_attention.py"
+  ],
+  "fonctions_or": [
+   "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.compute_output_shape"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 2641.5,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 184.4
+}

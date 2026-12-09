@@ -1,0 +1,28 @@
+{
+ "instance_id": "getmoto__moto-9841",
+ "cause": "La fonction compare l'identifiant du clé (`key.id`) avec l'identifiant cible (`target_key_id`) pour déterminer si une mise à jour est nécessaire. Si les deux sont identiques (ce qui est le cas lorsque `target_key_id` est un ARN complet et `key.id` est un UUID), la boucle ne s'exécute jamais, et la fonction tente d'accéder directement au dictionnaire `self.keys` avec la clé ARN, qui n'existe pas car les clés sont indexées par leur UUID interne.",
+ "file": "moto/kms/models.py",
+ "symbol": "KmsBackend.update_alias",
+ "line": 521,
+ "evidence": [
+  {
+   "file": "moto/kms/models.py",
+   "line": 514,
+   "note": "La condition `target_key_id != key.id` échoue lorsque `target_key_id` est un ARN complet et `key.id` est un UUID, empêchant l'entrée dans la boucle de mise à jour."
+  },
+  {
+   "file": "moto/kms/models.py",
+   "line": 521,
+   "note": "L'accès `self.keys[target_key_id]` lève une `KeyError` car le dictionnaire `self.keys` est indexé par les UUID des clés, pas par leurs ARN complets."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "moto/dynamodb/models/dynamo_type.py::DynamoType.pop",
+  "moto/kms/models.py::KmsBackend.update_alias",
+  "moto/kms/models.py::Alias",
+  "moto/s3/utils.py::_VersionedKeyStore.pop",
+  "moto/kms/responses.py::KmsResponse.list_aliases"
+ ],
+ "candidats_absents": []
+}

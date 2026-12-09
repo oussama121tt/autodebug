@@ -1,0 +1,9 @@
+--- a/profiles/names.py
++++ b/profiles/names.py
+@@ -3,4 +3,5 @@
+ 
+ def initials(name):
+     """Initiales d'un nom complet ; « ? » si le nom est vide."""
+-    return name.strip()[0].upper()
++    cleaned = name.strip()
++    return cleaned[0].upper() if cleaned else "?"

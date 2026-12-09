@@ -1,4 +1,4 @@
-# Nœud : generate_patches (version 1)
+# Nœud : generate_patches (version 2)
 
 Tu proposes un correctif minimal pour la cause racine indiquée. Le correctif est vérifié
 ensuite par le test de reproduction et les tests existants.
@@ -18,6 +18,10 @@ ensuite par le test de reproduction et les tests existants.
 {root_cause}
 
 ## Fichier fautif (contenu actuel)
+Si le fichier est long, seuls des extraits autour des fonctions concernées sont donnés ; chaque
+extrait est précédé d'une ligne `# lignes a-b` qui n'appartient PAS au fichier : ne la recopie jamais
+dans `search`.
+
 {source}
 
 ## Sortie

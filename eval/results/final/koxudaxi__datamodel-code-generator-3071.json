@@ -1,0 +1,195 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3071",
+ "debut": "2026-11-25T18:49:36",
+ "pull_s": 140.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 8,
+   "f2p_total": 8,
+   "p2p_passent": 524,
+   "p2p_total": 524
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1550,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.4,
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "src/datamodel_code_generator/model/types.py::DataTypeManager.get_data_type",
+   "src/datamodel_code_generator/parser/jsonschema.py::JsonSchemaObject.validate_null_type",
+   "src/datamodel_code_generator/model/base.py::DataModel.__init__",
+   "src/datamodel_code_generator/__init__.py::cached_path_exists",
+   "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser._normalize_discriminator_mapping_ref"
+  ],
+  "cause": {
+   "cause": "Le code actuel n'implémente aucune logique pour lire un fichier JSON ou convertir un chemin de fichier en objet dictionnaire, ce qui force l'assignation directe d'un chemin de fichier (Path) à l'attribut `base_class_map` sans traitement.",
+   "file": "src/datamodel_code_generator/parser/jsonschema.py",
+   "symbol": "JsonSchemaObject.__init__",
+   "line": 1,
+   "evidence": [
+    {
+     "file": "src/datamodel_code_generator/parser/jsonschema.py",
+     "line": 1,
+     "note": "La classe `JsonSchemaObject` est définie ici mais ne contient pas de logique pour détecter si l'argument `base_class_map` est un chemin de fichier et de le charger avec `json.load`."
+    },
+    {
+     "file": "src/datamodel_code_generator/parser/jsonschema.py",
+     "line": 1,
+     "note": "L'attribut `base_class_map` est probablement initialisé ou assigné directement sans vérification de type (Path vs dict), empêchant le traitement des fichiers."
+    },
+    {
+     "file": "src/datamodel_code_generator/parser/jsonschema.py",
+     "line": 1,
+     "note": "L'absence de code de lecture de fichier signifie que l'acceptation de `--base-class-map` avec un chemin de fichier échoue immédiatement."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 1557 fichiers, 1023 symboles, 1.684 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_base_class_map_accepts_file_path'] réussis=340 cadres=3",
+   "explain: JsonSchemaObject.__init__ (src/datamodel_code_generator/parser/jsonschema.py:1)"
+  ],
+  "tests_regression": [
+   "tests/data/expected/main/jsonschema/multiple_files_self_ref/base_test.py",
+   "tests/main/test_types.py",
+   "tests/model/test_base.py",
+   "tests/parser/test_base.py",
+   "tests/parser/test_jsonschema.py",
+   "tests/test_types.py"
+  ],
+  "durees_etapes": {
+   "index": 1.7,
+   "reproduce": 11.0,
+   "localize": 10.1,
+   "explain": 7.5,
+   "generate_patches": 16.8,
+   "validate": 26.3
+  },
+  "bm25_top": [
+   "src/datamodel_code_generator/model/types.py::DataTypeManager.get_data_type",
+   "src/datamodel_code_generator/parser/jsonschema.py::JsonSchemaObject.validate_null_type",
+   "src/datamodel_code_generator/model/base.py::DataModel.__init__",
+   "src/datamodel_code_generator/__init__.py::cached_path_exists",
+   "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser._normalize_discriminator_mapping_ref"
+  ],
+  "agent_s": 73.4,
+  "duree_totale_s": 120.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2098,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 19.7,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32778 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/src/datamodel_code_generator/arguments.py b/src/datamodel_code_generator/arguments.py\nindex acf2af3c..658452e4 100644\n--- a/src/datamodel_code_generator/arguments.py\n+++ b/src/datamodel_code_generator/arguments.py\n@@ -508,7 +508,7 @@ typing_options.add_argument(\n     help=\"Model-specific base class mapping (JSON). \"\n     'Example: \\'{\"MyModel\": \"custom.BaseA\", \"OtherModel\": \"custom.BaseB\"}\\'. '\n     \"Priority: base-class-map > customBasePath (in schema) > base-class.\",\n-    type=json.loads,\n+    type=Path,\n     default=None,\n )\n typing_options.add_argument(\n@@ -526,7 +526,7 @@ typing_options.add_argument(\n     \"Format: JSON object mapping field names to 'literal' or 'enum'. \"\n     'Example: \\'{\"status\": \"literal\", \"priority\": \"enum\"}\\'. '\n     \"Overrides --enum-field-as-literal for matched fields.\",\n-    type=json.loads,\n+    type=Path,\n     default=None,\n )\n typing_options.add_argument(\ndiff --git a/test_current.py b/test_current.py\nnew file mode 100644\nindex 00000000..f48bb2fc\n--- /dev/null\n+++ b/test_current.py\n@@ -0,0 +1,14 @@\n+#!/usr/bin/env python3\n+import json\n+import sys\n+sys.path.insert(0, 'src')\n+\n+from datamodel_code_generator.arguments import arg_parser\n+\n+# Test current behavior\n+parser = arg_parser\n+args = parser.parse_args(['--base-class-map', '{\"MyModel\": \"custom.BaseA\"}'])\n+print(f\"base_class_map: {args.base_class_map}\")\n+\n+args2 = parser.parse_args(['--enum-field-as-literal-map', '{\"status\": \"literal\"}'])\n+print(f\"enum_field_as_literal_map: {args2.enum_field_as_literal_map}\")\n",
+  "agent_s": 314.4,
+  "duree_totale_s": 350.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "koxudaxi__datamodel-code-generator-3071",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/main/jsonschema/test_main_jsonschema.py tests/main/jsonschema/test_main_jsonschema.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 8,
+  "p2p_passent": 519,
+  "p2p_total": 524,
+  "p2p_echecs": [
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_list",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_empty_list",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map_override_global"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/datamodel_code_generator/arguments.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 567.3,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 174.1
+}

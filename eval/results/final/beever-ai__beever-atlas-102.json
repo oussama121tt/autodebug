@@ -1,0 +1,193 @@
+{
+ "instance_id": "beever-ai__beever-atlas-102",
+ "debut": "2026-11-25T13:50:21",
+ "pull_s": 241.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 41.6,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 3,
+   "p2p_total": 3
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1852,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.5,
+  "install_rc": 0,
+  "install_s": 80.0,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/beever_atlas/agents/ingestion/preprocessor.py::_resolve_cross_batch_parent",
+   "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.list_facts",
+   "src/beever_atlas/models/api.py::MemoryFilters",
+   "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.list_facts._list",
+   "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.pseudo_hybrid_search"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_cross_batch_parent"
+   }
+  ],
+  "evenements": [
+   "index: 421 fichiers, 1669 symboles, 1.13 s",
+   "reproduce essai 1: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 2: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 3: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 1: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 2: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 3: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 1: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 2: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "reproduce essai 3: rejet (import d'un nom privé : _resolve_cross_batch_parent)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.1,
+   "reproduce": 56.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/beever_atlas/agents/ingestion/preprocessor.py::_resolve_cross_batch_parent",
+   "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.list_facts",
+   "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.list_facts._list",
+   "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.pseudo_hybrid_search",
+   "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.count_facts"
+  ],
+  "agent_s": 57.2,
+  "duree_totale_s": 165.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1469,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 143.1,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 62,
+  "diff": "diff --git a/src/beever_atlas/agents/ingestion/preprocessor.py b/src/beever_atlas/agents/ingestion/preprocessor.py\nindex 3527e8e..eebe225 100644\n--- a/src/beever_atlas/agents/ingestion/preprocessor.py\n+++ b/src/beever_atlas/agents/ingestion/preprocessor.py\n@@ -18,6 +18,7 @@ from google.adk.agents.invocation_context import InvocationContext\n from google.adk.events import Event, EventActions\n \n from beever_atlas.infra.config import get_settings\n+from beever_atlas.models import MemoryFilters\n \n if TYPE_CHECKING:\n     pass\n@@ -260,11 +261,7 @@ async def _resolve_cross_batch_parent(\n         # Fallback: search Weaviate for a fact from this message\n         weaviate_facts = await stores.weaviate.list_facts(\n             channel_id=msg.get(\"channel_id\", \"\"),\n-            filters=type(\n-                \"F\",\n-                (),\n-                {\"topic\": None, \"entity\": None, \"importance\": None, \"since\": None, \"until\": None},\n-            )(),\n+            filters=MemoryFilters(message_ts=thread_ts),\n             page=1,\n             limit=1,\n         )\ndiff --git a/src/beever_atlas/models/api.py b/src/beever_atlas/models/api.py\nindex 243caea..e4b1603 100644\n--- a/src/beever_atlas/models/api.py\n+++ b/src/beever_atlas/models/api.py\n@@ -15,6 +15,7 @@ class MemoryFilters(BaseModel):\n     importance: str | None = None\n     since: str | None = None\n     until: str | None = None\n+    message_ts: str | None = None\n \n \n class PaginatedFacts(BaseModel):\ndiff --git a/src/beever_atlas/stores/weaviate_store.py b/src/beever_atlas/stores/weaviate_store.py\nindex fb11da5..a4ef63e 100644\n--- a/src/beever_atlas/stores/weaviate_store.py\n+++ b/src/beever_atlas/stores/weaviate_store.py\n@@ -517,6 +517,8 @@ class WeaviateStore:\n                 weaviate_filter = weaviate_filter & Filter.by_property(\"valid_at\").less_or_equal(\n                     until_dt\n                 )\n+            if filters.message_ts:\n+                weaviate_filter = weaviate_filter & Filter.by_property(\"message_ts\").equal(filters.message_ts)\n \n             offset = (page - 1) * limit\n \n",
+  "agent_s": 320.4,
+  "duree_totale_s": 480.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "beever-ai__beever-atlas-102",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/agents/ingestion/test_cross_batch_no_weaviate_fallback.py tests/agents/ingestion/test_cross_batch_no_weaviate_fallback.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 3,
+  "p2p_total": 3,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/beever_atlas/agents/ingestion/preprocessor.py"
+  ],
+  "fonctions_or": [
+   "src/beever_atlas/agents/ingestion/preprocessor.py::_resolve_cross_batch_parent"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 734.2,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 188.1
+}

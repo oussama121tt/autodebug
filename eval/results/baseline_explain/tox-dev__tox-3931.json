@@ -1,0 +1,28 @@
+{
+ "instance_id": "tox-dev__tox-3931",
+ "cause": "La fonction `gen_schema` ne consulte pas les définitions de type des configurations (comme `deps` dans `env_run_base`) qui sont définies dynamiquement dans `EnvConfigSet.register_config` pour accepter à la fois les chaînes et les tableaux, et génère donc un schéma JSON statique incorrect.",
+ "file": "src/tox/session/cmd/schema.py",
+ "symbol": "gen_schema",
+ "line": 38,
+ "evidence": [
+  {
+   "file": "src/tox/session/cmd/schema.py",
+   "line": 38,
+   "note": "Cette ligne appelle `_get_schema` sur la configuration de l'environnement pour générer le schéma, mais elle ne prend pas en compte que les types de configuration (comme `deps`) sont validés dynamiquement dans `EnvConfigSet` (src/tox/config/sets.py) pour accepter des listes, ce qui n'est pas reflété dans le schéma généré."
+  },
+  {
+   "file": "src/tox/config/sets.py",
+   "line": 290,
+   "note": "La fonction `set_env_factory` dans `EnvConfigSet` contient explicitement une vérification `isinstance(raw, list)` (ligne 290-294) pour accepter les tableaux de dépendances, prouvant que l'implémentation supporte les listes alors que le schéma généré par `gen_schema` ne le reflète pas."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/tox/session/cmd/schema.py::gen_schema",
+  "src/tox/config/main.py::Config.get_env",
+  "src/tox/config/sets.py::EnvConfigSet",
+  "src/tox/config/sets.py::EnvConfigSet.register_config",
+  "src/tox/session/env_select.py::CliEnv"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,152 @@
+{
+ "instance_id": "Lucas-C__pre-commit-hooks-98",
+ "debut": "2026-11-25T04:19:14",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 25.7,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 381,
+   "p2p_total": 381
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1757,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 25.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "pre_commit_hooks/insert_license.py::main",
+   "pre_commit_hooks/insert_license.py::get_license_info",
+   "pre_commit_hooks/insert_license.py::try_update_year_range",
+   "pre_commit_hooks/insert_license.py::_try_update_year_range_in_matched_line",
+   "pre_commit_hooks/insert_license.py::try_update_year"
+  ],
+  "cause": {
+   "cause": "La fonction `try_update_year_range` utilise une boucle `for` avec un `return` immédiat dès qu'une ligne est mise à jour, ce qui empêche le traitement des lignes suivantes dans le même bloc de licence.",
+   "file": "pre_commit_hooks/insert_license.py",
+   "symbol": "try_update_year_range",
+   "line": 395,
+   "evidence": [
+    {
+     "file": "pre_commit_hooks/insert_license.py",
+     "line": 395,
+     "note": "Le `return` ici sort de la fonction après avoir mis à jour uniquement la première ligne trouvée (index `i`), ignorant les autres lignes du bloc de licence."
+    },
+    {
+     "file": "pre_commit_hooks/insert_license.py",
+     "line": 388,
+     "note": "La boucle `for i in range(...)` itère sur toutes les lignes du bloc, mais le flux s'arrête prématurément à la ligne 395."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 35 fichiers, 31 symboles, 0.03 s",
+   "reproduce essai 1: ok (échec sur une assertion)",
+   "localize: échoués=['test_update_multiple_year_lines'] réussis=396 cadres=1",
+   "explain: try_update_year_range (pre_commit_hooks/insert_license.py:395)"
+  ],
+  "tests_regression": [
+   "tests/chmod_test.py",
+   "tests/insert_license_test.py",
+   "tests/remove_crlf_test.py",
+   "tests/remove_tabs_test.py"
+  ],
+  "durees_etapes": {
+   "index": 0.0,
+   "reproduce": 9.2,
+   "localize": 4.3,
+   "explain": 5.9,
+   "generate_patches": 15.3,
+   "validate": 35.3
+  },
+  "bm25_top": [
+   "pre_commit_hooks/insert_license.py::main",
+   "pre_commit_hooks/insert_license.py::get_license_info",
+   "pre_commit_hooks/insert_license.py::try_update_year_range",
+   "pre_commit_hooks/insert_license.py::_try_update_year_range_in_matched_line",
+   "pre_commit_hooks/insert_license.py::try_update_year"
+  ],
+  "agent_s": 70.1,
+  "duree_totale_s": 120.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pre_commit_hooks/insert_license.py"
+  ],
+  "fonctions_or": [
+   "pre_commit_hooks/insert_license.py::try_update_year_range"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 173.7,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 195.1
+}

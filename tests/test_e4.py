@@ -90,3 +90,98 @@ def test_apply_patch_ajoute_le_saut_de_ligne_final() -> None:
 
     Fake().apply_patch("diff --git a/x b/x\n+y")
     assert sent["data"].endswith(b"\n")
+
+
+# ---------- F4 : ensemble, agents, images, garde-fou disque ----------
+
+
+def test_ensembles_de_nuit():
+    from eval import e4_night
+
+    assert set(e4_night.ENSEMBLES) == {"tuning", "dev_easy", "final", "ablation"}
+    sets, out = e4_night.ENSEMBLES["dev_easy"]
+    assert sets.name == "dev_easy.txt" and out.name == "dev_easy"
+    assert e4_night.ENSEMBLES["tuning"][1].name == "tuning_a0_a1"  # comportement d'origine
+    assert e4_night.KEEP_IMAGES_GO == 100 and e4_night.DISK_STOP_GO == 30
+
+
+def test_rapport_dev_easy_sans_correctifs_de_tuning(monkeypatch, tmp_path):
+    from eval import e4_report
+
+    saved = (e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.CORRECTIFS)
+    try:
+        e4_report.configure("dev_easy")
+        assert e4_report.SET_FILE.name == "dev_easy.txt" and e4_report.CORRECTIFS == []
+        assert "ENSEMBLE DE DÉVELOPPEMENT" in e4_report.MENTION
+    finally:
+        e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.CORRECTIFS = saved
+
+
+def test_dev_easy_est_fige():
+    import hashlib
+
+    from eval import e4_night
+
+    path = e4_night.ENSEMBLES["dev_easy"][0]
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert digest == "034b01463c1a002afc791969dec91b76c49a9ade382b2721abe32cde69b0c293"
+
+
+def test_une_configuration_f3_un_dossier_de_checkpoints():
+    from eval import e4_night
+
+    assert (
+        e4_night.out_dir_for("dev_easy", "secours,fenetres").name == "dev_easy_f3_secours+fenetres"
+    )
+    assert e4_night.out_dir_for("dev_easy", "aucune").name == "dev_easy_f3_aucune"
+    assert e4_night.out_dir_for("tuning", "toutes").name == "tuning_a0_a1"  # inchangé
+
+
+def test_rapport_dev_easy_par_configuration():
+    from eval import e4_report
+
+    saved = (e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.OUT_JSON)
+    try:
+        e4_report.configure("dev_easy", "secours,fenetres")
+        assert e4_report.CK.name == "dev_easy_f3_secours+fenetres"
+        assert e4_report.OUT_MD.name == "dev_easy_f3_secours+fenetres.md"
+        assert "secours,fenetres" in e4_report.TITRE
+    finally:
+        e4_report.SET_FILE, e4_report.CK, e4_report.OUT_MD, e4_report.OUT_JSON = saved
+
+
+def test_ensembles_final_et_ablation():
+    from eval import e4_night
+
+    assert e4_night.ENSEMBLES["final"][0].name == "final.txt"
+    assert e4_night.out_dir_for("final", "secours,fenetres").name == "final"
+    assert e4_night.out_dir_for("ablation", "x", "bm25").name == "ablation30_loc_bm25"
+    assert e4_night.out_dir_for("ablation", "x", "complete").name == "ablation30_loc_complete"
+
+
+def test_rapports_final_et_ablation():
+    from eval import e4_report
+
+    saved = (
+        e4_report.SET_FILE,
+        e4_report.CK,
+        e4_report.OUT_MD,
+        e4_report.OUT_JSON,
+        e4_report.MENTION,
+    )
+    try:
+        e4_report.configure("final", "secours,fenetres")
+        assert e4_report.CK.name == "final" and "ÉVALUATION FINALE" in e4_report.MENTION
+        assert (
+            "développement" not in e4_report.MENTION
+        )  # le final n'est pas un ensemble de développement
+        e4_report.configure("ablation", "secours,fenetres", "bm25")
+        assert e4_report.CK.name == "ablation30_loc_bm25" and "30" in e4_report.MENTION
+    finally:
+        (
+            e4_report.SET_FILE,
+            e4_report.CK,
+            e4_report.OUT_MD,
+            e4_report.OUT_JSON,
+            e4_report.MENTION,
+        ) = saved

@@ -1,0 +1,166 @@
+{
+ "instance_id": "conan-io__conan-19750",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_assertion_error.py::test_install_version_range_in_platform_requires"
+    ],
+    "fin": ")\n        c.save({\"profile\": profile})\n        c.run(\"install . -pr=profile\", assert_error=True)\n>       assert \"AssertionError\" not in c.out\nE       AssertionError: assert 'AssertionError' not in '\\n======== ...n\\nERROR: \\n'\nE         'AssertionError' is contained here:\nE           ^^^^^^^^^\nE           AssertionError\nE           \nE           ERROR:\n\ntests/test_repro_assertion_error.py:23: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_assertion_error.py::test_install_version_range_in_platform_requires\n1 failed in 0.56s\n"
+   },
+   "regression": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 58,
+    "echecs": [
+     "test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install",
+     "test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only"
+    ],
+    "fin": "naries_not_hit_server\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_missing\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_compatibles\nPASSED test/integration/command/install/install_test.py::test_install_json_format\nPASSED test/integration/command/install/install_test.py::test_install_json_format_not_visible\nERROR test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install\nFAILED test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only\n1 failed, 58 passed, 1 error in 5.62s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 1,
+     "echecs": [],
+     "fin": ".                                                                        [100%]\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_repro_assertion_error.py::test_install_version_range_in_platform_requires\n1 passed in 0.32s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 58,
+     "echecs": [
+      "test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install",
+      "test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only"
+     ],
+     "fin": "naries_not_hit_server\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_missing\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_compatibles\nPASSED test/integration/command/install/install_test.py::test_install_json_format\nPASSED test/integration/command/install/install_test.py::test_install_json_format_not_visible\nERROR test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install\nFAILED test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only\n1 failed, 58 passed, 1 error in 5.18s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 1,
+     "echecs": [],
+     "fin": ".                                                                        [100%]\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_repro_assertion_error.py::test_install_version_range_in_platform_requires\n1 passed in 0.35s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 58,
+     "echecs": [
+      "test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install",
+      "test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only"
+     ],
+     "fin": "naries_not_hit_server\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_missing\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_compatibles\nPASSED test/integration/command/install/install_test.py::test_install_json_format\nPASSED test/integration/command/install/install_test.py::test_install_json_format_not_visible\nERROR test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install\nFAILED test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only\n1 failed, 58 passed, 1 error in 4.67s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 1,
+     "echecs": [],
+     "fin": ".                                                                        [100%]\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_repro_assertion_error.py::test_install_version_range_in_platform_requires\n1 passed in 0.29s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 58,
+     "echecs": [
+      "test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install",
+      "test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only"
+     ],
+     "fin": "naries_not_hit_server\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_missing\nPASSED test/integration/command/install/install_test.py::test_upload_skip_build_compatibles\nPASSED test/integration/command/install/install_test.py::test_install_json_format\nPASSED test/integration/command/install/install_test.py::test_install_json_format_not_visible\nERROR test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install\nFAILED test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only\n1 failed, 58 passed, 1 error in 4.88s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_assertion_error.py"
+     ],
+     "fin": "onan/api/model/list.py:13: in <module>\n    from conan.internal.graph.graph import RECIPE_EDITABLE, RECIPE_CONSUMER, RECIPE_PLATFORM, \\\nE     File \"/testbed/conan/internal/graph/graph.py\", line 140\nE       raise ConanException(f\"Version ranges are not allowed in transitive dependencies defined in {self.ref}. \"\nE                           ^\nE   SyntaxError: '(' was never closed\n=========================== short test summary info ============================\nERROR tests/test_repro_assertion_error.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 4,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": "an/internal/model/recipe_ref.py:1: in <module>\n    from conan.api.model import RecipeReference\nconan/api/model/__init__.py:3: in <module>\n    from conan.api.model.list import PackagesList, MultiPackagesList, ListPattern\nconan/api/model/list.py:13: in <module>\n    from conan.internal.graph.graph import RECIPE_EDITABLE, RECIPE_CONSUMER, RECIPE_PLATFORM, \\\nE     File \"/testbed/conan/internal/graph/graph.py\", line 140\nE       raise ConanException(f\"Version ranges are not allowed in transitive dependencies defined in {self.ref}. \"\nE                           ^\nE   SyntaxError: '(' was never closed\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 18,
+    "p2p_total": 18,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 18,
+    "p2p_total": 18,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 18,
+    "p2p_total": 18,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": "aucun statut de test lu (suite non exécutée)",
+    "f2p_passent": null,
+    "f2p_total": null,
+    "p2p_passent": null,
+    "p2p_total": null,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 788.2
+}

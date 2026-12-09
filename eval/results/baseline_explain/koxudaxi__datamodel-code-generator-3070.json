@@ -1,0 +1,28 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3070",
+ "cause": "La fonction normalise les valeurs de la mapping du discriminateur en références complètes en utilisant le nom du schéma comme clé, ce qui force implicitement le traitement des valeurs d'énumération entières (ex: 1, 2) comme des chaînes de caractères lors de la génération des types Python (Literal['1'], Literal['2']), au lieu de préserver leur type numérique.",
+ "file": "src/datamodel_code_generator/parser/openapi.py",
+ "symbol": "OpenAPIParser._normalize_discriminator_mapping_ref",
+ "line": 254,
+ "evidence": [
+  {
+   "file": "src/datamodel_code_generator/parser/openapi.py",
+   "line": 254,
+   "note": "Cette ligne concatène le nom du schéma (qui est une chaîne issue de la mapping) avec le préfixe de référence, ignorant le type original de la clé de la mapping (entier vs chaîne)."
+  },
+  {
+   "file": "src/datamodel_code_generator/parser/jsonschema.py",
+   "line": 196,
+   "note": "La définition de la classe Discriminator montre que la mapping est un dict[str, str], ce qui signifie que les clés sont déjà traitées comme des chaînes avant d'arriver ici, masquant le type original."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/datamodel_code_generator/dynamic.py::generate_dynamic_models",
+  "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser._normalize_discriminator_mapping_ref",
+  "src/datamodel_code_generator/parser/jsonschema.py::Discriminator",
+  "src/datamodel_code_generator/parser/jsonschema.py::JsonSchemaObject",
+  "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser.parse_raw"
+ ],
+ "candidats_absents": []
+}

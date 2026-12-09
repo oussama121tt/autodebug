@@ -1,0 +1,33 @@
+{
+ "instance_id": "tox-dev__tox-3846",
+ "cause": "La fonction `quickstart` extrait la version de base en utilisant `__version__.split('+')[0]`, ce qui supprime la partie de version de développement (ex: `.dev78`) et ne conserve que le numéro de version stable (ex: `25.1.1`). Cela empêche la configuration générée de refléter la version réelle de l'environnement d'exécution (3.14) qui inclut souvent des préfixes ou des suffixes de développement.",
+ "file": "src/tox/session/cmd/quickstart.py",
+ "symbol": "quickstart",
+ "line": 42,
+ "evidence": [
+  {
+   "file": "src/tox/session/cmd/quickstart.py",
+   "line": 42,
+   "note": "L'extraction `Version(__version__.split(\"+\")[0])` tronque la version au premier caractère '+', ignorant les suffixes de développement comme '.dev78' présents dans la version locale."
+  },
+  {
+   "file": "src/tox/session/cmd/quickstart.py",
+   "line": 43,
+   "note": "La variable `version` résultante est utilisée pour définir `minversion`, fixant ainsi la version minimale à une valeur tronquée (ex: 25.1.1) au lieu de la version complète."
+  },
+  {
+   "file": "src/tox/session/cmd/quickstart.py",
+   "line": 44,
+   "note": "La chaîne de configuration générée contient `minversion = {version}`, ce qui impose une contrainte de version incorrecte basée sur la version tronquée."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/tox/session/cmd/quickstart.py::quickstart",
+  "src/tox/session/cmd/schema.py::gen_schema",
+  "src/tox/pytest.py::ToxRunOutcome.assert_success",
+  "src/tox/tox_env/api.py::ToxEnv.environment_variables",
+  "src/tox/session/cmd/run/common.py::env_run_create_flags"
+ ],
+ "candidats_absents": []
+}

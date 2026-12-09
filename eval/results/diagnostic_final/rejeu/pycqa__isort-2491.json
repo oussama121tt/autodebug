@@ -1,0 +1,162 @@
+{
+ "instance_id": "pycqa__isort-2491",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_alias_comment.py::test_alias_comment_placement"
+    ],
+    "fin": "ned]\" in result.split(\"\\n\")[0], \"Comment should stay on the first line\"\nE           AssertionError: Comment should stay on the first line\nE           assert '# type: ignore[attr-defined]' in 'from a_long_name_to_enforce.splitting_across.two_lines import \\\\'\n\ntests/test_repro_alias_comment.py:19: AssertionError\n----------------------------- Captured stdout call -----------------------------\nFixing /tmp/tmp5m5n_ifp.py\n=========================== short test summary info ============================\nFAILED tests/test_repro_alias_comment.py::test_alias_comment_placement - Asse...\n1 failed in 0.05s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 26,
+    "echecs": [],
+    "fin": "/unit/test_comments.py::test_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_parse\nPASSED tests/unit/test_identify.py::test_top_only\nPASSED tests/unit/test_identify.py::test_top_doc_string\nPASSED tests/unit/test_identify.py::test_yield_and_raise_edge_cases\nPASSED tests/unit/test_identify.py::test_complex_examples\nPASSED tests/unit/test_identify.py::test_aliases\nPASSED tests/unit/test_identify.py::test_indented\nPASSED tests/unit/test_output.py::test_fuzz_add_to_line\nPASSED tests/unit/test_utils.py::test_trie\n26 passed in 2.05s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_alias_comment.py::test_alias_comment_placement"
+     ],
+     "fin": "ned]\" in result.split(\"\\n\")[0], \"Comment should stay on the first line\"\nE           AssertionError: Comment should stay on the first line\nE           assert '# type: ignore[attr-defined]' in 'from a_long_name_to_enforce.splitting_across.two_lines import \\\\'\n\ntests/test_repro_alias_comment.py:19: AssertionError\n----------------------------- Captured stdout call -----------------------------\nFixing /tmp/tmp3wddbsji.py\n=========================== short test summary info ============================\nFAILED tests/test_repro_alias_comment.py::test_alias_comment_placement - Asse...\n1 failed in 0.03s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 26,
+     "echecs": [],
+     "fin": "/unit/test_comments.py::test_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_parse\nPASSED tests/unit/test_identify.py::test_top_only\nPASSED tests/unit/test_identify.py::test_top_doc_string\nPASSED tests/unit/test_identify.py::test_yield_and_raise_edge_cases\nPASSED tests/unit/test_identify.py::test_complex_examples\nPASSED tests/unit/test_identify.py::test_aliases\nPASSED tests/unit/test_identify.py::test_indented\nPASSED tests/unit/test_output.py::test_fuzz_add_to_line\nPASSED tests/unit/test_utils.py::test_trie\n26 passed in 1.42s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_alias_comment.py::test_alias_comment_placement"
+     ],
+     "fin": "ned]\" in result.split(\"\\n\")[0], \"Comment should stay on the first line\"\nE           AssertionError: Comment should stay on the first line\nE           assert '# type: ignore[attr-defined]' in 'from a_long_name_to_enforce.splitting_across.two_lines import \\\\'\n\ntests/test_repro_alias_comment.py:19: AssertionError\n----------------------------- Captured stdout call -----------------------------\nFixing /tmp/tmpmzwr3bld.py\n=========================== short test summary info ============================\nFAILED tests/test_repro_alias_comment.py::test_alias_comment_placement - Asse...\n1 failed in 0.03s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 26,
+     "echecs": [],
+     "fin": "/unit/test_comments.py::test_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_parse\nPASSED tests/unit/test_identify.py::test_top_only\nPASSED tests/unit/test_identify.py::test_top_doc_string\nPASSED tests/unit/test_identify.py::test_yield_and_raise_edge_cases\nPASSED tests/unit/test_identify.py::test_complex_examples\nPASSED tests/unit/test_identify.py::test_aliases\nPASSED tests/unit/test_identify.py::test_indented\nPASSED tests/unit/test_output.py::test_fuzz_add_to_line\nPASSED tests/unit/test_utils.py::test_trie\n26 passed in 1.56s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_alias_comment.py::test_alias_comment_placement"
+     ],
+     "fin": "ned]\" in result.split(\"\\n\")[0], \"Comment should stay on the first line\"\nE           AssertionError: Comment should stay on the first line\nE           assert '# type: ignore[attr-defined]' in 'from a_long_name_to_enforce.splitting_across.two_lines import \\\\'\n\ntests/test_repro_alias_comment.py:19: AssertionError\n----------------------------- Captured stdout call -----------------------------\nFixing /tmp/tmpxpdoldx6.py\n=========================== short test summary info ============================\nFAILED tests/test_repro_alias_comment.py::test_alias_comment_placement - Asse...\n1 failed in 0.04s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 26,
+     "echecs": [],
+     "fin": "/unit/test_comments.py::test_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_add_to_line\nPASSED tests/unit/test_comments.py::test_fuzz_parse\nPASSED tests/unit/test_identify.py::test_top_only\nPASSED tests/unit/test_identify.py::test_top_doc_string\nPASSED tests/unit/test_identify.py::test_yield_and_raise_edge_cases\nPASSED tests/unit/test_identify.py::test_complex_examples\nPASSED tests/unit/test_identify.py::test_aliases\nPASSED tests/unit/test_identify.py::test_indented\nPASSED tests/unit/test_output.py::test_fuzz_add_to_line\nPASSED tests/unit/test_utils.py::test_trie\n26 passed in 1.36s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_alias_comment.py::test_alias_comment_placement"
+     ],
+     "fin": "ined]\" in result.split(\"\\n\")[0], \"Comment should stay on the first line\"\nE           AssertionError: Comment should stay on the first line\nE           assert '# type: ignore[attr-defined]' in 'from a_long_name_to_enforce.splitting_across.two_lines import #'\n\ntests/test_repro_alias_comment.py:19: AssertionError\n----------------------------- Captured stdout call -----------------------------\nFixing /tmp/tmptxr7q8t9.py\n=========================== short test summary info ============================\nFAILED tests/test_repro_alias_comment.py::test_alias_comment_placement - Asse...\n1 failed in 0.03s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 25,
+     "echecs": [
+      "tests/unit/test_comments.py::test_add_to_line"
+     ],
+     "fin": "to_line\nPASSED tests/unit/test_comments.py::test_fuzz_parse\nPASSED tests/unit/test_identify.py::test_top_only\nPASSED tests/unit/test_identify.py::test_top_doc_string\nPASSED tests/unit/test_identify.py::test_yield_and_raise_edge_cases\nPASSED tests/unit/test_identify.py::test_complex_examples\nPASSED tests/unit/test_identify.py::test_aliases\nPASSED tests/unit/test_identify.py::test_indented\nPASSED tests/unit/test_output.py::test_fuzz_add_to_line\nPASSED tests/unit/test_utils.py::test_trie\nFAILED tests/unit/test_comments.py::test_add_to_line - AssertionError: assert...\n1 failed, 25 passed in 1.37s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 73,
+    "p2p_total": 73,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 73,
+    "p2p_total": 73,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 73,
+    "p2p_total": 73,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 58,
+    "p2p_total": 73,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 516.3
+}

@@ -1,0 +1,12 @@
+--- a/signup/validate.py
++++ b/signup/validate.py
+@@ -3,4 +3,8 @@
+ 
+ def looks_like_email(address):
+     """Vrai si l'adresse a la forme attendue (partie locale@domaine.tld)."""
+-    return "@" in address
++    local, _, domain = address.partition("@")
++    return (
++        bool(local) and "." in domain and not domain.startswith(".")
++        and not domain.endswith(".")
++    )

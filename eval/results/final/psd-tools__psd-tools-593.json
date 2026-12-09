@@ -1,0 +1,184 @@
+{
+ "instance_id": "psd-tools__psd-tools-593",
+ "debut": "2026-11-25T12:57:05",
+ "pull_s": 123.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.5,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 96,
+   "p2p_total": 96
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2319,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 13.5,
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/psd_tools/api/psd_image.py::PSDImage.open",
+   "src/psd_tools/api/psd_image.py::PSDImage.save",
+   "src/psd_tools/api/smart_object.py::SmartObject.save",
+   "src/psd_tools/api/adjustments.py::GradientMap.mode",
+   "src/psd_tools/api/psd_image.py::PSDImage.image_resources"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans le test (argument 'background' non reconnu par ImageData.new), et non au comportement de l'outil PSDImage.composite() décrit dans l'issue."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans le test (utilisation de 'TEST' au lieu de 'RGB' pour le mode couleur), et non au comportement de l'exportation PNG décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de syntaxe dans le test (utilisation de 'TEST' au lieu de 'RGB' pour le mode couleur), et non au comportement de l'exportation PNG décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 96 fichiers, 1506 symboles, 0.355 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de syntaxe dans le test (argument 'background' non reconnu par ImageData.new), et non au com)",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de syntaxe dans le test (utilisation de 'TEST' au lieu de 'RGB' pour le mode couleur), et no)",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de syntaxe dans le test (utilisation de 'TEST' au lieu de 'RGB' pour le mode couleur), et no)",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 64.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/psd_tools/api/psd_image.py::PSDImage.image_resources",
+   "src/psd_tools/api/psd_image.py::PSDImage.open",
+   "src/psd_tools/api/psd_image.py::PSDImage.composite",
+   "src/psd_tools/api/psd_image.py::PSDImage.save",
+   "src/psd_tools/api/smart_object.py::SmartObject.save"
+  ],
+  "agent_s": 64.3,
+  "duree_totale_s": 115.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1328,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32803 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/fix_transparency.py b/fix_transparency.py\nnew file mode 100644\nindex 0000000..188a9c9\n--- /dev/null\n+++ b/fix_transparency.py\n@@ -0,0 +1,15 @@\n+# The bug is in the has_transparency function in src/psd_tools/api/utils.py\n+# When alpha_ids contains [0], it means the first channel is the alpha channel (transparency)\n+# But the code incorrectly returns False because all(x > 0 for x in alpha_ids) is False\n+\n+# The fix should be:\n+# - If alpha_ids contains 0, it means there IS transparency (return True)\n+# - If alpha_ids contains only non-zero values, it means NO transparency (return False)\n+\n+# Let me check the logic more carefully\n+print(\"The issue is in the has_transparency function\")\n+print(\"When alpha_ids = [0], it means channel 0 is the alpha channel\")\n+print(\"The current code: if alpha_ids and all(x > 0 for x in alpha_ids): return False\")\n+print(\"This means: if alpha_ids exists and all values are > 0, return False (no transparency)\")\n+print(\"But when alpha_ids = [0], all(x > 0) is False, so it falls through to return True\")\n+print(\"However, the logic is confusing and may have edge cases\")\ndiff --git a/test_has_transparency.py b/test_has_transparency.py\nnew file mode 100644\nindex 0000000..097f923\n--- /dev/null\n+++ b/test_has_transparency.py\n@@ -0,0 +1,37 @@\n+import io\n+from psd_tools import PSDImage\n+from psd_tools.api.utils import has_transparency\n+from psd_tools.api import numpy_io\n+from psd_tools.constants import Resource, ColorMode\n+\n+# Test with the transparentbg.psd file\n+with open(\"tests/psd_files/transparentbg.psd\", \"rb\") as f:\n+    file_bytes = f.read()\n+\n+psd = PSDImage.open(io.BytesIO(file_bytes))\n+print(f\"PSD color_mode: {psd.color_mode}\")\n+print(f\"PSD channels: {psd.channels}\")\n+print(f\"Expected channels: {ColorMode.channels(psd.color_mode)}\")\n+print(f\"channels > expected: {psd.channels > ColorMode.channels(psd.color_mode)}\")\n+\n+# Check alpha identifiers\n+alpha_ids = psd.image_resources.get_data(Resource.ALPHA_IDENTIFIERS)\n+print(f\"Alpha identifiers: {alpha_ids}\")\n+if alpha_ids:\n+    print(f\"  all(x > 0 for x in alpha_ids): {all(x > 0 for x in alpha_ids)}\")\n+    print(f\"  0 in alpha_ids: {0 in alpha_ids}\")\n+\n+# Check layer info\n+if psd._record.layer_and_mask_information.layer_info:\n+    print(f\"Layer info layer_count: {psd._record.layer_and_mask_information.layer_info.layer_count}\")\n+\n+# Check tagged blocks\n+if psd.tagged_blocks:\n+    print(f\"Tagged blocks keys: {list(psd.tagged_blocks.keys())}\")\n+    for key in psd.tagged_blocks.keys():\n+        if \"TRANSPARENCY\" in str(key):\n+            print(f\"  Found TRANSPARENCY tag: {key}\")\n+\n+# Check has_transparency result\n+print(f\"\\nhas_transparency (utils): {has_transparency(psd)}\")\n+print(f\"has_transparency (numpy_io): {numpy_io.has_transparency(psd)}\")\ndiff --git a/test_output.png b/test_output.png\nnew file mode 100644\nindex 0000000..6227de1\nBinary files /dev/null and b/test_output.png differ\ndiff --git a/test_transparency.py b/test_transparency.py\nnew file mode 100644\nindex 0000000..f541ca6\n--- /dev/null\n+++ b/test_transparency.py\n@@ -0,0 +1,38 @@\n+import io\n+from psd_tools import PSDImage\n+\n+# Test with the transparentbg.psd file\n+with open(\"tests/psd_files/transparentbg.psd\", \"rb\") as f:\n+    file_bytes = f.read()\n+\n+psd = PSDImage.open(io.BytesIO(file_bytes))\n+print(f\"PSD color_mode: {psd.color_mode}\")\n+print(f\"PSD channels: {psd.channels}\")\n+\n+# Check tagged blocks\n+if psd.tagged_blocks:\n+    print(f\"Tagged blocks keys: {list(psd.tagged_blocks.keys())}\")\n+    for key in psd.tagged_blocks.keys():\n+        if \"TRANSPARENCY\" in str(key):\n+            print(f\"  Found TRANSPARENCY tag: {key}\")\n+\n+# Composite the image\n+image = psd.composite()\n+print(f\"Image mode: {image.mode}\")\n+print(f\"Image size: {image.size}\")\n+\n+# Save as PNG\n+image.save(\"test_output.png\", format=\"PNG\")\n+print(\"Saved test_output.png\")\n+\n+# Check if the image has transparency\n+from PIL import Image\n+with Image.open(\"test_output.png\") as img:\n+    print(f\"PIL Image mode: {img.mode}\")\n+    # Check for transparency by looking at pixel values\n+    pixels = list(img.getdata())\n+    if img.mode == \"RGBA\":\n+        has_transparency = any(p[3] < 255 for p in pixels)\n+        print(f\"Has transparency in RGBA: {has_transparency}\")\n+    else:\n+        print(\"Image is not RGBA, no transparency channel\")\ndiff --git a/test_transparency2.py b/test_transparency2.py\nnew file mode 100644\nindex 0000000..33690ef\n--- /dev/null\n+++ b/test_transparency2.py\n@@ -0,0 +1,34 @@\n+import io\n+from psd_tools import PSDImage\n+from psd_tools.api.utils import has_transparency\n+from psd_tools.api import numpy_io\n+\n+# Test with the transparentbg.psd file\n+with open(\"tests/psd_files/transparentbg.psd\", \"rb\") as f:\n+    file_bytes = f.read()\n+\n+psd = PSDImage.open(io.BytesIO(file_bytes))\n+print(f\"PSD color_mode: {psd.color_mode}\")\n+print(f\"PSD channels: {psd.channels}\")\n+print(f\"has_transparency (utils): {has_transparency(psd)}\")\n+print(f\"has_transparency (numpy_io): {numpy_io.has_transparency(psd)}\")\n+\n+# Check tagged blocks\n+if psd.tagged_blocks:\n+    print(f\"Tagged blocks keys: {list(psd.tagged_blocks.keys())}\")\n+    for key in psd.tagged_blocks.keys():\n+        if \"TRANSPARENCY\" in str(key):\n+            print(f\"  Found TRANSPARENCY tag: {key}\")\n+\n+# Check alpha identifiers\n+alpha_ids = psd.image_resources.get_data(\"ALPHA_IDENTIFIERS\")\n+print(f\"Alpha identifiers: {alpha_ids}\")\n+\n+# Check layer info\n+if psd._record.layer_and_mask_information.layer_info:\n+    print(f\"Layer info layer_count: {psd._record.layer_and_mask_information.layer_info.layer_count}\")\n+\n+# Composite the image\n+image = psd.composite()\n+print(f\"Image mode: {image.mode}\")\n+print(f\"Image size: {image.size}\")\ndiff --git a/test_transparency3.py b/test_transparency3.py\nnew file mode 100644\nindex 0000000..4aa20d3\n--- /dev/null\n+++ b/test_transparency3.py\n@@ -0,0 +1,41 @@\n+import io\n+from psd_tools import PSDImage\n+from psd_tools.api.utils import has_transparency\n+from psd_tools.api import numpy_io\n+from psd_tools.constants import Resource\n+\n+# Test with the transparentbg.psd file\n+with open(\"tests/psd_files/transparentbg.psd\", \"rb\") as f:\n+    file_bytes = f.read()\n+\n+psd = PSDImage.open(io.BytesIO(file_bytes))\n+print(f\"PSD color_mode: {psd.color_mode}\")\n+print(f\"PSD channels: {psd.channels}\")\n+print(f\"has_transparency (utils): {has_transparency(psd)}\")\n+print(f\"has_transparency (numpy_io): {numpy_io.has_transparency(psd)}\")\n+\n+# Check version info\n+version_info = psd.image_resources.get_data(Resource.VERSION_INFO)\n+print(f\"Version info: {version_info}\")\n+if version_info:\n+    print(f\"  has_composite: {version_info.has_composite}\")\n+\n+# Check has_preview\n+print(f\"has_preview(): {psd.has_preview()}\")\n+\n+# Check alpha identifiers\n+alpha_ids = psd.image_resources.get_data(Resource.ALPHA_IDENTIFIERS)\n+print(f\"Alpha identifiers: {alpha_ids}\")\n+\n+# Check layer info\n+if psd._record.layer_and_mask_information.layer_info:\n+    print(f\"Layer info layer_count: {psd._record.layer_and_mask_information.layer_info.layer_count}\")\n+else:\n+    print(\"Layer info is None\")\n+\n+# Check tagged blocks\n+if psd.tagged_blocks:\n+    print(f\"Tagged blocks keys: {list(psd.tagged_blocks.keys())}\")\n+    for key in psd.tagged_blocks.keys():\n+        if \"TRANSPARENCY\" in str(key):\n+            print(f\"  Found TRANSPARENCY tag: {key}\")\ndiff --git a/test_transparency4.py b/test_transparency4.py\nnew file mode 100644\nindex 0000000..0576be1\n--- /dev/null\n+++ b/test_transparency4.py\n@@ -0,0 +1,44 @@\n+import io\n+from psd_tools import PSDImage\n+from psd_tools.api.utils import has_transparency\n+from psd_tools.api import numpy_io\n+from psd_tools.constants import Resource\n+from PIL import Image\n+\n+# Test with the transparentbg.psd file\n+with open(\"tests/psd_files/transparentbg.psd\", \"rb\") as f:\n+    file_bytes = f.read()\n+\n+psd = PSDImage.open(io.BytesIO(file_bytes))\n+print(f\"PSD color_mode: {psd.color_mode}\")\n+print(f\"PSD channels: {psd.channels}\")\n+print(f\"has_transparency (utils): {has_transparency(psd)}\")\n+print(f\"has_transparency (numpy_io): {numpy_io.has_transparency(psd)}\")\n+\n+# Composite the image\n+image = psd.composite()\n+print(f\"Image mode: {image.mode}\")\n+print(f\"Image size: {image.size}\")\n+\n+# Save as PNG\n+image.save(\"test_output.png\", format=\"PNG\")\n+print(\"Saved test_output.png\")\n+\n+# Check if the image has transparency by looking at pixel values\n+with Image.open(\"test_output.png\") as img:\n+    print(f\"PIL Image mode: {img.mode}\")\n+    # Check for transparency by looking at pixel values\n+    pixels = img.getdata()\n+    if img.mode == \"RGBA\":\n+        has_transparency = any(p[3] < 255 for p in pixels)\n+        print(f\"Has transparency in RGBA: {has_transparency}\")\n+        # Count how many pixels are transparent\n+        transparent_count = sum(1 for p in pixels if p[3] < 255)\n+        total_count = len(pixels)\n+        print(f\"Transparent pixels: {transparent_count}/{total_count} ({100*transparent_count/total_count:.1f}%)\")\n+        \n+        # Check unique alpha values\n+        unique_alphas = sorted(set(p[3] for p in pixels))\n+        print(f\"Unique alpha values: {unique_alphas}\")\n+    else:\n+        print(\"Image is not RGBA, no transparency channel\")\ndiff --git a/test_transparency5.py b/test_transparency5.py\nnew file mode 100644\nindex 0000000..84f7812\n--- /dev/null\n+++ b/test_transparency5.py\n@@ -0,0 +1,36 @@\n+import io\n+from psd_tools import PSDImage\n+from psd_tools.api.utils import has_transparency\n+from psd_tools.api import numpy_io\n+from psd_tools.constants import Resource, ColorMode\n+\n+# Test with the transparentbg.psd file\n+with open(\"tests/psd_files/transparentbg.psd\", \"rb\") as f:\n+    file_bytes = f.read()\n+\n+psd = PSDImage.open(io.BytesIO(file_bytes))\n+print(f\"PSD color_mode: {psd.color_mode}\")\n+print(f\"PSD channels: {psd.channels}\")\n+print(f\"Expected channels: {ColorMode(psd.color_mode).channels()}\")\n+print(f\"channels > expected: {psd.channels > ColorMode(psd.color_mode).channels()}\")\n+\n+# Check alpha identifiers\n+alpha_ids = psd.image_resources.get_data(Resource.ALPHA_IDENTIFIERS)\n+print(f\"Alpha identifiers: {alpha_ids}\")\n+if alpha_ids:\n+    print(f\"  all(x > 0 for x in alpha_ids): {all(x > 0 for x in alpha_ids)}\")\n+\n+# Check layer info\n+if psd._record.layer_and_mask_information.layer_info:\n+    print(f\"Layer info layer_count: {psd._record.layer_and_mask_information.layer_info.layer_count}\")\n+    print(f\"  layer_info is not None: {psd._record.layer_and_mask_information.layer_info is not None}\")\n+    print(f\"  layer_count > 0: {psd._record.layer_and_mask_information.layer_info.layer_count > 0}\")\n+else:\n+    print(\"Layer info is None\")\n+\n+# Check tagged blocks\n+if psd.tagged_blocks:\n+    print(f\"Tagged blocks keys: {list(psd.tagged_blocks.keys())}\")\n+    for key in psd.tagged_blocks.keys():\n+        if \"TRANSPARENCY\" in str(key):\n+            print(f\"  Found TRANSPARENCY tag: {key}\")\ndiff --git a/test_transparency6.py b/test_transparency6.py\nnew file mode 100644\nindex 0000000..ba000e1\n--- /dev/null\n+++ b/test_transparency6.py\n@@ -0,0 +1,36 @@\n+import io\n+from psd_tools import PSDImage\n+from psd_tools.api.utils import has_transparency\n+from psd_tools.api import numpy_io\n+from psd_tools.constants import Resource, ColorMode\n+\n+# Test with the transparentbg.psd file\n+with open(\"tests/psd_files/transparentbg.psd\", \"rb\") as f:\n+    file_bytes = f.read()\n+\n+psd = PSDImage.open(io.BytesIO(file_bytes))\n+print(f\"PSD color_mode: {psd.color_mode}\")\n+print(f\"PSD channels: {psd.channels}\")\n+print(f\"Expected channels: {ColorMode.channels(psd.color_mode)}\")\n+print(f\"channels > expected: {psd.channels > ColorMode.channels(psd.color_mode)}\")\n+\n+# Check alpha identifiers\n+alpha_ids = psd.image_resources.get_data(Resource.ALPHA_IDENTIFIERS)\n+print(f\"Alpha identifiers: {alpha_ids}\")\n+if alpha_ids:\n+    print(f\"  all(x > 0 for x in alpha_ids): {all(x > 0 for x in alpha_ids)}\")\n+\n+# Check layer info\n+if psd._record.layer_and_mask_information.layer_info:\n+    print(f\"Layer info layer_count: {psd._record.layer_and_mask_information.layer_info.layer_count}\")\n+    print(f\"  layer_info is not None: {psd._record.layer_and_mask_information.layer_info is not None}\")\n+    print(f\"  layer_count > 0: {psd._record.layer_and_mask_information.layer_info.layer_count > 0}\")\n+else:\n+    print(\"Layer info is None\")\n+\n+# Check tagged blocks\n+if psd.tagged_blocks:\n+    print(f\"Tagged blocks keys: {list(psd.tagged_blocks.keys())}\")\n+    for key in psd.tagged_blocks.keys():\n+        if \"TRANSPARENCY\" in str(key):\n+            print(f\"  Found TRANSPARENCY tag: {key}\")\n",
+  "agent_s": 699.7,
+  "duree_totale_s": 730.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "psd-tools__psd-tools-593",
+  "patch_agent_rc": 1,
+  "resolu": false,
+  "raison": "patch de l'agent non applicable",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/psd_tools/composite/composite.py"
+  ],
+  "fonctions_or": [
+   "src/psd_tools/composite/composite.py::composite_pil"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 914.9,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 190.5
+}

@@ -1,0 +1,195 @@
+{
+ "instance_id": "databricks__dbt-databricks-1428",
+ "debut": "2026-11-25T09:56:43",
+ "pull_s": 126.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 60,
+   "p2p_total": 60
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1937,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.0,
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "dbt/adapters/databricks/impl.py::DatabricksAdapter._get_schema_for_catalog",
+   "dbt/adapters/databricks/relation_configs/base.py::DatabricksComponentConfig",
+   "dbt/adapters/databricks/relation_configs/base.py::DatabricksComponentConfig.get_diff",
+   "dbt/adapters/databricks/api_client.py::CommandContextApi._create_execution_context",
+   "dbt/adapters/databricks/parse_model.py::catalog_name"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._list_relations_with_information"
+   }
+  ],
+  "evenements": [
+   "index: 244 fichiers, 592 symboles, 0.415 s",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._list_relations_with_information)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 39.9,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "dbt/adapters/databricks/impl.py::DatabricksAdapter._get_schema_for_catalog",
+   "dbt/adapters/databricks/relation_configs/base.py::DatabricksComponentConfig",
+   "dbt/adapters/databricks/relation_configs/base.py::DatabricksComponentConfig.get_diff",
+   "dbt/adapters/databricks/api_client.py::CommandContextApi._create_execution_context",
+   "dbt/adapters/databricks/parse_model.py::catalog_name"
+  ],
+  "agent_s": 40.4,
+  "duree_totale_s": 80.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2523,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 37,
+  "diff": "diff --git a/dbt/adapters/databricks/impl.py b/dbt/adapters/databricks/impl.py\nindex b7638ea..14bc90b 100644\n--- a/dbt/adapters/databricks/impl.py\n+++ b/dbt/adapters/databricks/impl.py\n@@ -744,7 +744,7 @@ class DatabricksAdapter(SparkAdapter):\n     def _get_schema_for_catalog(self, catalog: str, schema: str, identifier: str) -> \"Table\":\n         # Lazy load to improve startup time\n         from agate import Table\n-        from dbt_common.clients.agate_helper import DEFAULT_TYPE_TESTER\n+        from dbt_common.clients.agate_helper import table_from_rows\n \n         columns: list[dict[str, Any]] = []\n \n@@ -757,7 +757,11 @@ class DatabricksAdapter(SparkAdapter):\n             )\n             for relation, information in self._list_relations_with_information(schema_relation):\n                 columns.extend(self._get_columns_for_catalog(relation, information))\n-        return Table.from_object(columns, column_types=DEFAULT_TYPE_TESTER)\n+\n+        # Use table_from_rows with text_only_columns to ensure metadata columns\n+        # are always treated as Text type, preventing type conflicts when merging\n+        # tables with different row counts (e.g., empty vs non-empty schemas)\n+        return table_from_rows(columns, [\"column_name\", \"column_type\"], text_only_columns=[\"column_name\", \"column_type\"])\n \n     def _get_columns_for_catalog(  # type: ignore[override]\n         self, relation: DatabricksRelation, information: str\n",
+  "agent_s": 208.0,
+  "duree_totale_s": 230.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "databricks__dbt-databricks-1428",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/unit/test_adapter.py tests/unit/test_adapter.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 2,
+  "p2p_passent": 59,
+  "p2p_total": 60,
+  "p2p_echecs": [
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_get_schema_for_catalog__some_columns"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "dbt/adapters/databricks/impl.py"
+  ],
+  "fonctions_or": [
+   "dbt/adapters/databricks/impl.py::DatabricksAdapter._get_schema_for_catalog"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 389.8,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 184.4
+}

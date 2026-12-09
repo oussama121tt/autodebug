@@ -1,0 +1,33 @@
+{
+ "instance_id": "tobymao__sqlglot-7479",
+ "cause": "Le parseur BigQuery détecte les préfixes 'AI' ou 'ML' mais ne tente pas de ré-analyser l'expression comme une fonction spécifique (comme `exp.AiEmbed`), se contentant de créer un nœud générique `Dot` contenant une fonction `Anonymous`.",
+ "file": "sqlglot/parsers/bigquery.py",
+ "symbol": "BigQueryParser._parse_column_ops",
+ "line": 735,
+ "evidence": [
+  {
+   "file": "sqlglot/parsers/bigquery.py",
+   "line": 735,
+   "note": "La condition `elif prefix in ('AI', 'ML'):` est vraie, mais le bloc ne contient pas de logique pour mapper ces préfixes vers des classes d'expressions spécifiques (contrairement au bloc 'NET' ou 'SAFE' juste au-dessus)."
+  },
+  {
+   "file": "sqlglot/parsers/bigquery.py",
+   "line": 736,
+   "note": "Le code se termine par une tentative de ré-analyse (`self._parse_function`) qui aboutit à un nœud `Anonymous` car aucune classe spécifique n'est retournée pour remplacer l'expression."
+  },
+  {
+   "file": "sqlglot/parsers/bigquery.py",
+   "line": 737,
+   "note": "L'expression finale est construite avec `exp.Dot`, encapsulant la fonction générique au lieu d'utiliser un nœud typed comme `exp.AiEmbed`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "sqlglot/parsers/bigquery.py::BigQueryParser._parse_column_ops",
+  "sqlglot/parser.py::Parser._parse_column_ops",
+  "sqlglot/expressions/core.py::Expression.__repr__",
+  "sqlglot/expressions/core.py::alias_",
+  "sqlglot/expressions/core.py::Expression.is_leaf"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,43 @@
+{
+ "instance_id": "raullenchai__rapid-mlx-228",
+ "cause": "La détection des tokens spéciaux de DeepSeek R1 (</think>/</think>) n'est pas implémentée dans la méthode `from_tokenizer`, qui ne vérifie que les tokens de Gemma 4, empêchant la création du `OutputRouter` pour ce modèle.",
+ "file": "vllm_mlx/output_router.py",
+ "symbol": "OutputRouter.from_tokenizer",
+ "line": 233,
+ "evidence": [
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 233,
+   "note": "La condition `if \"<|channel>\" in vocab` ne détecte que Gemma 4, ignorant les tokens unicode de DeepSeek R1."
+  },
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 234,
+   "note": "L'absence de vérification pour `</think>` ou `</think>` empêche l'initialisation du routeur pour DeepSeek R1."
+  },
+  {
+   "file": "vllm_mlx/reasoning/deepseek_r1_parser.py",
+   "line": 14,
+   "note": "Le fichier `deepseek_r1_parser.py` existe et définit les tokens `</think>` et `</think>`, mais ils ne sont pas reconnus par le routeur."
+  },
+  {
+   "file": "vllm_mlx/reasoning/deepseek_r1_parser.py",
+   "line": 26,
+   "note": "La classe `DeepSeekR1ReasoningParser` utilise explicitement `</think>` comme token de fin, non pris en compte dans `from_tokenizer`."
+  },
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 235,
+   "note": "Le code retourne `None` si aucun des tokens de Gemma 4 n'est trouvé, bloquant le support de DeepSeek R1."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "vllm_mlx/output_router.py::OutputRouter.from_tokenizer",
+  "vllm_mlx/output_router.py::OutputRouter",
+  "vllm_mlx/reasoning/deepseek_r1_parser.py::DeepSeekR1ReasoningParser",
+  "vllm_mlx/reasoning/base.py::ReasoningParser",
+  "vllm_mlx/reasoning/deepseek_r1_parser.py::DeepSeekR1ReasoningParser.extract_reasoning_streaming"
+ ],
+ "candidats_absents": []
+}

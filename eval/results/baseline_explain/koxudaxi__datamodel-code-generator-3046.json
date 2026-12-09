@@ -1,0 +1,23 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3046",
+ "cause": "La logique de détection des valeurs par défaut pour les objets avec `additionalProperties` échoue car le code ne distingue pas correctement le cas où la valeur par défaut est un dictionnaire vide (`{}`) d'un objet vide généré dynamiquement, conduisant à l'utilisation incorrecte de `default_factory=lambda: ItemModel.model_validate({})` au lieu de `default=dict`.",
+ "file": "src/datamodel_code_generator/parser/jsonschema.py",
+ "symbol": "JsonSchemaObject",
+ "line": 487,
+ "evidence": [
+  {
+   "file": "src/datamodel_code_generator/parser/jsonschema.py",
+   "line": 487,
+   "note": "Définition de la classe JsonSchemaObject qui contient la logique de traitement des champs, incluant `default` et `additionalProperties`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/datamodel_code_generator/dynamic.py::generate_dynamic_models",
+  "src/datamodel_code_generator/parser/jsonschema.py::JsonSchemaObject",
+  "src/datamodel_code_generator/__main__.py::main",
+  "src/datamodel_code_generator/model/pydantic_v2/base_model.py::BaseModel.__init__",
+  "scripts/build_cli_docs.py::_generate_single_example_output"
+ ],
+ "candidats_absents": []
+}

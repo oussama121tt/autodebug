@@ -1,0 +1,33 @@
+{
+ "instance_id": "pyinfra-dev__pyinfra-1665",
+ "cause": "La fonction `wait_and_reconnect` appelle `host.disconnect()` qui tente de supprimer le fichier askpass via `host.run_shell_command()`. Comme la session SSH a été coupée lors du redémarrage du serveur, cette commande échoue avec une exception 'SSH session not active' au lieu d'être ignorée ou gérée.",
+ "file": "src/pyinfra/operations/server.py",
+ "symbol": "server.reboot",
+ "line": 106,
+ "evidence": [
+  {
+   "file": "src/pyinfra/operations/server.py",
+   "line": 106,
+   "note": "Appel à `host.disconnect()` qui déclenche la tentative de suppression du fichier askpass sur une session inexistante."
+  },
+  {
+   "file": "src/pyinfra/connectors/util.py",
+   "line": 238,
+   "note": "La fonction `remove_any_sudo_askpass_file` exécute `host.run_shell_command` sans vérifier si la connexion SSH est toujours active."
+  },
+  {
+   "file": "src/pyinfra/connectors/ssh.py",
+   "line": 419,
+   "note": "L'exécution de la commande échoue car le transport Paramiko signale que la session n'est plus active après le reboot."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/pyinfra/operations/server.py::reboot",
+  "src/pyinfra/connectors/ssh.py::SSHConnector.run_shell_command.execute_command",
+  "src/pyinfra/connectors/util.py::remove_any_sudo_askpass_file",
+  "src/pyinfra/connectors/util.py::execute_command_with_sudo_retry",
+  "src/pyinfra/api/command.py::FunctionCommand"
+ ],
+ "candidats_absents": []
+}

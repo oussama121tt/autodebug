@@ -1,0 +1,193 @@
+{
+ "instance_id": "hkuds__openharness-217",
+ "debut": "2026-11-26T00:47:03",
+ "pull_s": 122.9,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 6,
+   "f2p_total": 6,
+   "p2p_passent": 2,
+   "p2p_total": 2
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2037,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/openharness/auth/flows.py::DeviceCodeFlow",
+   "src/openharness/auth/flows.py::DeviceCodeFlow._try_open_browser",
+   "src/openharness/auth/flows.py::BrowserFlow",
+   "src/openharness/cli.py::_run_copilot_login",
+   "src/openharness/auth/flows.py::DeviceCodeFlow.run"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._try_open_browser"
+   }
+  ],
+  "evenements": [
+   "index: 348 fichiers, 1998 symboles, 0.89 s",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._try_open_browser)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._try_open_browser)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.9,
+   "reproduce": 42.8,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/openharness/auth/flows.py::DeviceCodeFlow",
+   "src/openharness/auth/flows.py::DeviceCodeFlow._try_open_browser",
+   "src/openharness/cli.py::_run_copilot_login",
+   "src/openharness/auth/flows.py::DeviceCodeFlow.run",
+   "src/openharness/api/copilot_auth.py::request_device_code"
+  ],
+  "agent_s": 43.7,
+  "duree_totale_s": 85.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1080,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 23,
+  "diff": "diff --git a/src/openharness/auth/flows.py b/src/openharness/auth/flows.py\nindex ca895a4..e980db0 100644\n--- a/src/openharness/auth/flows.py\n+++ b/src/openharness/auth/flows.py\n@@ -76,6 +76,9 @@ class DeviceCodeFlow(AuthFlow):\n     @staticmethod\n     def _try_open_browser(url: str) -> bool:\n         \"\"\"Attempt to open *url* in the default browser; return True if likely succeeded.\"\"\"\n+        # Validate URL scheme to prevent command injection\n+        if not (url.startswith(\"http://\") or url.startswith(\"https://\")):\n+            raise ValueError(f\"Invalid URL scheme: {url}\")\n         try:\n             plat = platform.system()\n             if plat == \"Darwin\":\n@@ -84,7 +87,6 @@ class DeviceCodeFlow(AuthFlow):\n             if plat == \"Windows\":\n                 subprocess.Popen(\n                     [\"start\", \"\", url],\n-                    shell=True,\n                     stdout=subprocess.DEVNULL,\n                     stderr=subprocess.DEVNULL,\n                 )\ndiff --git a/test_fix.py b/test_fix.py\nnew file mode 100644\nindex 0000000..8245fce\n--- /dev/null\n+++ b/test_fix.py\n@@ -0,0 +1,85 @@\n+\"\"\"\n+Test script to verify the fix for the Windows shell injection vulnerability.\n+\"\"\"\n+import sys\n+sys.path.insert(0, 'src')\n+\n+from openharness.auth.flows import DeviceCodeFlow\n+\n+def test_valid_urls():\n+    \"\"\"Test that valid http/https URLs are accepted.\"\"\"\n+    valid_urls = [\n+        \"https://github.com/login/device\",\n+        \"http://github.com/login/device\",\n+        \"https://example.com/login\",\n+        \"https://github.com/login/device?code=abc123\",\n+    ]\n+    \n+    for url in valid_urls:\n+        try:\n+            DeviceCodeFlow._try_open_browser(url)\n+            print(f\"✓ Valid URL accepted: {url}\")\n+        except ValueError as e:\n+            print(f\"✗ Valid URL rejected: {url} - {e}\")\n+            return False\n+    return True\n+\n+def test_malicious_urls():\n+    \"\"\"Test that malicious URLs with & are rejected.\"\"\"\n+    malicious_urls = [\n+        \"https://example.com&calc.exe\",\n+        \"https://example.com|dir\",\n+        \"https://example.com^calc.exe\",\n+        \"https://github.com/login/device&calc.exe\",\n+    ]\n+    \n+    for url in malicious_urls:\n+        try:\n+            DeviceCodeFlow._try_open_browser(url)\n+            print(f\"✗ Malicious URL accepted (should be rejected): {url}\")\n+            return False\n+        except ValueError as e:\n+            print(f\"✓ Malicious URL rejected: {url}\")\n+    return True\n+\n+def test_invalid_schemes():\n+    \"\"\"Test that invalid URL schemes are rejected.\"\"\"\n+    invalid_urls = [\n+        \"javascript:alert(1)\",\n+        \"file:///etc/passwd\",\n+        \"cmd.exe /c calc.exe\",\n+        \"calculator.exe\",\n+        \"mailto:test@example.com\",\n+    ]\n+    \n+    for url in invalid_urls:\n+        try:\n+            DeviceCodeFlow._try_open_browser(url)\n+            print(f\"✗ Invalid scheme URL accepted (should be rejected): {url}\")\n+            return False\n+        except ValueError as e:\n+            print(f\"✓ Invalid scheme URL rejected: {url}\")\n+    return True\n+\n+if __name__ == \"__main__\":\n+    print(\"Testing URL validation fix...\")\n+    print()\n+    \n+    print(\"1. Testing valid URLs:\")\n+    valid = test_valid_urls()\n+    print()\n+    \n+    print(\"2. Testing malicious URLs:\")\n+    malicious = test_malicious_urls()\n+    print()\n+    \n+    print(\"3. Testing invalid schemes:\")\n+    invalid = test_invalid_schemes()\n+    print()\n+    \n+    if valid and malicious and invalid:\n+        print(\"All tests passed! ✓\")\n+        sys.exit(0)\n+    else:\n+        print(\"Some tests failed! ✗\")\n+        sys.exit(1)\ndiff --git a/windows-repro.py b/windows-repro.py\nnew file mode 100644\nindex 0000000..efd4954\n--- /dev/null\n+++ b/windows-repro.py\n@@ -0,0 +1,39 @@\n+\"\"\"\n+Reproduction script for the Windows shell injection vulnerability.\n+This demonstrates how a malicious URL with & can execute arbitrary commands.\n+\"\"\"\n+import subprocess\n+import sys\n+\n+# Simulate the vulnerable code\n+malicious_url = \"https://example.com&calc.exe\"\n+\n+print(\"Testing vulnerable code (shell=True):\")\n+print(f\"URL: {malicious_url}\")\n+print()\n+\n+try:\n+    # This is the vulnerable code from flows.py\n+    subprocess.Popen(\n+        [\"start\", \"\", malicious_url],\n+        shell=True,\n+        stdout=subprocess.DEVNULL,\n+        stderr=subprocess.DEVNULL,\n+    )\n+    print(\"Vulnerable code executed (would open browser AND calc.exe on Windows)\")\n+except Exception as e:\n+    print(f\"Error: {e}\")\n+\n+print()\n+print(\"Testing fixed code (shell=False):\")\n+try:\n+    # This is the fixed code\n+    subprocess.Popen(\n+        [\"start\", \"\", malicious_url],\n+        shell=False,\n+        stdout=subprocess.DEVNULL,\n+        stderr=subprocess.DEVNULL,\n+    )\n+    print(\"Fixed code executed (only opens browser, no calc.exe)\")\n+except Exception as e:\n+    print(f\"Error: {e}\")\n",
+  "agent_s": 151.8,
+  "duree_totale_s": 180.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "hkuds__openharness-217",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_auth/test_flows.py tests/test_auth/test_flows.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 6,
+  "p2p_passent": 2,
+  "p2p_total": 2,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/openharness/auth/flows.py"
+  ],
+  "fonctions_or": [
+   "src/openharness/auth/flows.py::DeviceCodeFlow._try_open_browser"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 318.2,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 169.6
+}

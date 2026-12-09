@@ -1,0 +1,11 @@
+{
+ "nature": "export réel de fin d'entraînement ; il remplace le test précoce prévu (training/test_export.py, non exécuté)",
+ "adaptateur": "training/out_t3/adapter_best, identique octet pour octet à points/pas_87",
+ "chaine": "fusion (bf16), convert_hf_to_gguf.py b12599 en f16, llama-quantize Q4_K_M",
+ "resultat": "réussi",
+ "gguf_lora": {"fichier": "training/out_t3/qwen3.5-2b-t3-q4_k_m.gguf", "octets": 1285207680, "sha256_debut": "b22f43a19699b8dc"},
+ "gguf_base": {"fichier": "training/out_t3/qwen3.5-2b-base-q4_k_m.gguf", "octets": 1285207680, "sha256_debut": "18775d8c64b57371", "chaine": "même chaîne sans adaptateur (training/export_base.py)"},
+ "comparaison_base_lora": "284 tenseurs de mêmes noms, formes et types ; seuls les poids visés par le LoRA diffèrent",
+ "chargement_llama_server": "réussi pour les deux modèles (26/11, 06:24), options de l'évaluation, GPU",
+ "gabarit": "training.check_gabarit : texte et tokens identiques au format d'entraînement sur 2 exemples, pour les deux serveurs"
+}

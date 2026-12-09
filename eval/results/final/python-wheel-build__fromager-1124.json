@@ -1,0 +1,187 @@
+{
+ "instance_id": "python-wheel-build__fromager-1124",
+ "debut": "2026-11-26T00:30:22",
+ "pull_s": 144.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.0,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 7,
+   "f2p_total": 7,
+   "p2p_passent": 28,
+   "p2p_total": 28
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3811,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/fromager/packagesettings/_pbi.py::PackageBuildInfo.resolver_min_release_age",
+   "src/fromager/commands/bootstrap.py::_get_requirements_from_args",
+   "src/fromager/packagesettings/_models.py::ResolverDist",
+   "src/fromager/packagesettings/_models.py::PurlConfig",
+   "src/fromager/resolver.py::resolve_package_cooldown"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : fromager.packagesettings._models"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : packagesettings._pbi"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : fromager.packagesettings._pbi"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : fromager.packagesettings._models"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : packagesettings._pbi"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : fromager.packagesettings._pbi"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : fromager.packagesettings._models"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : packagesettings._pbi"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : fromager.packagesettings._pbi"
+   }
+  ],
+  "evenements": [
+   "index: 117 fichiers, 574 symboles, 0.313 s",
+   "reproduce essai 1: rejet (import depuis un module privé : fromager.packagesettings._models)",
+   "reproduce essai 2: rejet (import depuis un module privé : packagesettings._pbi)",
+   "reproduce essai 3: rejet (import depuis un module privé : fromager.packagesettings._pbi)",
+   "reproduce essai 1: rejet (import depuis un module privé : fromager.packagesettings._models)",
+   "reproduce essai 2: rejet (import depuis un module privé : packagesettings._pbi)",
+   "reproduce essai 3: rejet (import depuis un module privé : fromager.packagesettings._pbi)",
+   "reproduce essai 1: rejet (import depuis un module privé : fromager.packagesettings._models)",
+   "reproduce essai 2: rejet (import depuis un module privé : packagesettings._pbi)",
+   "reproduce essai 3: rejet (import depuis un module privé : fromager.packagesettings._pbi)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 42.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/fromager/packagesettings/_pbi.py::PackageBuildInfo.resolver_min_release_age",
+   "src/fromager/commands/bootstrap.py::_get_requirements_from_args",
+   "src/fromager/packagesettings/_models.py::ResolverDist",
+   "src/fromager/packagesettings/_models.py::PurlConfig",
+   "src/fromager/resolver.py::resolve_package_cooldown"
+  ],
+  "agent_s": 42.8,
+  "duree_totale_s": 85.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2591,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32796 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 254.7,
+  "duree_totale_s": 285.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/fromager/resolver.py",
+   "src/fromager/sources.py",
+   "src/fromager/wheels.py"
+  ],
+  "fonctions_or": [
+   "src/fromager/resolver.py::resolve",
+   "src/fromager/resolver.py::resolve_package_cooldown",
+   "src/fromager/sources.py::get_source_provider",
+   "src/fromager/wheels.py::resolve_all_prebuilt_wheels"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 417.5,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 168.1
+}

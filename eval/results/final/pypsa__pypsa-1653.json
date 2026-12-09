@@ -1,0 +1,195 @@
+{
+ "instance_id": "pypsa__pypsa-1653",
+ "debut": "2026-11-25T12:31:40",
+ "pull_s": 256.1,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 25,
+   "p2p_total": 25
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2302,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.3,
+  "install_rc": 0,
+  "install_s": 14.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pypsa/statistics/expressions.py::StatisticsAccessor.opex",
+   "pypsa/collection.py::NetworkCollection",
+   "pypsa/common.py::_check_for_update",
+   "pypsa/examples.py::_repo_url",
+   "pypsa/optimization/expressions.py::StatisticExpressionsAccessor.opex"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 170 fichiers, 1144 symboles, 0.72 s",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.7,
+   "reproduce": 50.8,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pypsa/common.py::_check_for_update",
+   "pypsa/examples.py::_repo_url",
+   "pypsa/network/index.py::NetworkIndexMixin.get_network",
+   "pypsa/collection.py::NetworkCollection.__init__",
+   "pypsa/network/io.py::NetworkIOMixin.export_to_netcdf"
+  ],
+  "agent_s": 51.6,
+  "duree_totale_s": 90.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2090,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 27,
+  "diff": "diff --git a/debug_issue.py b/debug_issue.py\nnew file mode 100644\nindex 00000000..1d8e0139\n--- /dev/null\n+++ b/debug_issue.py\n@@ -0,0 +1,27 @@\n+import pypsa\n+import pandas as pd\n+import traceback\n+\n+# Create a simple network collection\n+n1 = pypsa.Network()\n+n1.add(\"Bus\", \"bus1\", x=0.1)\n+n1.add(\"Bus\", \"bus2\", x=0.1)\n+n1.add(\"Generator\", \"gen1\", bus=\"bus1\", p_nom=100, marginal_cost=10)\n+n1.add(\"Generator\", \"gen2\", bus=\"bus2\", p_nom=100, marginal_cost=20)\n+\n+n2 = pypsa.Network()\n+n2.add(\"Bus\", \"bus1\", x=0.1)\n+n2.add(\"Bus\", \"bus2\", x=0.1)\n+n2.add(\"Generator\", \"gen1\", bus=\"bus1\", p_nom=100, marginal_cost=10)\n+n2.add(\"Generator\", \"gen2\", bus=\"bus2\", p_nom=100, marginal_cost=20)\n+\n+nc = pypsa.NetworkCollection([n1, n2], index=[\"network1\", \"network2\"])\n+\n+# Try to reproduce the issue\n+try:\n+    result = nc.statistics.opex(groupby=[\"name\"])\n+    print(\"Success!\")\n+    print(result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+    traceback.print_exc()\ndiff --git a/pypsa/statistics/expressions.py b/pypsa/statistics/expressions.py\nindex 78b36b0a..440f37d5 100644\n--- a/pypsa/statistics/expressions.py\n+++ b/pypsa/statistics/expressions.py\n@@ -458,7 +458,7 @@ class StatisticsAccessor(AbstractStatisticsAccessor):\n                 was_series = True\n             res = (\n                 vals.assign(**grouping_df)\n-                .groupby([*keep_levels, *grouping_df.columns])\n+                .groupby([*keep_levels, *[col for col in grouping_df.columns if col not in keep_levels]])\n                 .agg(agg)\n             )\n             return res[\"value\"] if was_series else res\ndiff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 00000000..e72e9345\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,33 @@\n+import pypsa\n+import pandas as pd\n+\n+# Create a simple network collection\n+n1 = pypsa.Network()\n+n1.add(\"Bus\", \"bus1\", x=0.1)\n+n1.add(\"Bus\", \"bus2\", x=0.1)\n+n1.add(\"Generator\", \"gen1\", bus=\"bus1\", p_nom=100, marginal_cost=10)\n+n1.add(\"Generator\", \"gen2\", bus=\"bus2\", p_nom=100, marginal_cost=20)\n+\n+n2 = pypsa.Network()\n+n2.add(\"Bus\", \"bus1\", x=0.1)\n+n2.add(\"Bus\", \"bus2\", x=0.1)\n+n2.add(\"Generator\", \"gen1\", bus=\"bus1\", p_nom=100, marginal_cost=10)\n+n2.add(\"Generator\", \"gen2\", bus=\"bus2\", p_nom=100, marginal_cost=20)\n+\n+nc = pypsa.NetworkCollection([n1, n2], index=[\"network1\", \"network2\"])\n+\n+# Try to reproduce the issue\n+try:\n+    result = nc.statistics.opex(groupby=[\"name\"])\n+    print(\"Success!\")\n+    print(result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Also test with single network\n+try:\n+    result = n1.statistics.opex(groupby=[\"name\"])\n+    print(\"\\nSingle network success!\")\n+    print(result)\n+except Exception as e:\n+    print(f\"\\nSingle network Error: {type(e).__name__}: {e}\")\n",
+  "agent_s": 244.6,
+  "duree_totale_s": 275.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pypsa__pypsa-1653",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider test/test_collection_statistics.py test/test_collection_statistics.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 25,
+  "p2p_total": 25,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pypsa/statistics/expressions.py",
+   "pypsa/statistics/grouping.py"
+  ],
+  "fonctions_or": [
+   "pypsa/statistics/expressions.py::StatisticsAccessor._aggregate_components_groupby",
+   "pypsa/statistics/grouping.py::Groupers.name"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 436.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 192.1
+}

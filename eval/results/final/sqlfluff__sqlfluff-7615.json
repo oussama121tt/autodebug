@@ -1,0 +1,193 @@
+{
+ "instance_id": "sqlfluff__sqlfluff-7615",
+ "debut": "2026-11-26T00:52:22",
+ "pull_s": 150.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.2,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 24,
+   "p2p_total": 24
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1855,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 14.7,
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/sqlfluff/core/templaters/placeholder.py::PlaceholderTemplater.get_context",
+   "src/sqlfluff/rules/capitalisation/CP01.py::Rule_CP01._get_fix",
+   "src/sqlfluff/rules/capitalisation/CP01.py::Rule_CP01._eval",
+   "src/sqlfluff/rules/structure/ST07.py::Rule_ST07",
+   "src/sqlfluff/core/config/fluffconfig.py::FluffConfig.get_templater_class"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (ValueError sur l'utilisation simultanée de `config` et de `dialect`/`rules`), et non au bogue de formatage décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules`), et non au bogue de formatage décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`), et non au bogue de formatage décrit dans l'issue."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (ValueError sur l'utilisation simultanée de `config` et de `dialect`/`rules`), et non au bogue de formatage décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`), et non au bogue décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (passage simultané de `dialect`/`rules` et de `config`), et non au bogue de formatage décrit dans l'issue."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (ValueError sur l'utilisation simultanée de `config` et de `dialect`/`rules`), et non au bogue de formatage décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`), et non au bogue décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`), et non au bogue de formatage décrit dans l'issue."
+   }
+  ],
+  "evenements": [
+   "index: 425 fichiers, 3740 symboles, 1.717 s",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de configuration du test (ValueError sur l'utilisation simultanée de `config` et de `dialect)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules`), et non au )",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`),)",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de configuration du test (ValueError sur l'utilisation simultanée de `config` et de `dialect)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`),)",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de configuration du test (passage simultané de `dialect`/`rules` et de `config`), et non au )",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de configuration du test (ValueError sur l'utilisation simultanée de `config` et de `dialect)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`),)",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de configuration du test (passage simultané de `config` et de `dialect`/`rules` à `Linter`),)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.7,
+   "reproduce": 68.7,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/sqlfluff/core/templaters/placeholder.py::PlaceholderTemplater.get_context",
+   "src/sqlfluff/rules/capitalisation/CP01.py::Rule_CP01._get_fix",
+   "src/sqlfluff/rules/capitalisation/CP01.py::Rule_CP01._eval",
+   "src/sqlfluff/rules/structure/ST07.py::Rule_ST07",
+   "src/sqlfluff/core/config/fluffconfig.py::FluffConfig.get_templater_class"
+  ],
+  "agent_s": 70.5,
+  "duree_totale_s": 115.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1222,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (33177 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 000000000..7c25aba21\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,20 @@\n+from sqlfluff.core import Linter\n+\n+linter = Linter(dialect='postgres')\n+sql = '''with mysel as (select * from mytable mt\n+where mt.colname = :colname :: text\n+)\n+select * from mysel ms;'''\n+\n+# Parse the SQL to see the structure\n+parsed = linter.parse_string(sql)\n+print(\"Parsed tree:\")\n+print(parsed.tree.stringify() if parsed.tree else \"No tree\")\n+print(\"\\n---\\n\")\n+\n+# Try to get the templated file\n+templated_file = parsed.templated_file\n+print(\"Templated file:\")\n+print(f\"  source_str: {repr(templated_file.source_str)}\")\n+print(f\"  templated_str: {repr(templated_file.templated_str)}\")\n+print(f\"  sliced_file: {templated_file.sliced_file}\")\n",
+  "agent_s": 144.0,
+  "duree_totale_s": 175.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "sqlfluff__sqlfluff-7615",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider test/core/templaters/placeholder_test.py test/core/templaters/placeholder_test.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 24,
+  "p2p_total": 24,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/sqlfluff/core/templaters/placeholder.py",
+   "src/sqlfluff/rules/references/RF03.py"
+  ],
+  "fonctions_or": [
+   "src/sqlfluff/rules/references/RF03.py::_check_references"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 353.3,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 169.5
+}

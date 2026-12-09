@@ -1,0 +1,8 @@
+--- a/billing/pricing.py
++++ b/billing/pricing.py
+@@ -5,4 +5,4 @@
+ 
+ def discounted(price):
+     """Prix après remise."""
+-    return round(price * 0.1, 2)
++    return round(price * (1 - DISCOUNT_RATE), 2)

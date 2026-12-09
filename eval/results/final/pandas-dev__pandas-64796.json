@@ -1,0 +1,192 @@
+{
+ "instance_id": "pandas-dev__pandas-64796",
+ "debut": "2026-11-25T14:02:39",
+ "pull_s": 1023.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 15.2,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 12,
+   "f2p_total": 12,
+   "p2p_passent": 511,
+   "p2p_total": 511
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1771,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 15.4,
+  "install_rc": 0,
+  "install_s": 14.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pandas/core/indexes/base.py::Index._get_nearest_indexer",
+   "pandas/core/ops/array_ops.py::arithmetic_op",
+   "pandas/core/arrays/datetimelike.py::DatetimeLikeArrayMixin.__add__",
+   "pandas/core/arrays/categorical.py::Categorical.__array_ufunc__",
+   "pandas/core/ops/array_ops.py::_na_arithmetic_op"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 1511 fichiers, 9399 symboles, 7.959 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 8.0,
+   "reproduce": 63.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pandas/core/indexes/base.py::Index._get_nearest_indexer",
+   "pandas/core/arrays/categorical.py::Categorical.__array_ufunc__",
+   "pandas/core/arrays/base.py::ExtensionArray.__array_ufunc__",
+   "pandas/core/ops/array_ops.py::arithmetic_op",
+   "pandas/core/arrays/datetimelike.py::DatetimeLikeArrayMixin._add_datetimelike_scalar"
+  ],
+  "agent_s": 71.1,
+  "duree_totale_s": 120.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1261,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32855 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/debug_issue.py b/debug_issue.py\nnew file mode 100644\nindex 0000000000..77757b11fc\n--- /dev/null\n+++ b/debug_issue.py\n@@ -0,0 +1,68 @@\n+import pandas as pd\n+import numpy as np\n+\n+# Check what happens with NaT\n+print(\"pd.NaT:\", pd.NaT)\n+print(\"type(pd.NaT):\", type(pd.NaT))\n+\n+# Check what happens with tz-aware DatetimeIndex\n+idx_tz = pd.date_range('2020', 'now', tz='US/Central')\n+print(\"\\nidx_tz._values:\", idx_tz._values)\n+print(\"type(idx_tz._values):\", type(idx_tz._values))\n+\n+# Check what get_indexer returns for NaT\n+print(\"\\nidx_tz.get_indexer([pd.NaT]):\", idx_tz.get_indexer([pd.NaT]))\n+\n+# Check what get_indexer returns for NaT with method='nearest'\n+print(\"\\nidx_tz.get_indexer([pd.NaT], method='nearest'):\", idx_tz.get_indexer([pd.NaT], method='nearest'))\n+\n+# Check what happens with subtraction\n+print(\"\\nSubtraction test:\")\n+print(\"idx_tz._values:\", idx_tz._values)\n+\n+try:\n+    result = idx_tz._values - pd.NaT\n+    print(\"idx_tz._values - pd.NaT:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse\n+print(\"\\nNaT as scalar reverse test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeArray\n+print(\"\\nNaT as scalar reverse with DatetimeArray test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex\n+print(\"\\nNaT as scalar reverse with DatetimeIndex test:\")\n+try:\n+    result = pd.NaT - idx_tz\n+    print(\"pd.NaT - idx_tz:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values\n+print(\"\\nNaT as scalar reverse with DatetimeIndex._values test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values (tz-naive)\n+print(\"\\nNaT as scalar reverse with tz-naive DatetimeIndex._values test:\")\n+idx_naive = pd.date_range('2020', 'now')\n+try:\n+    result = pd.NaT - idx_naive._values\n+    print(\"pd.NaT - idx_naive._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\ndiff --git a/debug_issue2.py b/debug_issue2.py\nnew file mode 100644\nindex 0000000000..77757b11fc\n--- /dev/null\n+++ b/debug_issue2.py\n@@ -0,0 +1,68 @@\n+import pandas as pd\n+import numpy as np\n+\n+# Check what happens with NaT\n+print(\"pd.NaT:\", pd.NaT)\n+print(\"type(pd.NaT):\", type(pd.NaT))\n+\n+# Check what happens with tz-aware DatetimeIndex\n+idx_tz = pd.date_range('2020', 'now', tz='US/Central')\n+print(\"\\nidx_tz._values:\", idx_tz._values)\n+print(\"type(idx_tz._values):\", type(idx_tz._values))\n+\n+# Check what get_indexer returns for NaT\n+print(\"\\nidx_tz.get_indexer([pd.NaT]):\", idx_tz.get_indexer([pd.NaT]))\n+\n+# Check what get_indexer returns for NaT with method='nearest'\n+print(\"\\nidx_tz.get_indexer([pd.NaT], method='nearest'):\", idx_tz.get_indexer([pd.NaT], method='nearest'))\n+\n+# Check what happens with subtraction\n+print(\"\\nSubtraction test:\")\n+print(\"idx_tz._values:\", idx_tz._values)\n+\n+try:\n+    result = idx_tz._values - pd.NaT\n+    print(\"idx_tz._values - pd.NaT:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse\n+print(\"\\nNaT as scalar reverse test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeArray\n+print(\"\\nNaT as scalar reverse with DatetimeArray test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex\n+print(\"\\nNaT as scalar reverse with DatetimeIndex test:\")\n+try:\n+    result = pd.NaT - idx_tz\n+    print(\"pd.NaT - idx_tz:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values\n+print(\"\\nNaT as scalar reverse with DatetimeIndex._values test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values (tz-naive)\n+print(\"\\nNaT as scalar reverse with tz-naive DatetimeIndex._values test:\")\n+idx_naive = pd.date_range('2020', 'now')\n+try:\n+    result = pd.NaT - idx_naive._values\n+    print(\"pd.NaT - idx_naive._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\ndiff --git a/debug_issue3.py b/debug_issue3.py\nnew file mode 100644\nindex 0000000000..c34b93c99b\n--- /dev/null\n+++ b/debug_issue3.py\n@@ -0,0 +1,44 @@\n+import pandas as pd\n+import numpy as np\n+\n+# Check what happens with NaT\n+print(\"pd.NaT:\", pd.NaT)\n+print(\"type(pd.NaT):\", type(pd.NaT))\n+\n+# Check what happens with NaT as a scalar\n+print(\"\\nNaT as scalar:\")\n+print(\"pd.NaT:\", pd.NaT)\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeArray\n+print(\"\\nNaT as scalar reverse with DatetimeArray test:\")\n+idx_tz = pd.date_range('2020', 'now', tz='US/Central')\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex\n+print(\"\\nNaT as scalar reverse with DatetimeIndex test:\")\n+try:\n+    result = pd.NaT - idx_tz\n+    print(\"pd.NaT - idx_tz:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values\n+print(\"\\nNaT as scalar reverse with DatetimeIndex._values test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values (tz-naive)\n+print(\"\\nNaT as scalar reverse with tz-naive DatetimeIndex._values test:\")\n+idx_naive = pd.date_range('2020', 'now')\n+try:\n+    result = pd.NaT - idx_naive._values\n+    print(\"pd.NaT - idx_naive._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\ndiff --git a/debug_issue4.py b/debug_issue4.py\nnew file mode 100644\nindex 0000000000..c34b93c99b\n--- /dev/null\n+++ b/debug_issue4.py\n@@ -0,0 +1,44 @@\n+import pandas as pd\n+import numpy as np\n+\n+# Check what happens with NaT\n+print(\"pd.NaT:\", pd.NaT)\n+print(\"type(pd.NaT):\", type(pd.NaT))\n+\n+# Check what happens with NaT as a scalar\n+print(\"\\nNaT as scalar:\")\n+print(\"pd.NaT:\", pd.NaT)\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeArray\n+print(\"\\nNaT as scalar reverse with DatetimeArray test:\")\n+idx_tz = pd.date_range('2020', 'now', tz='US/Central')\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex\n+print(\"\\nNaT as scalar reverse with DatetimeIndex test:\")\n+try:\n+    result = pd.NaT - idx_tz\n+    print(\"pd.NaT - idx_tz:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values\n+print(\"\\nNaT as scalar reverse with DatetimeIndex._values test:\")\n+try:\n+    result = pd.NaT - idx_tz._values\n+    print(\"pd.NaT - idx_tz._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Check what happens with NaT as a scalar in reverse with DatetimeIndex._values (tz-naive)\n+print(\"\\nNaT as scalar reverse with tz-naive DatetimeIndex._values test:\")\n+idx_naive = pd.date_range('2020', 'now')\n+try:\n+    result = pd.NaT - idx_naive._values\n+    print(\"pd.NaT - idx_naive._values:\", result)\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\ndiff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 0000000000..192c05c3e4\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,56 @@\n+import pandas as pd\n+import numpy as np\n+\n+print(\"Testing get_loc with NaT and tz-aware DatetimeIndex\")\n+print(\"=\" * 60)\n+\n+# Test 1: NaT with tz-naive DatetimeIndex (should work)\n+print(\"\\nTest 1: tz-naive DatetimeIndex\")\n+try:\n+    result = pd.date_range('2020', 'now').get_loc(pd.NaT, method='nearest')\n+    print(f\"Result: {result}\")\n+    print(\"Expected: NaT\")\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Test 2: NaT with tz-aware DatetimeIndex (currently fails)\n+print(\"\\nTest 2: tz-aware DatetimeIndex\")\n+try:\n+    result = pd.date_range('2020', 'now', tz='US/Central').get_loc(pd.NaT, method='nearest')\n+    print(f\"Result: {result}\")\n+    print(\"Expected: NaT\")\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Test 3: get_indexer with NaT and tz-aware DatetimeIndex\n+print(\"\\nTest 3: get_indexer with NaT and tz-aware DatetimeIndex\")\n+try:\n+    idx = pd.date_range('2020', 'now', tz='US/Central')\n+    result = idx.get_indexer([pd.NaT], method='nearest')\n+    print(f\"Result: {result}\")\n+    print(\"Expected: [NaT]\")\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+# Test 4: Check what pd.NaT is\n+print(\"\\nTest 4: Check pd.NaT type\")\n+print(f\"pd.NaT: {pd.NaT}\")\n+print(f\"type(pd.NaT): {type(pd.NaT)}\")\n+\n+# Test 5: Check what happens with subtraction\n+print(\"\\nTest 5: Check subtraction behavior\")\n+idx_tz = pd.date_range('2020', 'now', tz='US/Central')\n+print(f\"idx_tz type: {type(idx_tz)}\")\n+print(f\"idx_tz.dtype: {idx_tz.dtype}\")\n+\n+try:\n+    result = idx_tz - pd.NaT\n+    print(f\"idx_tz - pd.NaT: {result}\")\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n+\n+try:\n+    result = pd.NaT - idx_tz\n+    print(f\"pd.NaT - idx_tz: {result}\")\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n",
+  "agent_s": 554.8,
+  "duree_totale_s": 575.4,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pandas-dev__pandas-64796",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider pandas/tests/indexes/datetimes/test_indexing.py pandas/tests/indexes/numeric/test_indexing.py pandas/tests/indexes/timedeltas/test_indexing.py pandas/tests/indexes/datetimes/test_indexing.py pandas/tests/indexes/numeric/test_indexing.py pandas/tests/indexes/timedeltas/test_indexing.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 12,
+  "p2p_passent": 511,
+  "p2p_total": 511,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pandas/core/indexes/base.py"
+  ],
+  "fonctions_or": [
+   "pandas/core/indexes/base.py::Index._get_indexer"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 2226.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 171.3
+}

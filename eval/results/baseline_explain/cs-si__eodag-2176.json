@@ -1,0 +1,23 @@
+{
+ "instance_id": "cs-si__eodag-2176",
+ "cause": "Le code tente d'appeler la méthode `asdict()` sur un objet `FieldInfo` retourné par `typing.get_type_hints()`, alors que cette méthode n'existe que pour les objets `dataclasses.Field`. Le mécanisme d'annotation de type utilise `FieldInfo` (probablement de `pydantic` ou une autre librairie) qui ne possède pas cette méthode.",
+ "file": "eodag/plugins/search/qssearch.py",
+ "symbol": "StacSearch.discover_queryables",
+ "line": 2296,
+ "evidence": [
+  {
+   "file": "eodag/plugins/search/qssearch.py",
+   "line": 2296,
+   "note": "La ligne tente d'appeler `asdict()` sur `provider_queryable_fieldinfo`, qui est identifié comme un `FieldInfo` dans l'erreur, mais cette méthode n'est pas disponible sur ce type d'objet."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "eodag/plugins/search/qssearch.py::StacSearch.discover_queryables",
+  "eodag/api/core.py::EODataAccessGateway._do_search",
+  "eodag/api/core.py::EODataAccessGateway.search_all",
+  "eodag/api/core.py::EODataAccessGateway.list_queryables",
+  "eodag/plugins/search/base.py::Search.list_queryables"
+ ],
+ "candidats_absents": []
+}

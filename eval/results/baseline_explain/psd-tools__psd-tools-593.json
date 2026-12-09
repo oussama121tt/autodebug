@@ -1,0 +1,17 @@
+{
+ "instance_id": "psd-tools__psd-tools-593",
+ "cause": "Lors de l'appel à `composite()` sans arguments, la méthode par défaut utilise une couleur de fond (souvent blanche ou noire selon l'implémentation interne) au lieu de préserver la transparence globale du document, ce qui écrase le canal alpha.",
+ "file": "src/psd_tools/api/psd_image.py",
+ "symbol": "PSDImage.composite",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/psd_tools/api/psd_image.py::PSDImage.open",
+  "src/psd_tools/api/psd_image.py::PSDImage.save",
+  "src/psd_tools/api/smart_object.py::SmartObject.save",
+  "src/psd_tools/api/adjustments.py::GradientMap.mode",
+  "src/psd_tools/api/psd_image.py::PSDImage.image_resources"
+ ],
+ "candidats_absents": []
+}

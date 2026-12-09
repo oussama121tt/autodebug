@@ -1,0 +1,843 @@
+{
+  "etiquette": "exploratoire",
+  "taches": 199,
+  "taches_avec_fonction_cible": 198,
+  "controle_rang_v4_extraction": "199/199",
+  "controle_rang_v4_reference_recalculee": "199/199",
+  "corpus_embeddings": {
+    "phrases": 235407,
+    "mots": 34386553,
+    "vocab_word2vec": 85501,
+    "vocab_fasttext": 85501
+  },
+  "reglages": {
+    "dim": 100,
+    "epoques": 5,
+    "fenetre": 5,
+    "min_count": 2,
+    "skipgram": true,
+    "fasttext_ngrammes": [
+      3,
+      6
+    ],
+    "rrf_k": 60,
+    "glove": "glove-wiki-gigaword-100 (glove.6B.100d)"
+  },
+  "versions": {
+    "python": "3.12.10",
+    "nltk": "3.10.4",
+    "gensim": "4.4.0",
+    "bm25s": "0.3.16",
+    "numpy": "2.5.5"
+  },
+  "resultats": {
+    "reference_v4": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.4121,
+          "ic95": [
+            0.3467,
+            0.4824
+          ]
+        },
+        "acc5": {
+          "valeur": 0.7437,
+          "ic95": [
+            0.6834,
+            0.804
+          ]
+        },
+        "mrr": {
+          "valeur": 0.5627,
+          "ic95": [
+            0.5096,
+            0.6165
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 0,
+          "variante_seule": 0,
+          "p": 1.0
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.2424,
+          "ic95": [
+            0.1818,
+            0.303
+          ]
+        },
+        "acc5": {
+          "valeur": 0.4899,
+          "ic95": [
+            0.4242,
+            0.5606
+          ]
+        },
+        "mrr": {
+          "valeur": 0.35,
+          "ic95": [
+            0.297,
+            0.4052
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 0,
+          "variante_seule": 0,
+          "p": 1.0
+        }
+      }
+    },
+    "a_mots_vides": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.4573,
+          "ic95": [
+            0.392,
+            0.5276
+          ]
+        },
+        "acc5": {
+          "valeur": 0.794,
+          "ic95": [
+            0.7337,
+            0.8492
+          ]
+        },
+        "mrr": {
+          "valeur": 0.6037,
+          "ic95": [
+            0.5519,
+            0.6562
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 5,
+          "variante_seule": 15,
+          "p": 0.0414
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.2576,
+          "ic95": [
+            0.197,
+            0.3182
+          ]
+        },
+        "acc5": {
+          "valeur": 0.5152,
+          "ic95": [
+            0.4444,
+            0.5808
+          ]
+        },
+        "mrr": {
+          "valeur": 0.3722,
+          "ic95": [
+            0.3187,
+            0.4279
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 6,
+          "variante_seule": 11,
+          "p": 0.3323
+        }
+      }
+    },
+    "b_porter": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.407,
+          "ic95": [
+            0.3417,
+            0.4724
+          ]
+        },
+        "acc5": {
+          "valeur": 0.7588,
+          "ic95": [
+            0.6985,
+            0.8141
+          ]
+        },
+        "mrr": {
+          "valeur": 0.5616,
+          "ic95": [
+            0.5093,
+            0.6149
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 5,
+          "variante_seule": 8,
+          "p": 0.5811
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.2525,
+          "ic95": [
+            0.1919,
+            0.3131
+          ]
+        },
+        "acc5": {
+          "valeur": 0.4949,
+          "ic95": [
+            0.4242,
+            0.5606
+          ]
+        },
+        "mrr": {
+          "valeur": 0.3587,
+          "ic95": [
+            0.305,
+            0.4146
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 7,
+          "variante_seule": 8,
+          "p": 1.0
+        }
+      }
+    },
+    "c_lemmes": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.4221,
+          "ic95": [
+            0.3518,
+            0.4925
+          ]
+        },
+        "acc5": {
+          "valeur": 0.7538,
+          "ic95": [
+            0.6935,
+            0.8141
+          ]
+        },
+        "mrr": {
+          "valeur": 0.5664,
+          "ic95": [
+            0.5117,
+            0.6217
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 7,
+          "variante_seule": 9,
+          "p": 0.8036
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.2424,
+          "ic95": [
+            0.1818,
+            0.303
+          ]
+        },
+        "acc5": {
+          "valeur": 0.4899,
+          "ic95": [
+            0.4192,
+            0.5606
+          ]
+        },
+        "mrr": {
+          "valeur": 0.3467,
+          "ic95": [
+            0.2937,
+            0.402
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 9,
+          "variante_seule": 9,
+          "p": 1.0
+        }
+      }
+    },
+    "d_vides_lemmes_porter": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.4523,
+          "ic95": [
+            0.3819,
+            0.5226
+          ]
+        },
+        "acc5": {
+          "valeur": 0.799,
+          "ic95": [
+            0.7437,
+            0.8543
+          ]
+        },
+        "mrr": {
+          "valeur": 0.6069,
+          "ic95": [
+            0.5547,
+            0.6589
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 5,
+          "variante_seule": 16,
+          "p": 0.0266
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.2576,
+          "ic95": [
+            0.197,
+            0.3182
+          ]
+        },
+        "acc5": {
+          "valeur": 0.5152,
+          "ic95": [
+            0.4444,
+            0.5859
+          ]
+        },
+        "mrr": {
+          "valeur": 0.3806,
+          "ic95": [
+            0.3273,
+            0.4351
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 10,
+          "variante_seule": 15,
+          "p": 0.4244
+        }
+      }
+    },
+    "word2vec_skipgram": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.2513,
+          "ic95": [
+            0.191,
+            0.3116
+          ]
+        },
+        "acc5": {
+          "valeur": 0.5126,
+          "ic95": [
+            0.4422,
+            0.5829
+          ]
+        },
+        "mrr": {
+          "valeur": 0.3788,
+          "ic95": [
+            0.326,
+            0.4338
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 56,
+          "variante_seule": 10,
+          "p": 0.0
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.1111,
+          "ic95": [
+            0.0707,
+            0.1566
+          ]
+        },
+        "acc5": {
+          "valeur": 0.2374,
+          "ic95": [
+            0.1768,
+            0.298
+          ]
+        },
+        "mrr": {
+          "valeur": 0.1847,
+          "ic95": [
+            0.1427,
+            0.2304
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 61,
+          "variante_seule": 11,
+          "p": 0.0
+        }
+      }
+    },
+    "fasttext": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.2462,
+          "ic95": [
+            0.1859,
+            0.3065
+          ]
+        },
+        "acc5": {
+          "valeur": 0.5226,
+          "ic95": [
+            0.4523,
+            0.593
+          ]
+        },
+        "mrr": {
+          "valeur": 0.3782,
+          "ic95": [
+            0.3248,
+            0.4314
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 56,
+          "variante_seule": 12,
+          "p": 0.0
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.0909,
+          "ic95": [
+            0.0556,
+            0.1313
+          ]
+        },
+        "acc5": {
+          "valeur": 0.2273,
+          "ic95": [
+            0.1717,
+            0.2879
+          ]
+        },
+        "mrr": {
+          "valeur": 0.164,
+          "ic95": [
+            0.1256,
+            0.207
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 62,
+          "variante_seule": 10,
+          "p": 0.0
+        }
+      }
+    },
+    "glove_6b_100d": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.201,
+          "ic95": [
+            0.1457,
+            0.2563
+          ]
+        },
+        "acc5": {
+          "valeur": 0.5126,
+          "ic95": [
+            0.4422,
+            0.5829
+          ]
+        },
+        "mrr": {
+          "valeur": 0.3369,
+          "ic95": [
+            0.287,
+            0.3884
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 58,
+          "variante_seule": 12,
+          "p": 0.0
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.0657,
+          "ic95": [
+            0.0354,
+            0.101
+          ]
+        },
+        "acc5": {
+          "valeur": 0.1717,
+          "ic95": [
+            0.1212,
+            0.2273
+          ]
+        },
+        "mrr": {
+          "valeur": 0.1333,
+          "ic95": [
+            0.0989,
+            0.1712
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 69,
+          "variante_seule": 6,
+          "p": 0.0
+        }
+      }
+    },
+    "rrf_bm25_word2vec_skipgram": {
+      "fichier": {
+        "n": 199,
+        "acc1": {
+          "valeur": 0.2864,
+          "ic95": [
+            0.2261,
+            0.3518
+          ]
+        },
+        "acc5": {
+          "valeur": 0.603,
+          "ic95": [
+            0.5377,
+            0.6734
+          ]
+        },
+        "mrr": {
+          "valeur": 0.4332,
+          "ic95": [
+            0.3802,
+            0.4871
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 36,
+          "variante_seule": 8,
+          "p": 0.0
+        }
+      },
+      "fonction": {
+        "n": 198,
+        "acc1": {
+          "valeur": 0.1313,
+          "ic95": [
+            0.0859,
+            0.1818
+          ]
+        },
+        "acc5": {
+          "valeur": 0.3535,
+          "ic95": [
+            0.2879,
+            0.4242
+          ]
+        },
+        "mrr": {
+          "valeur": 0.237,
+          "ic95": [
+            0.1923,
+            0.2842
+          ]
+        },
+        "mcnemar_acc5_vs_reference": {
+          "ref_seule": 40,
+          "variante_seule": 13,
+          "p": 0.0003
+        }
+      }
+    }
+  },
+  "meilleur_embedding": "word2vec_skipgram",
+  "voisins": {
+    "parse": {
+      "word2vec": [
+        "return",
+        "from",
+        "exprstr",
+        "match",
+        "773803"
+      ],
+      "fasttext": [
+        "parsestr",
+        "parseutc",
+        "arse",
+        "parses",
+        "parseopt"
+      ],
+      "glove": [
+        "parsing",
+        "parsed",
+        "decipher",
+        "enumerate",
+        "summarize"
+      ]
+    },
+    "timeout": {
+      "word2vec": [
+        "touchtime",
+        "settimeout",
+        "recvtimeout",
+        "gettimeout",
+        "retries"
+      ],
+      "fasttext": [
+        "wtimeout",
+        "ctimeout",
+        "recvtimeout",
+        "idletimeout",
+        "timeouts"
+      ],
+      "glove": [
+        "timeouts",
+        "intermission",
+        "buzzer",
+        "halftime",
+        "time-out"
+      ]
+    },
+    "encode": {
+      "word2vec": [
+        "decode",
+        "utf",
+        "encoded",
+        "urlsafe",
+        "altchars"
+      ],
+      "fasttext": [
+        "aencode",
+        "decode",
+        "encoded",
+        "encodebytes",
+        "bencode"
+      ],
+      "glove": [
+        "encoded",
+        "encodes",
+        "encoding",
+        "decode",
+        "synthesize"
+      ]
+    },
+    "request": {
+      "word2vec": [
+        "response",
+        "getresponse",
+        "requests",
+        "connectionstate",
+        "reshdr"
+      ],
+      "fasttext": [
+        "vrequest",
+        "xmlhttprequest",
+        "badrequest",
+        "reques",
+        "putrequest"
+      ],
+      "glove": [
+        "requested",
+        "requests",
+        "refused",
+        "requesting",
+        "permission"
+      ]
+    },
+    "thread": {
+      "word2vec": [
+        "threading",
+        "iothread",
+        "wpool",
+        "heartbeater",
+        "daemon"
+      ],
+      "fasttext": [
+        "threadnum",
+        "threadport",
+        "threadid",
+        "threading",
+        "threadpool"
+      ],
+      "glove": [
+        "threads",
+        "strands",
+        "weave",
+        "yarn",
+        "needle"
+      ]
+    }
+  },
+  "hors_vocabulaire": {
+    "issues_tokens": 51152,
+    "issues_hors_glove": 0.0928,
+    "issues_hors_word2vec": 0.0438,
+    "issues_hors_vocab_fasttext_mais_vecteur_par_sous_mots": 0.0438,
+    "vocab_code_mots": 110682,
+    "vocab_code_hors_glove": 0.6719,
+    "exemples_hors_glove": [
+      "0008",
+      "abspath",
+      "abstractmethod",
+      "addnodes",
+      "addr",
+      "afni",
+      "arange",
+      "argparse",
+      "argstr",
+      "argv",
+      "asarray",
+      "astropy",
+      "astype",
+      "async",
+      "asyncio",
+      "attr",
+      "attrib",
+      "attrs",
+      "basename",
+      "bioregistry",
+      "bkg",
+      "bqm",
+      "cfdm",
+      "charmcraft",
+      "ckv"
+    ]
+  },
+  "exemples_tokens": {
+    "getUserNames": {
+      "reference_v4": [
+        "getusernames",
+        "get",
+        "user",
+        "names"
+      ],
+      "a_mots_vides": [
+        "getusernames",
+        "get",
+        "user",
+        "names"
+      ],
+      "b_porter": [
+        "getusernam",
+        "get",
+        "user",
+        "name"
+      ],
+      "c_lemmes": [
+        "getusernames",
+        "get",
+        "user",
+        "name"
+      ],
+      "d_vides_lemmes_porter": [
+        "getusernam",
+        "get",
+        "user",
+        "name"
+      ]
+    },
+    "parse_http_response": {
+      "reference_v4": [
+        "parse_http_response",
+        "parse",
+        "http",
+        "response"
+      ],
+      "a_mots_vides": [
+        "parse_http_response",
+        "parse",
+        "http",
+        "response"
+      ],
+      "b_porter": [
+        "parse_http_respons",
+        "pars",
+        "http",
+        "respons"
+      ],
+      "c_lemmes": [
+        "parse_http_response",
+        "parse",
+        "http",
+        "response"
+      ],
+      "d_vides_lemmes_porter": [
+        "parse_http_respons",
+        "pars",
+        "http",
+        "respons"
+      ]
+    },
+    "HTTPServerError timed out while connecting": {
+      "reference_v4": [
+        "httpservererror",
+        "http",
+        "server",
+        "error",
+        "timed",
+        "out",
+        "while",
+        "connecting"
+      ],
+      "a_mots_vides": [
+        "httpservererror",
+        "http",
+        "server",
+        "error",
+        "timed",
+        "connecting"
+      ],
+      "b_porter": [
+        "httpservererror",
+        "http",
+        "server",
+        "error",
+        "time",
+        "out",
+        "while",
+        "connect"
+      ],
+      "c_lemmes": [
+        "httpservererror",
+        "http",
+        "server",
+        "error",
+        "time",
+        "out",
+        "while",
+        "connect"
+      ],
+      "d_vides_lemmes_porter": [
+        "httpservererror",
+        "http",
+        "server",
+        "error",
+        "time",
+        "connect"
+      ]
+    }
+  },
+  "duree_s": 487.2
+}

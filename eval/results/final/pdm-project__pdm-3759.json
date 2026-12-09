@@ -1,0 +1,175 @@
+{
+ "instance_id": "pdm-project__pdm-3759",
+ "debut": "2026-11-25T21:07:47",
+ "pull_s": 193.4,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [
+   "tests/test_project.py::test_find_interpreters_with_PDM_IGNORE_ACTIVE_VENV[True]"
+  ],
+  "n_p2p_exclus": 1,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 62,
+   "p2p_total": 63
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 895,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/pdm/models/markers.py::EnvSpec.markers_with_python",
+   "src/pdm/project/core.py::Project.python",
+   "src/pdm/models/markers.py::EnvSpec",
+   "src/pdm/models/markers.py::EnvSpec.from_marker",
+   "src/pdm/cli/commands/python.py::InstallCommand"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (invalid syntax. Perhaps you forgot a comma?)"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 226 fichiers, 1536 symboles, 0.572 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: rejet (syntaxe invalide (invalid syntax. Perhaps you forgot a comma?))",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 6220)",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 6220)",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.6,
+   "reproduce": 286.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/pdm/models/markers.py::EnvSpec.markers_with_python",
+   "src/pdm/models/markers.py::EnvSpec",
+   "src/pdm/models/markers.py::EnvSpec.from_marker",
+   "src/pdm/cli/commands/python.py::InstallCommand",
+   "src/pdm/cli/commands/python.py::InstallCommand.add_arguments"
+  ],
+  "agent_s": 287.1,
+  "duree_totale_s": 335.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1727,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.3,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (33327 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 124.9,
+  "duree_totale_s": 155.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/pdm/core.py"
+  ],
+  "fonctions_or": [
+   "src/pdm/core.py::Core._get_cli_args",
+   "src/pdm/core.py::Core.get_command"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 562.5,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 174.2
+}

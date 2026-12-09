@@ -1,0 +1,194 @@
+{
+ "instance_id": "pypa__build-1027",
+ "debut": "2026-11-25T13:12:21",
+ "pull_s": 84.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 60,
+   "p2p_total": 60
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2557,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.7,
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "tasks/release.py::create_release_commit",
+   "tasks/release.py::main",
+   "tasks/release.py::get_remote",
+   "tasks/release.py::resolve_version",
+   "tasks/release.py::tag_release_commit"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 21 fichiers, 7 symboles, 0.083 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.1,
+   "reproduce": 86.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "tasks/release.py::create_release_commit",
+   "tasks/release.py::main",
+   "tasks/release.py::get_remote",
+   "tasks/release.py::resolve_version",
+   "tasks/release.py::tag_release_commit"
+  ],
+  "agent_s": 86.2,
+  "duree_totale_s": 120.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2937,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.4,
+  "reseau_coupe": true,
+  "exit_status": "Submitted",
+  "n_appels_modele": 42,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 0000000..627b829\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,25 @@\n+import importlib.metadata\n+\n+import build\n+\n+\n+def get_version(distribution_name: str) -> str | None:\n+    try:\n+        return importlib.metadata.version(distribution_name)\n+    except ModuleNotFoundError:\n+        return None\n+\n+\n+# Some version of packaging is installed:\n+packaging_ver = importlib.metadata.version(\"packaging\")\n+assert packaging_ver is not None and packaging_ver != \"24.1\"\n+print(\n+    f\"{tuple(build.check_dependency(\"packaging @ git+https://github.com/pypa/packaging.git@24.1\")) = !r}\"\n+)\n+\n+# No version of sniffio is installed:\n+sniffio_ver = get_version(\"sniffio\")\n+assert sniffio_ver is None\n+print(\n+    f\"{tuple(build.check_dependency(\"sniffio @ git+https://github.com/python-trio/sniffio.git@v1.3.1\")) = !r}\"\n+)\ndiff --git a/src/build/_util.py b/src/build/_util.py\nindex c5a351a..f810436 100644\n--- a/src/build/_util.py\n+++ b/src/build/_util.py\n@@ -58,6 +58,22 @@ def check_dependency(\n         if req.specifier and not req.specifier.contains(dist.version, prereleases=True):\n             # the installed version is incompatible.\n             yield (*ancestral_req_strings, normalised_req_string)\n+        elif req.url:\n+            # Check if the package was installed from the specified URL\n+            try:\n+                direct_url = dist.read_text('direct_url.json')\n+                if direct_url is None:\n+                    # No direct_url.json means it wasn't installed from a URL\n+                    yield (*ancestral_req_strings, normalised_req_string)\n+                else:\n+                    import json\n+                    direct_url_data = json.loads(direct_url)\n+                    # Check if the URL matches (normalize both for comparison)\n+                    if direct_url_data.get('url') != req.url:\n+                        yield (*ancestral_req_strings, normalised_req_string)\n+            except (json.JSONDecodeError, OSError):\n+                # If we can't read or parse direct_url.json, assume it's not from the URL\n+                yield (*ancestral_req_strings, normalised_req_string)\n         elif dist.requires:\n             for other_req_string in dist.requires:\n                 # yields transitive dependencies that are not satisfied.\ndiff --git a/test_edge_cases.py b/test_edge_cases.py\nnew file mode 100644\nindex 0000000..84f6256\n--- /dev/null\n+++ b/test_edge_cases.py\n@@ -0,0 +1,63 @@\n+import importlib.metadata\n+import build\n+\n+\n+def get_version(distribution_name: str) -> str | None:\n+    try:\n+        return importlib.metadata.version(distribution_name)\n+    except ModuleNotFoundError:\n+        return None\n+\n+\n+# Test 1: Regular requirement without URL (should work as before)\n+print(\"Test 1: Regular requirement without URL\")\n+packaging_ver = get_version(\"packaging\")\n+print(f\"  packaging version: {packaging_ver}\")\n+result = tuple(build.check_dependency(\"packaging\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: () (since packaging is installed)\")\n+print()\n+\n+# Test 2: Requirement with specifier but no URL\n+print(\"Test 2: Requirement with specifier but no URL\")\n+result = tuple(build.check_dependency(\"packaging>=25.0\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: () (since packaging 26.0 >= 25.0)\")\n+print()\n+\n+# Test 3: Requirement with specifier that fails\n+print(\"Test 3: Requirement with specifier that fails\")\n+result = tuple(build.check_dependency(\"packaging>=99.0\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: (('packaging>=99.0',),) (since 26.0 < 99.0)\")\n+print()\n+\n+# Test 4: URL requirement with version that doesn't match\n+print(\"Test 4: URL requirement with version that doesn't match\")\n+result = tuple(build.check_dependency(\"packaging @ git+https://github.com/pypa/packaging.git@24.1\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: (('packaging @ git+https://github.com/pypa/packaging.git@24.1',),) (since not installed from URL)\")\n+print()\n+\n+# Test 5: Non-existent package\n+print(\"Test 5: Non-existent package\")\n+result = tuple(build.check_dependency(\"nonexistent-package\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: (('nonexistent-package',),)\")\n+print()\n+\n+# Test 6: URL requirement for non-existent package\n+print(\"Test 6: URL requirement for non-existent package\")\n+result = tuple(build.check_dependency(\"nonexistent @ git+https://github.com/example/nonexistent.git\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: (('nonexistent @ git+https://github.com/example/nonexistent.git',),)\")\n+print()\n+\n+# Test 7: Requirement with extras\n+print(\"Test 7: Requirement with extras\")\n+result = tuple(build.check_dependency(\"packaging[extra1,extra2]\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: () (since packaging is installed)\")\n+print()\n+\n+print(\"All tests completed!\")\ndiff --git a/test_edge_cases2.py b/test_edge_cases2.py\nnew file mode 100644\nindex 0000000..88a816f\n--- /dev/null\n+++ b/test_edge_cases2.py\n@@ -0,0 +1,47 @@\n+import importlib.metadata\n+import build\n+\n+\n+def get_version(distribution_name: str) -> str | None:\n+    try:\n+        return importlib.metadata.version(distribution_name)\n+    except ModuleNotFoundError:\n+        return None\n+\n+\n+# Test 1: URL requirement with specifier that matches\n+print(\"Test 1: URL requirement with specifier that matches\")\n+result = tuple(build.check_dependency(\"packaging @ git+https://github.com/pypa/packaging.git@26.0\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: () (since version 26.0 matches)\")\n+print()\n+\n+# Test 2: URL requirement with specifier that doesn't match\n+print(\"Test 2: URL requirement with specifier that doesn't match\")\n+result = tuple(build.check_dependency(\"packaging @ git+https://github.com/pypa/packaging.git@24.1>=25.0\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: (('packaging @ git+https://github.com/pypa/packaging.git@24.1>=25.0',),) (since 24.1 < 25.0)\")\n+print()\n+\n+# Test 3: URL requirement with extras\n+print(\"Test 3: URL requirement with extras\")\n+result = tuple(build.check_dependency(\"packaging[extra1] @ git+https://github.com/pypa/packaging.git@24.1\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: (('packaging[extra1] @ git+https://github.com/pypa/packaging.git@24.1',),) (since not installed from URL)\")\n+print()\n+\n+# Test 4: Regular requirement with specifier that matches\n+print(\"Test 4: Regular requirement with specifier that matches\")\n+result = tuple(build.check_dependency(\"packaging>=25.0\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: () (since packaging 26.0 >= 25.0)\")\n+print()\n+\n+# Test 5: Regular requirement with specifier that doesn't match\n+print(\"Test 5: Regular requirement with specifier that doesn't match\")\n+result = tuple(build.check_dependency(\"packaging>=99.0\"))\n+print(f\"  Result: {result}\")\n+print(f\"  Expected: (('packaging>=99.0',),) (since 26.0 < 99.0)\")\n+print()\n+\n+print(\"All tests completed!\")\n",
+  "agent_s": 353.3,
+  "duree_totale_s": 375.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pypa__build-1027",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_projectbuilder.py tests/test_projectbuilder.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 4,
+  "f2p_total": 4,
+  "p2p_passent": 58,
+  "p2p_total": 60,
+  "p2p_echecs": [
+   "tests/test_projectbuilder.py::test_check_dependency_vcs_url_matching_direct_url_is_met[False]",
+   "tests/test_projectbuilder.py::test_check_dependency_vcs_url_no_revision_is_met[False]"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/build/_util.py"
+  ],
+  "fonctions_or": [],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 547.5,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 189.8
+}

@@ -1,0 +1,147 @@
+{
+ "instance_id": "raullenchai__rapid-mlx-228",
+ "debut": "2026-11-25T15:45:07",
+ "pull_s": 160.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 30,
+   "p2p_total": 30
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2387,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.2,
+  "install_rc": 0,
+  "install_s": 19.9,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "vllm_mlx/output_router.py::OutputRouter.from_tokenizer",
+   "vllm_mlx/output_router.py::OutputRouter",
+   "vllm_mlx/reasoning/deepseek_r1_parser.py::DeepSeekR1ReasoningParser",
+   "vllm_mlx/reasoning/base.py::ReasoningParser",
+   "vllm_mlx/reasoning/deepseek_r1_parser.py::DeepSeekR1ReasoningParser.extract_reasoning_streaming"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [],
+  "evenements": [
+   "index: 296 fichiers, 1877 symboles, 1.375 s",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 3: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 3: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 1: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 2: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "reproduce essai 3: échec LLM (sortie invalide pour le nœud reproduce après 3 essais : Invalid JSON: EOF while parsing a string at line 1 column 3355)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.4,
+   "reproduce": 790.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "vllm_mlx/output_router.py::OutputRouter.from_tokenizer",
+   "vllm_mlx/output_router.py::OutputRouter",
+   "vllm_mlx/reasoning/deepseek_r1_parser.py::DeepSeekR1ReasoningParser",
+   "vllm_mlx/reasoning/base.py::ReasoningParser",
+   "vllm_mlx/reasoning/deepseek_r1_parser.py::DeepSeekR1ReasoningParser.extract_reasoning_streaming"
+  ],
+  "agent_s": 791.5,
+  "duree_totale_s": 840.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2350,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.2,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32792 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/test_deepseek_tokens.py b/test_deepseek_tokens.py\nnew file mode 100644\nindex 0000000..6679859\n--- /dev/null\n+++ b/test_deepseek_tokens.py\n@@ -0,0 +1,39 @@\n+\"\"\"Test script to find DeepSeek R1 token IDs.\"\"\"\n+import sys\n+sys.path.insert(0, '/testbed')\n+\n+from transformers import AutoTokenizer\n+\n+# Test with DeepSeek R1 model\n+model_name = \"mlx-community/DeepSeek-R1-0528-Qwen3-8B-4bit\"\n+\n+try:\n+    tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)\n+    print(f\"Tokenizer loaded: {type(tokenizer)}\")\n+    print(f\"Tokenizer class: {tokenizer.__class__.__name__}\")\n+    \n+    # Check for think tags\n+    if \"<think>\" in tokenizer.get_vocab():\n+        print(f\"Found <think> token ID: {tokenizer.get_vocab()['<think>']}\")\n+    else:\n+        print(\"NOT FOUND: <think> token\")\n+    \n+    if \"</think>\" in tokenizer.get_vocab():\n+        print(f\"Found </think> token ID: {tokenizer.get_vocab()['</think>']}\")\n+    else:\n+        print(\"NOT FOUND: </think> token\")\n+    \n+    # List some special tokens\n+    print(\"\\nSpecial tokens:\")\n+    for key in [\"<bos>\", \"<eos>\", \"<pad>\", \"<unk>\"]:\n+        if key in tokenizer.get_vocab():\n+            print(f\"  {key}: {tokenizer.get_vocab()[key]}\")\n+    \n+    # Check if tokenizer has think_start and think_end\n+    print(f\"\\nHas think_start: {'think_start' in tokenizer}\")\n+    print(f\"Has think_end: {'think_end' in tokenizer}\")\n+    \n+except Exception as e:\n+    print(f\"Error loading tokenizer: {e}\")\n+    import traceback\n+    traceback.print_exc()\ndiff --git a/tests/test_output_router.py b/tests/test_output_router.py\nindex 922d811..c3f107b 100644\n--- a/tests/test_output_router.py\n+++ b/tests/test_output_router.py\n@@ -410,3 +410,89 @@ class TestStateReset:\n         router.reset()\n         e2 = router.feed(9259)  # \"Hello\"\n         assert e2.channel == Channel.CONTENT\n+\n+\n+# DeepSeek R1 vocabulary subset (same think tags as Qwen3).\n+# DeepSeek-R1-0528-Qwen3-8B-4bit uses <think>...</think> tags.\n+DEEPSEEK_R1_VOCAB = {\n+    \"<think>\": 248068,\n+    \"</think>\": 248069,\n+    \"Step\": 1001,\n+    \"1:\": 1002,\n+    \"Analyze\": 1003,\n+    \"the\": 1004,\n+    \"problem\": 1005,\n+    \"and\": 1006,\n+    \"solve\": 1007,\n+    \"it\": 1008,\n+    \"The\": 1009,\n+    \"answer\": 1010,\n+    \"is\": 1011,\n+    \"42\": 1012,\n+}\n+\n+DEEPSEEK_R1_TOKENIZER = FakeTokenizer(DEEPSEEK_R1_VOCAB)\n+\n+\n+class TestDeepSeekR1ThinkRouting:\n+    \"\"\"Test DeepSeek R1 <think> routing.\"\"\"\n+\n+    def test_think_block_routes_to_reasoning_then_content(self):\n+        \"\"\"<think> payload routes to reasoning until </think>.\"\"\"\n+        router = OutputRouter.from_tokenizer(DEEPSEEK_R1_TOKENIZER)\n+        assert router is not None\n+\n+        assert router.feed(248068) is None  # <think>\n+        assert router.state == RouterState.THINKING\n+\n+        reasoning = router.feed(1001)  # Step\n+        assert reasoning is not None\n+        assert reasoning.channel == Channel.REASONING\n+        assert reasoning.text == \"Step\"\n+\n+        assert router.feed(248069) is None  # </think>\n+        assert router.state == RouterState.CONTENT\n+\n+        content = router.feed(1009)  # The\n+        assert content is not None\n+        assert content.channel == Channel.CONTENT\n+        assert content.text == \"The\"\n+\n+    def test_orphan_think_end_switches_to_content(self):\n+        \"\"\"A lone </think> is suppressed and following tokens are content.\"\"\"\n+        router = OutputRouter.from_tokenizer(DEEPSEEK_R1_TOKENIZER)\n+        assert router is not None\n+\n+        assert router.feed(248069) is None\n+        assert router.state == RouterState.CONTENT\n+\n+        event = router.feed(1009)\n+        assert event is not None\n+        assert event.channel == Channel.CONTENT\n+\n+    def test_no_tag_output_routes_as_content(self):\n+        \"\"\"Plain DeepSeek R1 output with no think tags passes through as content.\"\"\"\n+        router = OutputRouter.from_tokenizer(DEEPSEEK_R1_TOKENIZER)\n+        assert router is not None\n+\n+        event = router.feed(1009)\n+        assert event is not None\n+        assert event.channel == Channel.CONTENT\n+        assert event.text == \"The\"\n+\n+    def test_feed_sequence_separates_reasoning_and_content(self):\n+        \"\"\"Batch routing separates DeepSeek R1 reasoning and answer text.\"\"\"\n+        router = OutputRouter.from_tokenizer(DEEPSEEK_R1_TOKENIZER)\n+        assert router is not None\n+\n+        result = router.feed_sequence([248068, 1001, 1002, 1003, 248069, 1009, 1010, 1011, 1012])\n+        assert result[\"reasoning\"] == \"Step1:Analyze\"\n+        assert result[\"content\"] == \"Theansweris42\"\n+        assert result[\"tool_calls\"] is None\n+\n+    def test_deepseek_r1_detected_from_tokenizer(self):\n+        \"\"\"DeepSeek R1 tokenizer think tags are auto-detected.\"\"\"\n+        router = OutputRouter.from_tokenizer(DEEPSEEK_R1_TOKENIZER)\n+        assert router is not None\n+        assert router.map.think_start == 248068\n+        assert router.map.think_end == 248069\n",
+  "agent_s": 260.2,
+  "duree_totale_s": 285.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "raullenchai__rapid-mlx-228",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_output_router.py tests/test_output_router.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 2,
+  "p2p_passent": 30,
+  "p2p_total": 30,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "vllm_mlx/output_router.py"
+  ],
+  "fonctions_or": [
+   "vllm_mlx/output_router.py::OutputRouter.feed",
+   "vllm_mlx/output_router.py::OutputRouter.from_tokenizer"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1179.7,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 164.3
+}

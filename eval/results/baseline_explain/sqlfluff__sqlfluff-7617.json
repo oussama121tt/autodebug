@@ -1,0 +1,17 @@
+{
+ "instance_id": "sqlfluff__sqlfluff-7617",
+ "cause": "L'option `ignore = templating` dans la configuration active un mécanisme de suppression des règles appliquées aux zones templated, ce qui empêche la détection des erreurs de mise en forme (indentation, longueur de ligne) sur le contenu résultant du template, même si le templater échoue ou produit un résultat non valide.",
+ "file": "src/sqlfluff/core/config/overrides.py",
+ "symbol": "FluffConfig.get_section",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/sqlfluff/utils/reflow/config.py::ReflowConfig.from_fluff_config",
+  "src/sqlfluff/utils/reflow/sequence.py::ReflowSequence.reindent",
+  "src/sqlfluff/rules/layout/LT02.py::Rule_LT02",
+  "src/sqlfluff/utils/reflow/sequence.py::ReflowSequence.break_long_lines",
+  "src/sqlfluff/utils/reflow/config.py::ReflowConfig"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,159 @@
+{
+ "instance_id": "canonical__charmcraft-1365",
+ "debut": "2026-11-25T00:03:25",
+ "pull_s": 176.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 6.4,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 32,
+   "p2p_total": 32
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 974,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 6.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "charmcraft/charm_builder.py::CharmBuilder._install_dependencies",
+   "charmcraft/charm_builder.py::CharmBuilder.handle_dependencies",
+   "charmcraft/charm_builder.py::main",
+   "charmcraft/utils/package.py::get_pypi_packages",
+   "charmcraft/utils/package.py::get_pip_command"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   }
+  ],
+  "evenements": [
+   "index: 123 fichiers, 470 symboles, 0.359 s",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.4,
+   "reproduce": 44.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "charmcraft/charm_builder.py::CharmBuilder._install_dependencies",
+   "charmcraft/parts/charm.py::CharmPlugin",
+   "charmcraft/charm_builder.py::CharmBuilder.handle_dependencies",
+   "charmcraft/parts/charm.py::CharmPlugin.get_build_commands",
+   "charmcraft/charm_builder.py::CharmBuilder"
+  ],
+  "agent_s": 44.5,
+  "duree_totale_s": 75.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "charmcraft/utils/package.py"
+  ],
+  "fonctions_or": [
+   "charmcraft/utils/package.py::get_pypi_packages"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 106.7,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 294.0
+}

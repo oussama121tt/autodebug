@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Analyse en direct{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Analyse en direct</h1></div></header>
+<section class="card empty" aria-labelledby="empty-title">
+  {{ icon("activity", 40) }}
+  {% if missing %}
+  <h2 id="empty-title">Analyse introuvable</h2>
+  <p>Aucune analyse ne porte l'identifiant <span class="mono">{{ missing }}</span>.</p>
+  {% else %}
+  <h2 id="empty-title">Aucune analyse en cours</h2>
+  <p>Lancez-en une depuis l'écran <a href="/">Nouvelle analyse</a>.</p>
+  {% endif %}
+  {% if recent %}
+  <p class="muted">Analyses récentes :</p>
+  <ul class="recent">{% for r in recent %}<li><a class="mono" href="/analyse/{{ r }}">{{ r }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}

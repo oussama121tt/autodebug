@@ -1,0 +1,28 @@
+{
+ "instance_id": "sqlfluff__sqlfluff-7622",
+ "cause": "Le mécanisme de correction automatique (autofix) n'est pas implémenté pour la règle RF06, car la logique de modification des segments (ajout/suppression de guillemets) est absente dans la méthode `_eval`, qui se contente de détecter les violations sans générer de résultats de correction.",
+ "file": "src/sqlfluff/rules/references/RF06.py",
+ "symbol": "Rule_RF06._eval",
+ "line": 152,
+ "evidence": [
+  {
+   "file": "src/sqlfluff/rules/references/RF06.py",
+   "line": 152,
+   "note": "Début de la méthode `_eval` qui gère la logique de détection mais ne contient aucune instruction pour générer un `Fix` ou modifier le segment."
+  },
+  {
+   "file": "src/sqlfluff/rules/references/RF06.py",
+   "line": 287,
+   "note": "Fin de la méthode `_eval` : la fonction retourne un `LintResult` (violation) mais ne retourne jamais un `Fix` ou ne modifie pas le contexte pour permettre l'autofix."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/sqlfluff/rules/references/RF06.py::Rule_RF06",
+  "src/sqlfluff/rules/references/RF06.py::Rule_RF06._eval",
+  "src/sqlfluff/rules/references/__init__.py::get_configs_info",
+  "src/sqlfluff/dialects/dialect_databricks.py::AliasExpressionSegment",
+  "src/sqlfluff/rules/convention/CV10.py::Rule_CV10._normalize_preferred_quoted_literal_style"
+ ],
+ "candidats_absents": []
+}

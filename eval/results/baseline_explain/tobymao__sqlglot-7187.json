@@ -1,0 +1,17 @@
+{
+ "instance_id": "tobymao__sqlglot-7187",
+ "cause": "Le parseur DuckDB ne gère pas la syntaxe `IGNORE NULLS` directement dans la définition de la fonction fenêtre (`last_value(... ignore nulls)`), ce qui entraîne une erreur de parsing lors de l'attente de la fermeture de parenthèse. Le mécanisme de traitement de cette option spécifique n'est pas implémenté dans la logique de construction des expressions fenêtre pour ce dialecte.",
+ "file": "sqlglot/dialects/duckdb.py",
+ "symbol": "DuckDB.Parser",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "sqlglot/dialects/duckdb.py::_build_generate_series._builder",
+  "sqlglot/parser_core.py::ParserCore.raise_error",
+  "sqlglot/dialects/duckdb.py::_build_generate_series",
+  "sqlglot/parser.py::Parser._match_r_paren",
+  "sqlglot/dialects/duckdb.py::DuckDB.Generator.withingroup_sql"
+ ],
+ "candidats_absents": []
+}

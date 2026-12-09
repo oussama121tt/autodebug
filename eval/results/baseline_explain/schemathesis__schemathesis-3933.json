@@ -1,0 +1,33 @@
+{
+ "instance_id": "schemathesis__schemathesis-3933",
+ "cause": "Le message d'erreur 'invalid type array' est généré par le serveur Django (via son parser de requêtes) qui interprète la valeur URL-encodée de `page_size` comme une liste, alors que le schéma OpenAPI attend un entier. Schemathesis ne détecte pas cette divergence entre le type attendu par le schéma et le type interprété par le serveur lors de la validation de la réponse.",
+ "file": "src/schemathesis/specs/openapi/checks.py",
+ "symbol": "not_a_server_error",
+ "line": 138,
+ "evidence": [
+  {
+   "file": "src/schemathesis/specs/openapi/checks.py",
+   "line": 138,
+   "note": "Début de la fonction qui lève une erreur si le statut n'est pas dans la liste attendue, ce qui déclenche le message d'erreur 'Invalid component' dans le cas d'une réponse 200 avec des données invalides."
+  },
+  {
+   "file": "src/schemathesis/specs/openapi/checks.py",
+   "line": 145,
+   "note": "Condition `if status_code not in expected_statuses` : la réponse 200 n'est pas dans la liste des codes d'erreur attendus, donc l'exception est levée."
+  },
+  {
+   "file": "src/schemathesis/specs/openapi/checks.py",
+   "line": 146,
+   "note": "L'exception `ServerError` est levée ici, ce qui produit le message d'erreur mentionnant 'parameter page_size' et 'invalid type array'."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/schemathesis/checks.py::not_a_server_error",
+  "src/schemathesis/pytest/plugin.py::pytest_exception_interact",
+  "src/schemathesis/specs/openapi/checks.py::_string_type_mutation_becomes_valid_after_serialization",
+  "src/schemathesis/core/failures.py::AcceptedNegativeData",
+  "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability"
+ ],
+ "candidats_absents": []
+}

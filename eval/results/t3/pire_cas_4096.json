@@ -1,0 +1,8 @@
+{
+ "contexte": 4096,
+ "verdict": "TIENT",
+ "pic_alloue_gio": 6.31,
+ "pic_reserve_gio": 7.7,
+ "plafond_gio": 7.7,
+ "duree_s": 110.2
+}

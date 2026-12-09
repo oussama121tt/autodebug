@@ -1,0 +1,43 @@
+{
+ "instance_id": "youssofal__mtplx-21",
+ "cause": "La logique de détection du mode 'content' est irréversible : dès qu'un premier caractère non-marcateur est lu, le mode passe définitivement à 'content' et ignore tout futur marqueur de fonction dans le flux.",
+ "file": "mtplx/server/openai.py",
+ "symbol": "_ToolAwareContentStreamTranslator.feed",
+ "line": 1349,
+ "evidence": [
+  {
+   "file": "mtplx/server/openai.py",
+   "line": 1349,
+   "note": "Cette ligne force le mode 'content' de manière permanente sans vérifier si des marqueurs de fonction apparaissent plus tard dans le texte accumulé."
+  },
+  {
+   "file": "mtplx/server/openai.py",
+   "line": 1348,
+   "note": "Le texte accumulé dans _pending est immédiatement émis comme contenu, ignorant les blocs de fonctions qui suivent."
+  },
+  {
+   "file": "mtplx/server/openai.py",
+   "line": 1346,
+   "note": "La condition précédente a déjà rejeté le début du texte comme un marqueur, mais ne prévient pas qu'un marqueur existe plus loin."
+  },
+  {
+   "file": "mtplx/server/openai.py",
+   "line": 1345,
+   "note": "Le texte est décapité (lstrip) avant la décision, ce qui masque la présence potentielle de marqueurs au début du fragment."
+  },
+  {
+   "file": "mtplx/server/openai.py",
+   "line": 1344,
+   "note": "La variable lowered est utilisée pour décider du mode, mais la décision est finale et ne permet pas de ré-analyser le reste du flux."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "mtplx/server/openai.py::_ToolAwareContentStreamTranslator",
+  "mtplx/server/openai.py::_ToolAwareContentStreamTranslator._tool_deltas_if_complete",
+  "mtplx/server/openai.py::_parse_generated_tool_calls",
+  "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.feed",
+  "mtplx/server/openai.py::_ToolAwareContentStreamTranslator.finish"
+ ],
+ "candidats_absents": []
+}

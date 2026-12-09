@@ -1,0 +1,43 @@
+{
+ "instance_id": "python-wheel-build__fromager-1124",
+ "cause": "La fonction `resolve_package_cooldown` ne vérifie jamais si le spécificateur de version du `Requirement` est `==`, ce qui empêche l'exemption de la contrainte de délai de mise à jour pour les versions explicitement demandées dans les fichiers de requêtes de niveau supérieur.",
+ "file": "src/fromager/resolver.py",
+ "symbol": "resolve_package_cooldown",
+ "line": 140,
+ "evidence": [
+  {
+   "file": "src/fromager/resolver.py",
+   "line": 140,
+   "note": "Début de la fonction qui calcule le délai sans analyser le contenu du `req`."
+  },
+  {
+   "file": "src/fromager/resolver.py",
+   "line": 148,
+   "note": "La fonction récupère uniquement le délai par paquet (`per_package_days`) et ignore la spécification de version du `Requirement`."
+  },
+  {
+   "file": "src/fromager/resolver.py",
+   "line": 150,
+   "note": "Si le délai par paquet est `None`, la fonction retourne le délai global sans jamais vérifier si le paquet est exempté par un opérateur `==`."
+  },
+  {
+   "file": "src/fromager/resolver.py",
+   "line": 151,
+   "note": "Même logique pour le cas où le délai par paquet est `0`, sans prise en compte du contexte de la requête."
+  },
+  {
+   "file": "src/fromager/resolver.py",
+   "line": 153,
+   "note": "La construction du `Cooldown` final se fait uniquement sur la base des paramètres globaux ou par paquet, sans logique conditionnelle basée sur le type de version."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/fromager/packagesettings/_pbi.py::PackageBuildInfo.resolver_min_release_age",
+  "src/fromager/commands/bootstrap.py::_get_requirements_from_args",
+  "src/fromager/packagesettings/_models.py::ResolverDist",
+  "src/fromager/packagesettings/_models.py::PurlConfig",
+  "src/fromager/resolver.py::resolve_package_cooldown"
+ ],
+ "candidats_absents": []
+}
