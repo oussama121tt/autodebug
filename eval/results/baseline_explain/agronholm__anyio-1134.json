@@ -1,0 +1,28 @@
+{
+ "instance_id": "agronholm__anyio-1134",
+ "cause": "La fonction `process_worker` tente de charger le module principal via `importlib.util.spec_from_file_location` uniquement si le chemin du fichier se termine par `.py` ou `.pyc`. Lorsque le fichier d'entrée est un script Python exécuté via une entrée de point (entry point) sans extension explicite ou avec une extension différente, cette condition échoue, `spec` retourne `None`, et l'importation de `dill` (qui nécessite `__main__`) échoue car le module n'est pas correctement initialisé.",
+ "file": "src/anyio/to_process.py",
+ "symbol": "process_worker",
+ "line": 230,
+ "evidence": [
+  {
+   "file": "src/anyio/to_process.py",
+   "line": 230,
+   "note": "La condition `if main_module_path and os.path.isfile(main_module_path):` est vraie, mais la logique suivante (non visible dans l'extrait mais décrite dans l'issue) utilise `spec_from_file_location` qui échoue si l'extension n'est pas `.py` ou `.pyc`."
+  },
+  {
+   "file": "src/anyio/to_process.py",
+   "line": 231,
+   "note": "Le code tente de charger le module parent comme `__mp_main__` pour éviter la récursion infinie, mais échoue à créer la spécification du module si l'extension du fichier n'est pas reconnue."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/anyio/to_process.py::process_worker",
+  "src/anyio/streams/tls.py::TLSListener.handle_handshake_error",
+  "src/anyio/_core/_exceptions.py::NoEventLoopError",
+  "src/anyio/streams/tls.py::TLSListener",
+  "src/anyio/_core/_sockets.py::notify_closing"
+ ],
+ "candidats_absents": []
+}

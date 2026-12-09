@@ -1,0 +1,17 @@
+{
+ "instance_id": "genericmappingtools__pygmt-4463",
+ "cause": "",
+ "file": "",
+ "symbol": "",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "pygmt/figure.py::Figure.region",
+  "pygmt/src/nearneighbor.py::nearneighbor",
+  "pygmt/src/binstats.py::binstats",
+  "pygmt/xarray/accessor.py::GMTDataArrayAccessor.registration",
+  "pygmt/src/config.py::config"
+ ],
+ "candidats_absents": []
+}

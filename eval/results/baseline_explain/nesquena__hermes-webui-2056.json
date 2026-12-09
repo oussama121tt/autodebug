@@ -1,0 +1,43 @@
+{
+ "instance_id": "nesquena__hermes-webui-2056",
+ "cause": "La fonction `_custom_slug_rest_looks_like_host_port` échoue à identifier `local-(127.0.0.1:15721)` comme un motif `host:port` valide car la présence du préfixe `local-(` et du suffixe `)` empêche la validation de l'hôte par `ipaddress.ip_address` et la règle DNS (`.` dans l'hôte) ne s'applique pas à la partie hôte isolée après le dernier `:`.",
+ "file": "api/config.py",
+ "symbol": "_custom_slug_rest_looks_like_host_port",
+ "line": 1444,
+ "evidence": [
+  {
+   "file": "api/config.py",
+   "line": 1456,
+   "note": "La tentative de validation de l'hôte échoue ici car `local-(127.0.0.1` n'est pas une adresse IP valide."
+  },
+  {
+   "file": "api/config.py",
+   "line": 1463,
+   "note": "La vérification DNS échoue ici car l'hôte extrait `local-(127.0.0.1` ne contient pas de point."
+  },
+  {
+   "file": "api/config.py",
+   "line": 1466,
+   "note": "Le retour `False` force le code à effectuer un `rsplit` supplémentaire, coupant la chaîne au mauvais endroit."
+  },
+  {
+   "file": "api/config.py",
+   "line": 1595,
+   "note": "Le bloc de code déclenche ce split redondant car la condition `count \":\" >= 2` est vraie."
+  },
+  {
+   "file": "api/config.py",
+   "line": 1596,
+   "note": "Le `rsplit` supplémentaire sépare incorrectement `15721)` du reste de la chaîne."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "api/config.py::_custom_slug_rest_looks_like_host_port",
+  "api/config.py::resolve_model_provider",
+  "api/config.py::_resolve_configured_provider_id",
+  "api/config.py::_get_provider_base_url",
+  "api/config.py::_named_custom_provider_slug_for_provider"
+ ],
+ "candidats_absents": []
+}

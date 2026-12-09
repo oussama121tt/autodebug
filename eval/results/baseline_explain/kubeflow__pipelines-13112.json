@@ -1,0 +1,28 @@
+{
+ "instance_id": "kubeflow__pipelines-13112",
+ "cause": "La méthode `after()` tente d'accéder à la tâche dépendante dans le dictionnaire `pipeline.tasks` en utilisant le nom du groupe `ExitHandler` comme clé, mais ce groupe n'est pas enregistré dans ce dictionnaire (qui ne contient que les tâches feuilles), provoquant une `KeyError`.",
+ "file": "sdk/python/kfp/compiler/compiler_utils.py",
+ "symbol": "get_dependencies",
+ "line": 714,
+ "evidence": [
+  {
+   "file": "sdk/python/kfp/compiler/compiler_utils.py",
+   "line": 714,
+   "note": "La compréhension d'ensemble tente d'accéder `pipeline.tasks[after_task]` où `after_task` est le nom du groupe `ExitHandler`, qui n'existe pas dans `pipeline.tasks`."
+  },
+  {
+   "file": "sdk/python/kfp/dsl/tasks_group.py",
+   "line": 158,
+   "note": "Le groupe `ExitHandler` est créé et retourné via le contexte `with`, mais il n'est pas ajouté à la collection principale des tâches du pipeline de manière à être accessible par nom dans `pipeline.tasks`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "sdk/python/kfp/dsl/tasks_group.py::ExitHandler",
+  "sdk/python/kfp/compiler/pipeline_spec_builder.py::create_pipeline_spec",
+  "sdk/python/kfp/dsl/component_decorator.py::component",
+  "sdk/python/kfp/compiler/compiler_utils.py::get_dependencies",
+  "sdk/python/kfp/dsl/graph_component.py::GraphComponent"
+ ],
+ "candidats_absents": []
+}

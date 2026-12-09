@@ -1,0 +1,33 @@
+{
+ "instance_id": "mempalace__mempalace-1004",
+ "cause": "La logique de correspondance de sous-chaîne (`part in c` ou `c in part`) dans la boucle de parcours des parties du chemin permet à des mots communs comme 'views' de correspondre accidentellement à des noms de pièces contenant ces mots (ex: 'interviews'), car le code ne vérifie pas si la correspondance est un préfixe ou un suffixe significatif.",
+ "file": "mempalace/miner.py",
+ "symbol": "detect_room",
+ "line": 356,
+ "evidence": [
+  {
+   "file": "mempalace/miner.py",
+   "line": 356,
+   "note": "La condition `part in c` permet à 'views' (partie du chemin) de correspondre à 'interviews' (nom de pièce) car 'views' est une sous-chaîne de 'interviews', ce qui est incorrect pour une correspondance de nom de dossier."
+  },
+  {
+   "file": "mempalace/miner.py",
+   "line": 357,
+   "note": "La condition `c in part` permet à 'interviews' (nom de pièce) de correspondre à 'views' (partie du chemin) si le nom de pièce était un sous-ensemble, aggravant la confusion par substring."
+  },
+  {
+   "file": "mempalace/miner.py",
+   "line": 355,
+   "note": "La boucle itère sur les parties du chemin (ex: 'views', 'billing-page', 'src') et applique la correspondance de sous-chaîne à chaque partie, ce qui cause le routage erroné dès la première partie 'views'."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "mempalace/miner.py::process_file",
+  "mempalace/miner.py::_mine_impl",
+  "mempalace/backends/chroma.py::ChromaCollection.upsert",
+  "mempalace/miner.py::detect_hall",
+  "mempalace/miner.py::detect_room"
+ ],
+ "candidats_absents": []
+}

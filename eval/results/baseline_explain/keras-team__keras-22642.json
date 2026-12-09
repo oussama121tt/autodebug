@@ -1,0 +1,33 @@
+{
+ "instance_id": "keras-team__keras-22642",
+ "cause": "La fonction `build` définit la forme de sortie des sous-couches `EinsumDense` avec une dimension de lot implicite de `None` (ex: `(None, self.num_query_heads, self.head_dim)`). Lors de l'exécution symbolique, cette `None` est interprétée comme une dimension inconnue qui doit être déduite, mais le mécanisme de propagation de la forme dans `call` ou les sous-couches ne préserve pas correctement la dimension de lot de l'entrée originale pour la réinjecter dans la forme finale attendue `(batch_size, target_seq_len, feature_dim)`, entraînant une perte de la dimension de lot.",
+ "file": "keras/src/layers/attention/grouped_query_attention.py",
+ "symbol": "GroupedQueryAttention.build",
+ "line": 162,
+ "evidence": [
+  {
+   "file": "keras/src/layers/attention/grouped_query_attention.py",
+   "line": 162,
+   "note": "Définition de la forme de sortie du query dense avec `(None, ...)` qui ne capture pas explicitement la dimension de lot de l'entrée `query` pour la propagation symbolique."
+  },
+  {
+   "file": "keras/src/layers/attention/grouped_query_attention.py",
+   "line": 178,
+   "note": "Définition de la forme de sortie du key dense avec `(None, ...)` souffrant du même problème de propagation de la dimension de lot."
+  },
+  {
+   "file": "keras/src/layers/attention/grouped_query_attention.py",
+   "line": 190,
+   "note": "Définition de la forme de sortie du value dense avec `(None, ...)` souffrant du même problème de propagation de la dimension de lot."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.call",
+  "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.build",
+  "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.get_config",
+  "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.__init__",
+  "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention._compute_attention"
+ ],
+ "candidats_absents": []
+}

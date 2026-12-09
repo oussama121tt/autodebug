@@ -1,0 +1,17 @@
+{
+ "instance_id": "agronholm__anyio-1121",
+ "cause": "Le gestionnaire de signal `KeyboardInterrupt` est capturé et transformé en exception `Cancelled` par le backend asyncio, ce qui annule la tâche courante au lieu de la propager immédiatement. Lors de la fin du test, le teardown du fixture async réintègre l'événement loop, permettant à la tâche annulée de reprendre son exécution jusqu'à la fin.",
+ "file": "src/anyio/pytest_plugin.py",
+ "symbol": "run_test",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/anyio/_core/_sockets.py::wait_socket_writable",
+  "src/anyio/pytest_plugin.py::anyio_backend",
+  "src/anyio/_core/_exceptions.py::NoEventLoopError",
+  "src/anyio/_core/_sockets.py::notify_closing",
+  "src/anyio/streams/tls.py::TLSListener"
+ ],
+ "candidats_absents": []
+}

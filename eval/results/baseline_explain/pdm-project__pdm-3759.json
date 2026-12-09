@@ -1,0 +1,17 @@
+{
+ "instance_id": "pdm-project__pdm-3759",
+ "cause": "La fonction `load_options` (non fournie dans la liste des candidats mais responsable du chargement) ne vérifie pas si le projet spécifié par `-p` existe avant de charger ses options, ce qui entraîne le chargement des options du répertoire de travail actuel par défaut.",
+ "file": "src/pdm/cli/options.py",
+ "symbol": "load_options",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/pdm/models/markers.py::EnvSpec.markers_with_python",
+  "src/pdm/project/core.py::Project.python",
+  "src/pdm/models/markers.py::EnvSpec",
+  "src/pdm/models/markers.py::EnvSpec.from_marker",
+  "src/pdm/cli/commands/python.py::InstallCommand"
+ ],
+ "candidats_absents": []
+}

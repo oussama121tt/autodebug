@@ -1,0 +1,28 @@
+{
+ "instance_id": "apache__iceberg-python-3295",
+ "cause": "La méthode `__new__` de la classe `And` exige des arguments positionnels obligatoires (`left` et `right`), mais `copy.deepcopy` (via Pydantic) l'appelle sans arguments pour créer une instance vide avant de remplir l'état.",
+ "file": "pyiceberg/expressions/__init__.py",
+ "symbol": "And.__new__",
+ "line": 313,
+ "evidence": [
+  {
+   "file": "pyiceberg/expressions/__init__.py",
+   "line": 313,
+   "note": "Définition de `__new__` exigeant `left` et `right` comme arguments obligatoires."
+  },
+  {
+   "file": "pyiceberg/expressions/__init__.py",
+   "line": 323,
+   "note": "Le flux de contrôle atteint `super().__new__(cls)` uniquement si les conditions logiques sont remplies, mais l'appel initial par `deepcopy` échoue avant d'entrer dans cette logique car les arguments sont manquants."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "pyiceberg/utils/singleton.py::Singleton",
+  "pyiceberg/expressions/__init__.py::And.__init__",
+  "pyiceberg/utils/singleton.py::Singleton.__deepcopy__",
+  "pyiceberg/expressions/__init__.py::And",
+  "pyiceberg/expressions/__init__.py::And.__new__"
+ ],
+ "candidats_absents": []
+}

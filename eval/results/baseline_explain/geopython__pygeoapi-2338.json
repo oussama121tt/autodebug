@@ -1,0 +1,28 @@
+{
+ "instance_id": "geopython__pygeoapi-2338",
+ "cause": "La méthode `get_jobs` de `PostgreSQLManager` utilise `r.__dict__` pour extraire les données, ce qui ne convertit pas les champs de type `datetime` (avec fuseau horaire) en chaînes de caractères JSON lisibles par le template HTML, contrairement à `TinyDBManager` qui retourne directement les objets bruts.",
+ "file": "pygeoapi/process/manager/postgresql.py",
+ "symbol": "PostgreSQLManager.get_jobs",
+ "line": 133,
+ "evidence": [
+  {
+   "file": "pygeoapi/process/manager/postgresql.py",
+   "line": 133,
+   "note": "L'utilisation de `r.__dict__` sur un objet SQLAlchemy (représentant une ligne de table) retourne les attributs bruts (objets datetime) au lieu de les formater en chaînes, empêchant le template de les afficher correctement."
+  },
+  {
+   "file": "pygeoapi/process/manager/tinydb_.py",
+   "line": 106,
+   "note": "En comparaison, `TinyDBManager` retourne `jobs_list` directement (contenant des objets JSON/chaînes), ce qui permet au template de les afficher correctement."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "pygeoapi/process/manager/postgresql.py::PostgreSQLManager",
+  "pygeoapi/process/manager/tinydb_.py::TinyDBManager",
+  "pygeoapi/api/processes.py::get_jobs",
+  "pygeoapi/process/manager/postgresql.py::PostgreSQLManager.get_jobs",
+  "pygeoapi/process/manager/tinydb_.py::TinyDBManager.get_jobs"
+ ],
+ "candidats_absents": []
+}

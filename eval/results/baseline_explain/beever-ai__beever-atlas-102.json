@@ -1,0 +1,43 @@
+{
+ "instance_id": "beever-ai__beever-atlas-102",
+ "cause": "L'appel à `list_facts` dans le fallback Weaviate passe un objet `MemoryFilters` dont tous les champs (y compris `since` et `until`) sont `None`, ce qui empêche toute restriction temporelle et force une recherche non filtrée sur l'ensemble des faits du canal.",
+ "file": "src/beever_atlas/agents/ingestion/preprocessor.py",
+ "symbol": "_resolve_cross_batch_parent",
+ "line": 261,
+ "evidence": [
+  {
+   "file": "src/beever_atlas/agents/ingestion/preprocessor.py",
+   "line": 261,
+   "note": "L'appel à `list_facts` est effectué ici avec un objet `MemoryFilters` par défaut (ou vide), ne contenant aucun filtre temporel."
+  },
+  {
+   "file": "src/beever_atlas/agents/ingestion/preprocessor.py",
+   "line": 262,
+   "note": "La variable `MemoryFilters` est initialisée sans arguments, ce qui signifie que `since` et `until` sont `None`."
+  },
+  {
+   "file": "src/beever_atlas/stores/weaviate_store.py",
+   "line": 514,
+   "note": "Dans `list_facts`, la condition `if filters.since:` échoue car `filters.since` est `None`, empêchant l'ajout du filtre temporel."
+  },
+  {
+   "file": "src/beever_atlas/stores/weaviate_store.py",
+   "line": 518,
+   "note": "De même, la condition `if filters.until:` échoue, laissant la requête sans borne supérieure temporelle."
+  },
+  {
+   "file": "src/beever_atlas/stores/weaviate_store.py",
+   "line": 490,
+   "note": "Le filtre final ne contient que `channel_id` et `tier`, ignorant complètement le contexte temporel du message parent."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/beever_atlas/agents/ingestion/preprocessor.py::_resolve_cross_batch_parent",
+  "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.list_facts",
+  "src/beever_atlas/models/api.py::MemoryFilters",
+  "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.list_facts._list",
+  "src/beever_atlas/stores/weaviate_store.py::WeaviateStore.pseudo_hybrid_search"
+ ],
+ "candidats_absents": []
+}

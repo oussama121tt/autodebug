@@ -1,0 +1,33 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-33565",
+ "cause": "Le paramètre `cond` est calculé en utilisant la norme de la matrice X, ce qui fait que sa valeur augmente linéairement avec le nombre de lignes (n_samples). Pour de grands ensembles de données (ex: 500k lignes), cette valeur devient trop grande et élimine artificiellement les valeurs singulières importantes, dégradant la précision de la solution.",
+ "file": "sklearn/linear_model/_base.py",
+ "symbol": "LinearRegression._fit_intercept",
+ "line": 702,
+ "evidence": [
+  {
+   "file": "sklearn/linear_model/_base.py",
+   "line": 702,
+   "note": "La ligne définit `cond = np.linalg.norm(X)`, ce qui lie la tolérance de conditionnement directement à la taille de la matrice X."
+  },
+  {
+   "file": "sklearn/linear_model/_base.py",
+   "line": 703,
+   "note": "Cette valeur de `cond` est ensuite passée à `scipy.linalg.lstsq`, où elle sert de seuil pour éliminer les valeurs singulières."
+  },
+  {
+   "file": "sklearn/linear_model/_base.py",
+   "line": 704,
+   "note": "L'appel à `scipy.linalg.lstsq` utilise ce `cond` pour troncature les petites valeurs singulières, causant l'erreur sur les grands jeux de données."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "build_tools/get_comment.py::get_message",
+  "sklearn/utils/fixes.py::_in_unstable_openblas_configuration",
+  "sklearn/linear_model/_base.py::LinearRegression",
+  "sklearn/calibration.py::_sigmoid_calibration",
+  "sklearn/linear_model/_ridge.py::ridge_regression"
+ ],
+ "candidats_absents": []
+}

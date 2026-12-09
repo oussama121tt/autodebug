@@ -69,6 +69,9 @@
     contexte 20 480, `-np 1`, autres options identiques à l'évaluation. Essai du 09/12 : chargé
     en 8 s, 7,6 Go de VRAM, invite de 6 263 tokens + 300 en sortie en 23 s. Prompt, température
     0, graine 42 et coupes du juge inchangés.
+  - **11:46 : explications de référence terminées** : 79/80 faites, 1 ignorée
+    (`azure-samples__azure-search-openai-demo-3025` : aucun candidat, ni A1 ni BM25), aucune
+    erreur. Sorties versionnées dans `eval/results/baseline_explain/`. Kit A/B lancé à 11:46.
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
     commande (`Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
     '-NoExit','-File','scripts\chaine_t3.ps1'`) ; chaque passe reprend par tâche.

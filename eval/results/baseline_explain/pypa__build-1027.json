@@ -1,0 +1,17 @@
+{
+ "instance_id": "pypa__build-1027",
+ "cause": "La fonction `check_dependency` ne vérifie pas si l'URL spécifiée dans la requête correspond à l'origine réelle de la distribution installée ; elle se contente de vérifier si le nom de la distribution existe, ce qui entraîne un faux positif lorsque le nom de la distribution installée coïncide avec celui d'une URL requise différente.",
+ "file": "build/resolver/resolvelib/_resolver.py",
+ "symbol": "check_dependency",
+ "line": 1,
+ "evidence": [],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "tasks/release.py::create_release_commit",
+  "tasks/release.py::main",
+  "tasks/release.py::get_remote",
+  "tasks/release.py::resolve_version",
+  "tasks/release.py::tag_release_commit"
+ ],
+ "candidats_absents": []
+}

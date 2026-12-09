@@ -1,0 +1,28 @@
+{
+ "instance_id": "huggingface__huggingface_hub-4056",
+ "cause": "L'instanciation du `tqdm_class` personnalisé passe `disable=None` (retour de `is_tqdm_disabled`), ce qui force tqdm à effectuer une détection automatique de TTY via `sys.stderr.isatty()`. Dans les environnements non-TTY, cette détection retourne `True`, désactivant le compteur et rendant les appels à `update()` inopérants.",
+ "file": "src/huggingface_hub/utils/tqdm.py",
+ "symbol": "_get_progress_bar_context",
+ "line": 295,
+ "evidence": [
+  {
+   "file": "src/huggingface_hub/utils/tqdm.py",
+   "line": 295,
+   "note": "L'instanciation utilise `disable=is_tqdm_disabled(...)` qui retourne `None` par défaut, déclenchant la logique interne de `tqdm`."
+  },
+  {
+   "file": "src/huggingface_hub/utils/tqdm.py",
+   "line": 211,
+   "note": "La fonction `is_tqdm_disabled` retourne `None` si le niveau de journalisation n'est pas `NOTSET` et qu'aucune variable d'environnement n'est définie."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/huggingface_hub/utils/tqdm.py::_get_progress_bar_context",
+  "src/huggingface_hub/utils/tqdm.py::is_tqdm_disabled",
+  "src/huggingface_hub/hf_api.py::HfApi.hf_hub_download",
+  "src/huggingface_hub/file_download.py::hf_hub_download",
+  "src/huggingface_hub/hf_api.py::HfApi.snapshot_download"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,43 @@
+{
+ "instance_id": "meltano__meltano-9929",
+ "cause": "L'ordre d'affichage des paramètres est déterminé par l'ordre de définition dans le plugin (et l'héritage), car la fonction `list_settings` ne trie pas les résultats par statut de configuration (ex: `Configured` vs `Default`) ni par groupes logiques.",
+ "file": "src/meltano/cli/config.py",
+ "symbol": "list_settings",
+ "line": 364,
+ "evidence": [
+  {
+   "file": "src/meltano/cli/config.py",
+   "line": 364,
+   "note": "Début de la fonction qui récupère les paramètres via `_get_settings` sans appliquer de logique de tri basée sur la priorité ou le groupe."
+  },
+  {
+   "file": "src/meltano/cli/config.py",
+   "line": 388,
+   "note": "Appel à `settings.config_with_metadata` qui retourne les paramètres dans l'ordre de définition du plugin, sans tri."
+  },
+  {
+   "file": "src/meltano/cli/config.py",
+   "line": 390,
+   "note": "La boucle d'impression itère directement sur la liste retournée par `full_config`, préservant l'ordre non logique."
+  },
+  {
+   "file": "src/meltano/core/settings_store.py",
+   "line": 128,
+   "note": "La classe `SettingValueStore` définit l'ordre de priorité des sources (ex: `MELTANO_YML` avant `DEFAULT`), mais cet ordre n'est pas utilisé pour trier l'affichage final dans `list_settings`."
+  },
+  {
+   "file": "src/meltano/cli/config.py",
+   "line": 410,
+   "note": "Le code gère les en-têtes de sections (`Custom`, `Custom extras`) mais ne trie pas les éléments au sein de ces sections ni entre elles selon leur importance."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/meltano/cli/config.py::list_settings",
+  "src/meltano/core/settings_store.py::SettingValueStore",
+  "src/meltano/cli/upgrade.py::database",
+  "src/meltano/cli/interactive/config.py::InteractiveConfig._print_setting",
+  "src/meltano/core/setting_definition.py::SettingDefinition"
+ ],
+ "candidats_absents": []
+}

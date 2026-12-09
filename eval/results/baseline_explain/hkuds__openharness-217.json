@@ -1,0 +1,28 @@
+{
+ "instance_id": "hkuds__openharness-217",
+ "cause": "L'utilisation de `shell=True` dans l'appel à `subprocess.Popen` sur Windows fait interpréter les caractères spéciaux (comme `&`) de l'URL externe comme des séparateurs de commande par `cmd.exe`, permettant l'exécution de commandes arbitraires.",
+ "file": "src/openharness/auth/flows.py",
+ "symbol": "DeviceCodeFlow._try_open_browser",
+ "line": 88,
+ "evidence": [
+  {
+   "file": "src/openharness/auth/flows.py",
+   "line": 88,
+   "note": "L'appel à `subprocess.Popen` avec `shell=True` active l'interprétation des commandes par le shell Windows, rendant l'URL non sécurisée."
+  },
+  {
+   "file": "src/openharness/auth/flows.py",
+   "line": 89,
+   "note": "La liste d'arguments `["
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/openharness/auth/flows.py::DeviceCodeFlow",
+  "src/openharness/auth/flows.py::DeviceCodeFlow._try_open_browser",
+  "src/openharness/auth/flows.py::BrowserFlow",
+  "src/openharness/cli.py::_run_copilot_login",
+  "src/openharness/auth/flows.py::DeviceCodeFlow.run"
+ ],
+ "candidats_absents": []
+}

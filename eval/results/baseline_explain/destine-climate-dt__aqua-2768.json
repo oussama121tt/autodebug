@@ -1,0 +1,33 @@
+{
+ "instance_id": "destine-climate-dt__aqua-2768",
+ "cause": "La fonction `align_area_coordinates` ne gère pas correctement le décalage de phase des coordonnées longitudinales (0-360 vs -180-180) lors de la comparaison des bornes, ce qui entraîne une sélection d'aire incorrecte (intersection partielle au lieu de recouvrement total).",
+ "file": "aqua/core/fldstat/fldstat.py",
+ "symbol": "FldStat.align_area_coordinates",
+ "line": 303,
+ "evidence": [
+  {
+   "file": "aqua/core/fldstat/fldstat.py",
+   "line": 303,
+   "note": "La condition `np.array_equal(area_coord, data_coord)` échoue pour des axes longitudinaux équivalents mais décalés (ex: [0, 360] vs [-180, 180]), empêchant la détection de l'alignement."
+  },
+  {
+   "file": "aqua/core/fldstat/fldstat.py",
+   "line": 310,
+   "note": "La vérification de coordonnées inversées (`np.array_equal(area_coord[::-1], data_coord)`) ne couvre pas le cas spécifique du décalage de 180 degrés entre les conventions 0-360 et -180-180."
+  },
+  {
+   "file": "aqua/core/fldstat/fldstat.py",
+   "line": 315,
+   "note": "En l'absence de détection d'alignement ou d'inversion, la fonction ne modifie pas les coordonnées de l'aire, laissant les limites géographiques mal alignées avec les données."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "aqua/core/configurer/configpath.py::ConfigPath.get_reader_filenames",
+  "aqua/core/fixer/fixer_configure.py::FixerConfigure",
+  "aqua/core/drop/drop.py::Drop.__init__",
+  "aqua/core/fldstat/fldstat.py::FldStat.align_area_coordinates",
+  "aqua/core/configurer/configpath.py::ConfigPath.get_catalog_filenames"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,43 @@
+{
+ "instance_id": "raullenchai__rapid-mlx-227",
+ "cause": "L'absence de logique de transition d'état pour les tokens `think_start` et `think_end` empêche le routage des blocs de raisonnement Qwen3 vers le canal REASONING, car le state machine ne sait pas quand entrer ou sortir du mode de pensée.",
+ "file": "vllm_mlx/output_router.py",
+ "symbol": "OutputRouter.feed",
+ "line": 120,
+ "evidence": [
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 120,
+   "note": "Début de la méthode feed où la machine à états commence à traiter les tokens sans gestion des tags de raisonnement Qwen3."
+  },
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 130,
+   "note": "Gestion des tokens de contrôle (bos, eos, pad) et des outils, mais aucune vérification pour les tokens de début/fin de raisonnement."
+  },
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 140,
+   "note": "Logique de transition vers AWAITING_CHANNEL_TYPE basée uniquement sur m.channel_start, ignorant les tags implicites ou explicites de Qwen3."
+  },
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 155,
+   "note": "Transition basée sur m.thought_word (Gemma 4), qui n'existe pas pour Qwen3 utilisant <think>/</think>."
+  },
+  {
+   "file": "vllm_mlx/output_router.py",
+   "line": 88,
+   "note": "Le TokenMap définit think_start et think_end comme None par défaut, confirmant que la configuration pour Qwen3 n'est pas initialisée."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "vllm_mlx/output_router.py::OutputRouter.from_tokenizer",
+  "vllm_mlx/output_router.py::OutputRouter",
+  "vllm_mlx/reasoning/think_parser.py::BaseThinkingReasoningParser",
+  "vllm_mlx/output_router.py::OutputRouter.feed",
+  "vllm_mlx/output_router.py::TokenMap"
+ ],
+ "candidats_absents": []
+}

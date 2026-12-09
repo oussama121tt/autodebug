@@ -1,0 +1,33 @@
+{
+ "instance_id": "conan-io__conan-19750",
+ "cause": "L'assertion échoue car une version de dépendance (catch2) est résolue avec un intervalle de version (range) au lieu d'une référence exacte, ce qui indique que la résolution des dépendances n'a pas correctement normalisé ou résolu les versions avant la propagation, permettant à un range de 'slip' dans la définition des dépendances transitives.",
+ "file": "conan/internal/graph/graph.py",
+ "symbol": "Node.propagate_downstream",
+ "line": 139,
+ "evidence": [
+  {
+   "file": "conan/internal/graph/graph.py",
+   "line": 139,
+   "note": "L'assertion `assert not require.version_range` échoue car `require.version_range` est vrai pour la dépendance catch2, indiquant que la version n'a pas été résolue en une référence exacte avant la propagation."
+  },
+  {
+   "file": "conan/internal/graph/graph_builder.py",
+   "line": 420,
+   "note": "L'appel à `propagate_downstream` se fait depuis `_create_new_node`, après la tentative de résolution (`self._resolver.resolve`), mais l'erreur survient ici, suggérant que la résolution n'a pas produit une référence exacte ou que le range a été propagé incorrectement."
+  },
+  {
+   "file": "conan/internal/graph/graph_builder.py",
+   "line": 107,
+   "note": "Le flux d'exécution arrive ici depuis `_expand_require`, où la dépendance est étendue, confirmant que le nœud est créé avec une exigence contenant un range."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "conan/api/subapi/graph.py::GraphAPI.load_graph_consumer",
+  "conan/api/subapi/graph.py::GraphAPI.load_graph",
+  "conan/internal/graph/graph_builder.py::DepsGraphBuilder._create_new_node",
+  "conan/internal/graph/graph_builder.py::DepsGraphBuilder._expand_require",
+  "conan/cli/commands/install.py::_run_install_command"
+ ],
+ "candidats_absents": []
+}

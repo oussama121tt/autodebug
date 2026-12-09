@@ -1,0 +1,28 @@
+{
+ "instance_id": "databricks__dbt-databricks-1428",
+ "cause": "L'absence d'appel à `_catalog_filter_table` dans la construction du tableau agate entraîne une inférence de type incorrecte (tout devient `Number`) lorsque la liste des colonnes est vide, car les colonnes de métadonnées ne sont pas forcées au type `Text`.",
+ "file": "dbt/adapters/databricks/impl.py",
+ "symbol": "DatabricksAdapter._get_schema_for_catalog",
+ "line": 760,
+ "evidence": [
+  {
+   "file": "dbt/adapters/databricks/impl.py",
+   "line": 760,
+   "note": "La fonction retourne un `Table` construit via `Table.from_object` sans appliquer la logique de filtrage (`_catalog_filter_table`) qui force les colonnes de métadonnées au type `Text`."
+  },
+  {
+   "file": "dbt/adapters/databricks/impl.py",
+   "line": 744,
+   "note": "Début de la fonction où les colonnes sont collectées, mais aucune vérification de vide ou application de `text_only_columns` n'est effectuée avant la création du tableau."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "dbt/adapters/databricks/impl.py::DatabricksAdapter._get_schema_for_catalog",
+  "dbt/adapters/databricks/relation_configs/base.py::DatabricksComponentConfig",
+  "dbt/adapters/databricks/relation_configs/base.py::DatabricksComponentConfig.get_diff",
+  "dbt/adapters/databricks/api_client.py::CommandContextApi._create_execution_context",
+  "dbt/adapters/databricks/parse_model.py::catalog_name"
+ ],
+ "candidats_absents": []
+}

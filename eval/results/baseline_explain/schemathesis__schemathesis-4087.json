@@ -1,0 +1,33 @@
+{
+ "instance_id": "schemathesis__schemathesis-4087",
+ "cause": "La fonction `not_a_server_error` compare le code de statut retourné par le serveur avec une liste d'états attendus (définis par l'utilisateur ou par défaut). Si le code retourné (ex: 200) n'est pas dans cette liste, elle lève une exception `ServerError`, considérant cela comme un échec de validation, sans vérifier si le serveur a explicitement autorisé des propriétés supplémentaires dans le schéma.",
+ "file": "src/schemathesis/checks.py",
+ "symbol": "not_a_server_error",
+ "line": 153,
+ "evidence": [
+  {
+   "file": "src/schemathesis/checks.py",
+   "line": 153,
+   "note": "Condition qui déclenche l'erreur si le statut n'est pas dans la liste attendue, interprétant ainsi un statut valide (comme 200 avec des props supplémentaires) comme une violation."
+  },
+  {
+   "file": "src/schemathesis/checks.py",
+   "line": 154,
+   "note": "L'exception levée ici est la cause directe du message 'Invalid data should have been rejected' dans l'issue."
+  },
+  {
+   "file": "src/schemathesis/checks.py",
+   "line": 147,
+   "note": "Définition de la liste des statuts attendus, qui par défaut exclut les codes de succès ou les codes d'erreur spécifiques non listés."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability",
+  "src/schemathesis/cli/commands/run/handlers/output.py::StatusCodeStatistic",
+  "scripts/analyze/metrics.py::FailureRef",
+  "src/schemathesis/checks.py::not_a_server_error",
+  "src/schemathesis/specs/openapi/schemas.py::OpenApiSchema.get_all_operations"
+ ],
+ "candidats_absents": []
+}

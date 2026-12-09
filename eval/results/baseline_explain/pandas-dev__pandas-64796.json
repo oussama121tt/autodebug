@@ -1,0 +1,38 @@
+{
+ "instance_id": "pandas-dev__pandas-64796",
+ "cause": "L'opérateur de soustraction `__rsub__` entre un `DatetimeArray` (tz-aware) et un `ndarray` contenant `NaT` échoue car la logique de conversion de `NaT` en `datetime64` n'est pas appliquée avant l'appel à l'opérateur, empêchant la gestion native de la soustraction avec `NaT`.",
+ "file": "pandas/core/arrays/datetimelike.py",
+ "symbol": "DatetimeLikeArrayMixin.__rsub__",
+ "line": 1428,
+ "evidence": [
+  {
+   "file": "pandas/core/arrays/datetimelike.py",
+   "line": 1428,
+   "note": "La soustraction échoue ici car `other` (contenant NaT) n'est pas converti en `datetime64` avant d'être passé à l'opérateur, contrairement à ce qui se passe dans `__add__`."
+  },
+  {
+   "file": "pandas/core/arrays/datetimelike.py",
+   "line": 1413,
+   "note": "Dans `__add__`, la ligne `other = ensure_wrapped_if_datetimelike(other)` est suivie d'une vérification `if other is NaT` qui gère correctement le cas, mais cette logique est absente dans `__rsub__`."
+  },
+  {
+   "file": "pandas/core/indexes/base.py",
+   "line": 3046,
+   "note": "L'appel à `self[left_indexer] - target` déclenche la méthode `__sub__` de l'index, qui inverse l'opération en appelant `__rsub__` sur le `target` (le `NaT`)."
+  },
+  {
+   "file": "pandas/core/indexes/base.py",
+   "line": 2367,
+   "note": "La méthode `__rsub__` de l'index appelle `other - Series(self)`, ce qui force l'exécution de `__rsub__` sur le `DatetimeArray` avec un `ndarray`."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "pandas/core/indexes/base.py::Index._get_nearest_indexer",
+  "pandas/core/ops/array_ops.py::arithmetic_op",
+  "pandas/core/arrays/datetimelike.py::DatetimeLikeArrayMixin.__add__",
+  "pandas/core/arrays/categorical.py::Categorical.__array_ufunc__",
+  "pandas/core/ops/array_ops.py::_na_arithmetic_op"
+ ],
+ "candidats_absents": []
+}

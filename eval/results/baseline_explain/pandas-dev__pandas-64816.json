@@ -1,0 +1,38 @@
+{
+ "instance_id": "pandas-dev__pandas-64816",
+ "cause": "Lorsque `axis=1` est spécifié, la condition `cond` (un Series) est étendue aux colonnes, mais la fonction `where` interne tente d'indexer la valeur `other` (un float NaN) avec les indices de colonnes (`b.mgr_locs.indexer`), ce qui est impossible car un float n'est pas subscriptable.",
+ "file": "pandas/core/internals/managers.py",
+ "symbol": "BaseBlockManager.apply",
+ "line": 440,
+ "evidence": [
+  {
+   "file": "pandas/core/internals/managers.py",
+   "line": 440,
+   "note": "La boucle itère sur les blocs et tente d'indexer `obj` (qui est `other`, un float NaN) avec `b.mgr_locs.indexer`."
+  },
+  {
+   "file": "pandas/core/internals/managers.py",
+   "line": 432,
+   "note": "L'appel à `kwargs[k] = obj[b.mgr_locs.indexer]` déclenche l'erreur TypeError car `obj` est un float."
+  },
+  {
+   "file": "pandas/core/internals/managers.py",
+   "line": 468,
+   "note": "La méthode `where` appelle `self.apply` avec `align_keys=['other', 'cond']`, ce qui force l'alignement de `other`."
+  },
+  {
+   "file": "pandas/core/generic.py",
+   "line": 10002,
+   "note": "La méthode `_where` est invoquée avec `axis=1`, ce qui déclenche la logique d'alignement incorrecte."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "pandas/core/internals/managers.py::BaseBlockManager.apply",
+  "pandas/util/_print_versions.py::show_versions",
+  "pandas/core/internals/managers.py::BaseBlockManager.where",
+  "pandas/util/_print_versions.py::_get_sys_info",
+  "pandas/core/generic.py::NDFrame._where"
+ ],
+ "candidats_absents": []
+}
