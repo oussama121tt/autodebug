@@ -21,6 +21,15 @@
 - **04:25, sur demande de l'utilisateur** : Docker Desktop et Ollama arrêtés par moi (`taskkill`,
   `wsl --terminate docker-desktop`). Après : aucun processus restant, `docker-desktop` arrêtée,
   aucun processus sur le GPU, RAM libre 2 073 Mo.
+- **04:25-04:30** : 6 erreurs d'infrastructure (pipe `docker_engine` tenu par Docker Desktop, perdu
+  à son arrêt) ; VM Podman redémarrée, lignes archivées et rejouées (écart dans
+  `analyse_prevue.md` § 6).
+- **~05:10, arrêt par Claude Code** : la génération et la veille RAM, lancées en tâches de fond de
+  la session, ont été tuées par Claude Code (mémoire système critique, session inactive). État :
+  **26/39 tâches complètes** pour les trois modèles, aucune ligne partielle, aucun processus
+  restant (ni llama-server, ni Python, ni conteneur, ni image). La 27e tâche repart de zéro. RAM
+  libre 2,1 Go à 05:14. Pas de relance sans accord de l'utilisateur (règle de Claude Code) ;
+  conseillé : lancer la génération et la veille dans un terminal hors de Claude Code.
 - Relance : veille RAM (`scripts.veille_ram`, journal `data/e4/veille_ram.log`) puis
   `T3_DISQUE_MIN_GO=50 python -u -m eval.t3_eval generer >> data/e4/t3_gen.log`.
 
