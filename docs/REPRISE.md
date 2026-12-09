@@ -44,6 +44,8 @@
     modèle, aucune erreur d'infrastructure, sinon arrêt avant le jugement) → `t3_eval juger` →
     `t3_stats`, arrêt à la première erreur. Journaux : `data/e4/chaine_t3.log` (étapes
     horodatées), `t3_gen.log`, `t3_juge.log`, `t3_stats.log`.
+  - **11:23 : génération terminée**, 39/39 tâches pour les trois modèles, aucun doublon, aucune
+    erreur d'infrastructure. 11:23:44 : jugement 9B lancé (journal `t3_juge.log`).
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
     commande (`Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
     '-NoExit','-File','scripts\chaine_t3.ps1'`) ; chaque passe reprend par tâche.
