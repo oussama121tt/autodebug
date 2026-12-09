@@ -56,9 +56,7 @@ def generer_sources(out_dir, donnees: dict[str, dict[str, Any]]) -> tuple[Path, 
     noms = [label for _, label in SOURCES]
     y = list(range(len(noms)))
     largeur = 0.34
-    for decalage, (cle, _, couleur) in zip(
-        (-largeur / 2, largeur / 2), SPLITS, strict=True
-    ):
+    for decalage, (cle, _, couleur) in zip((-largeur / 2, largeur / 2), SPLITS, strict=True):
         valeurs = [donnees[cle]["sources"][source] for source, _ in SOURCES]
         barres = ax.barh([yi + decalage for yi in y], valeurs, largeur, label=cle, color=couleur)
         for barre, valeur in zip(barres, valeurs, strict=True):

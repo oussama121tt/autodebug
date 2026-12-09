@@ -81,9 +81,7 @@ def _repo_worker(run: runs.Run, repo: Path, model: str, emitter: EventEmitter) -
     from autodebug.ui.runs import _finish
 
     llm = LLMClient(
-        LLMConfig(
-            base_url=runs.LLM_URL, model=model, max_tokens=1500, timeout_s=900
-        ),
+        LLMConfig(base_url=runs.LLM_URL, model=model, max_tokens=1500, timeout_s=900),
         log_path=run.dir / "llm.jsonl",
     )
     try:

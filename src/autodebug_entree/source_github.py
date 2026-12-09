@@ -108,6 +108,7 @@ def _dir_size(root: Path) -> int:
 
 def _rmtree(path: Path) -> None:
     """Suppression récursive même si des objets Git sont en lecture seule (Windows)."""
+
     def onerror(func, target, exc):
         with contextlib.suppress(OSError):
             os.chmod(target, stat.S_IWRITE | stat.S_IEXEC)

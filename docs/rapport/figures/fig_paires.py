@@ -95,7 +95,6 @@ def generer(
     )
     note(
         ax,
-        "v1 = tests dans le corpus BM25 ; v4 = tests exclus. "
-        "1 paire exclue (dépôt introuvable).",
+        "v1 = tests dans le corpus BM25 ; v4 = tests exclus. 1 paire exclue (dépôt introuvable).",
     )
     return sauvegarder(fig, "fig_paires_stratifie", out_dir)

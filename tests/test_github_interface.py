@@ -295,9 +295,7 @@ def test_cli_ecrit_le_rapport_markdown(tmp_path):
     def runner(*a, **k):
         return {"status": "termine", "log": [], "candidates": []}, steps
 
-    assert cli.cmd_run(
-        args, client=FakeClient(), runner=runner, dest_root=tmp_path / "inputs"
-    ) == 0
+    assert cli.cmd_run(args, client=FakeClient(), runner=runner, dest_root=tmp_path / "inputs") == 0
     assert out.read_text(encoding="utf-8").startswith("# Rapport — depot-local")
 
 

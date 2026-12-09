@@ -25,9 +25,7 @@ def generer(out_dir, stats: str | Path | None = None) -> tuple[Path, Path] | Non
     fig, axes = nouvelle_figure(12.5, 6.0, ncols=2)
     ax = axes[0]
     presents = [
-        (cle, libelle, couleur)
-        for cle, libelle, couleur in MODELES
-        if cle in donnees["modeles"]
+        (cle, libelle, couleur) for cle, libelle, couleur in MODELES if cle in donnees["modeles"]
     ]
     couleurs, taux, bas, haut, entrees = [], [], [], [], []
     for cle, _, couleur in presents:
