@@ -352,3 +352,26 @@ reproduit (fiche `RootCause`) : 59 rapports du final n'en ont pas et sont écart
 sur 21 tâches**, celles où A1 a reproduit : sous-ensemble choisi par l'agent, non représentatif du
 final, et effectif faible (tests appariés peu puissants). Les résultats sont descriptifs pour ce
 sous-ensemble ; ils ne disent rien des 59 autres tâches.
+
+### 09/12/2026 : explications, deuxième annotateur = Claude (LLM), pas un humain
+
+Décision de l'utilisateur, après les notes du juge `gpt-oss-20b`. Le **deuxième annotateur est
+Claude** (LLM d'Anthropic, via Claude Code), **pas un humain** : l'accord inter-annotateurs
+mesuré (`eval/results/explain/score_2annot/`) est un accord **entre deux LLM**. **L'accord avec
+un annotateur humain reste « non mesuré ».**
+
+- **Procédure** : notes posées à partir de `paires.jsonl` seul (issue, candidats, patch de
+  référence, explications A et B) et de `grille.md`, une paire après l'autre, avec une
+  justification par critère (colonne `commentaire` de
+  `eval/results/explain/notes_annotateur2_claude.csv`). Commit des notes (`7f45d31`) **avant** le
+  calcul du score à deux annotateurs.
+- **Aveugle imparfait, signalé** : avant cette tâche, pendant la vérification de `mapping.json`,
+  Claude avait vu **une entrée du mapping** (`apache__iceberg-python-3295` : A = référence),
+  le décompte des positions dans `manifeste.json` (A1 en A : 5, référence en A : 16) et le
+  **score agrégé du juge** (préférence 4 / 4 / 13 et moyennes par critère). Il n'avait vu aucune
+  note du juge par paire. La paire concernée est marquée dans le commentaire.
+- **Limite** : l'anonymat porte sur la forme. Les explications A1 peuvent trahir leur origine
+  (preuves d'exécution, numéros de ligne cités en série) ; un annotateur, humain ou LLM, peut donc
+  deviner la source.
+- **Limite** : deux LLM peuvent partager les mêmes biais (style, longueur). Leur accord ne
+  remplace pas une annotation humaine.
