@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -74,7 +75,8 @@ FIN_SANS_REFLEXION = "<|im_start|>assistant\n<think>\n\n</think>\n\n"
 # configuration secours,fenetres, ne l'active pas : écart écrit dans analyse_prevue.md).
 F3 = "repro"
 MEM_LIMIT = "3g"
-DISQUE_MIN_GO = 150.0
+# Seuil réglable (analyse_prevue.md § 6, 09/12/2026 : disque sous 150 Go, arrêt à 50 Go).
+DISQUE_MIN_GO = float(os.environ.get("T3_DISQUE_MIN_GO", "150"))
 
 
 class ErreurInfra(RuntimeError):
