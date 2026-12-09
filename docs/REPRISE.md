@@ -32,6 +32,21 @@
   conseillé : lancer la génération et la veille dans un terminal hors de Claude Code.
 - Relance : veille RAM (`scripts.veille_ram`, journal `data/e4/veille_ram.log`) puis
   `T3_DISQUE_MIN_GO=50 python -u -m eval.t3_eval generer >> data/e4/t3_gen.log`.
+- **06:52 et 06:53 : deux redémarrages par Windows Update** (KB5135565, KB5135566, KB5137299 ;
+  User32 1074 TrustedInstaller « mise à jour (planifiée) », arrêts propres, aucun Kernel-Power 41
+  ni 6008). Rien ne tournait (génération arrêtée depuis 05:10) : aucun fichier abîmé, 26/39 intact.
+- **08:38, état des lieux validé par l'utilisateur** : Ollama (revenu au démarrage) arrêté ; fichier
+  parasite `NUL` supprimé ; gel intact (aucune différence avec `gel-agent`) ; Podman tient
+  `docker_engine` (Docker Desktop arrêté), port 8080 libre, RAM libre 7,3 Go, C: 99,7 Go.
+- **08:41, relance détachée de Claude Code** (fenêtres à part, `Start-Process`) :
+  - veille RAM : fenêtre `cmd` « veille_ram », journal `data/e4/veille_ram.log` ;
+  - `scripts/chaine_t3.ps1` : génération (`T3_DISQUE_MIN_GO=50`) → contrôle (39 tâches par
+    modèle, aucune erreur d'infrastructure, sinon arrêt avant le jugement) → `t3_eval juger` →
+    `t3_stats`, arrêt à la première erreur. Journaux : `data/e4/chaine_t3.log` (étapes
+    horodatées), `t3_gen.log`, `t3_juge.log`, `t3_stats.log`.
+  - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
+    commande (`Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
+    '-NoExit','-File','scripts\chaine_t3.ps1'`) ; chaque passe reprend par tâche.
 
 ## À LIRE EN PREMIER : arrêt du PC le 26/11 à ~11:55 et relance
 
