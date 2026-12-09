@@ -318,3 +318,16 @@ refusée par les permissions de la session. **Décision de l'utilisateur (09/12)
 supprime l'image après chaque tâche, une seule image présente à la fois). **Sans préchargement**
 des images. Seuil réglé par la variable `T3_DISQUE_MIN_GO` (défaut inchangé : 150). Aucun
 changement de prompt, de critère, de réglage ni d'ordre des tâches : seul le garde-fou change.
+
+### 09/12/2026 : T3', erreurs d'infrastructure à la reprise (pipe Podman tenu par Docker Desktop)
+
+Constaté à la reprise, avant tout verdict du juge sur ces tâches. Docker Desktop (installé le
+26/11 au soir, hors projet) tenait le pipe `\.\pipe\docker_engine` ; au démarrage de la VM,
+Podman n'avait donc pas pu l'ouvrir. De 04:20 à 04:25, le script parlait à Docker Desktop. À
+04:25, Docker Desktop a été arrêté (demande de l'utilisateur) : le pipe a disparu et les trois
+modèles ont échoué sur `nipreps__nibabies-351` et `numba__numba-5527`
+(`DockerException: Error while fetching server API version`, 6 lignes, aucune génération). Aucune
+tâche n'a été jugée sur une sortie de Docker Desktop. Correction : VM Podman redémarrée (elle
+tient de nouveau `docker_engine`). **Les 6 essais sont rejoués** ; leurs lignes d'origine sont
+gardées dans `data/t3_eval/<modele>/generations_infra_archive.jsonl`. Aucun changement de prompt,
+de critère ni de réglage.
