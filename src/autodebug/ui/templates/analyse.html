@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Analyse {{ st.meta.case or run_id }}{% endblock %}
+{% block content %}
+<div data-run="{{ run_id }}" data-last-seq="{{ st.last_seq }}" data-live="{{ 'oui' if st.status == 'en_cours' else 'non' }}">
+  <div id="stop-result" class="action-region" aria-live="polite"></div>
+  {% include "partials/run_view.html" %}
+
+  <details class="card log-panel" id="log-panel" open>
+    <summary>
+      <strong>Journal en direct</strong>
+      <span class="muted log-count"><span id="log-count" class="num">{{ st.log|length }}</span> lignes</span>
+      <span class="chevron">{{ icon("chevron", 16) }}</span>
+    </summary>
+    <div class="card-body">
+      <label class="check"><input type="checkbox" id="log-autoscroll" checked> Défilement automatique</label>
+      <pre class="log" id="log-lines" tabindex="0" aria-label="Journal de l'analyse">{% for l in st.log %}{{ l.ts|date(seconds=True, date=False) }}  {{ l.text }}
+{% endfor %}</pre>
+    </div>
+  </details>
+  <p id="run-announcer" class="visually-hidden" role="status" aria-live="polite"></p>
+</div>
+<script src="/static/vendor/highlight.min.js" defer></script>
+<script src="/static/js/analyse.js" defer></script>
+{% endblock %}

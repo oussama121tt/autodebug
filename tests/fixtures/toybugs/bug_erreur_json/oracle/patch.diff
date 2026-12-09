@@ -1,0 +1,10 @@
+--- a/configy/load.py
++++ b/configy/load.py
+@@ -10,5 +10,5 @@
+     try:
+         with open(path, encoding="utf-8") as handle:
+             return json.load(handle)
+-    except json.JSONDecodeError:
+-        return {}
++    except json.JSONDecodeError as exc:
++        raise ConfigError(f"{path}: JSON invalide") from exc

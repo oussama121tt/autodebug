@@ -1,0 +1,33 @@
+{
+ "instance_id": "delgan__loguru-1451",
+ "cause": "La fonction `try_formatting` intercepte les exceptions (comme `KeyError`) lors de la mise en forme mais ne les contextualise pas : elle ne mentionne pas la clé manquante ni les clés disponibles, et elle ne guide pas l'utilisateur vers l'utilisation de `logger.bind()` pour ajouter des valeurs dynamiques.",
+ "file": "loguru/_colorizer.py",
+ "symbol": "try_formatting",
+ "line": 13,
+ "evidence": [
+  {
+   "file": "loguru/_colorizer.py",
+   "line": 13,
+   "note": "Point de levée de l'exception générique qui masque la cause racine (clé manquante) et l'absence de guidance."
+  },
+  {
+   "file": "loguru/_colorizer.py",
+   "line": 14,
+   "note": "Le message d'erreur générique liste des causes possibles (brace mal formé, args manquants) mais ne mentionne jamais explicitement le cas d'une clé de format non existante."
+  },
+  {
+   "file": "loguru/_colorizer.py",
+   "line": 19,
+   "note": "Bien que le message suggère d'utiliser `logger.bind()`, il ne précise pas que cette fonction permet d'ajouter des clés spécifiques pour résoudre les erreurs de format."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "loguru/_logger.py::Logger.level",
+  "loguru/_logger.py::Logger.remove",
+  "loguru/_logger.py::Logger.exception",
+  "loguru/_logger.py::Logger.bind",
+  "loguru/_colorizer.py::try_formatting"
+ ],
+ "candidats_absents": []
+}

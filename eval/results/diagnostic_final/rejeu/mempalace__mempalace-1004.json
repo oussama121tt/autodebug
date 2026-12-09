@@ -1,0 +1,227 @@
+{
+ "instance_id": "mempalace__mempalace-1004",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_detect_room.py::test_detect_room_substring_bug"
+    ],
+    "fin": "      data_interviews.write_text(\"// code\")\n            config = project / \"mempalace.yaml\"\n            config.write_text(yaml.dump(rooms))\n>           assert detect_room(views_billing, \"// test\", rooms, project) == \"billing-page\"\nE           AssertionError: assert 'interviews' == 'billing-page'\nE             \nE             - billing-page\nE             + interviews\n\ntests/test_repro_detect_room.py:22: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_detect_room.py::test_detect_room_substring_bug - Asse...\n1 failed in 0.06s\n"
+   },
+   "regression": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 100,
+    "echecs": [
+     "tests/test_miner.py::test_add_drawer_stamps_normalize_version",
+     "tests/test_miner.py::test_file_already_mined_check_mtime",
+     "tests/test_miner.py::test_file_already_mined_returns_false_for_stale_normalize_version",
+     "tests/test_miner.py::test_mine_cleans_up_pid_file_on_clean_exit",
+     "tests/test_miner.py::test_mine_creates_topic_tunnels_for_shared_topics",
+     "tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file",
+     "tests/test_miner.py::test_mine_no_tunnel_when_only_one_wing_has_topics",
+     "tests/test_miner.py::test_mine_no_tunnel_when_threshold_blocks_overlap",
+     "tests/test_miner.py::test_project_mining",
+     "tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata",
+     "tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages",
+     "tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent",
+     "tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp",
+     "tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor"
+    ],
+    "fin": "_clean_exit - http...\nFAILED tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent - h...\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp\nFAILED tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata\n14 failed, 100 passed in 13.86s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 1,
+     "echecs": [],
+     "fin": ".                                                                        [100%]\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_repro_detect_room.py::test_detect_room_substring_bug\n1 passed in 0.03s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 100,
+     "echecs": [
+      "tests/test_miner.py::test_add_drawer_stamps_normalize_version",
+      "tests/test_miner.py::test_file_already_mined_check_mtime",
+      "tests/test_miner.py::test_file_already_mined_returns_false_for_stale_normalize_version",
+      "tests/test_miner.py::test_mine_cleans_up_pid_file_on_clean_exit",
+      "tests/test_miner.py::test_mine_creates_topic_tunnels_for_shared_topics",
+      "tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file",
+      "tests/test_miner.py::test_mine_no_tunnel_when_only_one_wing_has_topics",
+      "tests/test_miner.py::test_mine_no_tunnel_when_threshold_blocks_overlap",
+      "tests/test_miner.py::test_project_mining",
+      "tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor"
+     ],
+     "fin": "n_clean_exit - http...\nFAILED tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent - h...\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp\nFAILED tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata\n14 failed, 100 passed in 4.94s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 1,
+     "echecs": [],
+     "fin": ".                                                                        [100%]\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_repro_detect_room.py::test_detect_room_substring_bug\n1 passed in 0.02s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 100,
+     "echecs": [
+      "tests/test_miner.py::test_add_drawer_stamps_normalize_version",
+      "tests/test_miner.py::test_file_already_mined_check_mtime",
+      "tests/test_miner.py::test_file_already_mined_returns_false_for_stale_normalize_version",
+      "tests/test_miner.py::test_mine_cleans_up_pid_file_on_clean_exit",
+      "tests/test_miner.py::test_mine_creates_topic_tunnels_for_shared_topics",
+      "tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file",
+      "tests/test_miner.py::test_mine_no_tunnel_when_only_one_wing_has_topics",
+      "tests/test_miner.py::test_mine_no_tunnel_when_threshold_blocks_overlap",
+      "tests/test_miner.py::test_project_mining",
+      "tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor"
+     ],
+     "fin": "n_clean_exit - http...\nFAILED tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent - h...\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp\nFAILED tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata\n14 failed, 100 passed in 5.41s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 1,
+     "echecs": [],
+     "fin": ".                                                                        [100%]\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_repro_detect_room.py::test_detect_room_substring_bug\n1 passed in 0.02s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 100,
+     "echecs": [
+      "tests/test_miner.py::test_add_drawer_stamps_normalize_version",
+      "tests/test_miner.py::test_file_already_mined_check_mtime",
+      "tests/test_miner.py::test_file_already_mined_returns_false_for_stale_normalize_version",
+      "tests/test_miner.py::test_mine_cleans_up_pid_file_on_clean_exit",
+      "tests/test_miner.py::test_mine_creates_topic_tunnels_for_shared_topics",
+      "tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file",
+      "tests/test_miner.py::test_mine_no_tunnel_when_only_one_wing_has_topics",
+      "tests/test_miner.py::test_mine_no_tunnel_when_threshold_blocks_overlap",
+      "tests/test_miner.py::test_project_mining",
+      "tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor"
+     ],
+     "fin": "n_clean_exit - http...\nFAILED tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent - h...\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp\nFAILED tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata\n14 failed, 100 passed in 4.52s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 1,
+     "echecs": [],
+     "fin": ".                                                                        [100%]\n==================================== PASSES ====================================\n=========================== short test summary info ============================\nPASSED tests/test_repro_detect_room.py::test_detect_room_substring_bug\n1 passed in 0.02s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 100,
+     "echecs": [
+      "tests/test_miner.py::test_add_drawer_stamps_normalize_version",
+      "tests/test_miner.py::test_file_already_mined_check_mtime",
+      "tests/test_miner.py::test_file_already_mined_returns_false_for_stale_normalize_version",
+      "tests/test_miner.py::test_mine_cleans_up_pid_file_on_clean_exit",
+      "tests/test_miner.py::test_mine_creates_topic_tunnels_for_shared_topics",
+      "tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file",
+      "tests/test_miner.py::test_mine_no_tunnel_when_only_one_wing_has_topics",
+      "tests/test_miner.py::test_mine_no_tunnel_when_threshold_blocks_overlap",
+      "tests/test_miner.py::test_project_mining",
+      "tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp",
+      "tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor"
+     ],
+     "fin": "n_clean_exit - http...\nFAILED tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent - h...\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor\nFAILED tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp\nFAILED tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata\n14 failed, 100 passed in 4.51s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": false,
+  "n_p2p_exclus": 9,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 26,
+    "p2p_total": 36,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 26,
+    "p2p_total": 36,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 26,
+    "p2p_total": 36,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 26,
+    "p2p_total": 36,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 707.8
+}

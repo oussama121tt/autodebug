@@ -1,0 +1,218 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3070",
+ "debut": "2026-11-25T23:14:19",
+ "pull_s": 95.5,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.0,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 309,
+   "p2p_total": 309
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2176,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.8,
+  "install_rc": 0,
+  "install_s": 19.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "src/datamodel_code_generator/dynamic.py::generate_dynamic_models",
+   "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser._normalize_discriminator_mapping_ref",
+   "src/datamodel_code_generator/parser/jsonschema.py::Discriminator",
+   "src/datamodel_code_generator/parser/jsonschema.py::JsonSchemaObject",
+   "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser.parse_raw"
+  ],
+  "cause": {
+   "cause": "La fonction _normalize_discriminator_mapping_ref normalise les valeurs de la mapping du discriminateur en les préfixant systématiquement par '#/components/schemas/', ce qui force le générateur à interpréter les clés (ex: '1', '2') comme des noms de schémas plutôt que comme des valeurs de type (entier) à utiliser pour la définition du type du champ.",
+   "file": "src/datamodel_code_generator/parser/openapi.py",
+   "symbol": "OpenAPIParser._normalize_discriminator_mapping_ref",
+   "line": 264,
+   "evidence": [
+    {
+     "file": "src/datamodel_code_generator/parser/openapi.py",
+     "line": 264,
+     "note": "Cette ligne retourne le chemin normalisé '#/components/schemas/{mapping_value}', ignorant le type réel de la valeur (entier) défini dans le schéma source."
+    },
+    {
+     "file": "src/datamodel_code_generator/parser/openapi.py",
+     "line": 244,
+     "note": "La logique de normalisation traite les clés de la mapping comme des références de schéma, sans vérifier si elles correspondent à des valeurs d'énumération entières."
+    },
+    {
+     "file": "src/datamodel_code_generator/parser/jsonschema.py",
+     "line": 196,
+     "note": "La définition de la classe Discriminator montre que la mapping est un dict[str, str], ce qui masque la nature réelle des valeurs (entiers) dans le schéma JSON."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de parsing interne (les références `oneOf` sont passées en chaînes de caractères au lieu d'objets JSON), ce qui est un problème de test ou de format d'entrée, et non le bogue de génération de type `integer` vs `string` décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de parsing interne (les références `oneOf` sont passées en chaînes de caractères au lieu d'objets JSON), ce qui est un problème de test ou d'API, et non le bogue de génération de type `integer` vs `string` décrit dans l'issue."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de parsing interne (les références dans oneOf sont passées en chaînes de caractères au lieu d'objets), qui est un problème de test ou de configuration du générateur, et non le comportement décrit dans l'issue concernant le type du champ discriminant."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur de parsing interne (les références `oneOf` sont passées en chaînes de caractères au lieu d'objets JSON), qui est un problème de test ou d'API, et non le bogue de génération de type `integer` vs `string` décrit dans l'issue."
+   },
+   {
+    "essai": 2,
+    "rejet": null,
+    "raison": "échec sur une assertion"
+   }
+  ],
+  "evenements": [
+   "index: 1553 fichiers, 1022 symboles, 1.37 s",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de parsing interne (les références `oneOf` sont passées en chaînes de caractères au lieu d'o)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur de parsing interne (les références `oneOf` sont passées en chaînes de caractères au lieu d'o)",
+   "reproduce essai 3: juge rejette (L'échec est dû à une erreur de parsing interne (les références dans oneOf sont passées en chaînes de caractères au lieu )",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur de parsing interne (les références `oneOf` sont passées en chaînes de caractères au lieu d'o)",
+   "reproduce essai 2: ok (échec sur une assertion)",
+   "localize: échoués=['test_integer_discriminator_type'] réussis=399 cadres=1",
+   "explain: OpenAPIParser._normalize_discriminator_mapping_ref (src/datamodel_code_generator/parser/openapi.py:264)"
+  ],
+  "tests_regression": [
+   "tests/data/expected/main/jsonschema/multiple_files_self_ref/base_test.py",
+   "tests/model/test_base.py",
+   "tests/parser/test_base.py",
+   "tests/parser/test_jsonschema.py",
+   "tests/parser/test_openapi.py",
+   "tests/test_input_model.py"
+  ],
+  "durees_etapes": {
+   "index": 1.4,
+   "reproduce": 102.8,
+   "localize": 18.3,
+   "explain": 8.5,
+   "generate_patches": 52.9,
+   "validate": 58.7
+  },
+  "bm25_top": [
+   "src/datamodel_code_generator/dynamic.py::generate_dynamic_models",
+   "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser._normalize_discriminator_mapping_ref",
+   "src/datamodel_code_generator/parser/jsonschema.py::Discriminator",
+   "src/datamodel_code_generator/parser/jsonschema.py::JsonSchemaObject",
+   "src/datamodel_code_generator/parser/openapi.py::OpenAPIParser.parse_raw"
+  ],
+  "agent_s": 242.5,
+  "duree_totale_s": 290.1,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2137,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 15.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32903 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/example.json b/example.json\nnew file mode 100644\nindex 00000000..b5972df6\n--- /dev/null\n+++ b/example.json\n@@ -0,0 +1,45 @@\n+{\n+  \"openapi\": \"3.0.3\",\n+  \"info\": {\n+    \"title\": \"Minimal Integer Discriminator\",\n+    \"version\": \"1.0.0\"\n+  },\n+  \"paths\": {},\n+  \"components\": {\n+    \"schemas\": {\n+      \"Base\": {\n+        \"oneOf\": [\n+          { \"$ref\": \"#/components/schemas/Foo\" },\n+          { \"$ref\": \"#/components/schemas/Bar\" }\n+        ],\n+        \"discriminator\": {\n+          \"propertyName\": \"kind\",\n+          \"mapping\": {\n+            \"1\": \"#/components/schemas/Foo\",\n+            \"2\": \"#/components/schemas/Bar\"\n+          }\n+        }\n+      },\n+      \"Foo\": {\n+        \"type\": \"object\",\n+        \"properties\": {\n+          \"kind\": {\n+            \"type\": \"integer\",\n+            \"enum\": [1]\n+          }\n+        },\n+        \"required\": [\"kind\"]\n+      },\n+      \"Bar\": {\n+        \"type\": \"object\",\n+        \"properties\": {\n+          \"kind\": {\n+            \"type\": \"integer\",\n+            \"enum\": [2]\n+          }\n+        },\n+        \"required\": [\"kind\"]\n+      }\n+    }\n+  }\n+}\ndiff --git a/model.py b/model.py\nnew file mode 100644\nindex 00000000..44128247\n--- /dev/null\n+++ b/model.py\n@@ -0,0 +1,30 @@\n+# generated by datamodel-codegen:\n+#   filename:  example.json\n+#   timestamp: 2026-11-25T22:26:21+00:00\n+\n+from __future__ import annotations\n+\n+from enum import IntEnum\n+from typing import Literal\n+\n+from pydantic import BaseModel, Field, RootModel\n+\n+\n+class Kind(IntEnum):\n+    integer_1 = 1\n+\n+\n+class Foo(BaseModel):\n+    kind: Literal['1']\n+\n+\n+class Kind1(IntEnum):\n+    integer_2 = 2\n+\n+\n+class Bar(BaseModel):\n+    kind: Literal['2']\n+\n+\n+class Base(RootModel[Foo | Bar]):\n+    root: Foo | Bar = Field(..., discriminator='kind')\ndiff --git a/src/datamodel_code_generator/parser/base.py b/src/datamodel_code_generator/parser/base.py\nindex a7ef4412..9d226264 100644\n--- a/src/datamodel_code_generator/parser/base.py\n+++ b/src/datamodel_code_generator/parser/base.py\n@@ -1514,7 +1514,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):\n     def _create_discriminator_data_type(\n         self,\n         enum_source: Enum | None,\n-        type_names: list[str],\n+        type_names: list[Any],\n         discriminator_model: DataModel,\n         imports: Imports,\n     ) -> DataType:\n@@ -1572,12 +1572,12 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):\n                     ):  # pragma: no cover\n                         continue\n \n-                    type_names: list[str] = []\n+                    type_names: list[Any] = []\n \n                     def check_paths(\n                         model: pydantic_model_v2.BaseModel | Reference,\n                         mapping: dict[str, str],\n-                        type_names: list[str] = type_names,\n+                        type_names: list[Any] = type_names,\n                     ) -> None:\n                         \"\"\"Validate discriminator mapping paths for a model.\"\"\"\n                         for name, path in mapping.items():\n@@ -1616,7 +1616,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):\n \n                                 literals = discriminator_field.data_type.literals\n                                 if literals and len(literals) == 1:  # pragma: no cover\n-                                    type_names = [str(v) for v in literals]\n+                                    type_names = list(literals)\n                                     break\n \n                                 enum_source = discriminator_field.data_type.find_source(Enum)\n",
+  "agent_s": 466.9,
+  "duree_totale_s": 500.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "koxudaxi__datamodel-code-generator-3070",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/data/expected/main/openapi/discriminator/integer_mapping.py tests/data/expected/main/openapi/discriminator/integer_no_mapping.py tests/data/expected/main/openapi/discriminator/integer_no_mapping_literal.py tests/data/expected/main/openapi/discriminator/partial_mapping.py tests/main/openapi/test_main_openapi.py tests/data/expected/main/openapi/discriminator/integer_mapping.py tests/data/expected/main/openapi/discriminator/integer_no_mapping.py tests/data/expected/main/openapi/discriminator/integer_no_mapping_literal.py tests/data/expected/main/openapi/discriminator/partial_mapping.py tests/main/openapi/test_main_openapi.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 1,
+  "f2p_total": 4,
+  "p2p_passent": 309,
+  "p2p_total": 309,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/datamodel_code_generator/parser/base.py"
+  ],
+  "fonctions_or": [
+   "src/datamodel_code_generator/parser/base.py::Parser.__apply_discriminator_type",
+   "src/datamodel_code_generator/parser/base.py::Parser.__apply_discriminator_type.check_paths",
+   "src/datamodel_code_generator/parser/base.py::Parser._create_discriminator_data_type"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 870.3,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 170.6
+}

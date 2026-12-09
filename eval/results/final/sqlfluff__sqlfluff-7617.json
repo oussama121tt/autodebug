@@ -1,0 +1,193 @@
+{
+ "instance_id": "sqlfluff__sqlfluff-7617",
+ "debut": "2026-11-25T10:12:17",
+ "pull_s": 99.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.0,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 30,
+   "p2p_total": 30
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1934,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 14.7,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/sqlfluff/utils/reflow/config.py::ReflowConfig.from_fluff_config",
+   "src/sqlfluff/utils/reflow/sequence.py::ReflowSequence.reindent",
+   "src/sqlfluff/rules/layout/LT02.py::Rule_LT02",
+   "src/sqlfluff/utils/reflow/sequence.py::ReflowSequence.break_long_lines",
+   "src/sqlfluff/utils/reflow/config.py::ReflowConfig"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 424 fichiers, 3707 symboles, 2.018 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 2.0,
+   "reproduce": 57.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/sqlfluff/utils/reflow/config.py::ReflowConfig.from_fluff_config",
+   "src/sqlfluff/utils/reflow/sequence.py::ReflowSequence.reindent",
+   "src/sqlfluff/rules/layout/LT02.py::Rule_LT02",
+   "src/sqlfluff/utils/reflow/sequence.py::ReflowSequence.break_long_lines",
+   "src/sqlfluff/utils/reflow/config.py::ReflowConfig"
+  ],
+  "agent_s": 59.2,
+  "duree_totale_s": 105.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1614,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 15.0,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32814 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/.sqlfluff_test b/.sqlfluff_test\nnew file mode 100644\nindex 000000000..68b75be0b\n--- /dev/null\n+++ b/.sqlfluff_test\n@@ -0,0 +1,35 @@\n+[sqlfluff]\n+templater = python\n+ignore_templated_areas = True\n+ignore = templating\n+dialect = bigquery\n+sql_file_exts = .sql\n+max_line_length = 90\n+large_file_skip_byte_limit = 0\n+fix_even_unparsable = True\n+exclude_rules = L011, L012, L013, L020, L025, L066, L031\n+\n+[sqlfluff:indentation]\n+indent_unit = space\n+tab_space_size = 2\n+indented_joins = False\n+indented_ctes = True\n+indented_using_on = True\n+indented_on_contents = True\n+indented_then = True\n+indented_then_contents = False\n+allow_implicit_indents = False\n+template_blocks_indent = True\n+skip_indentation_in = script_content\n+trailing_comments = before\n+ignore_comment_lines = False\n+\n+[sqlfluff:layout:type:comma]\n+spacing_within = single\n+line_position = leading\n+\n+[sqlfluff:rules:layout.select_targets]\n+wildcard_policy = single\n+\n+[sqlfluff:templater]\n+unwrap_wrapped_queries = False\ndiff --git a/.sqlfluff_test_jinja b/.sqlfluff_test_jinja\nnew file mode 100644\nindex 000000000..c90ad5eac\n--- /dev/null\n+++ b/.sqlfluff_test_jinja\n@@ -0,0 +1,35 @@\n+[sqlfluff]\n+templater = jinja\n+ignore_templated_areas = True\n+ignore = templating\n+dialect = bigquery\n+sql_file_exts = .sql\n+max_line_length = 90\n+large_file_skip_byte_limit = 0\n+fix_even_unparsable = True\n+exclude_rules = L011, L012, L013, L020, L025, L066, L031\n+\n+[sqlfluff:indentation]\n+indent_unit = space\n+tab_space_size = 2\n+indented_joins = False\n+indented_ctes = True\n+indented_using_on = True\n+indented_on_contents = True\n+indented_then = True\n+indented_then_contents = False\n+allow_implicit_indents = False\n+template_blocks_indent = True\n+skip_indentation_in = script_content\n+trailing_comments = before\n+ignore_comment_lines = False\n+\n+[sqlfluff:layout:type:comma]\n+spacing_within = single\n+line_position = leading\n+\n+[sqlfluff:rules:layout.select_targets]\n+wildcard_policy = single\n+\n+[sqlfluff:templater]\n+unwrap_wrapped_queries = False\ndiff --git a/.sqlfluff_test_no_ignore b/.sqlfluff_test_no_ignore\nnew file mode 100644\nindex 000000000..6df526437\n--- /dev/null\n+++ b/.sqlfluff_test_no_ignore\n@@ -0,0 +1,34 @@\n+[sqlfluff]\n+templater = python\n+ignore_templated_areas = True\n+dialect = bigquery\n+sql_file_exts = .sql\n+max_line_length = 90\n+large_file_skip_byte_limit = 0\n+fix_even_unparsable = True\n+exclude_rules = L011, L012, L013, L020, L025, L066, L031\n+\n+[sqlfluff:indentation]\n+indent_unit = space\n+tab_space_size = 2\n+indented_joins = False\n+indented_ctes = True\n+indented_using_on = True\n+indented_on_contents = True\n+indented_then = True\n+indented_then_contents = False\n+allow_implicit_indents = False\n+template_blocks_indent = True\n+skip_indentation_in = script_content\n+trailing_comments = before\n+ignore_comment_lines = False\n+\n+[sqlfluff:layout:type:comma]\n+spacing_within = single\n+line_position = leading\n+\n+[sqlfluff:rules:layout.select_targets]\n+wildcard_policy = single\n+\n+[sqlfluff:templater]\n+unwrap_wrapped_queries = False\ndiff --git a/fix_python_templater.py b/fix_python_templater.py\nnew file mode 100644\nindex 000000000..fcc2aed9f\n--- /dev/null\n+++ b/fix_python_templater.py\n@@ -0,0 +1,81 @@\n+import re\n+\n+# Read the file\n+with open('src/sqlfluff/core/templaters/python.py', 'r') as f:\n+    content = f.read()\n+\n+# Find and replace the error handling section\n+old_code = '''            except KeyError as err:\n+                missing_key = err.args[0]\n+                if missing_key == \"sqlfluff\":\n+                    # Give more useful error message related to dot notation hack\n+                    # when user has not created the required, magic context key\n+                    raise SQLTemplaterError(\n+                        \"Failure in Python templating: magic key 'sqlfluff' \"\n+                        \"missing from context.  This key is required \"\n+                        \"for template variables containing '.'. \"\n+                        \"https://docs.sqlfluff.com/en/stable/\"\n+                        \"perma/python_templating.html\"\n+                    )\n+                elif \".\" in missing_key:\n+                    # Give more useful error message related to dot notation hack\n+                    # for missing keys\n+                    raise SQLTemplaterError(\n+                        \"Failure in Python templating: {} key missing from 'sqlfluff' \"\n+                        \"dict in context. Template variables containing '.' are \"\n+                        \"required to use the 'sqlfluff' magic fixed context key. \"\n+                        \"https://docs.sqlfluff.com/en/stable/\"\n+                        \"perma/python_templating.html\".format(err)\n+                    )\n+                else:\n+                    raise SQLTemplaterError(\n+                        \"Failure in Python templating: {}. Have you configured your \"\n+                        \"variables? https://docs.sqlfluff.com/en/stable/\"\n+                        \"perma/variables.html\".format(err)\n+                    )'''\n+\n+new_code = '''            except KeyError as err:\n+                missing_key = err.args[0]\n+                # Check if templating errors should be ignored\n+                ignore_templating = config and \"templating\" in config.get(\"ignore\")\n+                if ignore_templating:\n+                    # When ignore=templating is set, just return the original string\n+                    # instead of raising an error for missing variables\n+                    templater_logger.debug(\n+                        \"Ignoring missing variable: %s\", missing_key\n+                    )\n+                    return raw_str\n+                if missing_key == \"sqlfluff\":\n+                    # Give more useful error message related to dot notation hack\n+                    # when user has not created the required, magic context key\n+                    raise SQLTemplaterError(\n+                        \"Failure in Python templating: magic key 'sqlfluff' \"\n+                        \"missing from context.  This key is required \"\n+                        \"for template variables containing '.'. \"\n+                        \"https://docs.sqlfluff.com/en/stable/\"\n+                        \"perma/python_templating.html\"\n+                    )\n+                elif \".\" in missing_key:\n+                    # Give more useful error message related to dot notation hack\n+                    # for missing keys\n+                    raise SQLTemplaterError(\n+                        \"Failure in Python templating: {} key missing from 'sqlfluff' \"\n+                        \"dict in context. Template variables containing '.' are \"\n+                        \"required to use the 'sqlfluff' magic fixed context key. \"\n+                        \"https://docs.sqlfluff.com/en/stable/\"\n+                        \"perma/python_templating.html\".format(err)\n+                    )\n+                else:\n+                    raise SQLTemplaterError(\n+                        \"Failure in Python templating: {}. Have you configured your \"\n+                        \"variables? https://docs.sqlfluff.com/en/stable/\"\n+                        \"perma/variables.html\".format(err)\n+                    )'''\n+\n+if old_code in content:\n+    content = content.replace(old_code, new_code)\n+    with open('src/sqlfluff/core/templaters/python.py', 'w') as f:\n+        f.write(content)\n+    print(\"Successfully modified python.py\")\n+else:\n+    print(\"Could not find the code to replace\")\ndiff --git a/fix_python_templater2.py b/fix_python_templater2.py\nnew file mode 100644\nindex 000000000..4606608d3\n--- /dev/null\n+++ b/fix_python_templater2.py\n@@ -0,0 +1,40 @@\n+import re\n+\n+# Read the file\n+with open('src/sqlfluff/core/templaters/python.py', 'r') as f:\n+    content = f.read()\n+\n+# Find and replace the error handling section\n+old_code = '''            except KeyError as err:\n+                missing_key = err.args[0]\n+                # Check if templating errors should be ignored\n+                ignore_templating = config and \"templating\" in config.get(\"ignore\")\n+                if ignore_templating:\n+                    # When ignore=templating is set, just return the original string\n+                    # instead of raising an error for missing variables\n+                    templater_logger.debug(\n+                        \"Ignoring missing variable: %s\", missing_key\n+                    )\n+                    return raw_str\n+                if missing_key == \"sqlfluff\":'''\n+\n+new_code = '''            except KeyError as err:\n+                missing_key = err.args[0]\n+                # Check if templating errors should be ignored\n+                ignore_templating = config and \"templating\" in config.get(\"ignore\")\n+                if ignore_templating and missing_key != \"sqlfluff\" and \".\" not in missing_key:\n+                    # When ignore=templating is set, just return the original string\n+                    # instead of raising an error for missing variables\n+                    templater_logger.debug(\n+                        \"Ignoring missing variable: %s\", missing_key\n+                    )\n+                    return raw_str\n+                if missing_key == \"sqlfluff\":'''\n+\n+if old_code in content:\n+    content = content.replace(old_code, new_code)\n+    with open('src/sqlfluff/core/templaters/python.py', 'w') as f:\n+        f.write(content)\n+    print(\"Successfully modified python.py\")\n+else:\n+    print(\"Could not find the code to replace\")\ndiff --git a/src/sqlfluff/core/templaters/python.py b/src/sqlfluff/core/templaters/python.py\nindex f17b55922..06612380b 100644\n--- a/src/sqlfluff/core/templaters/python.py\n+++ b/src/sqlfluff/core/templaters/python.py\n@@ -257,6 +257,15 @@ class PythonTemplater(RawTemplater):\n                 rendered_str = raw_str_with_dot_notation_hack.format(**live_context)\n             except KeyError as err:\n                 missing_key = err.args[0]\n+                # Check if templating errors should be ignored\n+                ignore_templating = config and \"templating\" in config.get(\"ignore\")\n+                if ignore_templating and missing_key != \"sqlfluff\" and \".\" not in missing_key:\n+                    # When ignore=templating is set, just return the original string\n+                    # instead of raising an error for missing variables\n+                    templater_logger.debug(\n+                        \"Ignoring missing variable: %s\", missing_key\n+                    )\n+                    return raw_str\n                 if missing_key == \"sqlfluff\":\n                     # Give more useful error message related to dot notation hack\n                     # when user has not created the required, magic context key\n",
+  "agent_s": 483.8,
+  "duree_totale_s": 515.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "sqlfluff__sqlfluff-7617",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider test/core/templaters/python_test.py test/core/templaters/python_test.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 30,
+  "p2p_total": 30,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/sqlfluff/core/templaters/python.py"
+  ],
+  "fonctions_or": [
+   "src/sqlfluff/core/templaters/python.py::PythonTemplater.process",
+   "src/sqlfluff/core/templaters/python.py::PythonTemplater.process.render_func"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 683.4,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 191.2
+}

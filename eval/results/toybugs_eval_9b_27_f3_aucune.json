@@ -1,0 +1,2437 @@
+{
+  "resume": {
+    "cas": 27,
+    "reproduction_ok": 23,
+    "rang_1": 6,
+    "rang_top5": 24,
+    "explication_correcte": 22,
+    "patch_selectionne": 23,
+    "patch_verifie_par_reproduction": 23,
+    "patch_NON_VERIFIE_par_reproduction": 0,
+    "corrige_vraiment": 20,
+    "corrige_vraiment_mesure_sur": 27,
+    "duree_totale_s": 576.7,
+    "f3": "aucune",
+    "nouveaux": {
+      "cas": 24,
+      "reproduction": 20,
+      "rang_1": 4,
+      "rang_top5": 21,
+      "explication": 19,
+      "patch_verifie": 20,
+      "corrige_vraiment": 17,
+      "corrige_vraiment_mesure_sur": 24
+    },
+    "historiques": {
+      "cas": 3,
+      "reproduction": 3,
+      "rang_1": 2,
+      "rang_top5": 3,
+      "explication": 3,
+      "patch_verifie": 3,
+      "corrige_vraiment": 3,
+      "corrige_vraiment_mesure_sur": 3
+    },
+    "par_famille": {
+      "API mal utilisée": {
+        "cas": 2,
+        "reproduction": 1,
+        "rang_1": 0,
+        "rang_top5": 1,
+        "explication": 1,
+        "patch_verifie": 1,
+        "corrige_vraiment": 1,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "None ou vide": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 0,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 2,
+        "corrige_vraiment": 1,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "borne": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 0,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 2,
+        "corrige_vraiment": 2,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "condition": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 1,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 2,
+        "corrige_vraiment": 2,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "constante ou calcul": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 0,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 2,
+        "corrige_vraiment": 2,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "exception inattendue": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 0,
+        "rang_top5": 2,
+        "explication": 1,
+        "patch_verifie": 2,
+        "corrige_vraiment": 1,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "flottants ou dates": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 1,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 2,
+        "corrige_vraiment": 2,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "gestion d'erreur": {
+        "cas": 2,
+        "reproduction": 0,
+        "rang_1": 0,
+        "rang_top5": 0,
+        "explication": 0,
+        "patch_verifie": 0,
+        "corrige_vraiment": 0,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "mauvaise valeur de retour": {
+        "cas": 2,
+        "reproduction": 1,
+        "rang_1": 1,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 1,
+        "corrige_vraiment": 1,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "texte/encodage/regex": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 0,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 2,
+        "corrige_vraiment": 2,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "types et conversions": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 1,
+        "rang_top5": 2,
+        "explication": 1,
+        "patch_verifie": 2,
+        "corrige_vraiment": 1,
+        "corrige_vraiment_mesure_sur": 2
+      },
+      "état mutable": {
+        "cas": 2,
+        "reproduction": 2,
+        "rang_1": 0,
+        "rang_top5": 2,
+        "explication": 2,
+        "patch_verifie": 2,
+        "corrige_vraiment": 2,
+        "corrige_vraiment_mesure_sur": 2
+      }
+    },
+    "par_difficulte": {
+      "difficile": {
+        "cas": 12,
+        "reproduction": 9,
+        "rang_1": 3,
+        "rang_top5": 10,
+        "explication": 9,
+        "patch_verifie": 9,
+        "corrige_vraiment": 7,
+        "corrige_vraiment_mesure_sur": 12
+      },
+      "simple": {
+        "cas": 12,
+        "reproduction": 11,
+        "rang_1": 1,
+        "rang_top5": 11,
+        "explication": 10,
+        "patch_verifie": 11,
+        "corrige_vraiment": 10,
+        "corrige_vraiment_mesure_sur": 12
+      }
+    }
+  },
+  "cas": [
+    {
+      "cas": "bug_api_json",
+      "historique": false,
+      "famille": "API mal utilisée",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": false,
+        "raison": "aucun patch retenu"
+      },
+      "statut_pipeline": "abandonne",
+      "reproduction": {
+        "reproduction_ok": false,
+        "raison": "aucun test de reproduction validé par le pipeline"
+      },
+      "rang_bonne_fonction": null,
+      "candidats_top5": [],
+      "explication": {
+        "explication_correcte": false,
+        "raison": "pas d'explication"
+      },
+      "cause_renvoyee": null,
+      "patch_selectionne": null,
+      "statut_patch": "aucun patch",
+      "validations": [],
+      "temps_par_etape_s": {
+        "index": 0.031,
+        "reproduce": 27.911
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 3
+      },
+      "duree_cas_s": 28.0,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: echec",
+        "reproduce essai 2: echec",
+        "reproduce essai 3: echec",
+        "abandon",
+        "report: abandonne"
+      ]
+    },
+    {
+      "cas": "bug_api_query",
+      "historique": false,
+      "famille": "API mal utilisée",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "links/pages.py::detail_url",
+        "links/urls.py::with_query"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `with_query` concatène toujours le paramètre `?` au début de la chaîne de requête, sans vérifier si l'URL source contient déjà un point d'interrogation, ce qui génère une double séparation.",
+        "file": "links/urls.py",
+        "symbol": "with_query",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "links/urls.py",
+            "line": 7,
+            "note": "La concaténation f\"{url}?{query}\" ajoute un '?' fixe même si l'URL passée en argument (ex: '...?ref=mail') en contient déjà un."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.006,
+        "reproduce": 4.812,
+        "localize": 3.506,
+        "explain": 3.822,
+        "generate_patches": 6.72,
+        "validate": 4.211
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 23.1,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_borne_preview",
+      "historique": false,
+      "famille": "borne",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "pkg/feed.py::preview",
+        "pkg/text.py::clip"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `clip` ajoute systématiquement 1 à la limite fournie avant de trancher le texte, ce qui fait qu'une limite de 5 devient une tranche de 6 caractères au lieu de 5.",
+        "file": "pkg/text.py",
+        "symbol": "clip",
+        "line": 5,
+        "evidence": [
+          {
+            "file": "pkg/text.py",
+            "line": 5,
+            "note": "L'expression `limit + 1` dans la tranche `text[: limit + 1]` incrémente artificiellement la borne supérieure, causant le débordement."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.006,
+        "reproduce": 3.821,
+        "localize": 3.096,
+        "explain": 3.422,
+        "generate_patches": 1.973,
+        "validate": 4.417
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 16.7,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_borne_window",
+      "historique": false,
+      "famille": "borne",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 3,
+      "candidats_top5": [
+        "batchkit/report.py::last_page",
+        "batchkit/report.py::read_page",
+        "batchkit/window.py::span"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `span` calcule la borne supérieure (`end`) en utilisant `total - 1` au lieu de `total`, ce qui exclut systématiquement le dernier élément de la liste lorsque la page est partielle.",
+        "file": "batchkit/window.py",
+        "symbol": "span",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "batchkit/window.py",
+            "line": 7,
+            "note": "L'utilisation de `total - 1` comme borne supérieure dans `min(start + size, total - 1)` fait que l'élément à l'index `total-1` (le dernier) est exclu de la tranche."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.003,
+        "reproduce": 3.975,
+        "localize": 3.072,
+        "explain": 3.755,
+        "generate_patches": 2.289,
+        "validate": 4.444
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 17.5,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_calcul_weight",
+      "historique": false,
+      "famille": "constante ou calcul",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "parcels/label.py::label_weight",
+        "parcels/units.py::lb_to_kg"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La constante de conversion KG_PER_LB est incorrecte (probablement 0.45359237 au lieu de 2.20462), ce qui inverse le facteur de conversion nécessaire pour passer des livres aux kilogrammes.",
+        "file": "parcels/units.py",
+        "symbol": "lb_to_kg",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "parcels/units.py",
+            "line": 8,
+            "note": "Division par une constante erronée qui produit un résultat trop élevé (10 / 0.45 ≈ 22 au lieu de 10 * 0.45 ≈ 4.5)."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.004,
+        "reproduce": 4.229,
+        "localize": 3.108,
+        "explain": 3.914,
+        "generate_patches": 4.111,
+        "validate": 4.552
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 19.9,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_condition_acl",
+      "historique": false,
+      "famille": "condition",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": "..                                                                       [100%]\n2 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "accounts/api.py::edit_url",
+        "accounts/roles.py::may_edit"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `may_edit` retourne `True` si le document est verrouillé (`locked`), ce qui inverse la logique attendue : un propriétaire devrait être bloqué sur un document verrouillé, mais le code autorise l'édition dès que le verrou est activé.",
+        "file": "accounts/roles.py",
+        "symbol": "may_edit",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "accounts/roles.py",
+            "line": 8,
+            "note": "La condition `document.get(\"locked\", False)` retourne `True` pour un document verrouillé, ce qui force le résultat global à `True` (autorisation) au lieu de `False` (interdiction)."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.004,
+        "reproduce": 4.325,
+        "localize": 3.033,
+        "explain": 3.929,
+        "generate_patches": 5.03,
+        "validate": 4.564
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 20.9,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_condition_shipping",
+      "historique": false,
+      "famille": "condition",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "checkout/shipping.py::shipping_cost",
+        "checkout/summary.py::total_with_shipping"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La condition d'exemption de frais de port utilise l'opérateur strictement supérieur (>), ce qui exclut la valeur seuil exacte (50.0) au lieu de l'inclure.",
+        "file": "checkout/shipping.py",
+        "symbol": "shipping_cost",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "checkout/shipping.py",
+            "line": 7,
+            "note": "L'opérateur '>' rend la condition fausse pour total == FREE_FROM, imposant ainsi les frais de port."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.004,
+        "reproduce": 4.093,
+        "localize": 3.1,
+        "explain": 3.269,
+        "generate_patches": 2.555,
+        "validate": 4.645
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 17.7,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_constante_discount",
+      "historique": false,
+      "famille": "constante ou calcul",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "billing/invoice.py::invoice_line",
+        "billing/pricing.py::discounted"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `discounted` applique un facteur de 0.1 (10 %) au lieu de 0.2 (20 %) pour calculer le prix remisé, ce qui divise le montant par 10 au lieu de le réduire de 20 %.",
+        "file": "billing/pricing.py",
+        "symbol": "discounted",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "billing/pricing.py",
+            "line": 7,
+            "note": "Le calcul `price * 0.1` applique une remise de 10 % alors que l'issue exige 20 %."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.003,
+        "reproduce": 4.324,
+        "localize": 3.435,
+        "explain": 3.529,
+        "generate_patches": 2.383,
+        "validate": 5.661
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 19.3,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_dates_month",
+      "historique": false,
+      "famille": "flottants ou dates",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "billingcycle/utils.py::add_month",
+        "billingcycle/utils.py::days_in_month",
+        "billingcycle/period.py::next_cycle"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "L'expression `min(day.day, days_in_month(...) + 1)` ajoute artificiellement un jour au nombre de jours du mois cible avant de faire le minimum. Cela force le résultat à être supérieur au nombre réel de jours du mois (ex: 30+1=31 pour février), provoquant une erreur de date invalide.",
+        "file": "billingcycle/utils.py",
+        "symbol": "add_month",
+        "line": 15,
+        "evidence": [
+          {
+            "file": "billingcycle/utils.py",
+            "line": 15,
+            "note": "L'ajout de `+ 1` dans `min(day.day, days_in_month(...) + 1)` crée une valeur supérieure au nombre réel de jours du mois (ex: 31 pour février), rendant la création de la date impossible."
+          },
+          {
+            "file": "billingcycle/utils.py",
+            "line": 15,
+            "note": "Pour un 31 janvier, `day.day` est 31. `days_in_month(2024, 2)` est 29. `min(31, 29 + 1)` donne 30, mais la logique semble vouloir atteindre la fin du mois, ce qui est déjà couvert par `min(day.day, days_in_month(...))` sans le `+1`."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.04,
+        "reproduce": 5.284,
+        "localize": 3.095,
+        "explain": 6.442,
+        "generate_patches": 2.968,
+        "validate": 4.432
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 22.3,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_encodage_export",
+      "historique": false,
+      "famille": "texte/encodage/regex",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.02s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "roster/export.py::export_names",
+        "roster/io_utils.py::open_text"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `open_text` force l'utilisation d'un encodage ASCII au lieu de UTF-8, ce qui empêche l'écriture de caractères non ASCII (comme les accents) dans le fichier.",
+        "file": "roster/io_utils.py",
+        "symbol": "open_text",
+        "line": 6,
+        "evidence": [
+          {
+            "file": "roster/io_utils.py",
+            "line": 6,
+            "note": "L'appel `open(path, mode, encoding='ascii')` impose une contrainte stricte incompatible avec les caractères accentués."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.006,
+        "reproduce": 5.076,
+        "localize": 3.175,
+        "explain": 3.398,
+        "generate_patches": 2.386,
+        "validate": 4.487
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 18.5,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_erreur_json",
+      "historique": false,
+      "famille": "gestion d'erreur",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": false,
+        "raison": "aucun patch retenu"
+      },
+      "statut_pipeline": "abandonne",
+      "reproduction": {
+        "reproduction_ok": false,
+        "raison": "aucun test de reproduction validé par le pipeline"
+      },
+      "rang_bonne_fonction": null,
+      "candidats_top5": [],
+      "explication": {
+        "explication_correcte": false,
+        "raison": "pas d'explication"
+      },
+      "cause_renvoyee": null,
+      "patch_selectionne": null,
+      "statut_patch": "aucun patch",
+      "validations": [],
+      "temps_par_etape_s": {
+        "index": 0.007,
+        "reproduce": 28.219
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 3
+      },
+      "duree_cas_s": 28.2,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: echec",
+        "reproduce essai 2: echec",
+        "reproduce essai 3: echec",
+        "abandon",
+        "report: abandonne"
+      ]
+    },
+    {
+      "cas": "bug_erreur_timeout",
+      "historique": false,
+      "famille": "gestion d'erreur",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": false,
+        "raison": "aucun patch retenu"
+      },
+      "statut_pipeline": "abandonne",
+      "reproduction": {
+        "reproduction_ok": false,
+        "raison": "aucun test de reproduction validé par le pipeline"
+      },
+      "rang_bonne_fonction": null,
+      "candidats_top5": [],
+      "explication": {
+        "explication_correcte": false,
+        "raison": "pas d'explication"
+      },
+      "cause_renvoyee": null,
+      "patch_selectionne": null,
+      "statut_patch": "aucun patch",
+      "validations": [],
+      "temps_par_etape_s": {
+        "index": 0.003,
+        "reproduce": 24.577
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 3
+      },
+      "duree_cas_s": 24.6,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: echec",
+        "reproduce essai 2: echec",
+        "reproduce essai 3: echec",
+        "abandon",
+        "report: abandonne"
+      ]
+    },
+    {
+      "cas": "bug_exception_config",
+      "historique": false,
+      "famille": "exception inattendue",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": false,
+        "sortie": "ata, section_name).get(key, default)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ndata = {}, name = 'network'\n\n    def section(data, name):\n        \"\"\"Section nommée ; dictionnaire vide si elle est absente.\"\"\"\n>       return data[\"sections\"].get(name, {})\n               ^^^^^^^^^^^^^^^^\nE       KeyError: 'sections'\n\nconfy\\loader.py:6: KeyError\n=========================== short test summary info ===========================\nFAILED tests/test_hidden_oracle.py::test_missing_section_uses_default - KeyEr...\n1 failed in 0.21s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "confy/cli.py::show",
+        "confy/loader.py::section",
+        "confy/loader.py::value"
+      ],
+      "explication": {
+        "explication_correcte": false,
+        "symbole_correct": false,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `value` appelle `section` sans vérifier si la section existe, ce qui provoque une exception `KeyError` lorsque la section 'network' est absente du dictionnaire `data['sections']`, empêchant ainsi l'application de la valeur par défaut.",
+        "file": "confy/loader.py",
+        "symbol": "value",
+        "line": 9,
+        "evidence": [
+          {
+            "file": "confy/loader.py",
+            "line": 9,
+            "note": "L'appel à `section(data, section_name)` tente d'accéder à `data['sections'][name]` sans vérifier l'existence de la clé `name`, causant le crash."
+          },
+          {
+            "file": "confy/loader.py",
+            "line": 10,
+            "note": "La méthode `.get(key, default)` ne peut jamais être atteinte car l'exception survient avant."
+          },
+          {
+            "file": "confy/cli.py",
+            "line": 7,
+            "note": "L'appel à `value(data, 'network', 'timeout', 30)` déclenche le chemin d'erreur car 'network' n'est pas dans les sections."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.003,
+        "reproduce": 4.107,
+        "localize": 3.013,
+        "explain": 5.961,
+        "generate_patches": 4.388,
+        "validate": 4.211
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 21.7,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_exception_ratio",
+      "historique": false,
+      "famille": "exception inattendue",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "statsdash/cards.py::success_rate",
+        "statsdash/rates.py::ratio"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `ratio` effectue une division directe par `attempts` sans vérifier si ce dernier est nul, ce qui provoque une `ZeroDivisionError` lorsque aucun essai n'a été enregistré.",
+        "file": "statsdash/rates.py",
+        "symbol": "ratio",
+        "line": 6,
+        "evidence": [
+          {
+            "file": "statsdash/rates.py",
+            "line": 6,
+            "note": "Opération de division `successes / attempts` exécutée sans protection contre la valeur nulle de `attempts`."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.004,
+        "reproduce": 4.106,
+        "localize": 3.097,
+        "explain": 3.311,
+        "generate_patches": 4.388,
+        "validate": 3.82
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 18.7,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_float_rounding",
+      "historique": false,
+      "famille": "flottants ou dates",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "prices/cart.py::summary",
+        "prices/display.py::format_price"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "L'opérateur de multiplication par 100 sur un nombre à virgule flottante (0.29) introduit une erreur d'arrondi (0.28999999999999998), qui est ensuite tronquée par la conversion en entier avant d'être formatée, perdant ainsi un centime.",
+        "file": "prices/display.py",
+        "symbol": "format_price",
+        "line": 5,
+        "evidence": [
+          {
+            "file": "prices/display.py",
+            "line": 5,
+            "note": "La multiplication `amount * 100` sur 0.29 génère une valeur flottante légèrement inférieure à 29 (environ 28.999...), ce qui provoque un tronçonnage incorrect lors de la conversion en entier."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.006,
+        "reproduce": 4.005,
+        "localize": 2.893,
+        "explain": 4.381,
+        "generate_patches": 5.009,
+        "validate": 3.74
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 20.0,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_mutable_defaults",
+      "historique": false,
+      "famille": "état mutable",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "themes/app.py::theme_name",
+        "themes/overrides.py::merged"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `merged` modifie la configuration par défaut `DEFAULTS` in situ lors de l'appel `config.update(overrides)`, ce qui persiste dans la mémoire entre les appels et contamine les utilisateurs suivants.",
+        "file": "themes/overrides.py",
+        "symbol": "merged",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "themes/overrides.py",
+            "line": 8,
+            "note": "L'appel `config.update(overrides)` modifie directement l'objet `DEFAULTS` (référence partagée) au lieu de créer une copie, laissant le thème 'dark' persistant pour les appels ultérieurs."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.004,
+        "reproduce": 4.513,
+        "localize": 3.281,
+        "explain": 3.679,
+        "generate_patches": 4.979,
+        "validate": 4.417
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 20.9,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_mutable_notes",
+      "historique": false,
+      "famille": "état mutable",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "notes/digest.py::add_to_digest",
+        "notes/store.py::append_note"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "Le paramètre `notes` est initialisé avec une liste mutable par défaut (`notes=[]`) dans la signature de la fonction, ce qui signifie que la même liste est partagée entre tous les appels de la fonction si aucun argument n'est fourni, entraînant une persistance des données ajoutées.",
+        "file": "notes/store.py",
+        "symbol": "append_note",
+        "line": 4,
+        "evidence": [
+          {
+            "file": "notes/store.py",
+            "line": 4,
+            "note": "La signature `def append_note(text, notes=[])` utilise une liste par défaut mutable, ce qui crée un état partagé persistant entre les appels successifs."
+          }
+        ]
+      },
+      "patch_selectionne": "sample-t1",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t1",
+          "passes_repro": false,
+          "passes_regression": false
+        },
+        {
+          "patch": "sample-t1",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.002,
+        "reproduce": 4.117,
+        "localize": 3.129,
+        "explain": 3.675,
+        "generate_patches": 5.624,
+        "validate": 10.702
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 2,
+        "validate": 2
+      },
+      "duree_cas_s": 27.3,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "generate_patches tour 2",
+        "validate: 2 candidats",
+        "select: sample-t1",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_none_initials",
+      "historique": false,
+      "famille": "None ou vide",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "profiles/view.py::avatar_alt",
+        "profiles/names.py::initials"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `initials` applique `strip()` sur le nom avant d'accéder à l'index `[0]`. Si le nom ne contient que des espaces, `strip()` retourne une chaîne vide, ce qui provoque une erreur d'indexation lors de l'accès au premier caractère.",
+        "file": "profiles/names.py",
+        "symbol": "initials",
+        "line": 5,
+        "evidence": [
+          {
+            "file": "profiles/names.py",
+            "line": 5,
+            "note": "L'appel `name.strip()` sur une chaîne d'espaces retourne une chaîne vide, rendant l'accès à `[0]` impossible."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.005,
+        "reproduce": 4.115,
+        "localize": 3.787,
+        "explain": 3.629,
+        "generate_patches": 4.856,
+        "validate": 4.859
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 21.3,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_none_name",
+      "historique": true,
+      "famille": "None ou vide",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "pkg/users.py::display_label",
+        "pkg/users.py::normalize_name"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [
+          "None"
+        ],
+        "mots_element": [
+          "name",
+          "strip"
+        ]
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `normalize_name` récupère la valeur `None` retournée par `user.get(",
+        "file": "pkg/users.py",
+        "symbol": "normalize_name",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "pkg/users.py",
+            "line": 4,
+            "note": "La fonction appelle `user.get("
+          },
+          {
+            "file": "pkg/users.py",
+            "line": 7,
+            "note": "L'appel à `.strip()` sur la variable `name` (qui est `None` si l'utilisateur n'a pas de nom) provoque l'erreur `AttributeError`."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.004,
+        "reproduce": 4.039,
+        "localize": 3.225,
+        "explain": 3.735,
+        "generate_patches": 5.603,
+        "validate": 4.377
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 21.0,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_none_price",
+      "historique": false,
+      "famille": "None ou vide",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": false,
+        "sortie": "^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nitem = {'name': 'Lampe', 'price': None}\n\n    def amount(item):\n        \"\"\"Prix TTC d'un article ; 0 si le champ est absent.\"\"\"\n>       return float(item.get(\"price\", 0))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: float() argument must be a string or a real number, not 'NoneType'\n\nshop\\money.py:8: TypeError\n=========================== short test summary info ===========================\nFAILED tests/test_hidden_oracle.py::test_missing_price_is_zero - TypeError: f...\n1 failed in 0.16s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "shop/format.py::price_label",
+        "shop/money.py::amount"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `amount` tente d'accéder directement à la clé 'price' dans le dictionnaire `item` sans vérifier si cette clé existe, ce qui provoque un `KeyError` lorsque le prix est absent.",
+        "file": "shop/money.py",
+        "symbol": "shop.money.amount",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "shop/money.py",
+            "line": 8,
+            "note": "Accès direct à item['price'] sans gestion de l'absence de la clé."
+          },
+          {
+            "file": "shop/money.py",
+            "line": 6,
+            "note": "La docstring indique que la fonction doit retourner 0 si le champ est absent, mais le code ne respecte pas cette logique."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.006,
+        "reproduce": 4.31,
+        "localize": 3.236,
+        "explain": 4.307,
+        "generate_patches": 4.032,
+        "validate": 4.896
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 20.8,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_pagination",
+      "historique": true,
+      "famille": "borne",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "pkg/pagination.py::paginate",
+        "pkg/pagination.py::page_count"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [
+          "borne"
+        ],
+        "mots_element": [
+          "tranche",
+          "page_size",
+          "items"
+        ]
+      },
+      "cause_renvoyee": {
+        "cause": "La borne supérieure de la tranche est calculée en soustrayant 1 à la valeur finale (end = page * page_size - 1), ce qui rend la borne exclusive incorrecte pour les pages intermédiaires et finales, excluant ainsi le dernier élément attendu.",
+        "file": "pkg/pagination.py",
+        "symbol": "paginate",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "pkg/pagination.py",
+            "line": 8,
+            "note": "Le calcul 'end = page * page_size - 1' réduit la borne de la tranche de 1, causant la perte du dernier élément de la page."
+          },
+          {
+            "file": "pkg/pagination.py",
+            "line": 9,
+            "note": "La tranche 'items[start:end]' utilise la borne 'end' calculée à la ligne précédente, excluant l'élément à l'index 'end'."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.005,
+        "reproduce": 4.982,
+        "localize": 2.899,
+        "explain": 4.773,
+        "generate_patches": 2.069,
+        "validate": 3.938
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 18.7,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_regex_highlight",
+      "historique": false,
+      "famille": "texte/encodage/regex",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "snippets/search.py::snippet",
+        "snippets/markup.py::emphasize"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `emphasize` passe directement le terme de recherche à `re.sub` sans l'encapsuler dans une expression régulière littérale (ex: `re.escape`), ce qui fait que les caractères spéciaux comme `+` sont interprétés comme des opérateurs regex (répétition) au lieu de caractères littéraux.",
+        "file": "snippets/markup.py",
+        "symbol": "emphasize",
+        "line": 10,
+        "evidence": [
+          {
+            "file": "snippets/markup.py",
+            "line": 10,
+            "note": "L'appel `re.sub(term, ...)` utilise `term` directement. Pour 'C++', le '+', qui signifie 'un ou plusieurs' en regex, provoque l'erreur 'multiple repeat' car il n'est pas échappé."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.007,
+        "reproduce": 4.137,
+        "localize": 3.305,
+        "explain": 4.322,
+        "generate_patches": 4.186,
+        "validate": 5.037
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 21.0,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_retour_email",
+      "historique": false,
+      "famille": "mauvaise valeur de retour",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "signup/forms.py::accept",
+        "signup/validate.py::looks_like_email"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction looks_like_email ne vérifie que la présence du caractère '@', sans s'assurer qu'il existe une partie locale non vide avant et un domaine valide (contenant un point) après.",
+        "file": "signup/validate.py",
+        "symbol": "looks_like_email",
+        "line": 5,
+        "evidence": [
+          {
+            "file": "signup/validate.py",
+            "line": 5,
+            "note": "La condition '@' in address retourne True pour 'ada@' car le caractère existe, ignorant l'absence de domaine."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.005,
+        "reproduce": 3.87,
+        "localize": 3.221,
+        "explain": 3.237,
+        "generate_patches": 5.779,
+        "validate": 4.378
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 20.5,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_retour_scan",
+      "historique": false,
+      "famille": "mauvaise valeur de retour",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": false,
+        "raison": "aucun patch retenu"
+      },
+      "statut_pipeline": "abandonne",
+      "reproduction": {
+        "reproduction_ok": false,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": false
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "grepx/engine.py::scan",
+        "grepx/cli.py::report"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La boucle `for` utilise `return` dès qu'une occurrence est trouvée, ce qui interrompt immédiatement l'exécution et empêche le traitement des lignes suivantes.",
+        "file": "grepx/engine.py",
+        "symbol": "scan",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "grepx/engine.py",
+            "line": 7,
+            "note": "L'instruction `return number` sort de la fonction après la première correspondance, ignorant les occurrences subséquentes."
+          }
+        ]
+      },
+      "patch_selectionne": null,
+      "statut_patch": "aucun patch",
+      "validations": [
+        {
+          "patch": "greedy-t1",
+          "passes_repro": false,
+          "passes_regression": false
+        },
+        {
+          "patch": "sample-t1",
+          "passes_repro": false,
+          "passes_regression": false
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.006,
+        "reproduce": 4.367,
+        "localize": 3.366,
+        "explain": 3.194,
+        "generate_patches": 5.89,
+        "validate": 9.826
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 2,
+        "validate": 2
+      },
+      "duree_cas_s": 26.7,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "generate_patches tour 2",
+        "validate: 2 candidats",
+        "abandon",
+        "report: abandonne"
+      ]
+    },
+    {
+      "cas": "bug_types_cents",
+      "historique": false,
+      "famille": "types et conversions",
+      "difficulte": "difficile",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "invoices/parsing.py::as_amount",
+        "invoices/totals.py::total"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `as_amount` convertit la chaîne en entier après avoir remplacé la virgule par un point, ce qui tronque la partie décimale (ex: '0,35' devient 0). La somme des entiers (0 + 1) est ensuite arrondie, perdant ainsi les centimes.",
+        "file": "invoices/parsing.py",
+        "symbol": "as_amount",
+        "line": 5,
+        "evidence": [
+          {
+            "file": "invoices/parsing.py",
+            "line": 5,
+            "note": "Le retour `int(...)` applique une conversion en entier qui élimine toute fraction décimale après le remplacement de la virgule."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.003,
+        "reproduce": 8.86,
+        "localize": 3.041,
+        "explain": 3.836,
+        "generate_patches": 4.099,
+        "validate": 4.262
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 24.1,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_types_quantity",
+      "historique": false,
+      "famille": "types et conversions",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": false,
+        "sortie": "                                                [100%]\n================================== FAILURES ===================================\n__________________________ test_quantity_is_integer ___________________________\n\n    def test_quantity_is_integer():\n>       assert quantity(\"3\") == 3\nE       AssertionError: assert '3' == 3\nE        +  where '3' = quantity('3')\n\ntests\\test_hidden_oracle.py:6: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_hidden_oracle.py::test_quantity_is_integer - AssertionError...\n1 failed, 1 passed in 0.16s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "exception levée dans le code non-test",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 2,
+      "candidats_top5": [
+        "cart/totals.py::line_total",
+        "cart/forms.py::quantity"
+      ],
+      "explication": {
+        "explication_correcte": false,
+        "symbole_correct": false,
+        "fichier_correct": false,
+        "mots_mecanisme": [],
+        "mots_element": []
+      },
+      "cause_renvoyee": {
+        "cause": "La fonction `quantity` retourne une chaîne de caractères au lieu d'un entier, ce qui empêche la multiplication par un flottant dans `line_total`.",
+        "file": "cart/totals.py",
+        "symbol": "line_total",
+        "line": 7,
+        "evidence": [
+          {
+            "file": "cart/totals.py",
+            "line": 7,
+            "note": "Tentative de multiplication d'une séquence (la chaîne retournée par quantity) par un flottant."
+          },
+          {
+            "file": "cart/forms.py",
+            "line": 9,
+            "note": "La fonction `quantity` retourne directement `value` (une chaîne) sans conversion numérique."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.005,
+        "reproduce": 3.977,
+        "localize": 3.061,
+        "explain": 3.926,
+        "generate_patches": 3.977,
+        "validate": 4.576
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 19.5,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    },
+    {
+      "cas": "bug_units_kib",
+      "historique": true,
+      "famille": "constante ou calcul",
+      "difficulte": "simple",
+      "corrige_vraiment": {
+        "mesure": true,
+        "corrige_vraiment": true,
+        "sortie": ".                                                                        [100%]\n1 passed in 0.01s\n"
+      },
+      "statut_pipeline": "termine",
+      "reproduction": {
+        "reproduction_ok": true,
+        "echoue_sur_bogue": true,
+        "raison_bogue": "échec sur une assertion",
+        "patch_de_reference_applique": true,
+        "passe_apres_patch_reference": true
+      },
+      "rang_bonne_fonction": 1,
+      "candidats_top5": [
+        "pkg/sizes.py::to_bytes",
+        "pkg/sizes.py::human_readable"
+      ],
+      "explication": {
+        "explication_correcte": true,
+        "symbole_correct": true,
+        "fichier_correct": true,
+        "mots_mecanisme": [
+          "1000",
+          "1024",
+          "conversion"
+        ],
+        "mots_element": [
+          "1024"
+        ]
+      },
+      "cause_renvoyee": {
+        "cause": "La constante KIB utilisée pour la conversion est égale à 1000 au lieu de 1024, ce qui entraîne une sous-estimation systématique des tailles exprimées en kibioctets.",
+        "file": "pkg/sizes.py",
+        "symbol": "to_bytes",
+        "line": 8,
+        "evidence": [
+          {
+            "file": "pkg/sizes.py",
+            "line": 8,
+            "note": "La ligne de retour multiplie la taille par la constante KIB, qui est définie incorrectement comme 1000 (au lieu de 1024) ailleurs dans le fichier, causant l'erreur de conversion."
+          }
+        ]
+      },
+      "patch_selectionne": "greedy-t0",
+      "statut_patch": "vérifié par reproduction",
+      "validations": [
+        {
+          "patch": "greedy-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        },
+        {
+          "patch": "sample-t0",
+          "passes_repro": true,
+          "passes_regression": true
+        }
+      ],
+      "temps_par_etape_s": {
+        "index": 0.005,
+        "reproduce": 4.092,
+        "localize": 3.175,
+        "explain": 3.712,
+        "generate_patches": 2.117,
+        "validate": 4.569
+      },
+      "appels_llm_par_etape": {
+        "index": 1,
+        "reproduce": 1,
+        "localize": 1,
+        "explain": 1,
+        "generate_patches": 1,
+        "validate": 1
+      },
+      "duree_cas_s": 17.7,
+      "journal_graphe": [
+        "ingest_issue",
+        "index_repo",
+        "reproduce essai 1: ok",
+        "localize (relocalisations=0)",
+        "explain: ok",
+        "generate_patches tour 1",
+        "validate: 2 candidats",
+        "select: greedy-t0",
+        "report: termine"
+      ]
+    }
+  ]
+}

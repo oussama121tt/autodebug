@@ -1,0 +1,226 @@
+{
+  "bruit_B": 1,
+  "bruit_par_mesure_basculements": {
+    "corrige_vraiment": 1,
+    "reproduction": 0,
+    "explication": 0,
+    "patch_verifie": 1,
+    "rang_1": 0,
+    "rang_top5": 0
+  },
+  "bruit_jouets_corrige_vraiment": {
+    "gains": [],
+    "pertes": [
+      "bug_mutable_notes"
+    ],
+    "net": -1
+  },
+  "corrections": {
+    "secours": {
+      "corrige_vraiment": {
+        "gains": [],
+        "pertes": [
+          "bug_mutable_notes"
+        ],
+        "net": -1
+      },
+      "decision": "gardée (perte dans le bruit)",
+      "autres_mesures_net": {
+        "corrige_vraiment": -1,
+        "reproduction": 0,
+        "explication": 0,
+        "patch_verifie": -1,
+        "rang_1": 0,
+        "rang_top5": 3
+      },
+      "autres_mesures_detail": {
+        "corrige_vraiment": {
+          "gains": 0,
+          "pertes": 1
+        },
+        "reproduction": {
+          "gains": 0,
+          "pertes": 0
+        },
+        "explication": {
+          "gains": 0,
+          "pertes": 0
+        },
+        "patch_verifie": {
+          "gains": 0,
+          "pertes": 1
+        },
+        "rang_1": {
+          "gains": 0,
+          "pertes": 0
+        },
+        "rang_top5": {
+          "gains": 3,
+          "pertes": 0
+        }
+      }
+    },
+    "fenetres": {
+      "corrige_vraiment": {
+        "gains": [],
+        "pertes": [
+          "bug_mutable_notes"
+        ],
+        "net": -1
+      },
+      "decision": "gardée (perte dans le bruit)",
+      "autres_mesures_net": {
+        "corrige_vraiment": -1,
+        "reproduction": 0,
+        "explication": 0,
+        "patch_verifie": -1,
+        "rang_1": 0,
+        "rang_top5": 0
+      },
+      "autres_mesures_detail": {
+        "corrige_vraiment": {
+          "gains": 0,
+          "pertes": 1
+        },
+        "reproduction": {
+          "gains": 0,
+          "pertes": 0
+        },
+        "explication": {
+          "gains": 0,
+          "pertes": 0
+        },
+        "patch_verifie": {
+          "gains": 0,
+          "pertes": 1
+        },
+        "rang_1": {
+          "gains": 0,
+          "pertes": 0
+        },
+        "rang_top5": {
+          "gains": 0,
+          "pertes": 0
+        }
+      }
+    },
+    "repro": {
+      "corrige_vraiment": {
+        "gains": [
+          "bug_exception_config"
+        ],
+        "pertes": [
+          "bug_calcul_weight",
+          "bug_dates_month"
+        ],
+        "net": -1
+      },
+      "decision": "gardée (perte dans le bruit)",
+      "autres_mesures_net": {
+        "corrige_vraiment": -1,
+        "reproduction": 0,
+        "explication": -1,
+        "patch_verifie": -2,
+        "rang_1": -3,
+        "rang_top5": -1
+      },
+      "autres_mesures_detail": {
+        "corrige_vraiment": {
+          "gains": 1,
+          "pertes": 2
+        },
+        "reproduction": {
+          "gains": 1,
+          "pertes": 1
+        },
+        "explication": {
+          "gains": 0,
+          "pertes": 1
+        },
+        "patch_verifie": {
+          "gains": 0,
+          "pertes": 2
+        },
+        "rang_1": {
+          "gains": 0,
+          "pertes": 3
+        },
+        "rang_top5": {
+          "gains": 0,
+          "pertes": 1
+        }
+      }
+    },
+    "toutes": {
+      "corrige_vraiment": {
+        "gains": [
+          "bug_exception_config"
+        ],
+        "pertes": [
+          "bug_calcul_weight",
+          "bug_dates_month",
+          "bug_mutable_notes"
+        ],
+        "net": -2
+      },
+      "decision": "désactivée",
+      "autres_mesures_net": {
+        "corrige_vraiment": -2,
+        "reproduction": 0,
+        "explication": -1,
+        "patch_verifie": -3,
+        "rang_1": -3,
+        "rang_top5": 3
+      },
+      "autres_mesures_detail": {
+        "corrige_vraiment": {
+          "gains": 1,
+          "pertes": 3
+        },
+        "reproduction": {
+          "gains": 1,
+          "pertes": 1
+        },
+        "explication": {
+          "gains": 0,
+          "pertes": 1
+        },
+        "patch_verifie": {
+          "gains": 0,
+          "pertes": 3
+        },
+        "rang_1": {
+          "gains": 0,
+          "pertes": 3
+        },
+        "rang_top5": {
+          "gains": 3,
+          "pertes": 0
+        }
+      }
+    }
+  },
+  "retenues": [
+    "secours",
+    "fenetres",
+    "repro"
+  ],
+  "configuration_retenue": "secours,fenetres,repro",
+  "configuration_deja_mesuree": "toutes",
+  "historiques": {
+    "pertes_hors_bruit": {
+      "corrige_vraiment": [],
+      "patch_verifie": []
+    },
+    "ok": true
+  },
+  "decision_post_hoc": {
+    "statut": "DÉCISION POST HOC du chef de projet (23/11/2026, soir), prise après lecture des passes ; elle ne fait pas partie de la règle fixée avant les mesures.",
+    "motifs": [
+      "Les jouets ne peuvent pas tester `secours` (la reproduction y réussit presque toujours) ni `fenetres` (aucun fichier de plus de 400 lignes) : leur « perte » est le jouet instable `bug_mutable_notes`. Ces deux corrections répondent à des défauts avérés sur de vrais bugs.",
+      "`repro` a un signal négatif sur les jouets, où les imports sont triviaux ; elle visait les imports faux des vrais projets (6 échecs sur 11 en E4)."
+    ],
+    "decision": "Les trois corrections sont jugées sur dev_easy (40 vrais bugs), pas sur les jouets : nuit 1 = secours,fenetres ; nuit 2 = secours,fenetres,repro ; nuit 3 = aucune.",
+    "limite": "Le bruit B = 1 vient d'une seule paire de passes (aucune / aucune-bis) : il est probablement sous-estimé."
+  }
+}

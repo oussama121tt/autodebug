@@ -1,0 +1,185 @@
+{
+ "instance_id": "nesquena__hermes-webui-1818",
+ "debut": "2026-11-25T20:26:59",
+ "pull_s": 105.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 1,
+   "p2p_total": 1
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1229,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.8,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "api/config.py::resolve_model_provider",
+   "api/routes.py::_resolve_compatible_session_model_state",
+   "api/config.py::_save_models_cache_to_disk",
+   "api/config.py::_is_loadable_disk_cache",
+   "api/profiles.py::_resolve_base_hermes_home"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import d'un nom privé : _resolve_compatible_session_model_state"
+   }
+  ],
+  "evenements": [
+   "index: 440 fichiers, 826 symboles, 1.188 s",
+   "reproduce essai 1: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 2: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 3: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 1: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 2: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 3: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 1: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 2: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "reproduce essai 3: rejet (import d'un nom privé : _resolve_compatible_session_model_state)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.2,
+   "reproduce": 64.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "api/config.py::resolve_model_provider",
+   "api/routes.py::_resolve_compatible_session_model_state",
+   "api/config.py::_save_models_cache_to_disk",
+   "api/config.py::_is_loadable_disk_cache",
+   "api/profiles.py::_resolve_base_hermes_home"
+  ],
+  "agent_s": 65.7,
+  "duree_totale_s": 105.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1787,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (33065 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 235.1,
+  "duree_totale_s": 255.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "api/config.py"
+  ],
+  "fonctions_or": [
+   "api/config.py::get_available_models._build_available_models_uncached",
+   "api/config.py::get_available_models._build_available_models_uncached._configured_provider_for_base_url",
+   "api/config.py::get_available_models._build_available_models_uncached._normalize_base_url_for_match",
+   "api/config.py::resolve_model_provider"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 400.4,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 175.0
+}

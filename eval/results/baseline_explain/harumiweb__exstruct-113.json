@@ -1,0 +1,33 @@
+{
+ "instance_id": "harumiweb__exstruct-113",
+ "cause": "L'importation directe de `process_excel` dans `src/exstruct/cli/main.py` force le chargement immédiat de toutes les dépendances lourdes (pandas, xlwings, etc.) lors du démarrage du CLI, au lieu d'utiliser le mécanisme de lazy loading défini dans `__init__.py`.",
+ "file": "src/exstruct/cli/main.py",
+ "symbol": "process_excel",
+ "line": 51,
+ "evidence": [
+  {
+   "file": "src/exstruct/cli/main.py",
+   "line": 51,
+   "note": "Définition d'un wrapper qui appelle `_load_process_excel()` immédiatement, forçant l'importation des modules lourds dès l'exécution du CLI."
+  },
+  {
+   "file": "src/exstruct/__init__.py",
+   "line": 189,
+   "note": "Implémentation de `__getattr__` qui permettrait de charger `process_excel` uniquement à la demande si le wrapper n'existait pas."
+  },
+  {
+   "file": "src/exstruct/__init__.py",
+   "line": 460,
+   "note": "Définition réelle de `process_excel` qui contient les imports de dépendances lourdes (pandas, xlwings) qui sont exécutés dès que la fonction est définie ou appelée."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/exstruct/__init__.py::__getattr__",
+  "src/exstruct/__init__.py::process_excel",
+  "src/exstruct/edit/__init__.py::__getattr__",
+  "src/exstruct/cli/main.py::process_excel",
+  "src/exstruct/render/__init__.py::_ensure_pdfium"
+ ],
+ "candidats_absents": []
+}

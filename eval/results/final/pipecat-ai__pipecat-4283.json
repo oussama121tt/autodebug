@@ -1,0 +1,223 @@
+{
+ "instance_id": "pipecat-ai__pipecat-4283",
+ "debut": "2026-11-25T21:44:06",
+ "pull_s": 599.6,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 20,
+   "p2p_total": 20
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3576,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.5,
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/pipecat/processors/aggregators/llm_response_universal.py::LLMUserAggregatorParams",
+   "src/pipecat/turns/user_turn_strategies.py::UserTurnStrategies",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy",
+   "src/pipecat/turns/user_mute/mute_until_first_bot_complete_user_mute_strategy.py::MuteUntilFirstBotCompleteUserMuteStrategy",
+   "src/pipecat/turns/user_start/min_words_user_turn_start_strategy.py::MinWordsUserTurnStartStrategy"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._stt_timeout"
+   }
+  ],
+  "evenements": [
+   "index: 814 fichiers, 6494 symboles, 2.459 s",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._stt_timeout)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._stt_timeout)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 2.5,
+   "reproduce": 69.3,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/pipecat/processors/aggregators/llm_response_universal.py::LLMUserAggregatorParams",
+   "src/pipecat/turns/user_turn_strategies.py::UserTurnStrategies",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy._handle_vad_user_stopped_speaking",
+   "src/pipecat/turns/user_mute/mute_until_first_bot_complete_user_mute_strategy.py::MuteUntilFirstBotCompleteUserMuteStrategy",
+   "src/pipecat/turns/user_stop/speech_timeout_user_turn_stop_strategy.py::SpeechTimeoutUserTurnStopStrategy._handle_vad_user_stopped_speaking"
+  ],
+  "agent_s": 71.8,
+  "duree_totale_s": 120.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2833,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32819 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py b/src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py\nindex 2931965aa..704af325c 100644\n--- a/src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py\n+++ b/src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py\n@@ -205,22 +205,113 @@ class TurnAnalyzerUserTurnStopStrategy(BaseUserTurnStopStrategy):\n             # For finalized transcripts, trigger immediately if turn is complete\n             await self._maybe_trigger_user_turn_stopped()\n \n-        # Fallback: handle transcripts when no VAD stop was received.\n-        # This handles edge cases where transcripts arrive without VAD firing.\n-        # _vad_stopped_time is None means VAD stopped hasn't been received yet.\n-        # In fallback mode, reset timeout on each transcript to wait for inactivity.\n-        if not self._vad_user_speaking and self._vad_stopped_time is None:\n-            # Cancel existing fallback timeout if any\n-            if self._timeout_task:\n-                await self.task_manager.cancel_task(self._timeout_task)\n-            # Without VAD/turn analyzer data, assume turn is complete\n-            self._turn_complete = True\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n             timeout = max(0, self._stt_timeout - self._stop_secs)\n             self._timeout_task = self.task_manager.create_task(\n                 self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n             )\n             # Make sure the task is scheduled.\n             await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+        # If VAD has stopped and no timeout is running, reset timeout to wait for final transcription\n+        if not self._vad_user_speaking and self._vad_stopped_time is not None and self._timeout_task is None:\n+            timeout = max(0, self._stt_timeout - self._stop_secs)\n+            self._timeout_task = self.task_manager.create_task(\n+                self._timeout_handler(timeout), f\"{self}::_timeout_handler\"\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n+            )\n+            # Make sure the task is scheduled.\n+            await asyncio.sleep(0)\n \n     async def _handle_prediction_result(self, result: Optional[MetricsData]):\n         \"\"\"Handle a prediction result event from the turn analyzer.\"\"\"\n",
+  "agent_s": 273.1,
+  "duree_totale_s": 305.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pipecat-ai__pipecat-4283",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/test_user_turn_stop_strategy.py tests/test_user_turn_stop_strategy.py",
+  "test_rc": 2,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 0,
+  "p2p_total": 20,
+  "p2p_echecs": [
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_it",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_reset_clears_stale_text_no_premature_stop",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_seit",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_set",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_set1t2",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_sie_delay_it",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_sieit",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_siet",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_siet1it2",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_site",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_st1et2",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_st1iest2e",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_ste",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutUserTurnStopStrategy::test_t",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutStopSecsWarnings::test_no_warning_on_default_stop_secs",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutStopSecsWarnings::test_warning_resets_on_new_stt_metadata",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutStopSecsWarnings::test_warns_on_non_default_stop_secs",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutStopSecsWarnings::test_warns_on_stop_secs_gte_stt_timeout",
+   "tests/test_user_turn_stop_strategy.py::TestSpeechTimeoutStopSecsWarnings::test_warns_only_once",
+   "tests/test_user_turn_stop_strategy.py::TestExternalUserTurnStopStrategy::test_external_strategy"
+  ],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/pipecat/turns/user_stop/speech_timeout_user_turn_stop_strategy.py",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py"
+  ],
+  "fonctions_or": [
+   "src/pipecat/turns/user_stop/speech_timeout_user_turn_stop_strategy.py::SpeechTimeoutUserTurnStopStrategy.__init__",
+   "src/pipecat/turns/user_stop/speech_timeout_user_turn_stop_strategy.py::SpeechTimeoutUserTurnStopStrategy._handle_transcription",
+   "src/pipecat/turns/user_stop/speech_timeout_user_turn_stop_strategy.py::SpeechTimeoutUserTurnStopStrategy._handle_vad_user_started_speaking",
+   "src/pipecat/turns/user_stop/speech_timeout_user_turn_stop_strategy.py::SpeechTimeoutUserTurnStopStrategy._timeout_handler",
+   "src/pipecat/turns/user_stop/speech_timeout_user_turn_stop_strategy.py::SpeechTimeoutUserTurnStopStrategy.reset",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy.__init__",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy._handle_transcription",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy._handle_vad_user_started_speaking",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy._timeout_handler",
+   "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy.reset"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 496.7,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 170.8
+}

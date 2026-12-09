@@ -1,0 +1,190 @@
+{
+ "instance_id": "celestoai__smolvm-172",
+ "debut": "2026-11-25T10:23:42",
+ "pull_s": 157.3,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 91.3,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 8,
+   "f2p_total": 8,
+   "p2p_passent": 94,
+   "p2p_total": 94
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 954,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.3,
+  "install_rc": 0,
+  "install_s": 74.9,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/smolvm/host/setup.py::packaged_asset_root",
+   "src/smolvm/host/manager.py::HostManager",
+   "src/smolvm/cli/main.py::build_parser",
+   "src/smolvm/images/builder.py::ImageBuilder._base_init_script",
+   "src/smolvm/images/builder.py::ImageBuilder.build_openclaw_rootfs"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 94 fichiers, 859 symboles, 0.493 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.5,
+   "reproduce": 50.8,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/smolvm/host/setup.py::packaged_asset_root",
+   "src/smolvm/host/manager.py::HostManager",
+   "src/smolvm/cli/main.py::build_parser",
+   "src/smolvm/images/builder.py::ImageBuilder._base_init_script",
+   "src/smolvm/images/builder.py::ImageBuilder.build_openclaw_rootfs"
+  ],
+  "agent_s": 51.3,
+  "duree_totale_s": 155.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1462,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 69.6,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 25,
+  "diff": "",
+  "agent_s": 186.5,
+  "duree_totale_s": 270.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/smolvm/cli/main.py",
+   "src/smolvm/host/doctor.py",
+   "src/smolvm/host/setup.py"
+  ],
+  "fonctions_or": [
+   "src/smolvm/cli/main.py::_run_setup",
+   "src/smolvm/cli/main.py::build_parser",
+   "src/smolvm/cli/main.py::main",
+   "src/smolvm/host/doctor.py::generate_doctor_report",
+   "src/smolvm/host/setup.py::build_setup_command",
+   "src/smolvm/host/setup.py::packaged_asset_root"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 541.7,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 191.0
+}

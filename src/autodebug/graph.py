@@ -59,6 +59,9 @@ class Steps(Protocol):
 
     def explain(self, state: GraphState) -> dict[str, Any] | None: ...
 
+    # Facultatif : ``localize_fallback(state) -> list[Candidate]``, appelé quand la reproduction
+    # échoue (F3). Les étapes qui ne l'ont pas gardent l'ancien comportement (abandon direct).
+
     def generate_patches(self, state: GraphState) -> list[Patch]: ...
 
     def validate(self, state: GraphState, patches: list[Patch]) -> list[Validation]: ...
@@ -122,6 +125,12 @@ def build_graph(steps: Steps):
         cause = steps.explain(state)
         return {"root_cause": cause, "log": _log(state, f"explain: {'ok' if cause else 'vide'}")}
 
+    def localize_fallback(state: GraphState) -> dict[str, Any]:
+        return {
+            "candidates": steps.localize_fallback(state),  # type: ignore[attr-defined]
+            "log": _log(state, "localize (secours, reproduction échouée)"),
+        }
+
     def relocalize(state: GraphState) -> dict[str, Any]:
         return {
             "relocalizations": state.get("relocalizations", 0) + 1,
@@ -161,7 +170,11 @@ def build_graph(steps: Steps):
             return "localize"
         if state.get("repro_attempts", 0) < MAX_REPRO_ATTEMPTS:
             return "reproduce"
-        return "abandon"
+        return (
+            "localize_fallback"
+            if callable(getattr(steps, "localize_fallback", None))
+            else "abandon"
+        )
 
     def after_explain(state: GraphState) -> str:
         if state.get("root_cause"):
@@ -183,6 +196,7 @@ def build_graph(steps: Steps):
     g.add_node("reproduce", reproduce)
     g.add_node("localize", localize)
     g.add_node("explain", explain)
+    g.add_node("localize_fallback", localize_fallback)
     g.add_node("relocalize", relocalize)
     g.add_node("generate_patches", generate_patches)
     g.add_node("validate", validate)
@@ -196,8 +210,14 @@ def build_graph(steps: Steps):
     g.add_conditional_edges(
         "reproduce",
         after_reproduce,
-        {"localize": "localize", "reproduce": "reproduce", "abandon": "abandon"},
+        {
+            "localize": "localize",
+            "reproduce": "reproduce",
+            "abandon": "abandon",
+            "localize_fallback": "localize_fallback",
+        },
     )
+    g.add_edge("localize_fallback", "abandon")
     g.add_edge("localize", "explain")
     g.add_conditional_edges(
         "explain",

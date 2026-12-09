@@ -1,0 +1,28 @@
+{
+ "instance_id": "schemathesis__schemathesis-3778",
+ "cause": "Le générateur de données pour le format 'binary' produit des chaînes de caractères (str) au lieu de bytes, ce qui entraîne une conversion automatique en texte (ex: '{}') lors de l'envoi, rendant les valeurs textuelles valides pour le format binaire.",
+ "file": "src/schemathesis/specs/openapi/formats.py",
+ "symbol": "register_string_format",
+ "line": 30,
+ "evidence": [
+  {
+   "file": "src/schemathesis/specs/openapi/formats.py",
+   "line": 30,
+   "note": "La fonction enregistre des stratégies pour les formats de chaîne, mais ne gère pas spécifiquement le cas 'binary' qui nécessite une stratégie générant des bytes."
+  },
+  {
+   "file": "src/schemathesis/specs/openapi/formats.py",
+   "line": 76,
+   "note": "La fonction s'arrête ici sans implémenter la logique spécifique pour le format 'binary' qui devrait retourner une stratégie de bytes."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/schemathesis/core/transport.py::Response.text",
+  "src/schemathesis/engine/errors.py::get_runtime_error_suggestion",
+  "src/schemathesis/specs/openapi/formats.py::register_string_format",
+  "src/schemathesis/specs/openapi/negative/mutations.py::change_type",
+  "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,91 @@
+{
+ "conan-io__conan-19750": {
+  "tests_deja_en_echec": [
+   "test/functional/toolchains/meson/test_install.py::TestMesonInstall::test_install",
+   "test/integration/command/export/export_test.py::TestExportSettings::test_export_read_only"
+  ],
+  "rc_avant": 1,
+  "raisons_des_4_candidats": {
+   "régression : seulement des tests déjà en échec": 3,
+   "test de reproduction en échec ; régression : échec avant et après, sans statut par test": 1
+  }
+ },
+ "destine-climate-dt__aqua-2768": {
+  "tests_deja_en_echec": [
+   "tests/test_drop.py::TestCatalogEntryBuilder::test_create_entry_name[drop_arguments0-r050s-monthly-r4-europe-max-lon-lat-chunks2]",
+   "tests/test_drop.py::TestCatalogEntryBuilder::test_create_entry_name[drop_arguments0-r100-monthly-r1-global-mean-lon-lat-r100-chunks0]",
+   "tests/test_drop.py::TestCatalogEntryBuilder::test_create_entry_name[drop_arguments0-r200-daily-r1-global-mean-lon-lat-chunks1]",
+   "tests/test_drop.py::TestDROP::test_concat_var_year[drop_arguments0]",
+   "tests/test_drop.py::TestDROP::test_concat_var_year_cdo[drop_arguments0]",
+   "tests/test_drop.py::TestDROP::test_dask_overwrite[drop_arguments0]",
+   "tests/test_drop.py::TestDROP::test_definitive_false[drop_arguments0]",
+   "tests/test_drop.py::TestDROP::test_definitive_true[drop_arguments0-1]",
+   "tests/test_drop.py::TestDROP::test_definitive_true[drop_arguments0-2]",
+   "tests/test_drop.py::TestDROP::test_exclude_incomplete[drop_arguments0]",
+   "tests/test_drop.py::TestDROP::test_regional_subset[drop_arguments0]",
+   "tests/test_drop.py::TestDROP::test_zarr_entry[drop_arguments0]",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_fldstat_generic",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_wrappers_match_reader[fldarea-areasum]",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_wrappers_match_reader[fldintg-integral]",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_wrappers_match_reader[fldmax-max]",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_wrappers_match_reader[fldmean-mean]",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_wrappers_match_reader[fldmin-min]",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_wrappers_match_reader[fldstd-std]",
+   "tests/test_fldstat.py::TestAccessorFldStat::test_accessor_wrappers_match_reader[fldsum-sum]",
+   "tests/test_fldstat.py::TestFldModule::test_fldmean_from_data",
+   "tests/test_fldstat.py::TestFldModule::test_fldmean_from_data_selection",
+   "tests/test_fldstat.py::TestFldStatDims::test_fldmean_custom_dims_icon",
+   "tests/test_fldstat.py::TestFldStatDims::test_fldmean_dims_default_vs_explicit_icon",
+   "tests/test_fldstat.py::TestFldStatDims::test_fldmean_dims_not_list",
+   "tests/test_fldstat.py::TestFldStatDims::test_fldmean_dims_validation_icon",
+   "tests/test_fldstat.py::TestFldStatDims::test_fldmean_partial_dims_icon_3d",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldarea",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldintg",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldmax",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldmean",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldmin",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldstat_compare",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldstd",
+   "tests/test_fldstat.py::TestFldStatWrappers::test_fldsum",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_era5_toward_gaussian",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_fesom",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_fesom_selection",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_healpix",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_healpix_selection",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_healpix_selection_lat_only",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_icon",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_ifs[long-285.86724-20]",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_ifs[short-285.7592-2]",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_ifs[short_nn-285.7592-2]",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_nemo",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_nemo_3d",
+   "tests/test_fldstat.py::TestFldmean::test_fldmean_regridded"
+  ],
+  "rc_avant": 1,
+  "raisons_des_4_candidats": {
+   "test de reproduction en échec ; régression : seulement des tests déjà en échec": 4
+  }
+ },
+ "mempalace__mempalace-1004": {
+  "tests_deja_en_echec": [
+   "tests/test_miner.py::test_add_drawer_stamps_normalize_version",
+   "tests/test_miner.py::test_file_already_mined_check_mtime",
+   "tests/test_miner.py::test_file_already_mined_returns_false_for_stale_normalize_version",
+   "tests/test_miner.py::test_mine_cleans_up_pid_file_on_clean_exit",
+   "tests/test_miner.py::test_mine_creates_topic_tunnels_for_shared_topics",
+   "tests/test_miner.py::test_mine_does_not_remove_other_processes_pid_file",
+   "tests/test_miner.py::test_mine_no_tunnel_when_only_one_wing_has_topics",
+   "tests/test_miner.py::test_mine_no_tunnel_when_threshold_blocks_overlap",
+   "tests/test_miner.py::test_project_mining",
+   "tests/test_sweeper.py::TestSweeperDrawerMetadata::test_drawer_has_session_id_and_timestamp_metadata",
+   "tests/test_sweeper.py::TestSweeperTandem::test_sweep_empty_palace_ingests_all_messages",
+   "tests/test_sweeper.py::TestSweeperTandem::test_sweep_is_idempotent",
+   "tests/test_sweeper.py::TestSweeperTandem::test_sweep_recovers_untaken_message_at_cursor_timestamp",
+   "tests/test_sweeper.py::TestSweeperTandem::test_sweep_resumes_from_cursor"
+  ],
+  "rc_avant": 1,
+  "raisons_des_4_candidats": {
+   "régression : seulement des tests déjà en échec": 4
+  }
+ }
+}

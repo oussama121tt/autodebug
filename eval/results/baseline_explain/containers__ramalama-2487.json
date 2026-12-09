@@ -1,0 +1,43 @@
+{
+ "instance_id": "containers__ramalama-2487",
+ "cause": "La fonction charge et retourne immédiatement après avoir lu le premier fichier CDI trouvé, au lieu d'itérer sur tous les fichiers pour fusionner leurs configurations. Cela empêche la découverte des périphériques définis dans les fichiers situés dans des répertoires explorés plus tard (comme /etc/cdi) lorsque des fichiers sont présents dans des répertoires explorés en premier (comme /var/run/cdi).",
+ "file": "ramalama/common.py",
+ "symbol": "load_cdi_config",
+ "line": 326,
+ "evidence": [
+  {
+   "file": "ramalama/common.py",
+   "line": 326,
+   "note": "La boucle `for file in files` explore les fichiers, mais la fonction retourne dès la première lecture réussie."
+  },
+  {
+   "file": "ramalama/common.py",
+   "line": 327,
+   "note": "L'instruction `return yaml.safe_load(stream)` termine la fonction prématurément, ignorant les fichiers restants."
+  },
+  {
+   "file": "ramalama/common.py",
+   "line": 333,
+   "note": "Même logique pour les fichiers JSON : `return json.load(stream)` arrête l'exécution immédiatement."
+  },
+  {
+   "file": "ramalama/common.py",
+   "line": 347,
+   "note": "La fonction `find_in_cdi` appelle `load_cdi_config` avec une liste de répertoires, mais ne peut pas fusionner les résultats car la fonction appelée ne renvoie qu'un seul fichier."
+  },
+  {
+   "file": "ramalama/common.py",
+   "line": 350,
+   "note": "L'ordre d'exploration (`os.walk`) et de tri alphabétique des fichiers détermine quel fichier est retourné, ce qui cause l'échec si le fichier contenant 'all' n'est pas le premier."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "ramalama/common.py::load_cdi_config",
+  "ramalama/common.py::find_in_cdi",
+  "ramalama/common.py::check_nvidia",
+  "ramalama/cli.py::get_description",
+  "ramalama/proxy_support.py::setup_proxy_support"
+ ],
+ "candidats_absents": []
+}

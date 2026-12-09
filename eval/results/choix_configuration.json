@@ -1,0 +1,182 @@
+{
+  "A": "secours,fenetres",
+  "B": "secours,fenetres,repro",
+  "configuration_choisie": "secours,fenetres",
+  "critere_decisif": "analyses divergentes (toutes tâches / 32k seul) : secours,fenetres",
+  "resolu_strict": {
+    "secours,fenetres": 1,
+    "secours,fenetres,repro": 1
+  },
+  "reproductions": {
+    "secours,fenetres": 13,
+    "secours,fenetres,repro": 14
+  },
+  "paires": 25,
+  "mcnemar_resolu_strict": {
+    "A_seul": 0,
+    "B_seul": 0,
+    "p_exact": 1.0,
+    "decide": false
+  },
+  "accord": false,
+  "analyse_principale": {
+    "configuration_choisie": "secours,fenetres,repro",
+    "critere_decisif": "critère 2 : reproductions réussies (égalité sur les tâches résolues)",
+    "resolu_strict": {
+      "secours,fenetres": 1,
+      "secours,fenetres,repro": 1
+    },
+    "reproductions": {
+      "secours,fenetres": 13,
+      "secours,fenetres,repro": 14
+    },
+    "paires": 25,
+    "mcnemar_resolu_strict": {
+      "A_seul": 0,
+      "B_seul": 0,
+      "p_exact": 1.0,
+      "decide": false
+    }
+  },
+  "analyse_32k": {
+    "configuration_choisie": "secours,fenetres",
+    "critere_decisif": "égalité complète : la configuration la plus simple (secours,fenetres)",
+    "resolu_strict": {
+      "secours,fenetres": 0,
+      "secours,fenetres,repro": 0
+    },
+    "reproductions": {
+      "secours,fenetres": 7,
+      "secours,fenetres,repro": 7
+    },
+    "paires": 12,
+    "mcnemar_resolu_strict": {
+      "A_seul": 0,
+      "B_seul": 0,
+      "p_exact": 1.0,
+      "decide": false
+    }
+  },
+  "comparaison_complete": {
+    "resolu_strict": {
+      "paires_mesurees": 25,
+      "A": {
+        "k": 1,
+        "n": 25,
+        "taux": "4 %",
+        "wilson95": [
+          0.007,
+          0.195
+        ]
+      },
+      "B": {
+        "k": 1,
+        "n": 25,
+        "taux": "4 %",
+        "wilson95": [
+          0.007,
+          0.195
+        ]
+      },
+      "A_seul": 0,
+      "B_seul": 0,
+      "mcnemar_p_exact": 1.0
+    },
+    "resolu_ajuste": {
+      "paires_mesurees": 25,
+      "A": {
+        "k": 1,
+        "n": 25,
+        "taux": "4 %",
+        "wilson95": [
+          0.007,
+          0.195
+        ]
+      },
+      "B": {
+        "k": 1,
+        "n": 25,
+        "taux": "4 %",
+        "wilson95": [
+          0.007,
+          0.195
+        ]
+      },
+      "A_seul": 0,
+      "B_seul": 0,
+      "mcnemar_p_exact": 1.0
+    },
+    "reproduction": {
+      "paires_mesurees": 25,
+      "A": {
+        "k": 13,
+        "n": 25,
+        "taux": "52 %",
+        "wilson95": [
+          0.335,
+          0.7
+        ]
+      },
+      "B": {
+        "k": 14,
+        "n": 25,
+        "taux": "56 %",
+        "wilson95": [
+          0.371,
+          0.733
+        ]
+      },
+      "A_seul": 0,
+      "B_seul": 1,
+      "mcnemar_p_exact": 1.0
+    },
+    "acc5_fichier": {
+      "paires_mesurees": 25,
+      "A": {
+        "k": 19,
+        "n": 25,
+        "taux": "76 %",
+        "wilson95": [
+          0.566,
+          0.885
+        ]
+      },
+      "B": {
+        "k": 19,
+        "n": 25,
+        "taux": "76 %",
+        "wilson95": [
+          0.566,
+          0.885
+        ]
+      },
+      "A_seul": 0,
+      "B_seul": 0,
+      "mcnemar_p_exact": 1.0
+    },
+    "acc5_fonction": {
+      "paires_mesurees": 25,
+      "A": {
+        "k": 11,
+        "n": 25,
+        "taux": "44 %",
+        "wilson95": [
+          0.267,
+          0.629
+        ]
+      },
+      "B": {
+        "k": 11,
+        "n": 25,
+        "taux": "44 %",
+        "wilson95": [
+          0.267,
+          0.629
+        ]
+      },
+      "A_seul": 0,
+      "B_seul": 0,
+      "mcnemar_p_exact": 1.0
+    }
+  }
+}

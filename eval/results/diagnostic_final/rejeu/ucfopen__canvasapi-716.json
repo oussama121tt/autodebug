@@ -1,0 +1,168 @@
+{
+ "instance_id": "ucfopen__canvasapi-716",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string"
+    ],
+    "fin": "e AttributeError(\"{} object does not have {} attribute\").format(\n                            obj, attr\n                        )\n    \n            obj_type_list = \",\".join([obj_type.__name__ for obj_type in object_types])\n>           raise TypeError(\"Parameter {} must be of type {}.\".format(obj, obj_type_list))\nE           TypeError: Parameter test_feature must be of type Feature.\n\ncanvasapi/util.py:166: TypeError\n=========================== short test summary info ============================\nFAILED tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string\n1 failed in 0.09s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 474,
+    "echecs": [],
+    "fin": "D tests/test_util.py::TestUtil::test_obj_or_id_obj_no_id\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_invalid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_valid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_user_self\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_invalid_attr_parameter\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_mult_obj\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_attr\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_no_attr\n474 passed in 1.76s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string"
+     ],
+     "fin": "               request._request.url,\n                                               resp.status_code))\n                return resp\n    \n>       raise exceptions.NoMockAddress(request)\nE       requests_mock.exceptions.NoMockAddress: No mock address: GET https://example.com/api/v1/accounts/1/features/flags/test_feature\n\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests_mock/adapter.py:261: NoMockAddress\n=========================== short test summary info ============================\nFAILED tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 473,
+     "echecs": [
+      "tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type"
+     ],
+     "fin": ":TestUtil::test_obj_or_id_obj_no_id\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_invalid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_valid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_user_self\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_invalid_attr_parameter\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_mult_obj\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_attr\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_no_attr\nFAILED tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type - Asser...\n1 failed, 473 passed in 1.75s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string"
+     ],
+     "fin": "               request._request.url,\n                                               resp.status_code))\n                return resp\n    \n>       raise exceptions.NoMockAddress(request)\nE       requests_mock.exceptions.NoMockAddress: No mock address: GET https://example.com/api/v1/accounts/1/features/flags/test_feature\n\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests_mock/adapter.py:261: NoMockAddress\n=========================== short test summary info ============================\nFAILED tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 473,
+     "echecs": [
+      "tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type"
+     ],
+     "fin": ":TestUtil::test_obj_or_id_obj_no_id\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_invalid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_valid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_user_self\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_invalid_attr_parameter\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_mult_obj\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_attr\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_no_attr\nFAILED tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type - Asser...\n1 failed, 473 passed in 1.71s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string"
+     ],
+     "fin": "               request._request.url,\n                                               resp.status_code))\n                return resp\n    \n>       raise exceptions.NoMockAddress(request)\nE       requests_mock.exceptions.NoMockAddress: No mock address: GET https://example.com/api/v1/accounts/1/features/flags/test_feature\n\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests_mock/adapter.py:261: NoMockAddress\n=========================== short test summary info ============================\nFAILED tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 473,
+     "echecs": [
+      "tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type"
+     ],
+     "fin": ":TestUtil::test_obj_or_id_obj_no_id\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_invalid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_valid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_user_self\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_invalid_attr_parameter\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_mult_obj\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_attr\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_no_attr\nFAILED tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type - Asser...\n1 failed, 473 passed in 1.74s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string"
+     ],
+     "fin": "               request._request.url,\n                                               resp.status_code))\n                return resp\n    \n>       raise exceptions.NoMockAddress(request)\nE       requests_mock.exceptions.NoMockAddress: No mock address: GET https://example.com/api/v1/accounts/1/features/flags/test_feature\n\n/opt/conda/envs/testbed/lib/python3.13/site-packages/requests_mock/adapter.py:261: NoMockAddress\n=========================== short test summary info ============================\nFAILED tests/test_repro_obj_or_str.py::TestObjOrStr::test_obj_or_str_accepts_string\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 473,
+     "echecs": [
+      "tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type"
+     ],
+     "fin": ":TestUtil::test_obj_or_id_obj_no_id\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_invalid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_str_valid\nPASSED tests/test_util.py::TestUtil::test_obj_or_id_user_self\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_invalid_attr_parameter\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_mult_obj\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_attr\nPASSED tests/test_util.py::TestUtil::test_obj_or_str_obj_no_attr\nFAILED tests/test_util.py::TestUtil::test_obj_or_str_invalid_obj_type - Asser...\n1 failed, 473 passed in 1.73s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 60,
+    "p2p_total": 60,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 60,
+    "p2p_total": 60,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 60,
+    "p2p_total": 60,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 1,
+    "f2p_total": 2,
+    "p2p_passent": 60,
+    "p2p_total": 60,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 438.4
+}

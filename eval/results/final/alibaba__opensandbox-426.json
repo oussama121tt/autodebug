@@ -1,0 +1,199 @@
+{
+ "instance_id": "alibaba__opensandbox-426",
+ "debut": "2026-11-25T08:42:50",
+ "pull_s": 98.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 28.4,
+ "harnais_install_note": "ich is incompatible.\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\nERROR: ./cli is not a valid editable requirement. It should either be a path to a local project or a VCS URL (beginning with bzr+http, bzr+https, bzr+ssh, bzr+sftp, bzr+ftp, bzr+lp, bzr+file, git+http, git+https, git+ssh, git+git, git+file, hg+file, hg+http, hg+https, hg+ssh, hg+static-http, svn+ssh, svn+http, svn+https, svn+svn, svn+file).\n[harnais] installation non bloquante : rc=1\n",
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 6,
+   "f2p_total": 6,
+   "p2p_passent": 51,
+   "p2p_total": 51
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 863,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.3,
+  "install_rc": 0,
+  "install_s": 24.9,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "server/src/config.py::DockerConfig",
+   "server/src/services/docker.py::DockerSandboxService._ensure_network_policy_support",
+   "server/src/services/docker.py::DockerSandboxService._start_egress_sidecar",
+   "server/src/services/docker.py::DockerSandboxService.get_endpoint",
+   "server/src/services/docker.py::DockerSandboxService._base_host_config_kwargs"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   }
+  ],
+  "evenements": [
+   "index: 287 fichiers, 1473 symboles, 0.659 s",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur du test lui-même : NameError",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur du test lui-même : NameError",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur du test lui-même : NameError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.7,
+   "reproduce": 38.3,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "server/src/config.py::DockerConfig",
+   "server/src/services/docker.py::DockerSandboxService._ensure_network_policy_support",
+   "server/src/services/docker.py::DockerSandboxService._start_egress_sidecar",
+   "server/src/services/docker.py::DockerSandboxService.get_endpoint",
+   "server/src/services/docker.py::DockerSandboxService._base_host_config_kwargs"
+  ],
+  "agent_s": 39.0,
+  "duree_totale_s": 95.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2510,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 19.6,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32775 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 0000000..033357b\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,33 @@\n+#!/usr/bin/env python3\n+\"\"\"Script to reproduce the network_mode issue.\"\"\"\n+\n+import sys\n+sys.path.insert(0, 'server/src')\n+\n+from config import DockerConfig, AppConfig\n+\n+# Test 1: Try to create a DockerConfig with a custom network name\n+print(\"Test 1: Creating DockerConfig with custom network name 'app-net'...\")\n+try:\n+    config = DockerConfig(network_mode=\"app-net\")\n+    print(f\"  SUCCESS: network_mode = {config.network_mode}\")\n+except Exception as e:\n+    print(f\"  FAILED: {type(e).__name__}: {e}\")\n+\n+# Test 2: Try to create a DockerConfig with 'bridge' (should work)\n+print(\"\\nTest 2: Creating DockerConfig with 'bridge'...\")\n+try:\n+    config = DockerConfig(network_mode=\"bridge\")\n+    print(f\"  SUCCESS: network_mode = {config.network_mode}\")\n+except Exception as e:\n+    print(f\"  FAILED: {type(e).__name__}: {e}\")\n+\n+# Test 3: Try to create a DockerConfig with 'host' (should work)\n+print(\"\\nTest 3: Creating DockerConfig with 'host'...\")\n+try:\n+    config = DockerConfig(network_mode=\"host\")\n+    print(f\"  SUCCESS: network_mode = {config.network_mode}\")\n+except Exception as e:\n+    print(f\"  FAILED: {type(e).__name__}: {e}\")\n+\n+print(\"\\nDone!\")\ndiff --git a/server/src/config.py b/server/src/config.py\nindex e1c1b08..f17ab23 100644\n--- a/server/src/config.py\n+++ b/server/src/config.py\n@@ -378,7 +378,7 @@ class SecureRuntimeConfig(BaseModel):\n class DockerConfig(BaseModel):\n     \"\"\"Docker runtime specific settings.\"\"\"\n \n-    network_mode: Literal[\"host\", \"bridge\"] = Field(\n+    network_mode: str = Field(\n         default=\"host\",\n         description=\"Docker network mode for sandbox containers (host, bridge, ...).\",\n     )\ndiff --git a/server/src/services/docker.py b/server/src/services/docker.py\nindex 6901520..1e45911 100644\n--- a/server/src/services/docker.py\n+++ b/server/src/services/docker.py\n@@ -138,8 +138,6 @@ class DockerSandboxService(SandboxService):\n \n         self.execd_image = runtime_config.execd_image\n         self.network_mode = (self.app_config.docker.network_mode or HOST_NETWORK_MODE).lower()\n-        if self.network_mode not in {HOST_NETWORK_MODE, BRIDGE_NETWORK_MODE}:\n-            raise ValueError(f\"Unsupported Docker network_mode '{self.network_mode}'.\")\n         self._execd_archive_cache: Optional[bytes] = None\n         self._api_timeout = self._resolve_api_timeout()\n         try:\n@@ -861,7 +859,7 @@ class DockerSandboxService(SandboxService):\n             host_config_kwargs = self._base_host_config_kwargs(\n                 mem_limit, nano_cpus, self.network_mode\n             )\n-            if self.network_mode == BRIDGE_NETWORK_MODE:\n+            if self.network_mode != HOST_NETWORK_MODE:\n                 host_execd_port, host_http_port = self._allocate_distinct_host_ports()\n                 port_bindings = {\n                     \"44772\": (\"0.0.0.0\", host_execd_port),\n@@ -925,13 +923,13 @@ class DockerSandboxService(SandboxService):\n         if not request.network_policy:\n             return\n \n-        # Docker-specific validation: network_mode must be bridge\n-        if self.network_mode == HOST_NETWORK_MODE:\n+        # Docker-specific validation: networkPolicy is only supported for bridge mode\n+        if self.network_mode != BRIDGE_NETWORK_MODE:\n             raise HTTPException(\n                 status_code=status.HTTP_400_BAD_REQUEST,\n                 detail={\n                     \"code\": SandboxErrorCodes.INVALID_PARAMETER,\n-                    \"message\": \"networkPolicy is not supported when docker network_mode=host.\",\n+                    \"message\": \"networkPolicy is not supported when docker network_mode is host or a custom named network.\",\n                 },\n             )\n \n@@ -1506,7 +1504,7 @@ class DockerSandboxService(SandboxService):\n         if self.network_mode == HOST_NETWORK_MODE:\n             return Endpoint(endpoint=f\"{public_host}:{port}\")\n \n-        if self.network_mode == BRIDGE_NETWORK_MODE:\n+        if self.network_mode != HOST_NETWORK_MODE:\n             container = self._get_container_by_sandbox_id(sandbox_id)\n             labels = container.attrs.get(\"Config\", {}).get(\"Labels\") or {}\n             execd_host_port = self._parse_host_port_label(\n",
+  "agent_s": 466.6,
+  "duree_totale_s": 500.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "alibaba__opensandbox-426",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider server/tests/test_docker_endpoint.py server/tests/test_docker_service.py server/tests/test_docker_endpoint.py server/tests/test_docker_service.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 2,
+  "f2p_total": 6,
+  "p2p_passent": 51,
+  "p2p_total": 51,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "server/src/config.py",
+   "server/src/services/docker.py"
+  ],
+  "fonctions_or": [
+   "server/src/services/docker.py::DockerSandboxService.__init__",
+   "server/src/services/docker.py::DockerSandboxService._ensure_network_policy_support",
+   "server/src/services/docker.py::DockerSandboxService._extract_bridge_ip",
+   "server/src/services/docker.py::DockerSandboxService._provision_sandbox",
+   "server/src/services/docker.py::DockerSandboxService.create_sandbox",
+   "server/src/services/docker.py::DockerSandboxService.get_endpoint"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 661.3,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 184.5
+}

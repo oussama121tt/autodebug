@@ -1,0 +1,177 @@
+{
+ "instance_id": "palantir__python-jsonrpc-server-37",
+ "debut": "2026-11-25T05:11:39",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 7.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 26,
+   "p2p_total": 26
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 787,
+  "contexte": 16384
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.5,
+  "install_rc": 0,
+  "install_s": 8.0,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "pyls_jsonrpc/endpoint.py::Endpoint._handle_response",
+   "pyls_jsonrpc/endpoint.py::Endpoint.consume",
+   "pyls_jsonrpc/endpoint.py::Endpoint",
+   "pyls_jsonrpc/streams.py::JsonRpcStreamWriter.write",
+   "pyls_jsonrpc/streams.py::JsonRpcStreamWriter"
+  ],
+  "cause": {
+   "cause": "La fonction `set_result` est appelée alors que le futur est déjà dans l'état `FINISHED` (terminé avec une exception), ce qui déclenche une erreur d'état invalide car on ne peut pas modifier le résultat d'un futur déjà terminé.",
+   "file": "pyls_jsonrpc/endpoint.py",
+   "symbol": "Endpoint._handle_response",
+   "line": 241,
+   "evidence": [
+    {
+     "file": "pyls_jsonrpc/endpoint.py",
+     "line": 241,
+     "note": "Appel de `set_result` sur un futur qui a déjà levé une exception (`JsonRpcInvalidRequest`), le mettant dans l'état `FINISHED`."
+    },
+    {
+     "file": "pyls_jsonrpc/endpoint.py",
+     "line": 236,
+     "note": "Appel de `set_exception` qui termine le futur et le met dans l'état `FINISHED` avant l'appel de `set_result`."
+    },
+    {
+     "file": "pyls_jsonrpc/endpoint.py",
+     "line": 235,
+     "note": "Condition `if error is not None` qui déclenche la levée d'exception et la fin du futur."
+    },
+    {
+     "file": "pyls_jsonrpc/endpoint.py",
+     "line": 240,
+     "note": "Appel de `set_result` sans vérification préalable de l'état du futur, exécuté après la levée d'exception."
+    },
+    {
+     "file": "test/test_endpoint.py",
+     "line": 86,
+     "note": "Le test envoie un message d'erreur via `consume`, provoquant la séquence d'appels dans `_handle_response`."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": true,
+    "passes_regression": false
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : NameError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 13 fichiers, 125 symboles, 0.048 s",
+   "reproduce essai 1: erreur du test lui-même : NameError",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_request_cancel', 'test_request_error'] réussis=25 cadres=10",
+   "explain: Endpoint._handle_response (pyls_jsonrpc/endpoint.py:241)"
+  ],
+  "tests_regression": [
+   "test/test_endpoint.py",
+   "test/test_streams.py"
+  ],
+  "durees_etapes": {
+   "index": 0.0,
+   "reproduce": 39.6,
+   "localize": 9.1,
+   "explain": 11.2,
+   "generate_patches": 19.8,
+   "validate": 75.7
+  },
+  "bm25_top": [
+   "pyls_jsonrpc/endpoint.py::Endpoint",
+   "pyls_jsonrpc/streams.py::JsonRpcStreamWriter.write",
+   "pyls_jsonrpc/streams.py::JsonRpcStreamWriter",
+   "pyls_jsonrpc/endpoint.py::Endpoint._handle_response",
+   "pyls_jsonrpc/endpoint.py::Endpoint.request"
+  ],
+  "agent_s": 155.3,
+  "duree_totale_s": 190.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pyls_jsonrpc/endpoint.py"
+  ],
+  "fonctions_or": [
+   "pyls_jsonrpc/endpoint.py::Endpoint._handle_response"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "aucun patch validé (reproduction + régression)",
+ "duree_tache_s": 227.7,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 190.7
+}

@@ -1,0 +1,193 @@
+{
+ "instance_id": "unit8co__darts-3065",
+ "debut": "2026-11-25T12:22:10",
+ "pull_s": 283.2,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 4,
+   "f2p_total": 4,
+   "p2p_passent": 8,
+   "p2p_total": 8
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1725,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.2,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer._add_back_static_covs",
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer._transform_static_covs",
+   "darts/dataprocessing/transformers/base_data_transformer.py::component_masking.transform_wrapper",
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer",
+   "darts/dataprocessing/transformers/base_data_transformer.py::BaseDataTransformer.transform"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 284 fichiers, 2246 symboles, 1.799 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.8,
+   "reproduce": 79.7,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer.__init__",
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer",
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer._add_back_static_covs",
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer._transform_static_covs",
+   "darts/dataprocessing/transformers/base_data_transformer.py::component_masking.transform_wrapper"
+  ],
+  "agent_s": 81.6,
+  "duree_totale_s": 125.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1687,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 30,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 0000000..dfce8fc\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,18 @@\n+import numpy as np\n+import pandas as pd\n+from darts import TimeSeries\n+from darts.dataprocessing.transformers import StaticCovariatesTransformer\n+from sklearn.preprocessing import OneHotEncoder\n+\n+covs = [\"a\", \"c\", \"b\"] \n+drop = \"first\"\n+static_covs = pd.DataFrame(data={\"cat\": covs})\n+series = TimeSeries.from_values(\n+    values=np.random.random((10, 3)),\n+    columns=[\"comp1\", \"comp2\", \"comp3\"],\n+    static_covariates=static_covs,\n+)\n+transformer = StaticCovariatesTransformer(transformer_cat=OneHotEncoder(drop=drop))\n+series_transformed = transformer.fit_transform(series)\n+print(\"Success!\")\n+print(series_transformed.static_covariates)\n",
+  "agent_s": 363.3,
+  "duree_totale_s": 385.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "unit8co__darts-3065",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py darts/tests/dataprocessing/transformers/test_static_covariates_transformer.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 4,
+  "p2p_passent": 8,
+  "p2p_total": 8,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "darts/dataprocessing/transformers/static_covariates_transformer.py"
+  ],
+  "fonctions_or": [
+   "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer._create_category_mappings"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 568.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 192.6
+}

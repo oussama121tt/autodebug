@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, badge, timeline, value, meter, path, disabled_button %}
+{% block title %}Guide de style{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Guide de style</h1>
+    <p>Page interne : tous les composants de la charte, dans le thème courant. Le bouton en bas de la
+       barre latérale bascule entre le thème sombre (défaut) et le thème clair.</p>
+  </div>
+</header>
+
+<h2 class="section-title">Couleurs</h2>
+<div class="swatches">
+  {% for var, name in [("--bg","Fond"),("--surface","Carte"),("--surface-2","Survol / retrait"),("--border","Bordure"),("--text","Texte"),("--text-2","Texte secondaire"),("--accent","Accent (unique)"),("--ok","Réussi"),("--fail","Échec"),("--wait","En attente")] %}
+  <div class="swatch">
+    <div class="swatch-color" style="background: var({{ var }})"></div>
+    <div class="swatch-info"><strong>{{ name }}</strong><br><code>{{ var }}</code></div>
+  </div>
+  {% endfor %}
+</div>
+<p class="muted" style="margin-top:var(--s1)">États : palette Okabe-Ito (bleu-vert / orange), lisible par les
+  personnes daltoniennes, et toujours doublée d'une icône et d'un mot.</p>
+
+<h2 class="section-title">Typographie</h2>
+<section class="card stack" style="gap:var(--s1)">
+  <h1>Titre de page — Inter 28 px</h1>
+  <h2>Titre de section — Inter 22 px</h2>
+  <h3>Titre de carte — Inter 17 px</h3>
+  <p style="margin:0">Texte courant en Inter 15 px, interligne 1,5. L'agent écrit un test qui reproduit le
+     bogue, localise le code fautif et propose un patch validé.</p>
+  <p class="muted" style="margin:0">Texte secondaire : métadonnées, aides, durées.</p>
+  <p style="margin:0">Code en ligne : <code>pipeline.run_case(case, llm)</code> · touche <kbd>Tab</kbd></p>
+  <pre class="code"><code>def test_reproduit_bug():
+    assert units.format_kib(1024) == "1.0 KiB"   # JetBrains Mono 13,5 px</code></pre>
+</section>
+
+<h2 class="section-title">Boutons</h2>
+<section class="card">
+  <div class="row">
+    <button class="btn btn-primary" type="button">{{ icon("play", 16) }} Lancer l'analyse</button>
+    <button class="btn" type="button">{{ icon("refresh", 16) }} Secondaire</button>
+    <button class="btn btn-ghost" type="button">Discret</button>
+    <button class="btn btn-danger" type="button">{{ icon("stop", 16) }} Arrêter l'analyse</button>
+    <button class="btn btn-danger-solid" type="button">{{ icon("stop", 16) }} Danger confirmé</button>
+    <button class="btn btn-sm" type="button">Petit</button>
+  </div>
+  <div class="row" style="margin-top:var(--s2)">
+    {{ disabled_button("Démarrer", "play", "Un serveur tourne déjà : arrêtez-le d'abord.", "btn btn-primary", "g-start") }}
+    {{ disabled_button("Arrêter", "stop", "Aucun serveur : rien à arrêter.", "btn btn-danger", "g-stop") }}
+    <span class="muted">Désactivés : survol ou focus clavier pour lire la raison (<code>aria-disabled</code>, jamais <code>disabled</code> seul).</span>
+  </div>
+</section>
+
+<h2 class="section-title">Navigation</h2>
+<section class="card">
+  <nav class="nav" aria-label="Exemple de navigation" style="max-width:240px">
+    <a href="#" aria-current="page">{{ icon("cpu") }}<span>Écran courant</span></a>
+    <a href="#">{{ icon("history") }}<span>Écran prêt</span></a>
+    <span class="nav-soon" aria-disabled="true">{{ icon("chart") }}<span>Écran à venir</span><span class="soon">bientôt</span></span>
+  </nav>
+</section>
+
+<h2 class="section-title">Badges d'état</h2>
+<section class="card">
+  <div class="row">
+    {{ badge("ok") }} {{ badge("fail") }} {{ badge("run") }} {{ badge("wait") }}
+    {{ badge("ok", "VÉRIFIÉ") }} {{ badge("fail", "NON VÉRIFIÉ") }}
+    <span class="badge badge-neutral">Ensemble de développement</span>
+  </div>
+</section>
+
+<h2 class="section-title">Frise des étapes</h2>
+<div class="stack">
+  {{ timeline([
+    ("lire","Lire","done","0,1 s"), ("indexer","Indexer","done","2,4 s"),
+    ("reproduire","Reproduire","done","essai 2/3"), ("localiser","Localiser","run",none),
+    ("expliquer","Expliquer","wait",none), ("generer","Générer","wait",none),
+    ("valider","Valider","wait",none), ("choisir","Choisir","wait",none)
+  ], "Exemple : analyse en cours") }}
+  {{ timeline([
+    ("lire","Lire","done",none), ("indexer","Indexer","done",none),
+    ("reproduire","Reproduire","fail","3 essais"), ("localiser","Localiser","done",none),
+    ("expliquer","Expliquer","done",none), ("generer","Générer","done",none),
+    ("valider","Valider","fail","0/4 patchs"), ("choisir","Choisir","wait",none)
+  ], "Exemple : analyse terminée avec échecs") }}
+  <p class="muted" style="margin:0">Durées, numéros d'essai, jauges et chemins de cette page : valeurs d'exemple pour les gabarits, pas des mesures.</p>
+</div>
+
+<h2 class="section-title">Cartes</h2>
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-head"><h3>{{ icon("bug") }} Carte simple</h3>{{ badge("ok") }}</div>
+    <dl class="kv">
+      <dt>Fichier</dt><dd class="mono">src/units.py</dd>
+      <dt>Fonction</dt><dd class="mono">format_kib</dd>
+      <dt>Mesure absente</dt><dd>{{ value(none) }}</dd>
+    </dl>
+    <div class="card-foot"><button class="btn btn-sm" type="button">Action</button></div>
+  </section>
+  <details class="card" open>
+    <summary>{{ badge("run") }}<strong>Carte dépliable (Reproduire)</strong><span class="chevron">{{ icon("chevron", 16) }}</span></summary>
+    <div class="card-body">
+      <p style="margin:0">Contenu détaillé de l'étape. Le dépliage passe par <code>&lt;details&gt;</code> :
+         clavier (<kbd>Entrée</kbd>, <kbd>Espace</kbd>) et lecteurs d'écran pris en charge nativement.</p>
+    </div>
+  </details>
+</div>
+
+<h2 class="section-title">Tableau</h2>
+<div class="table-wrap">
+  <table class="table">
+    <caption>Exemple de classement des candidats (valeurs fictives)</caption>
+    <thead><tr><th scope="col">Rang</th><th scope="col">Fichier</th><th scope="col">Fonction</th><th scope="col" class="num">Score</th><th scope="col">État</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="mono">src/units.py</td><td class="mono">format_kib</td><td class="num">0,0489</td><td>{{ badge("ok", "Bon fichier") }}</td></tr>
+      <tr><td class="num">2</td><td class="mono">src/cli.py</td><td class="mono">main</td><td class="num">0,0312</td><td>{{ badge("wait", "Non vérifié") }}</td></tr>
+      <tr><td class="num">3</td><td class="mono">src/io.py</td><td class="mono">read_size</td><td class="num">0,0160</td><td>{{ badge("fail", "Mauvais fichier") }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Formulaire, jauge et messages</h2>
+<div class="grid grid-2">
+  <section class="card stack" style="gap:var(--s1)">
+    <div class="field">
+      <label for="g-src">Source</label>
+      <select id="g-src" class="select"><option>Bug jouet</option><option>Dépôt local</option><option>Tâche de tuning.txt</option></select>
+    </div>
+    <div class="field">
+      <label for="g-path">Chemin du dépôt</label>
+      <input id="g-path" class="input" placeholder="C:\chemin\vers\depot">
+      <span class="hint">Texte d'aide sous le champ.</span>
+    </div>
+    <div class="field">
+      <label for="g-issue">Issue</label>
+      <textarea id="g-issue" class="textarea">format_kib(1024) renvoie « 1024.0 KiB » au lieu de « 1.0 KiB ».</textarea>
+    </div>
+  </section>
+  <section class="card stack" style="gap:var(--s1)">
+    {{ meter("VRAM (sous le seuil)", 36, "2 950 / 8 151 Mio", "Exemple de jauge") }}
+    {{ meter("VRAM (au-delà de " ~ meter_warn_at ~ " %)", 91, "7 420 / 8 151 Mio", "Exemple de jauge en alerte") }}
+    <dl class="kv">
+      <dt>Chemin long</dt><dd>{{ path("C:\\Users\\toumi\\OneDrive\\Bureau\\autodebug\\data") }}</dd>
+      <dt>Chemin court</dt><dd>{{ path("data\\logs") }}</dd>
+      <dt>Date</dt><dd class="num">{{ "2026-11-22T01:03:52"|date }}</dd>
+      <dt>Heure de lecture</dt><dd class="num">{{ "2026-11-22T12:26:03"|date(seconds=True, date=False) }}</dd>
+    </dl>
+    <div class="alert alert-ok">{{ icon("check") }}<div><strong>Réussi :</strong> le test échoue pour la bonne raison.</div></div>
+    <div class="alert alert-fail">{{ icon("x") }}<div><strong>Échec :</strong> le patch ne passe pas la non-régression.</div></div>
+    <div class="alert">{{ icon("info") }}<div>Message neutre, d'information.</div></div>
+  </section>
+</div>
+
+<h2 class="section-title">Contrastes (WCAG AA)</h2>
+<p class="muted">Calculés au chargement de cette page à partir des jetons de <code>app.css</code>
+   (<code>autodebug/ui/contrast.py</code>, vérifiés aussi par les tests). Seuil 4,5:1 pour le texte, 3:1 pour
+   les éléments graphiques et contours de champs.</p>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Thème</th><th scope="col">Usage</th><th scope="col">Couleurs</th><th scope="col" class="num">Rapport</th><th scope="col" class="num">Seuil</th><th scope="col">Résultat</th></tr></thead>
+    <tbody>
+    {% for r in contrast %}
+      <tr><td>{{ r.theme }}</td><td>{{ r.usage }}</td><td class="mono" style="font-size:var(--fs-sm)">{{ r.fg }} / {{ r.bg }}</td>
+        <td class="num">{{ r.ratio|fr(2) }}:1</td><td class="num">{{ r.seuil|fr(1) }}:1</td>
+        <td>{{ badge("ok", "Conforme") if r.ok else badge("fail", "Non conforme") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Accessibilité</h2>
+<section class="card">
+  <ul style="margin:0;padding-left:var(--s2)">
+    <li>Navigation complète au clavier ; lien « Aller au contenu » en premier arrêt de tabulation ; focus visible (anneau d'accent).</li>
+    <li>États jamais signalés par la couleur seule : icône + mot dans chaque badge et chaque étape de la frise.</li>
+    <li>Régions dynamiques annoncées (<code>role="status"</code>, <code>aria-live="polite"</code>) ; étape courante marquée <code>aria-current="step"</code>.</li>
+    <li>Animations ≤ 200 ms, coupées si le système demande moins de mouvement (<code>prefers-reduced-motion</code>).</li>
+  </ul>
+</section>
+{% endblock %}

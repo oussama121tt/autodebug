@@ -1,0 +1,33 @@
+{
+ "instance_id": "pipecat-ai__pipecat-4283",
+ "cause": "Le mécanisme de temporisation de fin de tour (STT timeout) n'est pas correctement initialisé ou synchronisé avec la latence réelle du fournisseur SONIOX, ce qui force le système à attendre un délai fixe (souvent 5s par défaut) au lieu de respecter la configuration dynamique ou de déclencher immédiatement après la fin de la parole détectée par le VAD.",
+ "file": "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py",
+ "symbol": "TurnAnalyzerUserTurnStopStrategy.__init__",
+ "line": 62,
+ "evidence": [
+  {
+   "file": "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py",
+   "line": 62,
+   "note": "Initialisation de self._stt_timeout à 0.0, ce qui signifie que si le timeout n'est pas explicitement recalculé ou passé via les kwargs, le mécanisme de fallback attendra indéfiniment ou utilisera une valeur par défaut non configurée dans le contexte de l'issue."
+  },
+  {
+   "file": "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py",
+   "line": 33,
+   "note": "La docstring indique que le timeout est ajusté par VAD stop_secs, mais sans preuve d'une logique de calcul automatique dans le code fourni, la valeur reste inerte."
+  },
+  {
+   "file": "src/pipecat/processors/aggregators/llm_response_universal.py",
+   "line": 105,
+   "note": "La classe LLMUserAggregatorParams définit user_turn_stop_timeout, mais il n'y a pas de preuve dans le code fourni que cette valeur est automatiquement propagée pour recalculer self._stt_timeout dans TurnAnalyzerUserTurnStopStrategy."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/pipecat/processors/aggregators/llm_response_universal.py::LLMUserAggregatorParams",
+  "src/pipecat/turns/user_turn_strategies.py::UserTurnStrategies",
+  "src/pipecat/turns/user_stop/turn_analyzer_user_turn_stop_strategy.py::TurnAnalyzerUserTurnStopStrategy",
+  "src/pipecat/turns/user_mute/mute_until_first_bot_complete_user_mute_strategy.py::MuteUntilFirstBotCompleteUserMuteStrategy",
+  "src/pipecat/turns/user_start/min_words_user_turn_start_strategy.py::MinWordsUserTurnStartStrategy"
+ ],
+ "candidats_absents": []
+}

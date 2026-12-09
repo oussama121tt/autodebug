@@ -1,0 +1,151 @@
+{
+ "instance_id": "jdb78__pytorch-forecasting-1577",
+ "debut": "2026-11-25T00:38:21",
+ "pull_s": 3237.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 41.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 1,
+   "p2p_total": 1
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1437,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 10.6,
+  "install_rc": 0,
+  "install_s": 41.8,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": true,
+  "candidats": [
+   "pytorch_forecasting/models/base_model.py::BaseModel.plot_prediction",
+   "pytorch_forecasting/models/temporal_fusion_transformer/__init__.py::TemporalFusionTransformer.log_interpretation",
+   "pytorch_forecasting/models/base_model.py::BaseModel.create_log",
+   "pytorch_forecasting/models/temporal_fusion_transformer/__init__.py::TemporalFusionTransformer.on_epoch_end",
+   "pytorch_forecasting/models/base_model.py::BaseModel.log_prediction"
+  ],
+  "cause": {
+   "cause": "L'indexation négative `y[[-n_pred]]` dans la fonction `plot_prediction` retourne une matrice vide (shape (0,)) lorsque `n_pred` est égal à 1, car l'index `-1` sur une séquence de longueur 1 pointe vers le dernier élément, mais la double négation ou la logique d'indexation spécifique crée une sélection vide ou invalide pour la construction de l'erreur, entraînant une valeur nulle ou négative non gérée par `matplotlib.errorbar`.",
+   "file": "pytorch_forecasting/models/base_model.py",
+   "symbol": "BaseModel.plot_prediction",
+   "line": 1051,
+   "evidence": [
+    {
+     "file": "pytorch_forecasting/models/base_model.py",
+     "line": 1050,
+     "note": "Calcul de `n_pred` qui est égal à `max_prediction_length` (1), ce qui rend l'indexation suivante problématique."
+    },
+    {
+     "file": "pytorch_forecasting/models/base_model.py",
+     "line": 1051,
+     "note": "L'indexation `y[[-n_pred]]` avec `n_pred=1` tente d'accéder à `y[[-1]]`. Si `y` a une seule colonne ou si la logique de slicing interne de PyTorch/Matplotlib interprète cela comme une sélection vide ou une erreur de forme, cela peut générer une erreur de valeur nulle ou négative pour `yerr`."
+    },
+    {
+     "file": "pytorch_forecasting/models/base_model.py",
+     "line": 1051,
+     "note": "La fonction `ax.errorbar` reçoit une valeur invalide pour `yerr` (négative ou vide) car la sélection de données pour l'erreur n'est pas correctement gérée pour le cas limite `max_prediction_length=1`."
+    }
+   ]
+  },
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [
+   {
+    "patch": "greedy-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   },
+   {
+    "patch": "sample-t1",
+    "passes_repro": false,
+    "passes_regression": true
+   }
+  ],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: ok",
+   "localize (relocalisations=0)",
+   "explain: ok",
+   "generate_patches tour 1",
+   "validate: 2 candidats",
+   "generate_patches tour 2",
+   "validate: 2 candidats",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": null,
+    "raison": "exception levée dans le code non-test"
+   }
+  ],
+  "evenements": [
+   "index: 50 fichiers, 567 symboles, 0.267 s",
+   "reproduce essai 1: ok (exception levée dans le code non-test)",
+   "localize: échoués=['test_max_prediction_length_one'] réussis=0 cadres=15",
+   "explain: BaseModel.plot_prediction (pytorch_forecasting/models/base_model.py:1051)"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 26.4,
+   "localize": 9.3,
+   "explain": 11.5,
+   "generate_patches": 22.5,
+   "validate": 52.9
+  },
+  "bm25_top": [
+   "pytorch_forecasting/models/base_model.py::BaseModel.plot_prediction",
+   "pytorch_forecasting/models/base_model.py::BaseModel.create_log",
+   "pytorch_forecasting/models/base_model.py::BaseModel.log_prediction",
+   "pytorch_forecasting/models/temporal_fusion_transformer/tuning.py::optimize_hyperparameters",
+   "pytorch_forecasting/models/base_model.py::BaseModel.predict_dependency"
+  ],
+  "agent_s": 122.9,
+  "duree_totale_s": 190.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pytorch_forecasting/models/nhits/__init__.py"
+  ],
+  "fonctions_or": [
+   "pytorch_forecasting/models/nhits/__init__.py::NHiTS.__init__"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "localisation ratée (fichier de référence hors top-5)",
+ "duree_tache_s": 3477.6,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres",
+ "libre_go_apres": 247.5
+}

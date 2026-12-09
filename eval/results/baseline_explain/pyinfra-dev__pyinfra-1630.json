@@ -1,0 +1,38 @@
+{
+ "instance_id": "pyinfra-dev__pyinfra-1630",
+ "cause": "La fonction `parse_config` ne lit pas la valeur de la directive `IdentityAgent` dans le fichier de configuration SSH, ce qui empêche le chemin du socket de l'agent d'être transmis au connecteur Paramiko.",
+ "file": "src/pyinfra/connectors/sshuserclient/client.py",
+ "symbol": "SSHClient.parse_config",
+ "line": 216,
+ "evidence": [
+  {
+   "file": "src/pyinfra/connectors/sshuserclient/client.py",
+   "line": 216,
+   "note": "Début de la fonction qui analyse la configuration SSH mais ne contient aucune logique pour extraire la clé 'identityagent'."
+  },
+  {
+   "file": "src/pyinfra/connectors/sshuserclient/client.py",
+   "line": 240,
+   "note": "La boucle d'analyse des directives (user, port, etc.) ne traite pas la directive 'identityagent', contrairement à 'forwardagent' traitée à la ligne 238."
+  },
+  {
+   "file": "src/pyinfra/connectors/ssh.py",
+   "line": 172,
+   "note": "Le connecteur Paramiko initialise 'allow_agent' à False par défaut, ce qui bloque l'authentification si le socket n'est pas explicitement passé via les kwargs."
+  },
+  {
+   "file": "src/pyinfra/connectors/ssh.py",
+   "line": 173,
+   "note": "L'absence de paramètre 'agent' ou 'agent_socket' dans les kwargs générés par `make_paramiko_kwargs` empêche l'utilisation du socket défini dans la config."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/pyinfra/connectors/sshuserclient/client.py::SSHClient.parse_config",
+  "src/pyinfra/connectors/ssh.py::SSHConnector.make_paramiko_kwargs",
+  "src/pyinfra/connectors/ssh.py::SSHConnector._connect",
+  "src/pyinfra/connectors/ssh.py::SSHConnector._retry_paramiko_agent_keys",
+  "src/pyinfra/local.py::include"
+ ],
+ "candidats_absents": []
+}

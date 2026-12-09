@@ -1,0 +1,33 @@
+{
+ "instance_id": "astropy__astropy-19438",
+ "cause": "Lors du mode 'update' sur un fichier compressé, la logique de réécriture tente de positionner le curseur du fichier (`seek`) vers l'emplacement original de l'en-tête avant d'écrire, mais le fichier sous-jacent (géré par cfitsio) est fermé ou non accessible pour lecture/écriture directe à cet endroit spécifique après la création du fichier temporaire, provoquant une erreur `ValueError: seek of closed file`.",
+ "file": "astropy/io/fits/hdu/base.py",
+ "symbol": "_BaseHDU._writeto_internal",
+ "line": 668,
+ "evidence": [
+  {
+   "file": "astropy/io/fits/hdu/hdulist.py",
+   "line": 1451,
+   "note": "Le flux de réécriture active `_flush_resize()` car le fichier est compressé (`self._file.compression`), ce qui entraîne une réécriture complète via un fichier temporaire."
+  },
+  {
+   "file": "astropy/io/fits/hdu/hdulist.py",
+   "line": 1485,
+   "note": "Chaque HDU est réécrit dans le nouveau fichier temporaire (`hdulist._file`), ce qui modifie l'état du fichier original."
+  },
+  {
+   "file": "astropy/io/fits/hdu/base.py",
+   "line": 668,
+   "note": "La tentative de `self._file.seek(hdrloc)` échoue car le fichier original n'est plus ouvert ou accessible pour un `seek` direct après la manipulation du fichier temporaire."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "astropy/io/fits/hdu/hdulist.py::HDUList.flush",
+  "astropy/io/fits/hdu/hdulist.py::HDUList._flush_resize",
+  "astropy/io/fits/hdu/hdulist.py::HDUList._flush_update",
+  "astropy/io/fits/util.py::ignore_sigint.wrapped",
+  "astropy/io/fits/hdu/base.py::_BaseHDU._writeto_internal"
+ ],
+ "candidats_absents": []
+}

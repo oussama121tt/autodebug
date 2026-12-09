@@ -19,3 +19,6 @@ logs/
 *.gguf
 *.safetensors
 *.lora
+
+# Environnement séparé du fine-tuning (T3)
+training/.venv-ft/

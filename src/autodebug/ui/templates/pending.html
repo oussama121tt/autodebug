@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>{{ title }}</h1></div></header>
+<section class="card empty" aria-labelledby="pending-title">
+  {{ icon(icon_name, 40) }}
+  <h2 id="pending-title">Bientôt disponible</h2>
+  <p>Cet écran n'est pas encore construit. L'écran <a href="/systeme">Système</a> est disponible.</p>
+</section>
+{% endblock %}

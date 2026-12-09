@@ -1,0 +1,183 @@
+{
+ "instance_id": "schemathesis__schemathesis-3778",
+ "debut": "2026-11-25T16:19:48",
+ "pull_s": 145.8,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 142,
+   "p2p_total": 142
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2442,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.9,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/schemathesis/core/transport.py::Response.text",
+   "src/schemathesis/engine/errors.py::get_runtime_error_suggestion",
+   "src/schemathesis/specs/openapi/formats.py::register_string_format",
+   "src/schemathesis/specs/openapi/negative/mutations.py::change_type",
+   "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (expression cannot contain assignment, perhaps you meant \"==\"?)"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (expression cannot contain assignment, perhaps you meant \"==\"?)"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "syntaxe invalide (expression cannot contain assignment, perhaps you meant \"==\"?)"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : ImportError"
+   }
+  ],
+  "evenements": [
+   "index: 429 fichiers, 2765 symboles, 1.942 s",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: erreur du test lui-même : ImportError",
+   "reproduce essai 3: rejet (syntaxe invalide (expression cannot contain assignment, perhaps you meant \"==\"?))",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: rejet (syntaxe invalide (expression cannot contain assignment, perhaps you meant \"==\"?))",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "reproduce essai 1: erreur du test lui-même : ImportError",
+   "reproduce essai 2: rejet (syntaxe invalide (expression cannot contain assignment, perhaps you meant \"==\"?))",
+   "reproduce essai 3: erreur du test lui-même : ImportError",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.9,
+   "reproduce": 94.0,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/schemathesis/engine/errors.py::get_runtime_error_suggestion",
+   "src/schemathesis/specs/openapi/formats.py::register_string_format",
+   "src/schemathesis/specs/openapi/negative/mutations.py::change_type",
+   "src/schemathesis/specs/openapi/checks.py::ensure_resource_availability",
+   "src/schemathesis/specs/openapi/media_types.py::register_media_type"
+  ],
+  "agent_s": 96.0,
+  "duree_totale_s": 140.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1877,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.0,
+  "reseau_coupe": true,
+  "erreur": "ContextWindowExceededError: litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError: OpenAIException - request (32813 tokens) exceeds the available context size (32768 tokens), try increasing it",
+  "diff": "",
+  "agent_s": 397.1,
+  "duree_totale_s": 420.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/schemathesis/generation/coverage.py"
+  ],
+  "fonctions_or": [
+   "src/schemathesis/generation/coverage.py::cover_schema_iter",
+   "src/schemathesis/generation/coverage.py::is_valid_for_others"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 636.6,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 163.3
+}

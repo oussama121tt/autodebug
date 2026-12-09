@@ -1,0 +1,160 @@
+{
+ "instance_id": "koxudaxi__datamodel-code-generator-3070",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_integer_discriminator.py::test_integer_discriminator_type"
+    ],
+    "fin": "test_integer_discriminator_type():\n        models = generate_dynamic_models(SCHEMA)\n        Foo = models[\"Foo\"]\n        Bar = models[\"Bar\"]\n>       assert Foo.model_fields[\"kind\"].annotation == int\nE       AssertionError: assert typing.Literal['1'] == int\nE        +  where typing.Literal['1'] = FieldInfo(annotation=Literal['1'], required=True).annotation\n\ntests/test_repro_integer_discriminator.py:46: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_integer_discriminator.py::test_integer_discriminator_type\n1 failed in 1.11s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 405,
+    "echecs": [],
+    "fin": "_full_type_name_forward_ref\nPASSED tests/test_input_model.py::test_full_type_name_generic_no_args\nPASSED tests/test_input_model.py::test_full_type_name_typing_special\nPASSED tests/test_input_model.py::test_serialize_python_type_full_annotated\nPASSED tests/test_input_model.py::test_full_type_name_builtin_type\nPASSED tests/test_input_model.py::test_full_type_name_collections_abc_type\nSKIPPED [1] tests/parser/test_openapi.py:737: Installed black doesn't support the old style\nSKIPPED [1] tests/parser/test_openapi.py:755: Installed black doesn't support the old style\n407 passed, 2 skipped in 4.36s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_integer_discriminator.py::test_integer_discriminator_type"
+     ],
+     "fin": "test_integer_discriminator_type():\n        models = generate_dynamic_models(SCHEMA)\n        Foo = models[\"Foo\"]\n        Bar = models[\"Bar\"]\n>       assert Foo.model_fields[\"kind\"].annotation == int\nE       AssertionError: assert typing.Literal['1'] == int\nE        +  where typing.Literal['1'] = FieldInfo(annotation=Literal['1'], required=True).annotation\n\ntests/test_repro_integer_discriminator.py:46: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_integer_discriminator.py::test_integer_discriminator_type\n1 failed in 1.13s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 405,
+     "echecs": [],
+     "fin": "_full_type_name_forward_ref\nPASSED tests/test_input_model.py::test_full_type_name_generic_no_args\nPASSED tests/test_input_model.py::test_full_type_name_typing_special\nPASSED tests/test_input_model.py::test_serialize_python_type_full_annotated\nPASSED tests/test_input_model.py::test_full_type_name_builtin_type\nPASSED tests/test_input_model.py::test_full_type_name_collections_abc_type\nSKIPPED [1] tests/parser/test_openapi.py:737: Installed black doesn't support the old style\nSKIPPED [1] tests/parser/test_openapi.py:755: Installed black doesn't support the old style\n407 passed, 2 skipped in 4.30s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_integer_discriminator.py::test_integer_discriminator_type"
+     ],
+     "fin": "test_integer_discriminator_type():\n        models = generate_dynamic_models(SCHEMA)\n        Foo = models[\"Foo\"]\n        Bar = models[\"Bar\"]\n>       assert Foo.model_fields[\"kind\"].annotation == int\nE       AssertionError: assert typing.Literal['1'] == int\nE        +  where typing.Literal['1'] = FieldInfo(annotation=Literal['1'], required=True).annotation\n\ntests/test_repro_integer_discriminator.py:46: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_integer_discriminator.py::test_integer_discriminator_type\n1 failed in 1.10s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 405,
+     "echecs": [],
+     "fin": "_full_type_name_forward_ref\nPASSED tests/test_input_model.py::test_full_type_name_generic_no_args\nPASSED tests/test_input_model.py::test_full_type_name_typing_special\nPASSED tests/test_input_model.py::test_serialize_python_type_full_annotated\nPASSED tests/test_input_model.py::test_full_type_name_builtin_type\nPASSED tests/test_input_model.py::test_full_type_name_collections_abc_type\nSKIPPED [1] tests/parser/test_openapi.py:737: Installed black doesn't support the old style\nSKIPPED [1] tests/parser/test_openapi.py:755: Installed black doesn't support the old style\n407 passed, 2 skipped in 4.40s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_integer_discriminator.py::test_integer_discriminator_type"
+     ],
+     "fin": "test_integer_discriminator_type():\n        models = generate_dynamic_models(SCHEMA)\n        Foo = models[\"Foo\"]\n        Bar = models[\"Bar\"]\n>       assert Foo.model_fields[\"kind\"].annotation == int\nE       AssertionError: assert typing.Literal['1'] == int\nE        +  where typing.Literal['1'] = FieldInfo(annotation=Literal['1'], required=True).annotation\n\ntests/test_repro_integer_discriminator.py:46: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_integer_discriminator.py::test_integer_discriminator_type\n1 failed in 1.06s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 405,
+     "echecs": [],
+     "fin": "_full_type_name_forward_ref\nPASSED tests/test_input_model.py::test_full_type_name_generic_no_args\nPASSED tests/test_input_model.py::test_full_type_name_typing_special\nPASSED tests/test_input_model.py::test_serialize_python_type_full_annotated\nPASSED tests/test_input_model.py::test_full_type_name_builtin_type\nPASSED tests/test_input_model.py::test_full_type_name_collections_abc_type\nSKIPPED [1] tests/parser/test_openapi.py:737: Installed black doesn't support the old style\nSKIPPED [1] tests/parser/test_openapi.py:755: Installed black doesn't support the old style\n407 passed, 2 skipped in 4.38s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_integer_discriminator.py::test_integer_discriminator_type"
+     ],
+     "fin": "test_integer_discriminator_type():\n        models = generate_dynamic_models(SCHEMA)\n        Foo = models[\"Foo\"]\n        Bar = models[\"Bar\"]\n>       assert Foo.model_fields[\"kind\"].annotation == int\nE       AssertionError: assert typing.Literal['1'] == int\nE        +  where typing.Literal['1'] = FieldInfo(annotation=Literal['1'], required=True).annotation\n\ntests/test_repro_integer_discriminator.py:46: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_integer_discriminator.py::test_integer_discriminator_type\n1 failed in 1.03s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 405,
+     "echecs": [],
+     "fin": "_full_type_name_forward_ref\nPASSED tests/test_input_model.py::test_full_type_name_generic_no_args\nPASSED tests/test_input_model.py::test_full_type_name_typing_special\nPASSED tests/test_input_model.py::test_serialize_python_type_full_annotated\nPASSED tests/test_input_model.py::test_full_type_name_builtin_type\nPASSED tests/test_input_model.py::test_full_type_name_collections_abc_type\nSKIPPED [1] tests/parser/test_openapi.py:737: Installed black doesn't support the old style\nSKIPPED [1] tests/parser/test_openapi.py:755: Installed black doesn't support the old style\n407 passed, 2 skipped in 4.16s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 309,
+    "p2p_total": 309,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 309,
+    "p2p_total": 309,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 309,
+    "p2p_total": 309,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 4,
+    "p2p_passent": 309,
+    "p2p_total": 309,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 562.8
+}

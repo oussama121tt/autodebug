@@ -1,0 +1,160 @@
+{
+ "instance_id": "PMEAL__porespy-809",
+ "debut": "2026-11-25T04:22:34",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 106.8,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 2,
+   "f2p_total": 2,
+   "p2p_passent": 18,
+   "p2p_total": 18
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 1430,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 15.6,
+  "install_rc": 0,
+  "install_s": 55.5,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "porespy/networks/_snow2.py::snow2",
+   "porespy/networks/_funcs.py::add_boundary_regions",
+   "porespy/filters/_fftmorphology.py::fftmorphology",
+   "porespy/filters/_funcs.py::nphase_border",
+   "porespy/filters/_snows.py::_pad"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "import depuis un module privé : porespy.networks._snow2"
+   }
+  ],
+  "evenements": [
+   "index: 69 fichiers, 257 symboles, 0.261 s",
+   "reproduce essai 1: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 2: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 3: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 1: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 2: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 3: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 1: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 2: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "reproduce essai 3: rejet (import depuis un module privé : porespy.networks._snow2)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 27.7,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "porespy/networks/_funcs.py::add_boundary_regions",
+   "porespy/filters/_fftmorphology.py::fftmorphology",
+   "porespy/networks/_snow2.py::snow2",
+   "porespy/filters/_funcs.py::nphase_border",
+   "porespy/filters/_snows.py::_pad"
+  ],
+  "agent_s": 28.0,
+  "duree_totale_s": 115.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "porespy/networks/_snow2.py"
+  ],
+  "fonctions_or": [
+   "porespy/networks/_snow2.py::_parse_pad_width"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 328.9,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 198.7
+}

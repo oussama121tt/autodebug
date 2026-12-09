@@ -1,0 +1,38 @@
+{
+ "instance_id": "sqlfluff__sqlfluff-7615",
+ "cause": "La règle CP01 traite le segment `:colname` comme un identifiant de colonne standard et applique l'alias parent `mt` à sa gauche, ignorant que ce segment est un paramètre de template (`placeholder`) qui ne doit pas être modifié par les règles de capitalisation ou de structure.",
+ "file": "src/sqlfluff/rules/capitalisation/CP01.py",
+ "symbol": "Rule_CP01._eval",
+ "line": 69,
+ "evidence": [
+  {
+   "file": "src/sqlfluff/rules/capitalisation/CP01.py",
+   "line": 69,
+   "note": "La fonction commence l'évaluation sans vérifier si le segment est un paramètre de template, ce qui conduit à traiter `:colname` comme un identifiant normal."
+  },
+  {
+   "file": "src/sqlfluff/rules/capitalisation/CP01.py",
+   "line": 70,
+   "note": "L'accès au `parent` et la vérification des types (`_exclude_types`) ne suffisent pas à exclure les placeholders du traitement de capitalisation."
+  },
+  {
+   "file": "src/sqlfluff/core/templaters/placeholder.py",
+   "line": 85,
+   "note": "Le contexte de templating est initialisé avec des regex pour identifier les paramètres, mais cette information n'est pas propagée aux règles de validation."
+  },
+  {
+   "file": "src/sqlfluff/core/templaters/placeholder.py",
+   "line": 116,
+   "note": "La configuration du style de paramètre (colon) définit la regex de capture, mais le parseur ne marque pas les segments capturés comme 'protected' pour les règles."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/sqlfluff/core/templaters/placeholder.py::PlaceholderTemplater.get_context",
+  "src/sqlfluff/rules/capitalisation/CP01.py::Rule_CP01._get_fix",
+  "src/sqlfluff/rules/capitalisation/CP01.py::Rule_CP01._eval",
+  "src/sqlfluff/rules/structure/ST07.py::Rule_ST07",
+  "src/sqlfluff/core/config/fluffconfig.py::FluffConfig.get_templater_class"
+ ],
+ "candidats_absents": []
+}

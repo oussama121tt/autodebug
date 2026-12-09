@@ -1,0 +1,17 @@
+--- a/links/urls.py
++++ b/links/urls.py
+@@ -1,7 +1,11 @@
+ """Construction d'URL."""
++
++from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+ 
+ 
+ def with_query(url, params):
+-    """Ajoute des paramètres à une URL."""
+-    query = "&".join(f"{key}={value}" for key, value in params.items())
+-    return f"{url}?{query}"
++    """Ajoute des paramètres à une URL, en conservant la requête existante."""
++    parts = urlsplit(url)
++    query = parse_qsl(parts.query)
++    query.extend(params.items())
++    return urlunsplit(parts._replace(query=urlencode(query)))

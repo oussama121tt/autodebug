@@ -1,0 +1,42 @@
+{
+  "source": "eval.t3_eval (dev_easy, 39 tâches valides au maximum)",
+  "modeles": {
+    "2b": {
+      "n": 39,
+      "reussites": 6,
+      "taux": 0.1538,
+      "ic95_wilson": [
+        0.0725,
+        0.2973
+      ],
+      "passent_v2_avant_juge": 15
+    },
+    "2b-lora": {
+      "n": 39,
+      "reussites": 5,
+      "taux": 0.1282,
+      "ic95_wilson": [
+        0.056,
+        0.2671
+      ],
+      "passent_v2_avant_juge": 8
+    },
+    "9b": {
+      "n": 39,
+      "reussites": 17,
+      "taux": 0.4359,
+      "ic95_wilson": [
+        0.293,
+        0.5902
+      ],
+      "passent_v2_avant_juge": 24
+    }
+  },
+  "mcnemar_2b_vs_2b_lora": {
+    "paires_appariees": 39,
+    "discordantes": 5,
+    "base_ok_lora_echec": 3,
+    "base_echec_lora_ok": 2,
+    "p_exact_bilateral": 1.0
+  }
+}

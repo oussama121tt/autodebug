@@ -1,0 +1,33 @@
+{
+ "instance_id": "unit8co__darts-3065",
+ "cause": "La fonction `_add_back_static_covs` suppose que le nombre de colonnes dans `vals_cat` correspond exactement au nombre d'entrées originales (`n_cat_cols`), ignorant que `OneHotEncoder` avec `drop` réduit la dimensionnalité des données transformées.",
+ "file": "darts/dataprocessing/transformers/static_covariates_transformer.py",
+ "symbol": "StaticCovariatesTransformer._add_back_static_covs",
+ "line": 458,
+ "evidence": [
+  {
+   "file": "darts/dataprocessing/transformers/static_covariates_transformer.py",
+   "line": 458,
+   "note": "L'indexation `vals_cat[:, idx_cat]` échoue car `idx_cat` dépasse la taille de l'axe 1 de `vals_cat` après que `OneHotEncoder` a supprimé des colonnes."
+  },
+  {
+   "file": "darts/dataprocessing/transformers/static_covariates_transformer.py",
+   "line": 412,
+   "note": "La boucle itère sur `col_map_cat[col]` qui contient les noms des colonnes originales, sans vérifier si le nombre de colonnes générées par le transformateur correspond à ce nombre."
+  },
+  {
+   "file": "darts/dataprocessing/transformers/static_covariates_transformer.py",
+   "line": 397,
+   "note": "Le paramètre `drop` de `OneHotEncoder` n'est pas pris en compte lors de la construction de la carte de colonnes ou de la validation des dimensions."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer._add_back_static_covs",
+  "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer._transform_static_covs",
+  "darts/dataprocessing/transformers/base_data_transformer.py::component_masking.transform_wrapper",
+  "darts/dataprocessing/transformers/static_covariates_transformer.py::StaticCovariatesTransformer",
+  "darts/dataprocessing/transformers/base_data_transformer.py::BaseDataTransformer.transform"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,168 @@
+{
+ "instance_id": "tox-dev__tox-3846",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_version_factor.py::test_new_style_version_sets_base"
+    ],
+    "fin": "E         \nE       assert False\nE        +  where False = code: 1\\ncmd: /opt/conda/envs/testbed/bin/python -m tox r -e py314-tests\\ncwd: /tmp/pytest-of-root/pytest-0/test_new_style_version_sets_ba0/p\\nstandard output\\npy314-tests: skipped because could not find python interpreter with spec(s): py314\\n  py314-tests: SKIP (0.11 seconds)\\n  evaluation failed :( (0.13 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_version_factor.py::test_new_style_version_sets_base\n1 failed in 0.17s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 82,
+    "echecs": [],
+    "fin": " tests/tox_env/test_api.py::test_redact[client]\nPASSED tests/tox_env/test_api.py::test_redact[password]\nPASSED tests/tox_env/test_api.py::test_redact[foo]\nPASSED tests/tox_env/test_api.py::test_redact[token]\nPASSED tests/tox_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\n84 passed in 4.64s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_version_factor.py::test_new_style_version_sets_base"
+     ],
+     "fin": "E         \nE       assert False\nE        +  where False = code: 1\\ncmd: /opt/conda/envs/testbed/bin/python -m tox r -e py314-tests\\ncwd: /tmp/pytest-of-root/pytest-1/test_new_style_version_sets_ba0/p\\nstandard output\\npy314-tests: skipped because could not find python interpreter with spec(s): py314\\n  py314-tests: SKIP (0.01 seconds)\\n  evaluation failed :( (0.03 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_version_factor.py::test_new_style_version_sets_base\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 81,
+     "echecs": [
+      "tests/session/cmd/test_quickstart.py::test_quickstart_ok"
+     ],
+     "fin": "ct[password]\nPASSED tests/tox_env/test_api.py::test_redact[foo]\nPASSED tests/tox_env/test_api.py::test_redact[token]\nPASSED tests/tox_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nFAILED tests/session/cmd/test_quickstart.py::test_quickstart_ok - AssertionEr...\n1 failed, 83 passed in 4.06s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_version_factor.py::test_new_style_version_sets_base"
+     ],
+     "fin": "E         \nE       assert False\nE        +  where False = code: 1\\ncmd: /opt/conda/envs/testbed/bin/python -m tox r -e py314-tests\\ncwd: /tmp/pytest-of-root/pytest-3/test_new_style_version_sets_ba0/p\\nstandard output\\npy314-tests: skipped because could not find python interpreter with spec(s): py314\\n  py314-tests: SKIP (0.01 seconds)\\n  evaluation failed :( (0.03 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_version_factor.py::test_new_style_version_sets_base\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 81,
+     "echecs": [
+      "tests/session/cmd/test_quickstart.py::test_quickstart_ok"
+     ],
+     "fin": "ct[password]\nPASSED tests/tox_env/test_api.py::test_redact[foo]\nPASSED tests/tox_env/test_api.py::test_redact[token]\nPASSED tests/tox_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nFAILED tests/session/cmd/test_quickstart.py::test_quickstart_ok - AssertionEr...\n1 failed, 83 passed in 4.06s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_version_factor.py::test_new_style_version_sets_base"
+     ],
+     "fin": "E         \nE       assert False\nE        +  where False = code: 1\\ncmd: /opt/conda/envs/testbed/bin/python -m tox r -e py314-tests\\ncwd: /tmp/pytest-of-root/pytest-5/test_new_style_version_sets_ba0/p\\nstandard output\\npy314-tests: skipped because could not find python interpreter with spec(s): py314\\n  py314-tests: SKIP (0.01 seconds)\\n  evaluation failed :( (0.03 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_version_factor.py::test_new_style_version_sets_base\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 81,
+     "echecs": [
+      "tests/session/cmd/test_quickstart.py::test_quickstart_ok"
+     ],
+     "fin": "ct[password]\nPASSED tests/tox_env/test_api.py::test_redact[foo]\nPASSED tests/tox_env/test_api.py::test_redact[token]\nPASSED tests/tox_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nFAILED tests/session/cmd/test_quickstart.py::test_quickstart_ok - AssertionEr...\n1 failed, 83 passed in 4.04s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_version_factor.py::test_new_style_version_sets_base"
+     ],
+     "fin": "E         \nE       assert False\nE        +  where False = code: 1\\ncmd: /opt/conda/envs/testbed/bin/python -m tox r -e py314-tests\\ncwd: /tmp/pytest-of-root/pytest-7/test_new_style_version_sets_ba0/p\\nstandard output\\npy314-tests: skipped because could not find python interpreter with spec(s): py314\\n  py314-tests: SKIP (0.01 seconds)\\n  evaluation failed :( (0.03 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_version_factor.py::test_new_style_version_sets_base\n1 failed in 0.06s\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 81,
+     "echecs": [
+      "tests/session/cmd/test_quickstart.py::test_quickstart_ok"
+     ],
+     "fin": "ct[password]\nPASSED tests/tox_env/test_api.py::test_redact[foo]\nPASSED tests/tox_env/test_api.py::test_redact[token]\nPASSED tests/tox_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nFAILED tests/session/cmd/test_quickstart.py::test_quickstart_ok - AssertionEr...\n1 failed, 83 passed in 4.09s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 7,
+    "p2p_passent": 110,
+    "p2p_total": 110,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 7,
+    "p2p_passent": 110,
+    "p2p_total": 110,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 7,
+    "p2p_passent": 110,
+    "p2p_total": 110,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 7,
+    "p2p_passent": 110,
+    "p2p_total": 110,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 456.3
+}

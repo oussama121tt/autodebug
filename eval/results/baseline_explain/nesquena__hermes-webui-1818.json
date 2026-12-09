@@ -1,0 +1,28 @@
+{
+ "instance_id": "nesquena__hermes-webui-1818",
+ "cause": "La fonction reconstruit le nom du fournisseur en utilisant uniquement l'URL de base (générant des caractères invalides comme les parenthèses) au lieu de vérifier si une entrée nommée correspondante existe dans `custom_providers` pour récupérer le nom du fournisseur valide.",
+ "file": "api/config.py",
+ "symbol": "resolve_model_provider",
+ "line": 1300,
+ "evidence": [
+  {
+   "file": "api/config.py",
+   "line": 1300,
+   "note": "Début de la fonction qui doit résoudre le fournisseur mais qui manque la logique de vérification préalable des entrées nommées `custom_providers` avant de reconstruire le nom."
+  },
+  {
+   "file": "api/config.py",
+   "line": 1300,
+   "note": "La logique actuelle (implémentée plus bas dans la fonction) reconstruit le provider string à partir de l'URL, créant des noms invalides comme 'custom:local-(127.0.0.1:11434)' au lieu d'utiliser le nom défini dans le config."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "api/config.py::resolve_model_provider",
+  "api/routes.py::_resolve_compatible_session_model_state",
+  "api/config.py::_save_models_cache_to_disk",
+  "api/config.py::_is_loadable_disk_cache",
+  "api/profiles.py::_resolve_base_hermes_home"
+ ],
+ "candidats_absents": []
+}

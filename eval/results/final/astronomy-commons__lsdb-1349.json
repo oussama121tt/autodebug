@@ -1,0 +1,187 @@
+{
+ "instance_id": "astronomy-commons__lsdb-1349",
+ "debut": "2026-11-25T18:59:05",
+ "pull_s": 503.4,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 117.3,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [
+   "tests/lsdb/io/test_to_hats.py::test_save_catalog"
+  ],
+  "n_p2p_exclus": 1,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 20,
+   "p2p_total": 21
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 481,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.3,
+  "install_rc": 0,
+  "install_s": 122.2,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/lsdb/catalog/dataset/healpix_dataset.py::HealpixDataset.write_catalog",
+   "src/lsdb/catalog/catalog.py::Catalog.write_catalog",
+   "src/lsdb/io/to_hats.py::to_hats",
+   "src/lsdb/loaders/hats/read_hats.py::open_catalog",
+   "src/lsdb/catalog/margin_catalog.py::MarginCatalog.write_catalog"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "erreur levée par le test lui-même"
+   }
+  ],
+  "evenements": [
+   "index: 97 fichiers, 361 symboles, 0.31 s",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "reproduce essai 1: erreur levée par le test lui-même",
+   "reproduce essai 2: erreur levée par le test lui-même",
+   "reproduce essai 3: erreur levée par le test lui-même",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 0.3,
+   "reproduce": 73.5,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/lsdb/io/to_hats.py::to_hats",
+   "src/lsdb/loaders/hats/read_hats.py::open_catalog",
+   "src/lsdb/loaders/hats/read_hats.py::read_hats",
+   "src/lsdb/catalog/dataset/healpix_dataset.py::HealpixDataset.write_catalog",
+   "src/lsdb/loaders/dataframe/dataframe_catalog_loader.py::DataframeCatalogLoader.load_catalog"
+  ],
+  "agent_s": 73.8,
+  "duree_totale_s": 225.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 2473,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 165.3,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 76,
+  "diff": "",
+  "agent_s": 450.8,
+  "duree_totale_s": 630.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "resolu": false,
+  "raison": "aucun diff",
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/lsdb/io/to_hats.py"
+  ],
+  "fonctions_or": [
+   "src/lsdb/io/to_hats.py::perform_write",
+   "src/lsdb/io/to_hats.py::to_hats",
+   "src/lsdb/io/to_hats.py::write_partitions"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 1016.3,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 173.8
+}

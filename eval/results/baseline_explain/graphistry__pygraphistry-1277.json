@@ -1,0 +1,33 @@
+{
+ "instance_id": "graphistry__pygraphistry-1277",
+ "cause": "La fonction `_rewrite_multi_whole_row_prefix` ne gère pas les cas où plusieurs alias de ligne entiers (whole-row aliases) sont projetés simultanément dans un bloc `WITH` sans source unique, car elle suppose implicitement une structure de projection linéaire simple et ne décompose pas les références multi-alias en colonnes cachées distinctes pour chaque alias.",
+ "file": "graphistry/compute/gfql/cypher/lowering.py",
+ "symbol": "_rewrite_multi_whole_row_prefix",
+ "line": 8450,
+ "evidence": [
+  {
+   "file": "graphistry/compute/gfql/cypher/lowering.py",
+   "line": 8450,
+   "note": "Début de la fonction qui tente de décomposer les alias non-source, mais dont la logique semble insuffisante pour gérer les projections multi-alias complexes décrites dans l'issue (ex: C et D)."
+  },
+  {
+   "file": "graphistry/compute/gfql/cypher/lowering.py",
+   "line": 8453,
+   "note": "La docstring mentionne la décomposition des alias non-source en carries scalaires, mais ne spécifie pas explicitement la gestion de multiples alias sources simultanés, ce qui est la cause racine du bug."
+  },
+  {
+   "file": "graphistry/compute/gfql/cypher/lowering.py",
+   "line": 8460,
+   "note": "La fonction retourne un tuple contenant `multi_alias_carries`, mais sans garantie que la logique interne puisse correctement mapper plusieurs alias distincts vers des colonnes cachées uniques pour éviter les conflits ou les pertes de données."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "graphistry/compute/gfql/cypher/lowering.py::_rewrite_multi_whole_row_prefix",
+  "graphistry/compute/gfql/cypher/lowering.py::_validate_row_expr_scope",
+  "graphistry/compute/gfql/cypher/lowering.py::_reentry_property_carry_name",
+  "graphistry/compute/gfql/cypher/lowering.py::_demote_secondary_whole_row_aliases",
+  "graphistry/compute/gfql/cypher/lowering.py::_rewrite_reentry_expr_to_hidden_properties"
+ ],
+ "candidats_absents": []
+}

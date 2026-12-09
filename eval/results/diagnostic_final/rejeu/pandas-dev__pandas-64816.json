@@ -1,0 +1,158 @@
+{
+ "instance_id": "pandas-dev__pandas-64816",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 2,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_where_series_axis1.py"
+    ],
+    "fin": "^^^^^^^^^^^^\npandas/core/generic.py:10166: in _where\n    new_data = self._mgr.where(\npandas/core/internals/managers.py:473: in where\n    return self.apply(\npandas/core/internals/managers.py:437: in apply\n    kwargs[k] = obj[b.mgr_locs.indexer]\n                ^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: '_NoDefault' object is not subscriptable\n=========================== short test summary info ============================\nERROR tests/test_repro_where_series_axis1.py - TypeError: '_NoDefault' object...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.45s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 52,
+    "echecs": [],
+    "fin": " pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_partial_columns_names\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[DataFrame]\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[Series]\nSKIPPED [1] pandas/tests/plotting/frame/test_frame.py:50: could not import 'matplotlib': No module named 'matplotlib'\nSKIPPED [1] pandas/tests/plotting/test_series.py:36: could not import 'matplotlib': No module named 'matplotlib'\n52 passed, 2 skipped in 0.10s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_where_series_axis1.py"
+     ],
+     "fin": "^^^^^^^^^^^^\npandas/core/generic.py:10166: in _where\n    new_data = self._mgr.where(\npandas/core/internals/managers.py:482: in where\n    return self.apply(\npandas/core/internals/managers.py:437: in apply\n    kwargs[k] = obj[b.mgr_locs.indexer]\n                ^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: '_NoDefault' object is not subscriptable\n=========================== short test summary info ============================\nERROR tests/test_repro_where_series_axis1.py - TypeError: '_NoDefault' object...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.24s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 52,
+     "echecs": [],
+     "fin": " pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_partial_columns_names\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[DataFrame]\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[Series]\nSKIPPED [1] pandas/tests/plotting/frame/test_frame.py:50: could not import 'matplotlib': No module named 'matplotlib'\nSKIPPED [1] pandas/tests/plotting/test_series.py:36: could not import 'matplotlib': No module named 'matplotlib'\n52 passed, 2 skipped in 0.11s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_where_series_axis1.py"
+     ],
+     "fin": "^^^^^^^^^^^^\npandas/core/generic.py:10166: in _where\n    new_data = self._mgr.where(\npandas/core/internals/managers.py:475: in where\n    return self.apply(\npandas/core/internals/managers.py:439: in apply\n    kwargs[k] = obj[b.mgr_locs.indexer]\n                ^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: '_NoDefault' object is not subscriptable\n=========================== short test summary info ============================\nERROR tests/test_repro_where_series_axis1.py - TypeError: '_NoDefault' object...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.19s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 52,
+     "echecs": [],
+     "fin": " pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_partial_columns_names\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[DataFrame]\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[Series]\nSKIPPED [1] pandas/tests/plotting/frame/test_frame.py:50: could not import 'matplotlib': No module named 'matplotlib'\nSKIPPED [1] pandas/tests/plotting/test_series.py:36: could not import 'matplotlib': No module named 'matplotlib'\n52 passed, 2 skipped in 0.12s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 2,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_where_series_axis1.py"
+     ],
+     "fin": "^^^^^^^^^^^^\npandas/core/generic.py:10166: in _where\n    new_data = self._mgr.where(\npandas/core/internals/managers.py:482: in where\n    return self.apply(\npandas/core/internals/managers.py:437: in apply\n    kwargs[k] = obj[b.mgr_locs.indexer]\n                ^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: '_NoDefault' object is not subscriptable\n=========================== short test summary info ============================\nERROR tests/test_repro_where_series_axis1.py - TypeError: '_NoDefault' object...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.18s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 52,
+     "echecs": [],
+     "fin": " pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_partial_columns_names\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[DataFrame]\nPASSED pandas/tests/reshape/concat/test_series.py::TestSeriesConcat::test_concat_series_length_one_reversed[Series]\nSKIPPED [1] pandas/tests/plotting/frame/test_frame.py:50: could not import 'matplotlib': No module named 'matplotlib'\nSKIPPED [1] pandas/tests/plotting/test_series.py:36: could not import 'matplotlib': No module named 'matplotlib'\n52 passed, 2 skipped in 0.10s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 4,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": " NDFrame\n  File \"/testbed/pandas/core/generic.py\", line 117, in <module>\n    from pandas.core.internals import BlockManager\n  File \"/testbed/pandas/core/internals/__init__.py\", line 2, in <module>\n    from pandas.core.internals.concat import concatenate_managers\n  File \"/testbed/pandas/core/internals/concat.py\", line 36, in <module>\n    from pandas.core.internals.managers import (\n    ...<2 lines>...\n    )\n  File \"/testbed/pandas/core/internals/managers.py\", line 436\n    kwargs[k] = obj._values[b.mgr_locs.indexer]\nIndentationError: expected an indented block after 'if' statement on line 431\n\n\n"
+    },
+    "regression": {
+     "ok": false,
+     "rc": 4,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [],
+     "fin": " NDFrame\n  File \"/testbed/pandas/core/generic.py\", line 117, in <module>\n    from pandas.core.internals import BlockManager\n  File \"/testbed/pandas/core/internals/__init__.py\", line 2, in <module>\n    from pandas.core.internals.concat import concatenate_managers\n  File \"/testbed/pandas/core/internals/concat.py\", line 36, in <module>\n    from pandas.core.internals.managers import (\n    ...<2 lines>...\n    )\n  File \"/testbed/pandas/core/internals/managers.py\", line 436\n    kwargs[k] = obj._values[b.mgr_locs.indexer]\nIndentationError: expected an indented block after 'if' statement on line 431\n\n\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": true,
+  "n_p2p_exclus": 0,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 130,
+    "p2p_total": 131,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 129,
+    "p2p_total": 131,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 130,
+    "p2p_total": 131,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 1,
+    "p2p_passent": 0,
+    "p2p_total": 131,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 747.0
+}

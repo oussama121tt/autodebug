@@ -1,0 +1,43 @@
+{
+ "instance_id": "dagster-io__dagster-33605",
+ "cause": "La fonction `asset_partitions_time_window` tente d'accéder à la fenêtre temporelle des partitions d'un actif qui n'est pas partitionné, car le mécanisme de vérification ne distingue pas si l'accès provient d'une dépendance externe partitionnée ou d'un actif local non partitionné dans un contexte `multi_asset`.",
+ "file": "python_modules/dagster/dagster/_core/execution/context/output.py",
+ "symbol": "OutputContext.asset_partitions_time_window",
+ "line": 570,
+ "evidence": [
+  {
+   "file": "python_modules/dagster/dagster/_core/execution/context/output.py",
+   "line": 570,
+   "note": "La ligne `check.failed` déclenche l'erreur car elle suppose que si `asset_partitions_time_window` est appelé, l'actif doit être partitionné, sans vérifier si l'appelant est un actif non partitionné dépendant d'un actif partitionné."
+  },
+  {
+   "file": "python_modules/dagster/dagster/_core/execution/context/output.py",
+   "line": 569,
+   "note": "La condition `if self._asset_partitions_subset is None` confirme que la logique actuelle ne gère pas le cas où l'actif local n'a pas de partitions mais doit accéder aux partitions d'une dépendance."
+  },
+  {
+   "file": "python_modules/dagster/dagster/_core/errors.py",
+   "line": 204,
+   "note": "L'exception `DagsterInvariantViolationError` est levée ici, correspondant au message d'erreur 'Cannot access partition_key for a non-partitioned run'."
+  },
+  {
+   "file": "python_modules/dagster/dagster/_core/execution/context/output.py",
+   "line": 548,
+   "note": "Le docstring mentionne que la méthode lève une erreur si l'actif n'a pas de partitionnement, ce qui est la cause racine du bug pour les actifs non partitionnés."
+  },
+  {
+   "file": "python_modules/dagster/dagster/_core/execution/context/output.py",
+   "line": 560,
+   "note": "Le code avertit que l'utilisation de cette méthode sur `upstream_output` est dépréciée, suggérant que la logique actuelle est obsolète pour gérer les dépendances complexes."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "python_modules/dagster/dagster/_core/errors.py::DagsterInvariantViolationError",
+  "python_modules/libraries/dagster-dbt/dagster_dbt/cloud_v2/asset_decorator.py::dbt_cloud_assets",
+  "python_modules/dagster/dagster/_core/execution/context/output.py::OutputContext.asset_partitions_time_window",
+  "python_modules/libraries/dagster-dbt/dagster_dbt/dagster_dbt_translator.py::DagsterDbtTranslator",
+  "python_modules/dagster/dagster/_core/definitions/decorators/asset_decorator.py::multi_asset"
+ ],
+ "candidats_absents": []
+}

@@ -1,0 +1,195 @@
+{
+ "instance_id": "agentscope-ai__qwenpaw-3278",
+ "debut": "2026-11-25T13:21:30",
+ "pull_s": 262.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 23.1,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 13,
+   "f2p_total": 13,
+   "p2p_passent": 3,
+   "p2p_total": 3
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 3881,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 11.8,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.update_session_state",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.save_session_state",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.load_session_state",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.get_session_state_dict"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 1,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 2,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   },
+   {
+    "essai": 3,
+    "rejet": "api_privee",
+    "raison": "accès à un attribut privé : ._get_save_path"
+   }
+  ],
+  "evenements": [
+   "index: 423 fichiers, 3767 symboles, 1.853 s",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 1: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 2: rejet (accès à un attribut privé : ._get_save_path)",
+   "reproduce essai 3: rejet (accès à un attribut privé : ._get_save_path)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 1.9,
+   "reproduce": 49.9,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.update_session_state",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.load_session_state",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.get_session_state_dict",
+   "src/qwenpaw/cli/doctor_checks.py::environment_summary_lines"
+  ],
+  "agent_s": 51.8,
+  "duree_totale_s": 95.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 3183,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 14.5,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 17,
+  "diff": "diff --git a/test_json_corruption.py b/test_json_corruption.py\nnew file mode 100644\nindex 0000000..7d30222\n--- /dev/null\n+++ b/test_json_corruption.py\n@@ -0,0 +1,71 @@\n+#!/usr/bin/env python3\n+\"\"\"Test script to reproduce JSON corruption issue and verify the fix.\"\"\"\n+import json\n+import os\n+import tempfile\n+import asyncio\n+from io import StringIO\n+\n+# Test the raw_decode fallback for corrupted JSON\n+def test_raw_decode_fallback():\n+    \"\"\"Test extracting first valid JSON from corrupted file.\"\"\"\n+    \n+    # Simulate corrupted JSON (valid JSON followed by garbage)\n+    corrupted_content = '{\"key\": \"value\"}==============\\\"}}'\n+    \n+    # Try to parse with raw_decode\n+    try:\n+        # First, try normal parsing\n+        try:\n+            data = json.loads(corrupted_content)\n+            print(f\"Normal parse succeeded: {data}\")\n+        except json.JSONDecodeError as e:\n+            print(f\"Normal parse failed: {e}\")\n+            # Try raw_decode to extract first valid JSON\n+            try:\n+                decoder = json.JSONDecoder()\n+                data, end = decoder.raw_decode(corrupted_content)\n+                print(f\"raw_decode succeeded: {data}, end={end}\")\n+            except json.JSONDecodeError as e2:\n+                print(f\"raw_decode also failed: {e2}\")\n+    except Exception as e:\n+        print(f\"Unexpected error: {e}\")\n+\n+def test_json_loads_with_raw_decode():\n+    \"\"\"Test a custom json.loads wrapper that uses raw_decode on failure.\"\"\"\n+    \n+    def safe_json_loads(content):\n+        \"\"\"Load JSON with raw_decode fallback for corrupted files.\"\"\"\n+        try:\n+            return json.loads(content)\n+        except json.JSONDecodeError:\n+            # Try raw_decode to extract first valid JSON object\n+            try:\n+                decoder = json.JSONDecoder()\n+                data, end = decoder.raw_decode(content)\n+                print(f\"  [WARN] JSON corrupted, extracted first object: {data}\")\n+                return data\n+            except json.JSONDecodeError:\n+                raise\n+    \n+    # Test with corrupted content\n+    corrupted_content = '{\"key\": \"value\"}==============\\\"}}'\n+    result = safe_json_loads(corrupted_content)\n+    print(f\"Result: {result}\")\n+    \n+    # Test with valid content\n+    valid_content = '{\"key\": \"value\"}'\n+    result = safe_json_loads(valid_content)\n+    print(f\"Valid result: {result}\")\n+    \n+    # Test with nested structure\n+    nested_content = '{\"nested\": {\"key\": \"value\"}}==============\\\"}}'\n+    result = safe_json_loads(nested_content)\n+    print(f\"Nested result: {result}\")\n+\n+if __name__ == \"__main__\":\n+    print(\"=== Testing raw_decode fallback ===\")\n+    test_raw_decode_fallback()\n+    print()\n+    print(\"=== Testing safe_json_loads ===\")\n+    test_json_loads_with_raw_decode()\n",
+  "agent_s": 156.2,
+  "duree_totale_s": 185.0,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "agentscope-ai__qwenpaw-3278",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/unit/agents/test_session.py tests/unit/agents/test_session.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 13,
+  "p2p_passent": 3,
+  "p2p_total": 3,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "src/qwenpaw/app/runner/session.py"
+  ],
+  "fonctions_or": [
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.get_session_state_dict",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.load_session_state",
+   "src/qwenpaw/app/runner/session.py::SafeJSONSession.update_session_state"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": true,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": true,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 357.0,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 189.2
+}

@@ -1,0 +1,31 @@
+{
+ "instance_id": "reframe-hpc__reframe-2581",
+ "debut": "2026-11-25T05:21:15",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 22.9,
+ "controle": {
+  "reference_resolu": false,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": "aucun statut de test lu (suite non exécutée)",
+   "f2p_passent": null,
+   "f2p_total": null,
+   "p2p_passent": null,
+   "p2p_total": null
+  }
+ },
+ "env_strict_valide": false,
+ "env_invalide": true,
+ "cause_a1": "environnement invalide (référence non résolue)",
+ "duree_tache_s": 55.2,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 190.1
+}

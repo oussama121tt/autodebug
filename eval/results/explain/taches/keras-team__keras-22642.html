@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche d'annotation — keras-team__keras-22642</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { margin: 0 auto; max-width: 1180px; padding: 1.2rem; color: #1b1f24; background: #f7f8fa; }
+    h1 { font-size: 1.35rem; margin-bottom: .2rem; }
+    h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+    h3 { font-size: 1rem; margin: 0 0 .5rem; }
+    a { color: #174a7e; }
+    .meta { color: #5c6670; font-size: .9rem; margin-bottom: 1rem; }
+    .rappel { border-left: 4px solid #174a7e; background: #eef4fa; padding: .6rem .9rem; margin: .8rem 0; }
+    .colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .carte { background: #fff; border: 1px solid #d6dbe1; border-radius: 8px; padding: .9rem; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: .86rem; line-height: 1.45; }
+    .explication { min-height: 12rem; background: #fafbfc; border: 1px solid #e3e7eb; border-radius: 6px; padding: .7rem; }
+    details { background: #fff; border: 1px solid #d6dbe1; border-radius: 8px; padding: .6rem .9rem; margin: .8rem 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    label { display: inline-block; margin: .25rem .7rem .25rem 0; font-size: .92rem; }
+    select, input[type="text"], textarea { font: inherit; padding: .3rem .4rem; }
+    textarea { width: 100%; min-height: 4rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+    th, td { border-bottom: 1px solid #dfe4e9; padding: .35rem .45rem; text-align: left; }
+    th:not(:first-child), td:not(:first-child) { text-align: center; width: 6rem; }
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+    button { font: inherit; padding: .45rem .8rem; cursor: pointer; }
+    #statut { font-weight: 600; }
+    @media (max-width: 760px) { .colonnes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1 id="titre">Fiche d'annotation</h1>
+  <div class="meta" id="meta"></div>
+  <div class="rappel">
+    Noter A et B sur quatre critères de 1 à 5, puis donner une préférence globale. Le patch de
+    référence est ouvert pour vous, jamais pour l'agent. Aucune fiche ne révèle sa source.
+    <a href="../grille.md">Grille complète</a>.
+  </div>
+
+  <details>
+    <summary>Issue</summary>
+    <pre id="issue"></pre>
+  </details>
+  <details>
+    <summary>Cinq fonctions proposées au proposeur</summary>
+    <ol id="candidats"></ol>
+  </details>
+  <details>
+    <summary>Patch de référence (étalon de l'annotateur)</summary>
+    <pre id="patch"></pre>
+  </details>
+
+  <div class="colonnes">
+    <section class="carte" id="carte-A">
+      <h3>Explication A</h3>
+      <pre class="explication" id="texte-A"></pre>
+      <table>
+        <thead><tr><th>Critère</th><th>Note</th></tr></thead>
+        <tbody id="notes-A"></tbody>
+      </table>
+    </section>
+    <section class="carte" id="carte-B">
+      <h3>Explication B</h3>
+      <pre class="explication" id="texte-B"></pre>
+      <table>
+        <thead><tr><th>Critère</th><th>Note</th></tr></thead>
+        <tbody id="notes-B"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <h2>Préférence globale et commentaire</h2>
+  <label>Annotateur : <input type="text" id="annotateur" placeholder="nom ou initiales"></label>
+  <label>Préférence :
+    <select id="preference">
+      <option value="">— choisir —</option>
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="egalite">Égalité</option>
+    </select>
+  </label>
+  <p><label>Commentaire :<br><textarea id="commentaire" placeholder="Doutes, éléments vérifiés, désaccord éventuel"></textarea></label></p>
+
+  <div class="actions">
+    <button id="sauvegarder" type="button">Sauvegarder localement</button>
+    <button id="exporter" type="button">Exporter CSV</button>
+    <span id="statut"></span>
+  </div>
+  <p>Fichier hors ligne : les données sont intégrées à la page, aucun réseau n'est utilisé.</p>
+
+  <script>
+    const data = {"instance_id": "keras-team__keras-22642", "ensemble": "final", "issue": "GroupQueryAttention returns incorrect symbolic output shape for Keras Input tensors\n### Summary\n`keras.layers.GroupQueryAttention` returns a different output shape when called with Keras symbolic inputs (`keras.Input`) versus eager tensors.\n\n### Reproduction\n```python\nimport keras\nimport numpy as np\nimport tensorflow as tf\n\nlayer = keras.layers.GroupQueryAttention(\n    head_dim=64,\n    num_query_heads=2,\n    num_key_value_heads=2,\n    dropout=0.1,\n)\n\n# Eager tensors\nq = tf.constant(np.random.randn(2, 10, 512), dtype=tf.float32)\nv = tf.constant(np.random.randn(2, 15, 512), dtype=tf.float32)\nk = tf.constant(np.random.randn(2, 15, 512), dtype=tf.float32)\nprint(layer(q, v, k, return_attention_scores=True)[0].shape)\n\n# Symbolic tensors\nq = keras.Input(shape=(10, 512))\nv = keras.Input(shape=(15, 512))\nk = keras.Input(shape=(15, 512))\nprint(layer(q, v, k, return_attention_scores=True)[0].shape)\n```\n\n### Expected behavior\nBoth calls should preserve the batch dimension and return a tensor shaped like `(batch_size, target_seq_len, feature_dim)`, e.g. `(2, 10, 512)` for the eager example and `(None, 10, 512)` for symbolic inputs.\n\n### Actual behavior\n- Eager tensor call: `(2, 10, 512)`\n- Keras Input call: `(10, 512)`\n\nThe symbolic path drops the batch dimension, producing an incorrect output shape.", "candidats": ["keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.call", "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.build", "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.get_config", "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention.__init__", "keras/src/layers/attention/grouped_query_attention.py::GroupedQueryAttention._compute_attention"], "patch": "diff --git a/keras/src/layers/attention/grouped_query_attention.py b/keras/src/layers/attention/grouped_query_attention.py\nindex b57028446f0d..dc1702068565 100644\n--- a/keras/src/layers/attention/grouped_query_attention.py\n+++ b/keras/src/layers/attention/grouped_query_attention.py\n@@ -1,5 +1,6 @@\n import math\n \n+from keras.src import backend\n from keras.src import constraints\n from keras.src import initializers\n from keras.src import ops\n@@ -477,6 +478,41 @@ def compute_output_shape(\n \n         return query_shape\n \n+    def compute_output_spec(\n+        self,\n+        query,\n+        value,\n+        key=None,\n+        query_mask=None,\n+        value_mask=None,\n+        key_mask=None,\n+        attention_mask=None,\n+        return_attention_scores=False,\n+        training=None,\n+        use_causal_mask=False,\n+    ):\n+        output_shape = self.compute_output_shape(\n+            query.shape,\n+            value.shape,\n+            key.shape if key is not None else None,\n+        )\n+        output_spec = backend.KerasTensor(\n+            output_shape, dtype=self.compute_dtype\n+        )\n+        if return_attention_scores:\n+            query_len = query.shape[1]\n+            kv_len = value.shape[1] if key is None else key.shape[1]\n+            scores_shape = (\n+                query.shape[0],\n+                self.num_query_heads,\n+                query_len,\n+                kv_len,\n+            )\n+            return output_spec, backend.KerasTensor(\n+                scores_shape, dtype=self.compute_dtype\n+            )\n+        return output_spec\n+\n     def get_config(self):\n         config = {\n             \"head_dim\": self.head_dim,\n", "A": "La fonction `build` définit la forme de sortie des sous-couches `EinsumDense` avec une dimension de lot implicite de `None` (ex: `(None, self.num_query_heads, self.head_dim)`). Lors de l'exécution symbolique, cette `None` est interprétée comme une dimension inconnue qui doit être déduite, mais le mécanisme de propagation de la forme dans `call` ou les sous-couches ne préserve pas correctement la dimension de lot de l'entrée originale pour la réinjecter dans la forme finale attendue `(batch_size, target_seq_len, feature_dim)`, entraînant une perte de la dimension de lot.\n\nFichier : keras/src/layers/attention/grouped_query_attention.py\nSymbole : GroupedQueryAttention.build\nLigne : 162\n\nPreuves :\n1. Définition de la forme de sortie du query dense avec `(None, ...)` qui ne capture pas explicitement la dimension de lot de l'entrée `query` pour la propagation symbolique. (keras/src/layers/attention/grouped_query_attention.py:162)\n2. Définition de la forme de sortie du key dense avec `(None, ...)` souffrant du même problème de propagation de la dimension de lot. (keras/src/layers/attention/grouped_query_attention.py:178)\n3. Définition de la forme de sortie du value dense avec `(None, ...)` souffrant du même problème de propagation de la dimension de lot. (keras/src/layers/attention/grouped_query_attention.py:190)", "B": "La fonction `build` définit les `output_shape` des sous-couches `EinsumDense` avec une dimension de lot fixe à `None` (ex: `(None, self.num_query_heads, self.head_dim)`). Lors de l'appel avec des tenseurs symboliques, cette contrainte explicite force le calcul de la forme de sortie à ignorer la dimension de lot dynamique fournie par les entrées, la fixant ainsi à `None` au lieu de la propager comme `None` dynamique.\n\nFichier : keras/src/layers/attention/grouped_query_attention.py\nSymbole : GroupedQueryAttention.build\nLigne : 165\n\nPreuves :\n1. Définition de `output_shape` pour la couche de requête avec `(None, ...)` qui impose une dimension de lot fixe lors de la construction, empêchant la propagation correcte de la dimension de lot symbolique. (keras/src/layers/attention/grouped_query_attention.py:165)\n2. Définition de `output_shape` pour la couche de clé avec `(None, ...)` souffrant du même problème de fixation de la dimension de lot. (keras/src/layers/attention/grouped_query_attention.py:180)\n3. Définition de `output_shape` pour la couche de valeur avec `(None, ...)` souffrant du même problème de fixation de la dimension de lot. (keras/src/layers/attention/grouped_query_attention.py:190)", "criteres": ["cause", "emplacement", "preuves", "clarte"]};
+    const NOMS = {
+      cause: "Cause correcte",
+      emplacement: "Emplacement correct",
+      preuves: "Preuves vérifiables et pertinentes",
+      clarte: "Clarté"
+    };
+    const CLES = data.criteres;
+    const CHAMP = "annotation_explain_" + data.instance_id;
+    const statut = document.getElementById("statut");
+
+    function dire(message) { statut.textContent = message; }
+
+    document.getElementById("titre").textContent = "Fiche d'annotation — " + data.instance_id;
+    document.getElementById("meta").textContent = "Ensemble : " + data.ensemble + " — graine 42 — une fiche par tâche";
+    document.getElementById("issue").textContent = data.issue;
+    document.getElementById("patch").textContent = data.patch;
+    document.getElementById("texte-A").textContent = data.A;
+    document.getElementById("texte-B").textContent = data.B;
+    const liste = document.getElementById("candidats");
+    data.candidats.forEach(function (c) {
+      const li = document.createElement("li");
+      li.textContent = c;
+      liste.appendChild(li);
+    });
+
+    CLES.forEach(function (critere) {
+      ["A", "B"].forEach(function (cote) {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.textContent = NOMS[critere] || critere;
+        const td = document.createElement("td");
+        const select = document.createElement("select");
+        select.id = "note_" + cote + "_" + critere;
+        const vide = document.createElement("option");
+        vide.value = "";
+        vide.textContent = "—";
+        select.appendChild(vide);
+        for (let n = 1; n <= 5; n++) {
+          const option = document.createElement("option");
+          option.value = String(n);
+          option.textContent = String(n);
+          select.appendChild(option);
+        }
+        td.appendChild(select);
+        tr.appendChild(th);
+        tr.appendChild(td);
+        document.getElementById("notes-" + cote).appendChild(tr);
+      });
+    });
+
+    function valeurs() {
+      const out = {
+        instance_id: data.instance_id,
+        annotateur: document.getElementById("annotateur").value.trim(),
+        preference: document.getElementById("preference").value,
+        commentaire: document.getElementById("commentaire").value.trim(),
+        horodatage: new Date().toISOString()
+      };
+      CLES.forEach(function (critere) {
+        ["A", "B"].forEach(function (cote) {
+          out[cote + "_" + critere] = document.getElementById("note_" + cote + "_" + critere).value;
+        });
+      });
+      return out;
+    }
+
+    function charger() {
+      try {
+        const brut = localStorage.getItem(CHAMP);
+        if (!brut) return;
+        const v = JSON.parse(brut);
+        document.getElementById("annotateur").value = v.annotateur || "";
+        document.getElementById("preference").value = v.preference || "";
+        document.getElementById("commentaire").value = v.commentaire || "";
+        CLES.forEach(function (critere) {
+          ["A", "B"].forEach(function (cote) {
+            document.getElementById("note_" + cote + "_" + critere).value = v[cote + "_" + critere] || "";
+          });
+        });
+        dire("Annotation locale restaurée.");
+      } catch (e) { dire("Restauration impossible : " + e.message); }
+    }
+
+    function cellule(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+
+    function exporter() {
+      const v = valeurs();
+      if (!v.annotateur) { dire("Indiquer un annotateur avant l'export."); return; }
+      if (!v.preference) { dire("Choisir la préférence globale avant l'export."); return; }
+      for (const critere of CLES) {
+        for (const cote of ["A", "B"]) {
+          if (!v[cote + "_" + critere]) { dire("Noter les quatre critères pour A et B."); return; }
+        }
+      }
+      const colonnes = [
+        "instance_id", "annotateur", "preference", "commentaire", "horodatage"
+      ];
+      CLES.forEach(function (critere) {
+        colonnes.push("A_" + critere, "B_" + critere);
+      });
+      const csv = "\ufeff" + [
+        colonnes.map(cellule).join(","),
+        colonnes.map(function (c) { return cellule(v[c]); }).join(",")
+      ].join("\r\n") + "\r\n";
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = data.instance_id + "_" + v.annotateur.replace(/[^\w-]+/g, "_") + "_annotation.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      localStorage.setItem(CHAMP, JSON.stringify(v));
+      dire("CSV exporté.");
+    }
+
+    document.getElementById("sauvegarder").addEventListener("click", function () {
+      localStorage.setItem(CHAMP, JSON.stringify(valeurs()));
+      dire("Annotation sauvegardée dans ce navigateur.");
+    });
+    document.getElementById("exporter").addEventListener("click", exporter);
+    charger();
+  </script>
+</body>
+</html>

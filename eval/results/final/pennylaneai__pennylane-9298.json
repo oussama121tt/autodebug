@@ -1,0 +1,194 @@
+{
+ "instance_id": "pennylaneai__pennylane-9298",
+ "debut": "2026-11-25T13:27:30",
+ "pull_s": 171.7,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 14.9,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "vide_f2p_passent": 0,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 31,
+   "p2p_total": 31
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 2887,
+  "contexte": 32768
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.6,
+  "install_rc": 0,
+  "install_s": 14.4,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "pennylane/estimator/ops/op_math/controlled_ops.py::MultiControlledX",
+   "pennylane/transforms/decompose.py::decompose",
+   "pennylane/decomposition/decomposition_rule.py::null_decomp",
+   "pennylane/devices/preprocess.py::decompose",
+   "pennylane/allocation.py::deallocate"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "erreur du test lui-même : no tests ran"
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une faute de frappe dans le test, et non au comportement du bogue décrit concernant la minimisation des fils de travail."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une faute de frappe dans le test, et non au comportement du bogue décrit concernant la gestion des work wires."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une erreur de syntaxe ou de nommage dans le test, et non le comportement du bogue décrit concernant la gestion des work wires."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une faute de frappe dans le test, et non au comportement du bogue décrit concernant la minimisation des fils de travail."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une erreur de syntaxe ou de nommage dans le test lui-même, et non le comportement du bogue décrit concernant la gestion des work wires."
+   },
+   {
+    "essai": 1,
+    "rejet": "juge",
+    "raison": "L'échec est dû à une erreur d'importation (AttributeError sur 'qml.Adjoint'), qui est une faute de frappe dans le test, et non au comportement du bogue décrit concernant la gestion des work wires."
+   },
+   {
+    "essai": 2,
+    "rejet": "juge",
+    "raison": "L'échec du test est dû à une erreur de syntaxe (nom de fonction incorrect 'Adjoint' au lieu de 'adjoint'), et non au bogue de logique décrit dans l'issue concernant la gestion des work wires."
+   },
+   {
+    "essai": 3,
+    "rejet": "juge",
+    "raison": "L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une erreur de syntaxe ou de nommage dans le test lui-même, et non le comportement du bogue décrit concernant la gestion des work wires."
+   }
+  ],
+  "evenements": [
+   "index: 1315 fichiers, 8951 symboles, 8.99 s",
+   "reproduce essai 1: erreur du test lui-même : no tests ran",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une faute)",
+   "reproduce essai 3: juge rejette (L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est u)",
+   "reproduce essai 1: juge rejette (L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est u)",
+   "reproduce essai 2: juge rejette (L'échec est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est une faute)",
+   "reproduce essai 3: juge rejette (L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est u)",
+   "reproduce essai 1: juge rejette (L'échec est dû à une erreur d'importation (AttributeError sur 'qml.Adjoint'), qui est une faute de frappe dans le test, )",
+   "reproduce essai 2: juge rejette (L'échec du test est dû à une erreur de syntaxe (nom de fonction incorrect 'Adjoint' au lieu de 'adjoint'), et non au bog)",
+   "reproduce essai 3: juge rejette (L'échec du test est dû à une erreur d'importation (AttributeError : 'pennylane' n'a pas d'attribut 'Adjoint'), qui est u)",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 9.0,
+   "reproduce": 93.4,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "pennylane/decomposition/decomposition_rule.py::null_decomp",
+   "pennylane/allocation.py::deallocate",
+   "pennylane/estimator/ops/op_math/controlled_ops.py::MultiControlledX.resource_decomp",
+   "pennylane/estimator/ops/op_math/controlled_ops.py::MultiControlledX",
+   "pennylane/decomposition/decomposition_rule.py::register_resources"
+  ],
+  "agent_s": 102.4,
+  "duree_totale_s": 145.0,
+  "rc_processus": 0
+ },
+ "llm_a0": {
+  "ram_libre_mo": 1857,
+  "contexte": 32768
+ },
+ "a0": {
+  "agent": "A0",
+  "install_rc": 0,
+  "install_s": 6.1,
+  "reseau_coupe": true,
+  "exit_status": "RepeatedFormatError",
+  "n_appels_modele": 66,
+  "diff": "diff --git a/reproduce_issue.py b/reproduce_issue.py\nnew file mode 100644\nindex 000000000..bea135f3e\n--- /dev/null\n+++ b/reproduce_issue.py\n@@ -0,0 +1,18 @@\n+import pennylane as qp\n+qp.decomposition.enable_graph()\n+\n+n = 4\n+wires = range(n)\n+\n+@qp.decompose(\n+    gate_set={\"TemporaryAND\", \"Adjoint(TemporaryAND)\", \"CNOT\", \"X\", \"Toffoli\", \"GlobalPhase\"},\n+    num_work_wires=1,\n+    # minimize_work_wires=True,\n+)\n+@qp.qnode(qp.device(\"default.qubit\"))\n+def circuit():\n+    qp.MultiControlledX(wires)\n+    return qp.state()\n+\n+print(\"Without minimize_work_wires:\")\n+print(qp.draw(circuit)())\ndiff --git a/reproduce_issue_bug.py b/reproduce_issue_bug.py\nnew file mode 100644\nindex 000000000..847a87e0b\n--- /dev/null\n+++ b/reproduce_issue_bug.py\n@@ -0,0 +1,21 @@\n+import pennylane as qp\n+qp.decomposition.enable_graph()\n+\n+n = 4\n+wires = range(n)\n+\n+@qp.decompose(\n+    gate_set={\"TemporaryAND\", \"Adjoint(TemporaryAND)\", \"CNOT\", \"X\", \"Toffoli\", \"GlobalPhase\"},\n+    num_work_wires=1,\n+    minimize_work_wires=True,  # This is the problematic setting\n+)\n+@qp.qnode(qp.device(\"default.qubit\"))\n+def circuit():\n+    qp.MultiControlledX(wires)\n+    return qp.state()\n+\n+print(\"With minimize_work_wires=True:\")\n+try:\n+    print(qp.draw(circuit)())\n+except Exception as e:\n+    print(f\"Error: {type(e).__name__}: {e}\")\n",
+  "agent_s": 717.7,
+  "duree_totale_s": 740.1,
+  "rc_processus": 0
+ },
+ "eval_a0": {
+  "instance_id": "pennylaneai__pennylane-9298",
+  "patch_agent_rc": 0,
+  "test_patch_rc": 0,
+  "commande_test": "pytest --no-header -rA --tb=line --color=no -p no:cacheprovider tests/decomposition/test_decomposition_graph.py tests/decomposition/test_decomposition_graph.py",
+  "test_rc": 1,
+  "timed_out": false,
+  "resolu": false,
+  "f2p_passent": 0,
+  "f2p_total": 1,
+  "p2p_passent": 31,
+  "p2p_total": 31,
+  "p2p_echecs": [],
+  "resolu_ajuste": false
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "pennylane/decomposition/decomposition_graph.py"
+  ],
+  "fonctions_or": [
+   "pennylane/decomposition/decomposition_graph.py::DecompositionGraph._add_decomp",
+   "pennylane/decomposition/decomposition_graph.py::DecompositionGraph._add_op_node"
+  ],
+  "a1_acc5_fichier": false,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": false,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 946.9,
+ "agents": [
+  "a1",
+  "a0"
+ ],
+ "f3": "secours,fenetres",
+ "loc": "complete",
+ "libre_go_apres": 189.0
+}

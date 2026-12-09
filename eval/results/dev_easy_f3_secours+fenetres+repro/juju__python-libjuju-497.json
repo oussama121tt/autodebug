@@ -1,0 +1,160 @@
+{
+ "instance_id": "juju__python-libjuju-497",
+ "debut": "2026-11-25T04:56:02",
+ "pull_s": 0.0,
+ "harnais_install_rc": 0,
+ "harnais_install_s": 15.0,
+ "controle": {
+  "reference_resolu": true,
+  "vide_resolu": false,
+  "vide_resolu_ajuste": false,
+  "p2p_exclus": [],
+  "n_p2p_exclus": 0,
+  "reference_detail": {
+   "raison": null,
+   "f2p_passent": 1,
+   "f2p_total": 1,
+   "p2p_passent": 56,
+   "p2p_total": 56
+  }
+ },
+ "env_strict_valide": true,
+ "env_invalide": false,
+ "llm_a1": {
+  "ram_libre_mo": 443,
+  "contexte": 16384
+ },
+ "a1": {
+  "agent": "A1",
+  "copie_s": 12.4,
+  "install_rc": 0,
+  "install_s": 20.7,
+  "reseau_coupe": true,
+  "graph_status": "abandonne",
+  "reproduit": false,
+  "candidats": [
+   "juju/bundle.py::AddCharmChange",
+   "juju/bundle.py::AddCharmChange.__str__",
+   "juju/client/connection.py::Connection._get_ssl",
+   "juju/bundle.py::AddCharmChange.__init__",
+   "juju/bundle.py::BundleHandler.__init__"
+  ],
+  "cause": null,
+  "patch_selectionne": null,
+  "statut_patch": "aucun patch",
+  "edits": null,
+  "validations": [],
+  "journal": [
+   "ingest_issue",
+   "index_repo",
+   "reproduce essai 1: echec",
+   "reproduce essai 2: echec",
+   "reproduce essai 3: echec",
+   "localize (secours, reproduction échouée)",
+   "abandon",
+   "report: abandonne"
+  ],
+  "essais_repro": [
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 1,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 2,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   },
+   {
+    "essai": 3,
+    "rejet": "echec_non_valide",
+    "raison": "le test passe sur le code bogué"
+   }
+  ],
+  "evenements": [
+   "index: 122 fichiers, 5047 symboles, 2.594 s",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "reproduce essai 1: le test passe sur le code bogué",
+   "reproduce essai 2: le test passe sur le code bogué",
+   "reproduce essai 3: le test passe sur le code bogué",
+   "localize (secours): 5 candidats, reproduction échouée"
+  ],
+  "tests_regression": [],
+  "durees_etapes": {
+   "index": 2.6,
+   "reproduce": 39.1,
+   "localize": 0.0
+  },
+  "bm25_top": [
+   "juju/bundle.py::AddCharmChange.__str__",
+   "juju/client/connection.py::Connection._get_ssl",
+   "juju/bundle.py::AddCharmChange.__init__",
+   "juju/bundle.py::BundleHandler.__init__",
+   "juju/bundle.py::BundleHandler"
+  ],
+  "agent_s": 41.7,
+  "duree_totale_s": 90.0,
+  "rc_processus": 0
+ },
+ "eval_a1": {
+  "resolu": false,
+  "raison": "aucun patch retenu",
+  "resolu_ajuste": false
+ },
+ "localisation": {
+  "fichiers_or": [
+   "juju/bundle.py"
+  ],
+  "fonctions_or": [
+   "juju/bundle.py::AddCharmChange.run"
+  ],
+  "a1_acc5_fichier": true,
+  "a1_acc5_fonction": false,
+  "bm25_acc5_fichier": true,
+  "bm25_acc5_fonction": false,
+  "a1_candidats_disponibles": true
+ },
+ "cause_a1": "reproduction échouée (aucun test valide en 3 essais)",
+ "duree_tache_s": 185.9,
+ "agents": [
+  "a1"
+ ],
+ "f3": "secours,fenetres,repro",
+ "loc": "complete",
+ "libre_go_apres": 203.3
+}

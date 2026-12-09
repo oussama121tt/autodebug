@@ -1,0 +1,33 @@
+{
+ "instance_id": "astronomy-commons__hats-648",
+ "cause": "La fonction `read_skymap` ne gère pas le cas où la lecture du fichier échoue (ex: fichier introuvable ou corrompu), ce qui provoque une exception non capturée au lieu de retourner une valeur par défaut ou de gérer l'erreur proprement.",
+ "file": "src/hats/io/skymap.py",
+ "symbol": "read_skymap",
+ "line": 11,
+ "evidence": [
+  {
+   "file": "src/hats/io/skymap.py",
+   "line": 11,
+   "note": "Début de la fonction sans bloc de gestion d'erreur pour les opérations de lecture de fichier."
+  },
+  {
+   "file": "src/hats/io/skymap.py",
+   "line": 45,
+   "note": "Appel à `file_io.read_fits_image` qui peut lever une exception si le fichier n'existe pas ou est invalide."
+  },
+  {
+   "file": "src/hats/io/skymap.py",
+   "line": 69,
+   "note": "Fin de la fonction sans retour de valeur par défaut en cas d'échec de toutes les tentatives de lecture."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "src/hats/catalog/partition_info.py::PartitionInfo.calculate_fractional_coverage",
+  "src/hats/io/skymap.py::read_skymap",
+  "src/hats/io/validation.py::_is_valid_catalog_strict",
+  "src/hats/catalog/partition_info.py::PartitionInfo",
+  "src/hats/io/file_io/file_io.py::read_parquet_file_to_pandas"
+ ],
+ "candidats_absents": []
+}

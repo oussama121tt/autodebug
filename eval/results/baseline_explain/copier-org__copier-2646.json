@@ -1,0 +1,33 @@
+{
+ "instance_id": "copier-org__copier-2646",
+ "cause": "Le nettoyage des répertoires temporaires échoue car la fonction `_remove_old_files` ne gère pas les erreurs levées lors de la suppression récursive des sous-dossiers (`subdirs`), ce qui laisse les répertoires orphelins si une erreur survient après avoir ajouté le dossier à la liste de suppression mais avant sa suppression effective.",
+ "file": "copier/_main.py",
+ "symbol": "_remove_old_files",
+ "line": 1900,
+ "evidence": [
+  {
+   "file": "copier/_main.py",
+   "line": 1896,
+   "note": "Le code itère sur les sous-dossiers (`subdirs`) pour les traiter récursivement."
+  },
+  {
+   "file": "copier/_main.py",
+   "line": 1900,
+   "note": "La boucle `for name in subdirs:` n'est pas protégée par un bloc `try/except`, donc une erreur de suppression d'un sous-dossier intermédiaire empêche le nettoyage des dossiers parents ou suivants."
+  },
+  {
+   "file": "copier/_main.py",
+   "line": 1893,
+   "note": "La logique de collecte des fichiers à supprimer (`to_rm`) est isolée, mais la phase de suppression récursive (`subdirs`) suit immédiatement sans protection."
+  }
+ ],
+ "source_candidats": "localisation A1",
+ "candidats": [
+  "copier/_main.py::Worker.run_update",
+  "copier/_template.py::verify_copier_version",
+  "copier/_main.py::_remove_old_files",
+  "copier/_cli.py::CopierUpdateSubApp",
+  "copier/_main.py::Worker._sync_git_index_executable_bit"
+ ],
+ "candidats_absents": []
+}

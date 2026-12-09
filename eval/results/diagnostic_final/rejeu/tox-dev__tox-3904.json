@@ -1,0 +1,160 @@
+{
+ "instance_id": "tox-dev__tox-3904",
+ "agent": {
+  "install_rc": 0,
+  "avant": {
+   "repro": {
+    "ok": false,
+    "rc": 1,
+    "delai_depasse": false,
+    "n_passes": 0,
+    "echecs": [
+     "tests/test_repro_multiline_factors.py::test_multiline_factor_injection"
+    ],
+    "fin": "test-0/test_multiline_factor_injectio0/p\\nstandard output\\npy39-x86_64: skipped because could not find python interpreter with spec(s): py39\\npy39-x86_64: SKIP \\u26a0 in 0.1 seconds\\npy39-arm64: skipped because could not find python interpreter with spec(s): py39\\n  py39-x86_64: SKIP (0.10 seconds)\\n  py39-arm64: SKIP (0.01 seconds)\\n  evaluation failed :( (0.12 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_multiline_factors.py::test_multiline_factor_injection\n1 failed in 0.17s\n"
+   },
+   "regression": {
+    "ok": true,
+    "rc": 0,
+    "delai_depasse": false,
+    "n_passes": 120,
+    "echecs": [],
+    "fin": "_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nSKIPPED [1] tests/config/loader/test_str_convert.py:226: trailing path separator only relevant on Windows\nSKIPPED [1] tests/config/loader/test_str_convert.py:274: trailing path separator only relevant on Windows\n189 passed, 2 skipped in 1.74s\n"
+   }
+  },
+  "candidats": {
+   "greedy-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_multiline_factors.py::test_multiline_factor_injection"
+     ],
+     "fin": "est-1/test_multiline_factor_injectio0/p\\nstandard output\\npy39-x86_64: skipped because could not find python interpreter with spec(s): py39\\npy39-x86_64: SKIP \\u26a0 in 0.01 seconds\\npy39-arm64: skipped because could not find python interpreter with spec(s): py39\\n  py39-x86_64: SKIP (0.01 seconds)\\n  py39-arm64: SKIP (0.01 seconds)\\n  evaluation failed :( (0.03 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_multiline_factors.py::test_multiline_factor_injection\n1 failed in 0.07s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 120,
+     "echecs": [],
+     "fin": "_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nSKIPPED [1] tests/config/loader/test_str_convert.py:226: trailing path separator only relevant on Windows\nSKIPPED [1] tests/config/loader/test_str_convert.py:274: trailing path separator only relevant on Windows\n189 passed, 2 skipped in 1.12s\n"
+    }
+   },
+   "sample-t0": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_multiline_factors.py::test_multiline_factor_injection"
+     ],
+     "fin": "est-2/test_multiline_factor_injectio0/p\\nstandard output\\npy39-x86_64: skipped because could not find python interpreter with spec(s): py39\\npy39-x86_64: SKIP \\u26a0 in 0.01 seconds\\npy39-arm64: skipped because could not find python interpreter with spec(s): py39\\n  py39-x86_64: SKIP (0.01 seconds)\\n  py39-arm64: SKIP (0.01 seconds)\\n  evaluation failed :( (0.04 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_multiline_factors.py::test_multiline_factor_injection\n1 failed in 0.08s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 120,
+     "echecs": [],
+     "fin": "_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nSKIPPED [1] tests/config/loader/test_str_convert.py:226: trailing path separator only relevant on Windows\nSKIPPED [1] tests/config/loader/test_str_convert.py:274: trailing path separator only relevant on Windows\n189 passed, 2 skipped in 1.12s\n"
+    }
+   },
+   "greedy-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_multiline_factors.py::test_multiline_factor_injection"
+     ],
+     "fin": "est-3/test_multiline_factor_injectio0/p\\nstandard output\\npy39-x86_64: skipped because could not find python interpreter with spec(s): py39\\npy39-x86_64: SKIP \\u26a0 in 0.01 seconds\\npy39-arm64: skipped because could not find python interpreter with spec(s): py39\\n  py39-x86_64: SKIP (0.01 seconds)\\n  py39-arm64: SKIP (0.01 seconds)\\n  evaluation failed :( (0.03 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_multiline_factors.py::test_multiline_factor_injection\n1 failed in 0.07s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 120,
+     "echecs": [],
+     "fin": "_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nSKIPPED [1] tests/config/loader/test_str_convert.py:226: trailing path separator only relevant on Windows\nSKIPPED [1] tests/config/loader/test_str_convert.py:274: trailing path separator only relevant on Windows\n189 passed, 2 skipped in 1.12s\n"
+    }
+   },
+   "sample-t1": {
+    "applique": true,
+    "repro": {
+     "ok": false,
+     "rc": 1,
+     "delai_depasse": false,
+     "n_passes": 0,
+     "echecs": [
+      "tests/test_repro_multiline_factors.py::test_multiline_factor_injection"
+     ],
+     "fin": "est-4/test_multiline_factor_injectio0/p\\nstandard output\\npy39-x86_64: skipped because could not find python interpreter with spec(s): py39\\npy39-x86_64: SKIP \\u26a0 in 0.01 seconds\\npy39-arm64: skipped because could not find python interpreter with spec(s): py39\\n  py39-x86_64: SKIP (0.01 seconds)\\n  py39-arm64: SKIP (0.01 seconds)\\n  evaluation failed :( (0.03 seconds)\\n.success\n\nsrc/tox/pytest.py:362: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_repro_multiline_factors.py::test_multiline_factor_injection\n1 failed in 0.07s\n"
+    },
+    "regression": {
+     "ok": true,
+     "rc": 0,
+     "delai_depasse": false,
+     "n_passes": 120,
+     "echecs": [],
+     "fin": "_env/test_api.py::test_redact[other]\nPASSED tests/tox_env/test_api.py::test_redact[passwd]\nPASSED tests/tox_env/test_api.py::test_redact[secret]\nPASSED tests/tox_env/test_api.py::test_redact[access]\nPASSED tests/tox_env/test_api.py::test_redact[cred]\nPASSED tests/tox_env/test_api.py::test_redact[private]\nPASSED tests/tox_env/test_api.py::test_redact[pwd]\nSKIPPED [1] tests/config/loader/test_str_convert.py:226: trailing path separator only relevant on Windows\nSKIPPED [1] tests/config/loader/test_str_convert.py:274: trailing path separator only relevant on Windows\n189 passed, 2 skipped in 1.12s\n"
+    }
+   }
+  }
+ },
+ "oracle": {
+  "reference_f2p_ok": true,
+  "reference_strict": false,
+  "n_p2p_exclus": 1,
+  "candidats": {
+   "greedy-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 165,
+    "p2p_total": 166,
+    "timed_out": false
+   },
+   "sample-t0": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 165,
+    "p2p_total": 166,
+    "timed_out": false
+   },
+   "greedy-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 165,
+    "p2p_total": 166,
+    "timed_out": false
+   },
+   "sample-t1": {
+    "strict": false,
+    "ajuste": false,
+    "raison": null,
+    "f2p_passent": 0,
+    "f2p_total": 2,
+    "p2p_passent": 165,
+    "p2p_total": 166,
+    "timed_out": false
+   }
+  }
+ },
+ "duree_s": 475.5
+}
