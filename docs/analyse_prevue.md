@@ -351,4 +351,4 @@ reproduit (fiche `RootCause`) : 59 rapports du final n'en ont pas et sont écart
 `build_kit.py` (liste dans `eval/results/explain/manifeste.json`). **La comparaison A/B porte donc
 sur 21 tâches**, celles où A1 a reproduit : sous-ensemble choisi par l'agent, non représentatif du
 final, et effectif faible (tests appariés peu puissants). Les résultats sont descriptifs pour ce
-sous-ensemble ; ils ne disent rien des 58 autres tâches.
+sous-ensemble ; ils ne disent rien des 59 autres tâches.
