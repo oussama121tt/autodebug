@@ -1,0 +1,100 @@
+{
+  "etiquette": "exploratoire, ajoutée après le final",
+  "agent": "gel-agent, F3 secours,fenetres, qwen3.5-9b",
+  "n": 27,
+  "totaux": {
+    "reproduit": {
+      "k": 23,
+      "ic95_wilson": [
+        0.6752131457218702,
+        0.9408407222375568
+      ]
+    },
+    "top5": {
+      "k": 27,
+      "ic95_wilson": [
+        0.8754449702581328,
+        0.9999999999999998
+      ]
+    },
+    "verifie": {
+      "k": 23,
+      "ic95_wilson": [
+        0.6752131457218702,
+        0.9408407222375568
+      ]
+    },
+    "oracle": {
+      "k": 20,
+      "ic95_wilson": [
+        0.5532142868544692,
+        0.8682962543809281
+      ]
+    }
+  },
+  "anterieurs": [
+    {
+      "fichier": "toybugs_eval_9b_27_apres.json",
+      "f3": true,
+      "reproduit": 23,
+      "top5": 27,
+      "verifie": 20,
+      "oracle": 18,
+      "n": 27
+    },
+    {
+      "fichier": "toybugs_eval_9b_27_avant.json",
+      "f3": false,
+      "reproduit": 23,
+      "top5": 27,
+      "verifie": 22,
+      "oracle": 20,
+      "n": 27
+    },
+    {
+      "fichier": "toybugs_eval_9b_27_f3_aucune.json",
+      "f3": "aucune",
+      "reproduit": 23,
+      "top5": 24,
+      "verifie": 23,
+      "oracle": 20,
+      "n": 27
+    },
+    {
+      "fichier": "toybugs_eval_9b_27_f3_aucune_bis.json",
+      "f3": "aucune",
+      "reproduit": 23,
+      "top5": 24,
+      "verifie": 22,
+      "oracle": 19,
+      "n": 27
+    },
+    {
+      "fichier": "toybugs_eval_9b_27_f3_fenetres.json",
+      "f3": "fenetres",
+      "reproduit": 23,
+      "top5": 24,
+      "verifie": 22,
+      "oracle": 19,
+      "n": 27
+    },
+    {
+      "fichier": "toybugs_eval_9b_27_f3_repro.json",
+      "f3": "repro",
+      "reproduit": 23,
+      "top5": 23,
+      "verifie": 21,
+      "oracle": 19,
+      "n": 27
+    },
+    {
+      "fichier": "toybugs_eval_9b_27_f3_secours.json",
+      "f3": "secours",
+      "reproduit": 23,
+      "top5": 27,
+      "verifie": 22,
+      "oracle": 19,
+      "n": 27
+    }
+  ]
+}

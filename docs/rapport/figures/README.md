@@ -59,7 +59,7 @@ Cette figure reste absente : l'ablation a été arrêtée le 26/11 avec **0 tâc
 fichier agrégé n'existe. Le script teste seulement la présence des fichiers et n'invente aucun
 chiffre.
 
-## Mapping des 20 diapositives
+## Mapping des 21 diapositives
 
 | Diapo | Titre court | Figure à projeter | État |
 |---:|---|---|---|
@@ -77,17 +77,18 @@ chiffre.
 | 12 | Données et ensembles figés | `fig_ensembles_figes.png` / `.svg` | disponible |
 | 13 | Protocole d'évaluation | `fig_protocole.png` / `.svg` | disponible |
 | 14 | Résultats du final | tableau texte recopié de `docs/rapport/sections_resultats.md` ; `fig_resultats_final` | disponible ; ablation sans figure |
-| 15 | Diagnostic exploratoire | entonnoir et tableau court de `docs/diagnostic_final.md` ; aucune figure générée | texte disponible |
-| 16 | Fine-tuning T3' | `fig_t3_schema.png` ; `fig_t3_sources`, `fig_t3_longueurs`, `fig_t3_depots`, `fig_t3_resultats` | disponible |
-| 17 | Démonstration | captures `docs/ui/analyse-direct-clair.png` et `docs/ui/rapport-clair.png` | hors script |
-| 18 | Limites et menaces | `fig_limites.png` / `.svg` | disponible |
-| 19 | Correspondance avec le cours | tableau texte du rapport § 1.1 | texte disponible |
-| 20 | Travaux futurs et synthèse | texte : fil rouge (rapport § 10.0) | à composer dans le deck |
+| 15 | Bugs contrôlés contre bugs réels | tableau texte du rapport § 5.3.1 (`eval/results/toybugs_final/`) | texte disponible |
+| 16 | Diagnostic exploratoire | entonnoir et tableau court de `docs/diagnostic_final.md` ; aucune figure générée | texte disponible |
+| 17 | Fine-tuning T3' | `fig_t3_schema.png` ; `fig_t3_sources`, `fig_t3_longueurs`, `fig_t3_depots`, `fig_t3_resultats` | disponible |
+| 18 | Démonstration | captures `docs/ui/analyse-direct-clair.png` et `docs/ui/rapport-clair.png` | hors script |
+| 19 | Limites et menaces | `fig_limites.png` / `.svg` | disponible |
+| 20 | Correspondance avec le cours | tableau texte du rapport § 1.1 | texte disponible |
+| 21 | Travaux futurs et synthèse | texte : fil rouge (rapport § 10.0) | à composer dans le deck |
 
 Règle de forme reprise de `docs/rapport/diapos_brouillon.md` : une idée par diapositive,
 au plus une figure principale, 3 à 5 points affichés. Les résultats du final sont projetés
 sous forme de tableau texte (diapositive 14) et avec `fig_resultats_final` ; le diagnostic
-exploratoire reste un tableau court (diapositive 15), sans figure. Aucun checkpoint n'est lu :
+exploratoire reste un tableau court (diapositive 16), sans figure. Aucun checkpoint n'est lu :
 `fig_resultats_final` ne lit que le rapport agrégé. Seule l'ablation reste sans figure : elle a
 été arrêtée avec **0 tâche terminée** et aucun fichier agrégé n'existe. Les 19 autres figures
 sont disponibles.

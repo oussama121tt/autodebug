@@ -1,9 +1,9 @@
 # Brouillon de diaporama de soutenance — autodebug
 
-Statut : 20 diapositives, environ 13 minutes de présentation + 5 minutes de démonstration +
+Statut : 21 diapositives, environ 14 minutes de présentation + 5 minutes de démonstration +
 5 minutes de questions. Sources utilisées : `docs/rapport/soutenance_plan.md` et
 `docs/rapport/sections_methodes.md` (protocole T3' complété par `docs/rapport/t3_section.md`) ;
-les diapositives 14 et 15 s'appuient sur `docs/rapport/sections_resultats.md` et
+les diapositives 14 à 16 s'appuient sur `docs/rapport/sections_resultats.md` et
 `docs/diagnostic_final.md`.
 
 > Les résultats du final sont recopiés de `eval/results/final.md`, `docs/REPRISE.md` et
@@ -232,7 +232,27 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 15 — Diagnostic du final — analyse exploratoire
+## Diapositive 15 — Bugs contrôlés contre bugs réels
+
+| Agent gelé, même configuration | 27 jouets (contrôlés) | Final : 79 vrais bugs |
+|---|---|---|
+| Reproduit | 23/27 (85 %) | 22/79 (28 %) |
+| Bonne fonction dans le top 5 | 27/27 | 37/79 (47 %) |
+| Correct (test caché / harnais) | **20/27 (74 %)**, IC [55 ; 87 %] | **0/79**, IC [0 ; 5 %] |
+
+**Points**
+- Mesure exploratoire ajoutée après le final, agent gelé sans modification (512 s pour 27 jouets).
+- Jouets : un fichier, quelques fonctions, issue précise ; simples 13/15, difficiles 7/12 corrects.
+- Trois correctifs vérifiés par reproduction échouent au test caché : vérifier n'est pas corriger.
+- L'écart vient des dépôts réels (taille, issues floues, environnements), pas de la configuration.
+
+**Figure proposée** : le tableau ci-dessus (rapport § 5.3.1, `eval/results/toybugs_final/`).
+
+**Notes orales** : « Le même agent qui corrige trois jouets sur quatre ne résout aucun vrai bug : c'est la meilleure illustration du fil rouge. La chaîne fonctionne ; la difficulté des vrais dépôts dépasse ce que le modèle local sait faire. »
+
+---
+
+## Diapositive 16 — Diagnostic du final — analyse exploratoire
 
 **Points**
 - **Exploratoire** : décidé après lecture du final, non pré-enregistré ; aucun chiffre ci-dessous n'est un « résolu par A1 ». `[D]`
@@ -247,7 +267,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 16 — Fine-tuning T3'
+## Diapositive 17 — Fine-tuning T3'
 
 **Points**
 - Objectif : spécialiser seulement le nœud reproduction ; 2B base contre 2B + LoRA, avec le 9B comme référence descriptive.
@@ -272,7 +292,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 17 — Démonstration : bug jouet et dossier local
+## Diapositive 18 — Démonstration : bug jouet et dossier local
 
 **Points**
 - Pipeline en direct sur `bug_units_kib` (17,9 s le 09/12, patch vérifié par reproduction).
@@ -287,7 +307,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 18 — Limites et menaces à la validité
+## Diapositive 19 — Limites et menaces à la validité
 
 **Points**
 - Le final est terminé (80/80) mais le résultat est négatif ; l'ablation est arrêtée (0 tâche) et la comparaison A1 / BM25 seul sur 79 tâches (fichier 58 vs 57, fonction 37 vs 34) est descriptive ; T3' est négatif (5/39 contre 6/39, p = 1) et son analyse exploratoire ne change pas ce constat ; les explications ont deux annotateurs LLM et l'accord humain est **non mesuré**.
@@ -302,7 +322,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 19 — Correspondance avec le programme du cours
+## Diapositive 20 — Correspondance avec le programme du cours
 
 | Semaine | Thème | Dans le projet |
 |---|---|---|
@@ -318,7 +338,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 ---
 
-## Diapositive 20 — Travaux futurs et synthèse
+## Diapositive 21 — Travaux futurs et synthèse
 
 **Points**
 - Ce qui est établi : harnais valide, localisation mesurée sur 399 paires, final 80/80, T3' évalué sur 39 tâches, explications comparées sur 21 paires.
@@ -338,5 +358,5 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 1. Facultatif : faire annoter les 21 paires par un humain pour mesurer l'accord humain (aujourd'hui « non mesuré ») ; aucune case ne reste à compléter dans le rapport ni le deck.
 2. Vérifier que les 19 figures générées sont à jour ; l'ablation reste sans figure (0 tâche terminée).
-3. Vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 15 sans figure nouvelle.
+3. Vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 16 sans figure nouvelle.
 4. Vérifier qu'aucun mapping d'anonymisation ni checkpoint de `final` n'apparaît dans les exports projetés.
