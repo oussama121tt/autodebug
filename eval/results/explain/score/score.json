@@ -1,0 +1,294 @@
+{
+  "accord_annotateurs": {
+    "cause": {
+      "detail": [],
+      "kappa_moyen": null,
+      "paires": 0
+    },
+    "clarte": {
+      "detail": [],
+      "kappa_moyen": null,
+      "paires": 0
+    },
+    "emplacement": {
+      "detail": [],
+      "kappa_moyen": null,
+      "paires": 0
+    },
+    "preuves": {
+      "detail": [],
+      "kappa_moyen": null,
+      "paires": 0
+    }
+  },
+  "accord_juge": {
+    "cause": {
+      "detail": [],
+      "kappa_moyen": null
+    },
+    "clarte": {
+      "detail": [],
+      "kappa_moyen": null
+    },
+    "emplacement": {
+      "detail": [],
+      "kappa_moyen": null
+    },
+    "preuves": {
+      "detail": [],
+      "kappa_moyen": null
+    }
+  },
+  "annotateurs": [
+    "juge_llm"
+  ],
+  "date": "2026-12-09T11:05:15+00:00",
+  "fichiers": {
+    "csv": [
+      "eval\\results\\explain\\notes_juge.csv"
+    ],
+    "juge": null,
+    "mapping": "eval\\results\\explain\\mapping.json",
+    "paires": "eval\\results\\explain\\paires.jsonl",
+    "sha256": {
+      "mapping.json": "603d1f34c2f13b4f3a6d17ca140e74739c9955b642993e445794cbaf98ce5e8d",
+      "notes_juge.csv": "3a0d54565528c38ed459948346e566bd0b1a58a9f892950cdce4780b90728671",
+      "paires.jsonl": "35b5fca397b4a6eafc7661df1aded95682cf363c99a03d4ad23cfb431ceb1c23"
+    }
+  },
+  "graine_bootstrap": 42,
+  "juge_present": false,
+  "limites": [
+    "Les notes sont celles des CSV fournis ; score.py ne génère aucune annotation.",
+    "Les IC 95 % sont des bootstrap percentiles (graine 42, 2000 rééchantillonnages).",
+    "Wilcoxon porte sur A1 moins référence, après désanonymisation ; un p élevé n'établit pas une égalité.",
+    "L'accord juge est non mesuré tant que le CSV/JSONL du juge LLM n'est pas fourni.",
+    "Les comparaisons par critère ne sont pas corrigées pour la multiplicité : elles sont descriptives."
+  ],
+  "n_annotations": 21,
+  "n_taches": 21,
+  "notes": {
+    "agrege": {
+      "A1": {
+        "cause": {
+          "ic95": [
+            2.1417,
+            3.5238
+          ],
+          "moyenne": 2.8095,
+          "n": 21
+        },
+        "clarte": {
+          "ic95": [
+            2.381,
+            3.381
+          ],
+          "moyenne": 2.9048,
+          "n": 21
+        },
+        "emplacement": {
+          "ic95": [
+            2.1429,
+            3.525
+          ],
+          "moyenne": 2.8571,
+          "n": 21
+        },
+        "preuves": {
+          "ic95": [
+            1.619,
+            2.7143
+          ],
+          "moyenne": 2.1429,
+          "n": 21
+        }
+      },
+      "reference": {
+        "cause": {
+          "ic95": [
+            2.1905,
+            3.5714
+          ],
+          "moyenne": 2.8571,
+          "n": 21
+        },
+        "clarte": {
+          "ic95": [
+            2.381,
+            3.4286
+          ],
+          "moyenne": 2.9048,
+          "n": 21
+        },
+        "emplacement": {
+          "ic95": [
+            2.1429,
+            3.525
+          ],
+          "moyenne": 2.8571,
+          "n": 21
+        },
+        "preuves": {
+          "ic95": [
+            1.5714,
+            2.5714
+          ],
+          "moyenne": 2.0476,
+          "n": 21
+        }
+      }
+    },
+    "par_annotateur": {
+      "juge_llm": {
+        "A1": {
+          "cause": {
+            "ic95": [
+              2.1417,
+              3.5238
+            ],
+            "moyenne": 2.8095,
+            "n": 21
+          },
+          "clarte": {
+            "ic95": [
+              2.381,
+              3.381
+            ],
+            "moyenne": 2.9048,
+            "n": 21
+          },
+          "emplacement": {
+            "ic95": [
+              2.1429,
+              3.525
+            ],
+            "moyenne": 2.8571,
+            "n": 21
+          },
+          "preuves": {
+            "ic95": [
+              1.619,
+              2.7143
+            ],
+            "moyenne": 2.1429,
+            "n": 21
+          }
+        },
+        "reference": {
+          "cause": {
+            "ic95": [
+              2.1905,
+              3.5714
+            ],
+            "moyenne": 2.8571,
+            "n": 21
+          },
+          "clarte": {
+            "ic95": [
+              2.381,
+              3.4286
+            ],
+            "moyenne": 2.9048,
+            "n": 21
+          },
+          "emplacement": {
+            "ic95": [
+              2.1429,
+              3.525
+            ],
+            "moyenne": 2.8571,
+            "n": 21
+          },
+          "preuves": {
+            "ic95": [
+              1.5714,
+              2.5714
+            ],
+            "moyenne": 2.0476,
+            "n": 21
+          }
+        }
+      }
+    }
+  },
+  "preference": {
+    "accord": null,
+    "comptage": {
+      "A1": 4,
+      "egalite": 13,
+      "reference": 4
+    },
+    "par_annotateur": {
+      "juge_llm": {
+        "A1": 4,
+        "egalite": 13,
+        "reference": 4
+      }
+    }
+  },
+  "resamples": 2000,
+  "wilcoxon": {
+    "agrege": {
+      "cause": {
+        "W_plus": 2.5,
+        "methode": "exact (énumération des signes)",
+        "n": 3,
+        "p": 1.0,
+        "z": null
+      },
+      "clarte": {
+        "W_plus": 3.0,
+        "methode": "exact (énumération des signes)",
+        "n": 3,
+        "p": 1.0,
+        "z": null
+      },
+      "emplacement": {
+        "W_plus": null,
+        "methode": "non mesuré",
+        "n": 0,
+        "p": null,
+        "z": null
+      },
+      "preuves": {
+        "W_plus": 7.0,
+        "methode": "exact (énumération des signes)",
+        "n": 4,
+        "p": 0.5,
+        "z": null
+      }
+    },
+    "par_annotateur": {
+      "juge_llm": {
+        "cause": {
+          "W_plus": 2.5,
+          "methode": "exact (énumération des signes)",
+          "n": 3,
+          "p": 1.0,
+          "z": null
+        },
+        "clarte": {
+          "W_plus": 3.0,
+          "methode": "exact (énumération des signes)",
+          "n": 3,
+          "p": 1.0,
+          "z": null
+        },
+        "emplacement": {
+          "W_plus": null,
+          "methode": "non mesuré",
+          "n": 0,
+          "p": null,
+          "z": null
+        },
+        "preuves": {
+          "W_plus": 7.0,
+          "methode": "exact (énumération des signes)",
+          "n": 4,
+          "p": 0.5,
+          "z": null
+        }
+      }
+    }
+  }
+}
