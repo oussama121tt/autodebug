@@ -93,6 +93,11 @@
     tokens et en boucle (première cause des deux 2B) ; le LoRA écrit des tests à fixtures
     absentes, motif présent dans 34 % des exemples d'entraînement ; un tiers des prompts des 2B
     dépasse 4 096 tokens ; 67 % de l'entraînement est synthétique (SWE-smith).
+  - Deuxième annotateur des 21 paires = Claude (à l'aveugle, sauf une entrée du mapping vue
+    plus tôt) : `notes_annotateur2_claude.csv` (`7f45d31`), score à deux annotateurs dans
+    `eval/results/explain/score_2annot/`. Kappa pondéré juge/Claude : cause 0,31, emplacement
+    0,60, preuves 0,19, clarté 0,20 ; préférence identique 13/21, aucun désaccord A contre B.
+    Conclusion inchangée (préférence A1 / référence / égalité : 4 / 4 / 13 chez chacun).
   - **En attente** : « rapport PRÊT » de DeepSeek (`f-integration`), puis étape 5 : fusion de
     `f-integration`, ruff + tests, gel, démo, puis « PRÊT POUR MAIN ».
   - **Toute la file est terminée** (T3', explications de référence, juge). Reste ouvert : la
