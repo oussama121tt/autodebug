@@ -34,8 +34,7 @@ def _remplacer_route(app: FastAPI, chemin: str, methode: str) -> None:
         route
         for route in app.router.routes
         if not (
-            getattr(route, "path", None) == chemin
-            and methode in getattr(route, "methods", set())
+            getattr(route, "path", None) == chemin and methode in getattr(route, "methods", set())
         )
     ]
 

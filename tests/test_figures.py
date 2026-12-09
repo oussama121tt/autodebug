@@ -98,13 +98,7 @@ def _resume_final() -> dict:
 
 
 def _resume_ablation() -> dict:
-    return {
-        "resume": {
-            "regle_stricte": {
-                "mcnemar": {"a0_seul": 1, "a1_seul": 2, "p_exact": 0.5}
-            }
-        }
-    }
+    return {"resume": {"regle_stricte": {"mcnemar": {"a0_seul": 1, "a1_seul": 2, "p_exact": 0.5}}}}
 
 
 def _stats_t3() -> dict:
@@ -142,9 +136,7 @@ def _score_explications() -> dict:
         "n_taches": 4,
         "n_annotations": 8,
         "notes": {"agrege": notes},
-        "preference": {
-            "comptage": {"A1": 2, "reference": 1, "egalite": 1}
-        },
+        "preference": {"comptage": {"A1": 2, "reference": 1, "egalite": 1}},
     }
 
 
@@ -295,9 +287,7 @@ def test_figures_differees_ignorent_les_fichiers_absents(tmp_path):
 def test_commande_unique_sur_donnees_factices(tmp_path):
     racine = _fake_root(tmp_path)
     sortie = tmp_path / "figures-factices"
-    produits, ignores = generer_toutes.generer_toutes(
-        sortie, data_root=racine, verifier=False
-    )
+    produits, ignores = generer_toutes.generer_toutes(sortie, data_root=racine, verifier=False)
     assert len(produits) == 20
     assert ignores == []
     for nom in produits:

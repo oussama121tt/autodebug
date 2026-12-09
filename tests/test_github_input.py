@@ -185,9 +185,7 @@ def _git_fake(calls, *, echec_branche=False):
 def test_git_clone_superficiel_sans_jeton(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setenv("GIT_ASKPASS", "secret")
-    result = sg.clone(
-        "https://github.com/a/b", dest_root=tmp_path, git_fn=_git_fake(calls)
-    )
+    result = sg.clone("https://github.com/a/b", dest_root=tmp_path, git_fn=_git_fake(calls))
     assert "--depth" in calls[0] and "1" in calls[0] and "--branch" not in calls[0]
     assert "--" in calls[0] and "https://github.com/a/b" in calls[0]
     assert any(c[0] == "-c" and "commit" in c and "import initial" in c for c in calls)
@@ -280,9 +278,7 @@ def test_resolve_repo_refuse_entrees_invalides(tmp_path):
 
 
 def test_resolve_repo_github_rend_un_dossier_local(tmp_path):
-    repo = sg.resolve_repo(
-        url="https://github.com/a/b", dest_root=tmp_path, clone_fn=_fake_clone
-    )
+    repo = sg.resolve_repo(url="https://github.com/a/b", dest_root=tmp_path, clone_fn=_fake_clone)
     assert repo.is_dir() and repo == tmp_path / "a-b"
     assert (repo / ".git").is_dir()
 

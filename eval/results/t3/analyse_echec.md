@@ -127,6 +127,7 @@ def test_limit_and_offset_bug():
     result = get_query_limit_and_offset("SELECT count(*) FROM aa WHERE ... LIMIT 50 OFFSET 1000")
     assert result == (50, 1000), f"Expected (50, 1000) but got {result}"
 
+
 # LoRA (essai 1, « fixture 'query' not found »)
 def test_limit_and_offset(query):
     assert get_query_limit_and_offset(query) == (50, 1000)
