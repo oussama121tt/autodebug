@@ -375,3 +375,11 @@ un annotateur humain reste « non mesuré ».**
   deviner la source.
 - **Limite** : deux LLM peuvent partager les mêmes biais (style, longueur). Leur accord ne
   remplace pas une annotation humaine.
+
+### 09/12/2026 : toybugs, agent gelé (analyse exploratoire ajoutée après le final)
+
+Ajoutée **après** la lecture des résultats du final, **sans aucune modification** de l'agent
+(`gel-agent`, F3 `secours,fenetres`, 9B local) : les 27 toybugs (`tests/fixtures/toybugs/`,
+`eval/toybugs_eval.py --f3 secours,fenetres --tag final_gel`) donnent reproduction 23/27, bonne
+fonction dans le top 5 27/27, correctif vérifié 23/27 et correct selon l'oracle 20/27
+(`eval/results/toybugs_final/`). Bugs contrôlés et synthétiques : descriptif, sans règle de succès.
