@@ -3,6 +3,24 @@
 > Ce document se suffit à lui-même.
 > **Git : branche à jour = `main` (= `e-programme`), poussée sur origin le 22/11/2026.** Détails : § 9.
 
+## REPRISE DU 09/12/2026 (génération T3' relancée à 04:20)
+
+- État trouvé : 22/39 tâches faites par modèle, rien n'a tourné depuis le 26/11. Disque C: 103 Go
+  libres (168 le 26/11) : Docker Desktop (installé le 26/11 au soir, 19 Go) et Ollama (03/12,
+  5,5 Go) sont apparus, sans lien avec le projet. Disque virtuel de Podman : 136 Go pour 9 Go de
+  données.
+- **Seuil disque** : 50 Go, une seule image à la fois, sans préchargement (décision utilisateur ;
+  150 était une marge de sécurité). Écart dans `analyse_prevue.md` § 6 ; variable
+  `T3_DISQUE_MIN_GO=50`. **Pas de compactage de Podman pendant le projet** : à la fin, par une
+  méthode sans `--allow-unsafe`.
+- **04:24, contrôle après l'annonce de fermeture de Docker Desktop et d'Ollama** : les deux
+  **tournent encore** (`Docker Desktop.exe`, `com.docker.backend.exe`, `docker-agent.exe`,
+  `ollama.exe`, `ollama app.exe` ; distribution WSL `docker-desktop` en marche). GPU : aucun
+  processus, 0 Mio utilisés (llama-server pas encore lancé, image en téléchargement). RAM libre
+  1 169 Mo ; `data/PAUSE_AUTRE_AGENT` déjà créé par la veille RAM. Non arrêtés par moi (pas à nous).
+- Relance : veille RAM (`scripts.veille_ram`, journal `data/e4/veille_ram.log`) puis
+  `T3_DISQUE_MIN_GO=50 python -u -m eval.t3_eval generer >> data/e4/t3_gen.log`.
+
 ## À LIRE EN PREMIER : arrêt du PC le 26/11 à ~11:55 et relance
 
 **État exact**
