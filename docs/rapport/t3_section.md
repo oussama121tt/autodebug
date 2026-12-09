@@ -1,9 +1,10 @@
 # Fine-tuning T3' — section de rapport (brouillon)
 
 > Brouillon pré-enregistré : la méthode et la règle de succès sont écrites **avant** toute mesure
-> sur `dev_easy`. Les emplacements de résultats restent `[À COMPLÉTER]`. Aucun résultat de
-> `final.txt` / `ablation.txt` n'est lu ni reporté ici. Ce brouillon n'exécute ni GPU, ni Podman,
-> ni llama-server : seul un test à blanc sur deux dépôts jouets a été fait (voir § 6).
+> sur `dev_easy`. Les résultats d'entraînement sont remplis (§ 5.1) depuis `eval/results/t3/` ; les
+> résultats d'évaluation restent `[À COMPLÉTER]` jusqu'à la publication des statistiques T3'. Aucun
+> résultat de `final.txt` / `ablation.txt` n'est lu ni reporté ici. Ce brouillon n'exécute ni GPU,
+> ni Podman, ni llama-server : seul un test à blanc sur deux dépôts jouets a été fait (voir § 6).
 
 ## 1. Objectif
 
@@ -71,8 +72,27 @@ GPU dépassée, `docs/analyse_prevue.md` § 6 ; 15 exemples retirés), batch eff
 16 (1 par appareil × 16 accumulation), gradient checkpointing, évaluation tous les demi-époques,
 conservation du meilleur adaptateur. Commande GPU exacte et export GGUF en deux phases
 (`convert_hf_to_gguf.py --outtype f16` puis `llama-quantize ... Q4_K_M`) sont documentés dans
-`docs/F2_notes.md`, section 8.2. L'export GGUF réel et les métriques de qualité sur GPU sont
-**non mesurés** sur cette machine.
+`docs/F2_notes.md`, section 8.2. L'export GGUF réel et le chargement dans llama-server ont réussi
+après l'entraînement (§ 8) ; aucune mesure de qualité sur GPU n'est faite ici.
+
+### 5.1 Déroulement et résultats d'entraînement
+
+L'entraînement a duré **7 366,1 s** (environ 2 h 03, hors validations), sur **5 819 085 tokens**
+à **790 tokens/s** ; pic de VRAM réservée **8,26 Go** (allouée 7,76 Go). Sources :
+`eval/results/t3/train_report.json`, `eval/results/t3/pertes.jsonl`.
+
+| Pas | Perte de validation | Perte d'entraînement |
+|---:|---:|---:|
+| 0 | 1,3385 | — |
+| 87 (fin de la 1re demi-époque) | **1,0723** (meilleure) | 0,8245 |
+| 174 (fin de l'époque 1) | 1,0926 | 0,6666 |
+
+L'arrêt anticipé (patience 1, évalué à chaque demi-époque à partir de la fin de l'époque 1) a
+interrompu l'entraînement au pas **174 sur 348 prévus**. Le meilleur adaptateur (pas 87) est celui
+qui a été conservé, exporté et évalué. Lecture descriptive : la perte d'entraînement baisse encore
+entre les pas 87 et 174 (0,82 → 0,67) alors que la perte de validation remonte (1,07 → 1,09) ;
+avec 2 782 exemples seulement et `lr = 2e-4`, le modèle ajuste vite les données d'entraînement.
+C'est une interprétation sur deux points de validation, pas une mesure de généralisation.
 
 ## 6. Protocole d'évaluation
 
@@ -129,4 +149,8 @@ preuve d'équivalence. Le nombre de tâches sans verdict est indiqué à côté 
 
 `[À COMPLÉTER : décision selon la règle de succès de la section 7]`
 
-`[À COMPLÉTER : export GGUF Q4_K_M et métriques GPU ; « non mesuré » si l'environnement GPU reste indisponible]`
+**Export et environnement GPU** : l'export GGUF Q4_K_M a réussi sur le meilleur adaptateur
+(pas 87) — **1 285 207 680 octets**, SHA-256 tronqué `b22f43a19699b8dc` ; le 2B de base a suivi
+la même chaîne sans adaptateur (`18775d8c64b57371`). llama-server a chargé les deux modèles le
+26/11 à 06:24 avec les options de l'évaluation. Aucune mesure de qualité GPU supplémentaire.
+Source : `eval/results/t3/export.json`.

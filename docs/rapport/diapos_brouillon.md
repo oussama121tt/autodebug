@@ -8,8 +8,8 @@ les diapositives 13 et 14 s'appuient sur `docs/rapport/sections_resultats.md` et
 
 > Les résultats du final sont recopiés de `eval/results/final.md`, `docs/REPRISE.md` et
 > `docs/diagnostic_final.md` (diagnostic **exploratoire**) ; aucune estimation, aucune figure
-> générée, aucun checkpoint lu. Le fine-tuning T3', l'ablation et l'évaluation des explications
-> restent `[À COMPLÉTER]`.
+> générée, aucun checkpoint lu. L'entraînement T3' est renseigné (courbe et export), mais son
+> évaluation, l'ablation et l'évaluation des explications restent `[À COMPLÉTER]`.
 
 Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3 à 5 points affichés.
 
@@ -230,7 +230,9 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Données : 3 000 exemples, 2 796 entraînement et 204 validation, à partir de SWE-smith MIT et SWE-rebench CC BY 4.0.
 - Entrée construite avec le template exact `reproduce.md` ; 193 dépôts répartis sans chevauchement train/validation.
 - Contrôles anti-fuite : 0 fuite de test cible sur 3 000, 0 intersection avec les huit ensembles, format identique 5/5.
-- LoRA `r=16`, `alpha=32`, dropout 0,05, `lr=2e-4`, 2 époques ; succès si taux supérieur et McNemar `p<0,05`. Résultats : `[À COMPLÉTER]`.
+- LoRA `r=16`, `alpha=32`, dropout 0,05, `lr=2e-4`, 2 époques prévues ; succès si taux supérieur et McNemar `p<0,05`.
+- Entraînement : arrêt anticipé au pas **174/348** ; validation **1,3385 → 1,0723** (pas 87, adaptateur gardé) → **1,0926** ; 2 h 03, pic VRAM 8,26 Go, export Q4_K_M réussi.
+- Évaluation reproduction (2B base / 2B + LoRA / 9B) : `[À COMPLÉTER]`.
 
 **Figure proposée** : schéma « données licenciées → prompts gelés → LoRA 2B → évaluation reproduction seule → règle de succès », à produire (`docs/ui/fig_t3.svg`).
 
