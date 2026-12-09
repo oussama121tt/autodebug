@@ -72,6 +72,15 @@
   - **11:46 : explications de référence terminées** : 79/80 faites, 1 ignorée
     (`azure-samples__azure-search-openai-demo-3025` : aucun candidat, ni A1 ni BM25), aucune
     erreur. Sorties versionnées dans `eval/results/baseline_explain/`. Kit A/B lancé à 11:46.
+  - **11:46 : kit A/B** : 21 paires seulement (59 rapports A1 du final sans fiche RootCause,
+    écartés par `build_kit.py` ; liste dans `manifeste.json`). Invites du juge après coupes :
+    17 082 caractères au plus, dans le contexte de 20 480.
+  - **12:05 : juge gpt-oss-20b et score terminés**, chaîne sans erreur : 21/21 paires notées
+    (de 19 à 240 s par paire). Sorties dans `eval/results/explain/` (`notes_juge.*`,
+    `score/score.{json,md}`). Pendant le juge, la RAM libre est descendue sous 1 Go : la veille a
+    créé `data/PAUSE_AUTRE_AGENT` (fonctionnement prévu).
+  - **Toute la file est terminée** (T3', explications de référence, juge). Reste ouvert : la
+    veille RAM tourne encore dans sa fenêtre `cmd` (à fermer quand l'utilisateur le décide).
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
     commande (`Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
     '-NoExit','-File','scripts\chaine_t3.ps1'`) ; chaque passe reprend par tâche.

@@ -1,0 +1,22 @@
+instance_id,annotateur,preference,A_cause,A_emplacement,A_preuves,A_clarte,B_cause,B_emplacement,B_preuves,B_clarte,commentaire
+keras-team__keras-22642,juge_llm,egalite,1,1,1,1,1,1,1,1,les deux explications sont incorrectes
+tox-dev__tox-3904,juge_llm,egalite,1,1,1,1,1,1,1,1,Les deux explications sont incorrectes
+tobymao__sqlglot-7457,juge_llm,egalite,5,3,3,4,5,3,3,4,"Les deux explications décrivent correctement le problème de parsing des arguments nommés dans AI.FORECAST, mais elles pointent vers des symboles incorrects. Elles sont donc équivalentes."
+ucfopen__canvasapi-716,juge_llm,B,4,5,2,4,4,5,4,4,B est légèrement meilleur grâce à des preuves plus solides.
+pycqa__isort-2491,juge_llm,egalite,1,1,1,1,1,1,1,1,Les deux explications ne correspondent pas au patch de référence.
+apache__iceberg-python-3295,juge_llm,B,5,5,3,4,5,5,5,4,B est plus complet
+pandas-dev__pandas-64816,juge_llm,egalite,5,1,1,3,5,1,1,3,les deux explications sont équivalentes
+mempalace__mempalace-1004,juge_llm,egalite,5,5,5,5,5,5,5,5,Les deux explications sont tout à fait correctes et complètes.
+tox-dev__tox-3931,juge_llm,B,2,3,2,2,2,3,2,3,B est légèrement plus précis et clair
+tox-dev__tox-3846,juge_llm,egalite,1,1,1,4,1,1,1,4,"Les deux explications sont incorrectes, mais lisibles."
+koxudaxi__datamodel-code-generator-3046,juge_llm,A,5,3,3,3,2,3,2,3,Explication A est plus précise et alignée sur le patch.
+pallets__click-3239,juge_llm,egalite,3,1,1,2,3,1,1,2,Les deux explications sont incorrectes sur l'emplacement et les preuves.
+nesquena__hermes-webui-2056,juge_llm,A,3,4,4,4,3,4,3,3,Explication A est plus précise
+conan-io__conan-19750,juge_llm,B,2,4,3,4,5,4,3,4,B est la meilleure explication
+zauberzeug__nicegui-5858,juge_llm,egalite,5,5,3,4,5,5,3,4,Les deux explications sont équivalentes.
+tobymao__sqlglot-7187,juge_llm,egalite,4,3,3,4,4,3,3,4,Les deux explications sont équivalentes.
+koxudaxi__datamodel-code-generator-3070,juge_llm,B,1,1,1,2,2,1,1,2,B est légèrement meilleur sur la cause
+tobymao__sqlglot-7479,juge_llm,egalite,1,5,1,2,1,5,1,2,Les deux explications sont incorrectes sur la cause.
+destine-climate-dt__aqua-2768,juge_llm,egalite,1,1,1,1,1,1,1,1,Les deux explications ne correspondent pas aux modifications apportées par le patch de référence.
+vprusso__toqito-1538,juge_llm,A,1,5,1,4,1,5,1,2,explication A plus détaillée malgré inexactitude
+scikit-learn__scikit-learn-33565,juge_llm,egalite,3,2,2,3,3,2,2,3,Les deux explications sont équivalentes.

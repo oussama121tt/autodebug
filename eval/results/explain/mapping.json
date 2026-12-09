@@ -1,0 +1,107 @@
+{
+  "apache__iceberg-python-3295": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "conan-io__conan-19750": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "destine-climate-dt__aqua-2768": {
+    "A": "A1",
+    "B": "reference",
+    "graine": 42
+  },
+  "keras-team__keras-22642": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "koxudaxi__datamodel-code-generator-3046": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "koxudaxi__datamodel-code-generator-3070": {
+    "A": "A1",
+    "B": "reference",
+    "graine": 42
+  },
+  "mempalace__mempalace-1004": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "nesquena__hermes-webui-2056": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "pallets__click-3239": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "pandas-dev__pandas-64816": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "pycqa__isort-2491": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "scikit-learn__scikit-learn-33565": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "tobymao__sqlglot-7187": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "tobymao__sqlglot-7457": {
+    "A": "A1",
+    "B": "reference",
+    "graine": 42
+  },
+  "tobymao__sqlglot-7479": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "tox-dev__tox-3846": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "tox-dev__tox-3904": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "tox-dev__tox-3931": {
+    "A": "A1",
+    "B": "reference",
+    "graine": 42
+  },
+  "ucfopen__canvasapi-716": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  },
+  "vprusso__toqito-1538": {
+    "A": "A1",
+    "B": "reference",
+    "graine": 42
+  },
+  "zauberzeug__nicegui-5858": {
+    "A": "reference",
+    "B": "A1",
+    "graine": 42
+  }
+}

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche d'annotation — conan-io__conan-19750</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { margin: 0 auto; max-width: 1180px; padding: 1.2rem; color: #1b1f24; background: #f7f8fa; }
+    h1 { font-size: 1.35rem; margin-bottom: .2rem; }
+    h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+    h3 { font-size: 1rem; margin: 0 0 .5rem; }
+    a { color: #174a7e; }
+    .meta { color: #5c6670; font-size: .9rem; margin-bottom: 1rem; }
+    .rappel { border-left: 4px solid #174a7e; background: #eef4fa; padding: .6rem .9rem; margin: .8rem 0; }
+    .colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .carte { background: #fff; border: 1px solid #d6dbe1; border-radius: 8px; padding: .9rem; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: .86rem; line-height: 1.45; }
+    .explication { min-height: 12rem; background: #fafbfc; border: 1px solid #e3e7eb; border-radius: 6px; padding: .7rem; }
+    details { background: #fff; border: 1px solid #d6dbe1; border-radius: 8px; padding: .6rem .9rem; margin: .8rem 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    label { display: inline-block; margin: .25rem .7rem .25rem 0; font-size: .92rem; }
+    select, input[type="text"], textarea { font: inherit; padding: .3rem .4rem; }
+    textarea { width: 100%; min-height: 4rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+    th, td { border-bottom: 1px solid #dfe4e9; padding: .35rem .45rem; text-align: left; }
+    th:not(:first-child), td:not(:first-child) { text-align: center; width: 6rem; }
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+    button { font: inherit; padding: .45rem .8rem; cursor: pointer; }
+    #statut { font-weight: 600; }
+    @media (max-width: 760px) { .colonnes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1 id="titre">Fiche d'annotation</h1>
+  <div class="meta" id="meta"></div>
+  <div class="rappel">
+    Noter A et B sur quatre critères de 1 à 5, puis donner une préférence globale. Le patch de
+    référence est ouvert pour vous, jamais pour l'agent. Aucune fiche ne révèle sa source.
+    <a href="../grille.md">Grille complète</a>.
+  </div>
+
+  <details>
+    <summary>Issue</summary>
+    <pre id="issue"></pre>
+  </details>
+  <details>
+    <summary>Cinq fonctions proposées au proposeur</summary>
+    <ol id="candidats"></ol>
+  </details>
+  <details>
+    <summary>Patch de référence (étalon de l'annotateur)</summary>
+    <pre id="patch"></pre>
+  </details>
+
+  <div class="colonnes">
+    <section class="carte" id="carte-A">
+      <h3>Explication A</h3>
+      <pre class="explication" id="texte-A"></pre>
+      <table>
+        <thead><tr><th>Critère</th><th>Note</th></tr></thead>
+        <tbody id="notes-A"></tbody>
+      </table>
+    </section>
+    <section class="carte" id="carte-B">
+      <h3>Explication B</h3>
+      <pre class="explication" id="texte-B"></pre>
+      <table>
+        <thead><tr><th>Critère</th><th>Note</th></tr></thead>
+        <tbody id="notes-B"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <h2>Préférence globale et commentaire</h2>
+  <label>Annotateur : <input type="text" id="annotateur" placeholder="nom ou initiales"></label>
+  <label>Préférence :
+    <select id="preference">
+      <option value="">— choisir —</option>
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="egalite">Égalité</option>
+    </select>
+  </label>
+  <p><label>Commentaire :<br><textarea id="commentaire" placeholder="Doutes, éléments vérifiés, désaccord éventuel"></textarea></label></p>
+
+  <div class="actions">
+    <button id="sauvegarder" type="button">Sauvegarder localement</button>
+    <button id="exporter" type="button">Exporter CSV</button>
+    <span id="statut"></span>
+  </div>
+  <p>Fichier hors ligne : les données sont intégrées à la page, aucun réseau n'est utilisé.</p>
+
+  <script>
+    const data = {"instance_id": "conan-io__conan-19750", "ensemble": "final", "issue": "[bug] AssertionError when doing `conan install` (`assert not require.version_range`)\n### Describe the bug\n\n```\n$ conan version\nversion: 2.26.2\nconan_path: /home/fschoenm/.local/bin/conan\npython\n  version: 3.13.7\n  sys_version: 3.13.7 (main, Mar  3 2026, 12:19:54) [GCC 15.2.0]\n  sys_executable: /home/fschoenm/.local/share/uv/tools/conan/bin/python3\n  is_frozen: False\n  architecture: x86_64\nsystem\n  version: #14-Ubuntu SMP PREEMPT_DYNAMIC Fri Jan  9 17:01:16 UTC 2026\n  platform: Linux-6.17.0-14-generic-x86_64-with-glibc2.42\n  system: Linux\n  release: 6.17.0-14-generic\n  cpu:\n```\n\n### How to reproduce it\n\nI wanted to update a conan.lock (with `conan install ... --lockfile-partial --lockfile-out conan.lock`) and got the following assertion/error. Maybe there's a conflict between catch2 package versions somewhere (3.6.0 vs 3.13.0) but I think it shouldn't result in an assertion + stack trace but in a clear error message?\n\n(I'm actually confused why it wants to downloads catch2 3.6.0 as that's a `test_requires` and in my understanding should be skipped or invisible from other packages. I don't know why conan decided to use it here.)\n\n```\n======== Computing dependency graph ========\nConnecting to remote 'keen-cache' anonymously\ncatch2/3.6.0: Not found in local cache, looking in remotes...\ncatch2/3.6.0: Checking remote: keen-cache\ncatch2/3.6.0: Downloaded recipe revision 819bc5a82c2cb626916fc18ee1dbc45f\ncatch2/3.13.0: Not found in local cache, looking in remotes...\ncatch2/3.13.0: Checking remote: keen-cache\ncatch2/3.13.0: Downloaded recipe revision 54042604b2ac1d1ede63a53519806cf1\nERROR: Traceback (most recent call last):\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/cli/cli.py\", line 297, in main\n    cli.run(args)\n    ~~~~~~~^^^^^^\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/cli/cli.py\", line 194, in run\n    command.run(self._conan_api, args[0][1:])\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/cli/command.py\", line 197, in run\n    info = self._method(conan_api, parser, *args)\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/cli/commands/install.py\", line 48, in install\n    deps_graph, lockfile, install_error = _run_install_command(conan_api, args, cwd)\n                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/cli/commands/install.py\", line 84, in _run_install_command\n    deps_graph = gapi.load_graph_consumer(path, args.name, args.version, args.user, args.channel,\n                                          profile_host, profile_build, lockfile, remotes,\n                                          args.update, is_build_require=args.build_require)\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/api/subapi/graph.py\", line 161, in load_graph_consumer\n    deps_graph = self.load_graph(root_node, profile_host=profile_host,\n                                 profile_build=profile_build, lockfile=lockfile,\n                                 remotes=remotes, update=update, check_update=check_updates)\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/api/subapi/graph.py\", line 193, in load_graph\n    deps_graph = builder.load_graph(root_node, profile_host, profile_build, lockfile)\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/internal/graph/graph_builder.py\", line 55, in load_graph\n    new_node = self._expand_require(require, node, dep_graph, profile_host,\n                                    profile_build, graph_lock)\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/internal/graph/graph_builder.py\", line 107, in _expand_require\n    new_node = self._create_new_node(node, require, graph, profile_host, profile_build,\n                                     graph_lock)\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/internal/graph/graph_builder.py\", line 420, in _create_new_node\n    node.propagate_downstream(require, new_node, graph.visibility_conflicts)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/fschoenm/.local/share/uv/tools/conan/lib/python3.13/site-packages/conan/internal/graph/graph.py\", line 139, in propagate_downstream\n    assert not require.version_range  # No ranges slip into transitive_deps definitions\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n\nERROR:\n```\n\n## Additional acceptance criteria\n- Entries in profile `[platform_requires]` and `[platform_tool_requires]` must use exact package references, not version ranges.\n- If either section contains a version range, Conan must fail with a normal profile-reading error that identifies the offending section and reference.\n- The CLI output for this case must not expose `AssertionError` or an internal traceback as the primary failure.\n", "candidats": ["conan/api/subapi/graph.py::GraphAPI.load_graph_consumer", "conan/api/subapi/graph.py::GraphAPI.load_graph", "conan/internal/graph/graph_builder.py::DepsGraphBuilder._create_new_node", "conan/internal/graph/graph_builder.py::DepsGraphBuilder._expand_require", "conan/cli/commands/install.py::_run_install_command"], "patch": "diff --git a/conan/internal/api/profile/profile_loader.py b/conan/internal/api/profile/profile_loader.py\nindex 61342c293e2..5de78063094 100644\n--- a/conan/internal/api/profile/profile_loader.py\n+++ b/conan/internal/api/profile/profile_loader.py\n@@ -245,8 +245,16 @@ def get_profile(profile_text, base_profile=None):\n         if doc.system_tools:\n             ConanOutput().warning(\"Profile [system_tools] is deprecated,\"\n                                   \" please use [platform_tool_requires]\")\n-        platform_tool_requires = [RecipeReference.loads(r) for r in doc_platform_tool_requires.splitlines()]\n-        platform_requires = [RecipeReference.loads(r) for r in doc_platform_requires.splitlines()]\n+\n+        def parse_replaces(replaces):\n+            result = [RecipeReference.loads(r) for r in replaces.splitlines()]\n+            errors = [r for r in result if str(r.version).startswith(\"[\")]\n+            if errors:\n+                raise ConanException(\"Profile [platform_requires]/[platform_tool_requires] must \"\n+                                     f\"be exact versions, not version ranges: {errors}\")\n+            return result\n+        platform_tool_requires = parse_replaces(doc_platform_tool_requires)\n+        platform_requires = parse_replaces(doc_platform_requires)\n \n         def load_replace(doc_replace_requires):\n             result = {}\n", "A": "L'assertion échoue car une version de dépendance (catch2) est résolue avec un intervalle de version (range) au lieu d'une référence exacte, ce qui indique que la résolution des dépendances n'a pas correctement normalisé ou résolu les versions avant la propagation, permettant à un range de 'slip' dans la définition des dépendances transitives.\n\nFichier : conan/internal/graph/graph.py\nSymbole : Node.propagate_downstream\nLigne : 139\n\nPreuves :\n1. L'assertion `assert not require.version_range` échoue car `require.version_range` est vrai pour la dépendance catch2, indiquant que la version n'a pas été résolue en une référence exacte avant la propagation. (conan/internal/graph/graph.py:139)\n2. L'appel à `propagate_downstream` se fait depuis `_create_new_node`, après la tentative de résolution (`self._resolver.resolve`), mais l'erreur survient ici, suggérant que la résolution n'a pas produit une référence exacte ou que le range a été propagé incorrectement. (conan/internal/graph/graph_builder.py:420)\n3. Le flux d'exécution arrive ici depuis `_expand_require`, où la dépendance est étendue, confirmant que le nœud est créé avec une exigence contenant un range. (conan/internal/graph/graph_builder.py:107)", "B": "L'assertion échoue car le code suppose que les versions de plage (ranges) ne doivent jamais apparaître dans les définitions de dépendances transitives, mais le profil `[platform_requires]` contient une plage (`dep/[>=1.0]`) qui est propagée sans être résolue ou rejetée avant d'atteindre cette vérification.\n\nFichier : conan/internal/graph/graph.py\nSymbole : Node.propagate_downstream\nLigne : 139\n\nPreuves :\n1. L'assertion `assert not require.version_range` échoue car `require` provient d'un profil `[platform_requires]` contenant une plage de version non résolue. (conan/internal/graph/graph.py:139)\n2. L'appel à `propagate_downstream` se fait depuis `_create_new_node`, indiquant que la propagation de la dépendance (incluant sa plage) a eu lieu avant cette vérification. (conan/internal/graph/graph_builder.py:420)", "criteres": ["cause", "emplacement", "preuves", "clarte"]};
+    const NOMS = {
+      cause: "Cause correcte",
+      emplacement: "Emplacement correct",
+      preuves: "Preuves vérifiables et pertinentes",
+      clarte: "Clarté"
+    };
+    const CLES = data.criteres;
+    const CHAMP = "annotation_explain_" + data.instance_id;
+    const statut = document.getElementById("statut");
+
+    function dire(message) { statut.textContent = message; }
+
+    document.getElementById("titre").textContent = "Fiche d'annotation — " + data.instance_id;
+    document.getElementById("meta").textContent = "Ensemble : " + data.ensemble + " — graine 42 — une fiche par tâche";
+    document.getElementById("issue").textContent = data.issue;
+    document.getElementById("patch").textContent = data.patch;
+    document.getElementById("texte-A").textContent = data.A;
+    document.getElementById("texte-B").textContent = data.B;
+    const liste = document.getElementById("candidats");
+    data.candidats.forEach(function (c) {
+      const li = document.createElement("li");
+      li.textContent = c;
+      liste.appendChild(li);
+    });
+
+    CLES.forEach(function (critere) {
+      ["A", "B"].forEach(function (cote) {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.textContent = NOMS[critere] || critere;
+        const td = document.createElement("td");
+        const select = document.createElement("select");
+        select.id = "note_" + cote + "_" + critere;
+        const vide = document.createElement("option");
+        vide.value = "";
+        vide.textContent = "—";
+        select.appendChild(vide);
+        for (let n = 1; n <= 5; n++) {
+          const option = document.createElement("option");
+          option.value = String(n);
+          option.textContent = String(n);
+          select.appendChild(option);
+        }
+        td.appendChild(select);
+        tr.appendChild(th);
+        tr.appendChild(td);
+        document.getElementById("notes-" + cote).appendChild(tr);
+      });
+    });
+
+    function valeurs() {
+      const out = {
+        instance_id: data.instance_id,
+        annotateur: document.getElementById("annotateur").value.trim(),
+        preference: document.getElementById("preference").value,
+        commentaire: document.getElementById("commentaire").value.trim(),
+        horodatage: new Date().toISOString()
+      };
+      CLES.forEach(function (critere) {
+        ["A", "B"].forEach(function (cote) {
+          out[cote + "_" + critere] = document.getElementById("note_" + cote + "_" + critere).value;
+        });
+      });
+      return out;
+    }
+
+    function charger() {
+      try {
+        const brut = localStorage.getItem(CHAMP);
+        if (!brut) return;
+        const v = JSON.parse(brut);
+        document.getElementById("annotateur").value = v.annotateur || "";
+        document.getElementById("preference").value = v.preference || "";
+        document.getElementById("commentaire").value = v.commentaire || "";
+        CLES.forEach(function (critere) {
+          ["A", "B"].forEach(function (cote) {
+            document.getElementById("note_" + cote + "_" + critere).value = v[cote + "_" + critere] || "";
+          });
+        });
+        dire("Annotation locale restaurée.");
+      } catch (e) { dire("Restauration impossible : " + e.message); }
+    }
+
+    function cellule(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+
+    function exporter() {
+      const v = valeurs();
+      if (!v.annotateur) { dire("Indiquer un annotateur avant l'export."); return; }
+      if (!v.preference) { dire("Choisir la préférence globale avant l'export."); return; }
+      for (const critere of CLES) {
+        for (const cote of ["A", "B"]) {
+          if (!v[cote + "_" + critere]) { dire("Noter les quatre critères pour A et B."); return; }
+        }
+      }
+      const colonnes = [
+        "instance_id", "annotateur", "preference", "commentaire", "horodatage"
+      ];
+      CLES.forEach(function (critere) {
+        colonnes.push("A_" + critere, "B_" + critere);
+      });
+      const csv = "\ufeff" + [
+        colonnes.map(cellule).join(","),
+        colonnes.map(function (c) { return cellule(v[c]); }).join(",")
+      ].join("\r\n") + "\r\n";
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = data.instance_id + "_" + v.annotateur.replace(/[^\w-]+/g, "_") + "_annotation.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      localStorage.setItem(CHAMP, JSON.stringify(v));
+      dire("CSV exporté.");
+    }
+
+    document.getElementById("sauvegarder").addEventListener("click", function () {
+      localStorage.setItem(CHAMP, JSON.stringify(valeurs()));
+      dire("Annotation sauvegardée dans ce navigateur.");
+    });
+    document.getElementById("exporter").addEventListener("click", exporter);
+    charger();
+  </script>
+</body>
+</html>
