@@ -54,6 +54,21 @@
   - **Règle de succès écrite avant mesure** (2B + LoRA > 2B de base) : **non remplie, T3' est un
     échec** (5 < 6). Comparaison avec le 9B : descriptive.
   - Suite : explications de référence (9B) puis juge `gpt-oss-20b`, lancés de la même manière.
+- **11:28, `scripts/chaine_explain.ps1` lancé** (fenêtre à part, `Start-Process`) : llama-server 9B
+  → `eval.explain_eval.baseline_explain` (80 tâches du final, sortie
+  `eval/results/baseline_explain/`) → contrôle (aucune erreur dans `etat.log`) → arrêt du 9B →
+  `build_kit.py --set final` (graine 42, sortie `eval/results/explain/`) → llama-server
+  gpt-oss-20b → `juge.py` → contrôle (toutes les paires notées) → `score.py` (notes du juge en
+  `--csv`, sans annotations humaines) dans `eval/results/explain/score/`. Arrêt à la première
+  erreur, serveur arrêté dans tous les cas. Journaux : `data/e4/chaine_explain.log` et un par
+  étape (`baseline_explain.log`, `build_kit.log`, `juge_explain.log`, `score_explain.log`,
+  `llama_9b_explain.log`, `llama_gptoss.log`). Relance : même commande que `chaine_t3.ps1` avec
+  `scripts\chaine_explain.ps1` (chaque étape reprend où elle s'était arrêtée).
+  - **Réglage du serveur du juge (infrastructure, choisi avant toute note)** : gpt-oss-20b (12 Go)
+    ne tient pas en VRAM (8 Go) : `-ngl 99 -ncmoe 10` (experts de 10 couches sur le CPU),
+    contexte 20 480, `-np 1`, autres options identiques à l'évaluation. Essai du 09/12 : chargé
+    en 8 s, 7,6 Go de VRAM, invite de 6 263 tokens + 300 en sortie en 23 s. Prompt, température
+    0, graine 42 et coupes du juge inchangés.
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
     commande (`Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
     '-NoExit','-File','scripts\chaine_t3.ps1'`) ; chaque passe reprend par tâche.
