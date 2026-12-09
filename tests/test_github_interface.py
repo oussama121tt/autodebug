@@ -125,6 +125,20 @@ def test_formulaire_propose_les_deux_entrees(tmp_path, monkeypatch):
     assert "/entree-static/js/entree.js" in html  # script hors du périmètre gelé
 
 
+def test_create_app_apres_remplacement_par_cmd_ui(tmp_path, monkeypatch):
+    """``cmd_ui`` remplace ``app_gel.create_app`` par la fabrique d'entrée : elle ne doit pas
+    s'appeler elle-même (RecursionError constatée en démonstration le 09/12/2026)."""
+    from autodebug.ui import app as app_gel
+
+    _online(monkeypatch)
+    monkeypatch.setattr(app_gel, "create_app", create_app)
+    client = TestClient(
+        app_gel.create_app(manager=EntryRunManager(root=tmp_path / "runs")),
+        base_url="http://127.0.0.1",
+    )
+    assert 'name="source" value="github"' in client.get("/").text
+
+
 def test_source_locale_passe_la_copie_de_travail_au_pipeline(tmp_path, monkeypatch):
     _online(monkeypatch)
     original = _depot(tmp_path)
