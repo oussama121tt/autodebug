@@ -1,10 +1,10 @@
 # Fine-tuning T3' — section de rapport (brouillon)
 
 > Brouillon pré-enregistré : la méthode et la règle de succès sont écrites **avant** toute mesure
-> sur `dev_easy`. Les résultats d'entraînement sont remplis (§ 5.1) depuis `eval/results/t3/` ; les
-> résultats d'évaluation restent `[À COMPLÉTER]` jusqu'à la publication des statistiques T3'. Aucun
-> résultat de `final.txt` / `ablation.txt` n'est lu ni reporté ici. Ce brouillon n'exécute ni GPU,
-> ni Podman, ni llama-server : seul un test à blanc sur deux dépôts jouets a été fait (voir § 6).
+> sur `dev_easy`. Les résultats d'entraînement (§ 5.1), d'évaluation (§ 8) et l'analyse
+> exploratoire de l'échec (§ 8.1) sont remplis depuis `eval/results/t3/`. Aucun résultat de
+> `final.txt` / `ablation.txt` n'est lu ni reporté ici. Ce brouillon n'exécute ni GPU, ni Podman, ni
+> llama-server : seul un test à blanc sur deux dépôts jouets a été fait (voir § 6).
 
 ## 1. Objectif
 
@@ -137,17 +137,67 @@ preuve d'équivalence. Le nombre de tâches sans verdict est indiqué à côté 
 
 ## 8. Résultats
 
-`[À COMPLÉTER : nombre de tâches réellement évaluées par modèle, 39 au maximum]`
+Les **39 tâches** appariées ont été évaluées pour les trois modèles (39/39 générations, aucune erreur
+d'infrastructure ; reprise `f26c857`). Le juge est le **9B** pour les trois, en seconde passe : un
+rejet du juge est un échec, sans nouvel essai. Les taux ci-dessous ne sont donc pas ceux de l'agent.
 
-| Modèle | Tâches | Réussites | Taux | IC 95 % (Wilson) |
-|---|---:|---:|---:|---|
-| 2B base | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` |
-| 2B + LoRA | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` |
-| 9B (référence) | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` | `[À COMPLÉTER]` |
+| Modèle | Tâches | Passent v2 avant juge | Réussites | Taux | IC 95 % (Wilson) |
+|---|---:|---:|---:|---:|---|
+| 2B base | 39 | 15 | 6 | 15,4 % | [7,3 ; 29,7 %] |
+| 2B + LoRA | 39 | 8 | 5 | 12,8 % | [5,6 ; 26,7 %] |
+| 9B (référence) | 39 | 24 | 17 | 43,6 % | [29,3 ; 59,0 %] |
 
-`[À COMPLÉTER : McNemar — paires appariées, base réussi / LoRA échoué, base échoué / LoRA réussi, p exact bilatéral]`
+Le 9B est une **référence descriptive**, exclue de la règle de succès. Source :
+`eval/results/t3/t3_stats.md` et `eval/results/t3/t3_stats.json`, commit `b81fccc` sur
+`origin/f-agent`.
 
-`[À COMPLÉTER : décision selon la règle de succès de la section 7]`
+**McNemar exact bilatéral, 2B base contre 2B + LoRA, sur les tâches appariées** : 39 paires ;
+2B base réussi / LoRA échoué : **3** ; 2B base échoué / LoRA réussi : **2** ; p exact bilatéral :
+**1,0000**.
+
+**Décision selon la règle de la section 7** : la règle **n'est pas remplie**. Le taux du 2B + LoRA
+(5/39 = 12,8 %) n'est pas supérieur à celui du 2B de base (6/39 = 15,4 %) ; le test de McNemar ne
+montre aucune différence détectable (3 paires contre 2, p = 1,0000) et les intervalles de Wilson se
+recouvrent largement. C'est un **résultat négatif** : l'hypothèse d'un gain du LoRA sur la
+reproduction seule n'est pas soutenue par ces 39 tâches. On ne conclut pas non plus à une
+équivalence : l'échantillon est petit, le critère est binaire et les IC sont larges.
+
+### 8.1 Analyse de l'échec (exploratoire)
+
+Source : [`eval/results/t3/analyse_echec.md`](../../eval/results/t3/analyse_echec.md), commit
+`41389c9`, script `eval/t3_analyse_echec.py` (lecture seule, CPU ; sortie
+`data/t3_eval/analyse_echec.json`). Analyse écrite **après** la lecture du résultat ; elle est
+**exploratoire** et ne change ni la règle de la section 7 ni le résultat négatif ci-dessus.
+
+| Issue par tâche (39 par modèle) | 2B base | 2B + LoRA | 9B |
+|---|---:|---:|---:|
+| Réussite (v2 puis juge) | 6 | 5 | 17 |
+| Rejet par le juge 9B | 9 | 3 | 7 |
+| Réponse mal formée (JSON coupé) | 17 | 13 | 1 |
+| Erreur d'import ou de syntaxe | 1 | 3 | 4 |
+| API privée | 4 | 4 | 7 |
+| Test qui passe sur le code bogué | 0 | 2 | 3 |
+| Test qui échoue pour une autre raison | 2 | 9 | 0 |
+
+Principaux constats (détail, exemples et limites dans la source) :
+
+- **Réponses coupées et boucles** : toutes les réponses invalides s'arrêtent à **1 500 tokens**
+  (2B : 153/196 appels ; LoRA : 120/183 ; 9B : 6/78) ; la fin répète souvent le même segment.
+- **Le LoRA échoue autrement** : sorties valides plus courtes (médiane **117 tokens** contre 289),
+  moins de tests qui passent v2 (**8** contre 15) et surtout des fixtures absentes (13 essais),
+  `ImportError` (12) et `NameError` (8).
+- **Fixtures héritées** : **947/2 796 tests attendus (34 %)** sont des fonctions avec arguments dans
+  l'entraînement ; le LoRA reproduit ce motif dans **22/63 sorties valides (35 %)**, contre 1/43
+  pour la base et 1/72 pour le 9B. Lien plausible, non démontré.
+- **Prompts** : un tiers des appels des 2B dépasse **4 096 tokens** de prompt (2B : 68/196, 35 % ;
+  LoRA : 57/183, 31 % ; 9B : 10/78, 13 %), alors que l'entraînement s'est fait sur 4 096 tokens au
+  plus.
+- **Domaine** : **67 %** de l'entraînement est synthétique (SWE-smith) ; l'évaluation est à **100 %**
+  réelle (SWE-rebench). Perte de validation par source : **non mesurée**.
+- **Juge** : rejette 9/15 tests v2 de la base, 3/8 du LoRA et 7/24 du 9B.
+
+Limites : analyse a posteriori, catégories définies dans le script, 39 tâches par modèle, aucun
+test, classement par dernier essai, causes proposées non démontrées.
 
 **Export et environnement GPU** : l'export GGUF Q4_K_M a réussi sur le meilleur adaptateur
 (pas 87) — **1 285 207 680 octets**, SHA-256 tronqué `b22f43a19699b8dc` ; le 2B de base a suivi

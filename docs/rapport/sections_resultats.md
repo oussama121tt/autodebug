@@ -126,4 +126,11 @@ Le goulot est la **génération du correctif, pas la sélection** : 0 des 88 can
 
 ## 5. Suite attendue
 
-[À COMPLÉTER — T3']
+T3' (reproduction seule, 39 tâches appariées) : 2B + LoRA 5/39 (12,8 %) contre 2B base 6/39
+(15,4 %), McNemar 3 / 2, p = 1,0000 ; 9B 17/39 (43,6 %), descriptif. La règle pré-enregistrée
+n'est pas remplie : résultat négatif, sans conclusion d'équivalence. L'analyse exploratoire de
+l'échec est publiée dans `eval/results/t3/analyse_echec.md` (commit `41389c9`) : réponses coupées
+en boucle à 1 500 tokens (2B : 153/196 appels ; LoRA : 120/183), fixtures apprises (22/63 sorties
+valides du LoRA contre 1/43 pour la base), un tiers des prompts des 2B au-delà de 4 096 tokens,
+67 % d'entraînement synthétique. Ces causes restent des hypothèses compatibles avec les fichiers ;
+elles ne changent ni la règle ni le résultat négatif.

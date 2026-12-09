@@ -7,10 +7,11 @@ les diapositives 13 et 14 s'appuient sur `docs/rapport/sections_resultats.md` et
 `docs/diagnostic_final.md`.
 
 > Les résultats du final sont recopiés de `eval/results/final.md`, `docs/REPRISE.md` et
-> `docs/diagnostic_final.md` (diagnostic **exploratoire**) ; aucune estimation, aucune figure
-> générée, aucun checkpoint lu. L'entraînement T3' est renseigné (courbe et export) ; son évaluation
-> et celle des explications restent `[À COMPLÉTER]`. L'ablation a été arrêtée (0 tâche terminée) et
-> est documentée comme écart au protocole.
+> `docs/diagnostic_final.md` (diagnostic **exploratoire**) ; aucune estimation, aucun checkpoint lu.
+> L'entraînement, l'évaluation T3' (résultat négatif, 5/39 contre 6/39) et son analyse
+> exploratoire de l'échec sont renseignés, ainsi que les 21 paires d'explications (deux annotateurs
+> LLM). Il ne reste qu'une case : `[À COMPLÉTER — accord humain]`. L'ablation a été arrêtée
+> (0 tâche terminée) et est documentée comme écart au protocole.
 
 Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3 à 5 points affichés.
 
@@ -111,7 +112,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Le test est validé par le critère v2, puis jugé cohérent avec l'issue.
 - L'exécution se fait dans un instantané local ou un conteneur isolé, puis remise à zéro.
 - Le test retenu sert de signal à la localisation et à la validation du patch.
-- Taux de reproduction : `[À COMPLÉTER]`.
+- Taux de reproduction : **22/79** = 28 % [Wilson 95 % : 19 ; 39 %]. `[F]`
 
 **Figure proposée** : schéma « issue → test proposé → exécution isolée → juge v2 → test retenu », à produire (`docs/ui/fig_repro.svg`).
 
@@ -126,7 +127,9 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Classement au niveau symbole ; le rang d'un fichier est le meilleur rang de ses symboles.
 - La variante v4 exclut les tests du corpus BM25 avant IDF et normalisation de longueur.
 - Métriques : Acc@1, Acc@5, MRR ; ablation possible avec `AUTODEBUG_LOC=bm25`.
-- Résultats et comparaison v1/v4 : `[À COMPLÉTER]`.
+- Résultats : sur 399 paires, Acc@1 0,5915 [0,5439 ; 0,6391], Acc@5 0,8221 [0,7845 ; 0,8571],
+  MRR 0,6914 [0,6542 ; 0,7289] en v1 ; v4 équivalent (McNemar p = 1,0000). Sur le final, Acc@5
+  fichier 58/79 contre BM25 57/79, fonction 37/79 contre 34/79. `[F] [L]`
 
 **Figure proposée** : graphique en barres Acc@1 / Acc@5 / MRR avec IC 95 %, reconstruit depuis `eval/results/loc_pairs/`.
 
@@ -141,9 +144,12 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Le juge v2 vérifie la cohérence de l'explication avec le test et le code observé.
 - Comparaison en aveugle A/B : graine 42, mapping d'anonymisation séparé.
 - Grille en quatre critères plus préférence globale, sans étiquette d'origine visible.
-- Résultats d'annotation : `[À COMPLÉTER]` ; accord inter-passes et accord humain non mesurés.
+- Résultats : **21 paires** (A1 n'explique que s'il a reproduit) ; préférences A1 4 / référence 4 /
+  égalité 13 chez chacun des deux annotateurs ; notes proches (cause 2,81 contre 2,86 ; preuves
+  2,14 contre 2,05) ; Wilcoxon non informatif (p ≥ 0,5) ; accord inter-annotateurs kappa 0,19 à
+  0,60 selon le critère. Deux annotateurs LLM, aucun humain : `[À COMPLÉTER — accord humain]`. `[E]`
 
-**Figure proposée** : flux A/B anonymisé « fiche agent / fiche référence → grille → CSV », à produire (`docs/ui/fig_explication.svg`).
+**Figure proposée** : `fig_explication.png` et `fig_explications_scores.png` (notes par critère) ; flux A/B anonymisé en rappel.
 
 **Notes orales** : « On juge l'explication contre la référence sans savoir d'où vient la fiche. C'est le seul moyen d'éviter que le nom du modèle influence la note. »
 
@@ -156,7 +162,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Le prompt interdit de modifier les tests ou des fichiers hors contexte.
 - La validation rejoue reproduction et tests existants ; sinon le patch est marqué « NON VÉRIFIÉ par reproduction ».
 - Podman applique avec `git apply` et remet à zéro avec `git checkout -- .` / `git clean -fd`.
-- Le harnais applique `test_patch`, lit le résumé `-rA` ; taux strict et ajusté : `[À COMPLÉTER]`.
+- Le harnais applique `test_patch`, lit le résumé `-rA` ; taux strict **0/73**, ajusté **0/79**. `[F]`
 
 **Figure proposée** : pipeline « candidats → sandbox → reproduction + non-régression → sélection → rapport », avec capture `docs/ui/rapport-clair.png`.
 
@@ -201,9 +207,10 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - A0 (évaluations fiables) : **3/73** et **3/79** = 4 % [Wilson 95 % : 1 ; 11 %] ; McNemar exact : 3 paires A0 seul / 0 A1 seul, **p = 0,25**. `[F]`
 - Reproduction A1 : **22/79** = 28 % [19 ; 39 %] ; **88 candidats** produits, **0 patch sélectionné**. `[F] [R]`
 - Localisation Acc@5 : fichier **58/79** (73 %) contre BM25 **57/79** ; fonction **37/79** (47 %) contre **34/79**. `[F]`
-- Réserves : environnement invalide 1/80, ablation arrêtée (0 tâche terminée, écart § 6), T3' `[À COMPLÉTER]` ; aucune estimation. `[F] [P] [R]`
+- Réserves : environnement invalide 1/80 ; ablation arrêtée (0 tâche terminée, écart § 6) ; T3'
+  négatif (5/39 contre 6/39, p = 1,0000) ; aucune estimation. `[F] [P] [R]`
 
-**Figure proposée** : tableau « résolu / reproduction / localisation » recopié de `docs/rapport/sections_resultats.md` §§ 1.1-1.3 ; aucune figure générée, aucun checkpoint lu.
+**Figure proposée** : tableau « résolu / reproduction / localisation » recopié de `docs/rapport/sections_resultats.md` §§ 1.1-1.3, et `fig_resultats_final.png` (A0 contre A1) ; aucun checkpoint lu.
 
 **Notes orales** : « Le résultat est négatif : A1 ne résout aucune tâche, A0 en résout trois, avec p = 0,25. Les intervalles sont larges : je ne conclus pas à une supériorité de l'un ou l'autre. »
 
@@ -233,9 +240,15 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 - Contrôles anti-fuite : 0 fuite de test cible sur 3 000, 0 intersection avec les huit ensembles, format identique 5/5.
 - LoRA `r=16`, `alpha=32`, dropout 0,05, `lr=2e-4`, 2 époques prévues ; succès si taux supérieur et McNemar `p<0,05`.
 - Entraînement : arrêt anticipé au pas **174/348** ; validation **1,3385 → 1,0723** (pas 87, adaptateur gardé) → **1,0926** ; 2 h 03, pic VRAM 8,26 Go, export Q4_K_M réussi.
-- Évaluation reproduction (2B base / 2B + LoRA / 9B) : `[À COMPLÉTER]`.
+- Évaluation reproduction : 2B base **6/39** (15,4 %), 2B + LoRA **5/39** (12,8 %), 9B **17/39**
+  (43,6 %, descriptif) ; McNemar 3 / 2, **p = 1,0000** : règle non remplie, **résultat négatif**.
+- Analyse exploratoire de l'échec (publiée) : réponses coupées en boucle à 1 500 tokens (2B :
+  153/196 appels ; LoRA : 120/183), fixtures apprises (22/63 sorties valides du LoRA contre 1/43
+  pour la base), un tiers des prompts des 2B au-delà de 4 096 tokens, 67 % d'entraînement
+  synthétique. Causes compatibles avec les fichiers, non démontrées ; le résultat négatif ne change
+  pas.
 
-**Figure proposée** : schéma « données licenciées → prompts gelés → LoRA 2B → évaluation reproduction seule → règle de succès », à produire (`docs/ui/fig_t3.svg`).
+**Figure proposée** : `fig_t3_schema.png` ; `fig_t3_resultats.png` pour les taux et le McNemar ; `fig_t3_sources`, `fig_t3_longueurs`, `fig_t3_depots` en annexe.
 
 **Notes orales** : « T3' ne réentraîne pas l'agent : il ne touche qu'à la production du test. La règle de succès est binaire et pré-enregistrée, pour éviter de conclure sur un simple écart d'intervalle. »
 
@@ -259,7 +272,7 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 ## Diapositive 17 — Limites et menaces à la validité
 
 **Points**
-- Le final est terminé (80/80) mais le résultat est négatif ; l'ablation est arrêtée (0 tâche) et la comparaison A1 / BM25 seul sur 79 tâches (fichier 58 vs 57, fonction 37 vs 34) est descriptive ; T3' et les annotations restent à compléter.
+- Le final est terminé (80/80) mais le résultat est négatif ; l'ablation est arrêtée (0 tâche) et la comparaison A1 / BM25 seul sur 79 tâches (fichier 58 vs 57, fonction 37 vs 34) est descriptive ; T3' est négatif (5/39 contre 6/39, p = 1) et son analyse exploratoire ne change pas ce constat ; les explications ont deux annotateurs LLM, mais l'accord humain reste `[À COMPLÉTER — accord humain]`.
 - Biais temporel : 392 paires sur 400 datent de novembre 2026.
 - Environnements invalides exclus ; dépendances ou paquets système d'un dépôt GitHub arbitraire non garantis.
 - Étiquettes T à une seule passe : accord inter-passes et accord humain non mesurés.
@@ -267,28 +280,28 @@ Règle de forme : une idée par diapositive, au plus une figure ou un tableau, 3
 
 **Figure proposée** : matrice « menace / impact / mitigation » en trois colonnes, à produire (`docs/ui/fig_limites.svg`).
 
-**Notes orales** : « Je préfère énoncer les limites moi-même : elles définissent ce que les chiffres pourront légitimement dire une fois les passes terminées. »
+**Notes orales** : « Je préfère énoncer les limites moi-même : elles définissent ce que les chiffres peuvent légitimement dire, et ce qu'ils ne disent pas. »
 
 ---
 
 ## Diapositive 18 — Travaux futurs et synthèse
 
 **Points**
-- Terminer les annotations, remplir les `[À COMPLÉTER]` restants et ne publier que les chiffres vérifiés.
-- Déposer les explications de référence, lancer le kit E anonymisé et mettre à jour la diapositive 9.
-- Terminer l'évaluation T3' et appliquer la règle pré-enregistrée (export Q4_K_M déjà réussi).
-- Étendre l'indexeur : résolution des appels par type, symboles de module, recherche dense reportée.
-- Élargir l'entrée : environnements GitHub plus variés, sous-modules et étiquetage multi-passes.
+- Ce qui est établi : harnais valide, localisation mesurée sur 399 paires, final 80/80, T3' évalué sur 39 tâches, explications comparées sur 21 paires.
+- Résultat central : A1 **0/79**, A0 **3/79** (McNemar p = 0,25) ; T3' **5/39** contre **6/39** (p = 1,0000) ; aucune supériorité démontrée.
+- Ce qui reste : `[À COMPLÉTER — accord humain]` sur les 21 paires ; l'analyse de l'échec T3' est publiée et reste exploratoire.
+- Prochaine étape : faire annoter les 21 paires par un humain ; ne pas relancer l'ablation (0 tâche terminée) et ne pas relire l'analyse T3' comme un nouveau résultat.
+- À plus long terme : recherche dense, environnements GitHub plus variés, étiquetage multi-passes.
 
-**Figure proposée** : synthèse en trois puces « harnais valide — localisation mesurée — explications évaluables en aveugle », avec la case résultats laissée `[À COMPLÉTER]`.
+**Figure proposée** : synthèse en trois puces « harnais valide — localisation mesurée — résultats négatifs assumés », avec la case restante visible.
 
-**Notes orales** : « Ce qui est déjà solide, c'est le protocole et la traçabilité. Ce qui reste à faire, c'est terminer la mesure et ne pas la sur-interpréter. »
+**Notes orales** : « Ce qui est solide, c'est le protocole et la traçabilité. Les résultats sont négatifs et je les présente comme tels ; il reste une mesure à publier, pas à réinterpréter. »
 
 ---
 
 ## À faire avant projection
 
-1. Terminer l'évaluation T3' et l'évaluation des explications, puis remplir les cases restantes du rapport et des diapositives 9, 15 et 18 ; l'ablation reste arrêtée (0 tâche, écart documenté).
-2. Recopier les valeurs de localisation depuis `eval/results/loc_pairs/` après vérification de l'empreinte.
-3. Générer les figures marquées « à produire » et vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 14 sans figure nouvelle.
+1. Faire annoter les 21 paires par un humain et publier l'accord humain : c'est la seule case restante du rapport et du deck ; l'analyse de l'échec T3' est déjà publiée.
+2. Vérifier que les 19 figures générées sont à jour ; l'ablation reste sans figure (0 tâche terminée).
+3. Vérifier que les captures UI sont à jour ; garder le diagnostic de la diapositive 14 sans figure nouvelle.
 4. Vérifier qu'aucun mapping d'anonymisation ni checkpoint de `final` n'apparaît dans les exports projetés.
