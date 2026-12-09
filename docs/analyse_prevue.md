@@ -322,7 +322,7 @@ changement de prompt, de critère, de réglage ni d'ordre des tâches : seul le 
 ### 09/12/2026 : T3', erreurs d'infrastructure à la reprise (pipe Podman tenu par Docker Desktop)
 
 Constaté à la reprise, avant tout verdict du juge sur ces tâches. Docker Desktop (installé le
-26/11 au soir, hors projet) tenait le pipe `\.\pipe\docker_engine` ; au démarrage de la VM,
+26/11 au soir, hors projet) tenait le pipe `npipe:////./pipe/docker_engine` ; au démarrage de la VM,
 Podman n'avait donc pas pu l'ouvrir. De 04:20 à 04:25, le script parlait à Docker Desktop. À
 04:25, Docker Desktop a été arrêté (demande de l'utilisateur) : le pipe a disparu et les trois
 modèles ont échoué sur `nipreps__nibabies-351` et `numba__numba-5527`
