@@ -1,9 +1,10 @@
 # Sections méthode du rapport — brouillons sans résultat du `final`
 
 > Brouillons rédigés à partir des documents déjà présents dans le dépôt (`docs/*.md`, `README.md`,
-> `eval/`, `prompts/`). Aucun résultat de `final.txt`, `ablation.txt` ni de leurs checkpoints
-> n'a été ouvert. Tout chiffre ci-dessous est copié d'une source datée et citée ; ce qui n'est pas
-> mesuré est écrit « non mesuré », et les résultats attendus restent `[À COMPLÉTER]`.
+> `eval/`, `prompts/`). Ce fichier ne contient que la méthode ; les résultats mesurés sont dans
+> `docs/rapport/rapport.md` (sections 5 à 8) et dans les fichiers sources cités. Tout chiffre
+> ci-dessous est copié d'une source datée et citée ; ce qui n'est pas mesuré est écrit
+> « non mesuré ».
 
 ---
 
@@ -58,8 +59,8 @@ l'agent a besoin pour la reproduction (`docs/rapport/rapport.md`, § 3.1). L'int
 (`docs/rapport/rapport.md`, § 4.3).
 
 Les métriques de localisation sont Acc@1, Acc@5 et MRR au niveau fichier, le rang d'un fichier
-étant le meilleur rang de ses symboles (`docs/rapport/rapport.md`, § 4.2). Valeurs :
-`[À COMPLÉTER]`.
+étant le meilleur rang de ses symboles (`docs/rapport/rapport.md`, § 4.2). Valeurs mesurées : voir
+le rapport assemblé, § 5.1 (399 paires) et § 6.1 (final).
 
 ### 1.4 Patchs SEARCH/REPLACE et validation
 
@@ -74,7 +75,8 @@ retenu sans reproduction valide est marqué « NON VÉRIFIÉ par reproduction »
 (`docs/REPRISE.md`, § 1 ; `docs/avancement.md`, § 10, ligne 269 « Correctif de rapport »). Le
 harnais applique
 ensuite le `test_patch` et lit les statuts pytest dans le résumé `-rA`
-(`docs/e1_harnais.md`, § « Règle »). Résultats de validation des patchs : `[À COMPLÉTER]`.
+(`docs/e1_harnais.md`, § « Règle »). Résultats de validation des patchs : voir le rapport assemblé,
+§ 5.2 et § 6.1.
 
 ---
 
@@ -118,7 +120,7 @@ dans `/testbed`, le réseau est coupé après installation et chaque usage repas
 été nécessaire parce que le contrôleur `memory` n'était pas délégué en rootless
 (`docs/t4_podman.md`, « Problèmes rencontrés et corrigés »). Le contrôle de l'environnement
 (HEAD = `base_commit`, DNS coupé, reset propre) est décrit dans `docs/t4_podman.md`,
-« Critère et résultat ». Les résultats de ce contrôle : `[À COMPLÉTER]`.
+« Critère et résultat ». Les résultats de ce contrôle : voir le rapport assemblé, § 5.2.
 
 ---
 
@@ -185,7 +187,7 @@ JSONL permettent la reprise après coupure (`docs/rapport/rapport.md`, § 4.2).
 appariées par tâche, avec le même test statistique que l'ablation ; le taux A0 est la référence,
 pas un plancher (`docs/analyse_prevue.md`, § 3.4). Aucune comparaison entre `final` et `ablation`
 n'est prévue, et aucun chiffre absolu issu de l'ablation n'est publié
-(`docs/analyse_prevue.md`, § 3.4). Résultats de la comparaison : `[À COMPLÉTER]`.
+(`docs/analyse_prevue.md`, § 3.4). Résultats de la comparaison : voir le rapport assemblé, § 6.1.
 
 ### 4.3 Statistiques
 
@@ -200,7 +202,7 @@ de 10 tâches restent descriptifs et mentionnés « non concluant » (`docs/anal
 
 Le protocole T3' décrit dans `docs/rapport/t3_section.md` suit les mêmes règles pour la
 reproduction seule : Wilson, McNemar exact et règle de succès arrêtée avant mesure. Résultats :
-`[À COMPLÉTER]`.
+voir le rapport assemblé, § 7.
 
 ### 4.4 Pré-enregistrement
 
@@ -218,12 +220,13 @@ manière dans `docs/rapport/t3_section.md`, § 7.
 
 ## 5. Résultats
 
-Les sections méthode ne contiennent aucun résultat d'exécution sur `final` ou `ablation`.
-Emplacements réservés dans le rapport final :
+Les sections méthode ne contiennent aucun résultat d'exécution ; ceux-ci sont dans le rapport
+assemblé :
 
-- Architecture — validation des patchs et localisation : `[À COMPLÉTER]`.
-- Environnement — contrôle Podman : `[À COMPLÉTER]`.
-- Données — contrôle des huit empreintes au moment de la rédaction finale : `[À COMPLÉTER]`.
-- Protocole — taux résolus A1 / A0, IC Wilson, McNemar : `[À COMPLÉTER]`.
-- Protocole — métriques secondaires et sous-groupes : `[À COMPLÉTER]`.
-- T3' — reproduction seule : `[À COMPLÉTER]` (voir `docs/rapport/t3_section.md`).
+- Architecture — validation des patchs et localisation : rapport § 5.1 et § 6.1.
+- Environnement — contrôle Podman : rapport § 5.2.
+- Données — contrôle des huit empreintes : rapport § 2.2.
+- Protocole — taux résolus A1 / A0, IC Wilson, McNemar : rapport § 6.1.
+- Protocole — métriques secondaires, croisements et sous-groupes : rapport § 6.1 et § 6.3.
+- T3' — reproduction seule : rapport § 7 (et `docs/rapport/t3_section.md`).
+- Explications — comparaison A/B : rapport § 8.5.

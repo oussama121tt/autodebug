@@ -117,14 +117,15 @@ montrer que le mapping n'est pas inclus dans la page. Utiliser une fiche de test
 
 ---
 
-### Diapositive 9 — Résultats de l'agent : emplacement réservé
+### Diapositive 9 — Résultats de l'agent : résultat négatif
 
-**Message clé** : les taux A1/A0, leurs IC et les croisements ne seront affichés qu'après la fin des
-passes, avec la règle de lecture décidée à l'avance.
+**Message clé** : A1 résout **0/79**, A0 **3/79** (McNemar p = 0,25) ; T3' **5/39** contre **6/39**
+(p = 1,0000), analyse exploratoire de l'échec publiée ; explications sur **21 paires**, préférences
+4 / 4 / 13 chez chacun des deux annotateurs LLM, accord inter-annotateurs kappa 0,19 à 0,60,
+Wilcoxon non informatif ; accord humain non mesuré.
 
-**Figures / supports** : tableau 6.1 / 6.2 du rapport à reprendre tel quel une fois rempli ; cases
-actuellement `[À COMPLÉTER]` laissées vides dans le fichier de soutenance. Aucune estimation, aucun
-chiffre provisoire. Voir le § 6.1 et le § 6.2 du rapport.
+**Figures / supports** : tableaux 6.1 et 6.3 du rapport, `fig_resultats_final` ; aucune estimation,
+aucun chiffre provisoire. Voir les § 6.1, 6.3, 7 et 8.5 du rapport.
 
 **Démo** : aucune.
 
@@ -173,9 +174,8 @@ le cadre de la préparation de ce plan. Ne pas utiliser `final`, ne pas communiq
 
 ## À faire avant la soutenance
 
-1. Terminer les passes de l'agent, puis remplir les § 6.1 à 6.3 du rapport.
-2. Déposer les explications de référence dans `eval/results/baseline_explain/`, lancer le kit E sur
-   `final`, puis mettre à jour la diapositive 8 et la slide de synthèse.
-3. Remplacer les `[À COMPLÉTER]` de la diapositive 9 par les chiffres publiés ; ne jamais insérer
-   de valeur intermédiaire de `dev_easy` comme si elle venait de `final`.
-4. Vérifier que les captures UI sont à jour et qu'aucun mapping d'anonymisation n'est projeté.
+1. Vérifier une dernière fois les chiffres des § 6.1 à 8.5 du rapport et leur source.
+2. Faire annoter les 21 paires par un humain et publier l'accord humain : la seule case restante ;
+   l'analyse de l'échec T3' est déjà publiée.
+3. Vérifier que les captures UI sont à jour et qu'aucun mapping d'anonymisation n'est projeté.
+4. Ne jamais insérer de valeur intermédiaire de `dev_easy` comme si elle venait de `final`.

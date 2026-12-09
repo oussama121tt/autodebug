@@ -1,160 +1,124 @@
 # autodebug
 
-Agent de débogage autonome : à partir d'une issue GitHub et d'un dépôt Python, il indexe le code,
-écrit un test qui reproduit le bug, localise le code fautif, explique la cause racine et propose
-un patch validé par le test de reproduction et les tests de non-régression.
+Agent de débogage **local et open source** pour dépôts Python. À partir d'une description de bug et d'un dépôt (dossier local ou lien GitHub public), il :
 
-> État : **semaine 1, J4 (démo et avancement)**. Voir `docs/avancement.md`.
+1. indexe le code (symboles tree-sitter, graphe d'appels, BM25) ;
+2. écrit un test qui reproduit le bug et le fait valider par un juge local ;
+3. localise fichier et fonction (BM25 + pile d'appels + SBFL) et explique la cause ;
+4. propose des patchs SEARCH/REPLACE, les valide (reproduction + non-régression) et rend un rapport.
+
+Pipeline LangGraph : `ingest_issue → index_repo → reproduce → localize → explain → generate_patches → validate → select → report`.
+« A1 » = ce pipeline ; « A0 » = baseline mini-swe-agent, même modèle. Le modèle est **Qwen3.5-9B Q4_K_M** servi localement par llama.cpp ; les tests de conteneur tournent sous Podman. Aucune API LLM distante, aucun GPU loué.
+
+> État : final terminé (**80/80** tâches), agent gelé au tag `gel-agent`, configuration `secours,fenetres`. Branches d'intégration : `f-github` (entrée de dépôt), `f-figures` (figures), `f-resultats` (rédaction), `f-integration` (fusion d'essai, **non fusionnée dans `main`**). Voir `docs/REPRISE.md`, `docs/rapport/rapport.md` et `docs/rapport/sections_resultats.md`.
 
 ## Contraintes
 
-- Windows natif. Podman Desktop (Apache 2.0) pour les images de test Linux, rien d'autre.
-- Open source uniquement, tout en local : aucune API LLM distante, aucun GPU loué.
-- Python 3.12, Git avec `core.autocrlf=false` et `core.longpaths=true`.
-- Fins de ligne : `* text=auto eol=lf` (voir `.gitattributes`).
-- Réglages propres à une machine : dans `.env.local` (ignoré par Git, jamais versionné).
+- Windows 11 natif, Python 3.12, Git avec `core.autocrlf=false` et `core.longpaths=true`. Pas de distribution WSL.
+- Podman Desktop (Apache 2.0) en mode **rootful** pour les images Linux de test ; rien d'autre.
+- Tout en local : llama.cpp + GGUF téléchargés depuis les dépôts officiels, vérifiés par SHA-256 (`assets.lock`).
+- `data\` (données lourdes, rapports, journaux) et `.venv\` sont ignorés par Git. `AUTODEBUG_DATA_DIR` dans `.env.local` permet de déplacer `data\` ; laisser vide pour utiliser `data\`.
+- Fins de ligne LF (`.gitattributes`). Ne pas déplacer `.venv\` (chemins absolus).
 
-## Mise en place
-
-Prérequis : Git, Python 3.12 (ou `uv`), et, pour les tests de conteneur plus tard, Podman.
-
-Tout est dans le dossier du projet :
-
-- Données lourdes (modèles, binaires llama.cpp, clones, caches, cas synthétiques, journaux, rapports) :
-  `data\`, ignoré par Git. `AUTODEBUG_DATA_DIR` (`.env.local`) permet de les déplacer ailleurs ; vide ou absent = `data\`.
-- Venv : `.venv\`, ignoré par Git. Ne pas la déplacer : un venv contient des chemins absolus.
-- `.env.local` (copie de `.env.local.example`, ignoré par Git) : réglages propres à la machine.
-- `UV_LINK_MODE=copy` (variable utilisateur) : à régler si `uv sync` signale une erreur de liens physiques.
-  Sur ce poste, `uv` est lancé par `python -m uv`, car aucun binaire `uv` n'est dans le PATH.
+## Installation (Windows 11)
 
 ```powershell
-# 1. Vérifier la machine (ajouter -NoGpuExpected sur une machine sans GPU NVIDIA)
-powershell -ExecutionPolicy Bypass -File scripts\check_env.ps1 -NoGpuExpected
+git config --global core.autocrlf false
+git config --global core.longpaths true
 
-# 2. Créer l'environnement virtuel (.venv) et installer le projet avec ses outils de dev
-uv sync --extra dev --extra eval
+# uv s'appelle par python -m uv sur cette machine ; si uv n'est pas installé : pip install --user uv
+python -m uv --version
+# Si uv signale une erreur de liens physiques (os error 396) : définir UV_LINK_MODE=copy (variable utilisateur)
 
-# 3. Vérifier le code et les tests
-uv run ruff check .
-uv run ruff format --check .
-uv run pytest
+git clone https://github.com/oussama121tt/autodebug.git
+cd autodebug
+python -m uv sync --extra dev --extra eval --extra sandbox --extra baseline
 ```
 
-Sans `uv` : `py -3.12 -m venv .venv`, puis `.venv\Scripts\pip install -e .[dev]`.
-
-## Commandes
+Vérification de la machine et du code :
 
 ```powershell
-uv run autodebug --version
-uv run autodebug index  <chemin-du-depot>
-uv run autodebug search <chemin-du-depot> "<requete>" -k 10
+powershell -ExecutionPolicy Bypass -File scripts\check_env.ps1          # -NoGpuExpected si pas de NVIDIA
+python -m uv run ruff check .
+python -m uv run pytest -q
 ```
 
-Interface graphique locale (http://127.0.0.1:8765, hors ligne) : `python -m uv run autodebug ui`
-(`--dev` : guide de style). Voir `docs/ui.md`.
+### llama.cpp et modèles
 
-## Indexeur (J3)
-
-`src/autodebug/indexer/` : symboles Python par tree-sitter (`symbols.py`), découpage des
-identifiants snake/CamelCase (`tokens.py`), index `RepoIndex` (`repo_index.py`) avec recherche
-BM25 (bm25s), graphe d'appels (networkx), cache par SHA-256 du contenu du fichier
-(`data/cache/index/`). `dense.py` ne contient que l'interface : la recherche dense est reportée
-au Legion (`DenseUnavailable` échoue explicitement).
-
-Approximations connues : le graphe d'appels résout les noms par identifiant (même fichier en
-priorité, sinon au plus 5 cibles) ; pas d'analyse de types ; les symboles au niveau module ne
-sont pas indexés.
-
-## Mesure de localisation (BM25 seul, niveau fichier)
-
-`uv run python -m eval.localize_bm25 --out v2` (résultats dans `eval/results/`).
-
-| Version | Acc@1 | Acc@5 | MRR | Tâches mesurées | Statut |
-|---|---|---|---|---|---|
-| **v1** — symboles seulement | 0,5789 | 0,7895 | 0,6726 | 19 / 20 | **défaut** |
-| v2 — + pseudo-symbole module (tous fichiers) | 0,4737 | 0,7368 | 0,5874 | 19 / 20 | rejetée |
-| v3 — module seulement si fichier sans autre symbole | 0,5263 | 0,7368 | 0,6106 | 19 / 20 | option `--module-fallback` |
-| **v4** — v1 + tests exclus du corpus BM25 | **0,5789** | **0,8421** | **0,6788** | 19 / 20 | **défaut de la localisation** (`--exclude-tests`) |
-
-**Ce qu'on en retient :** le pseudo-symbole module ne fait pas mieux que l'absence de symbole module,
-même limité aux fichiers sans autre symbole : v3 reste sous v1, donc v1 n'est pas remplacée par v3 ;
-v3 reste une option (`--module-fallback`). Exclure les tests du corpus BM25 (v4) est ≥ v1 sur les trois
-métriques : c'est le défaut de la localisation, mais l'écart est mince (un passage de rang vers le top 5 sur 19
-tâches). La recherche générale de la CLI garde les tests (`search` sans `--exclude-tests`), car l'agent en a besoin.
-
-**Non mesurée : `NREL/hescore-hpxml` (1 tâche).** Le dépôt est introuvable sur GitHub
-(« Repository not found »). Elle est exclue des deux mesures, consignée dans le champ
-`non_mesurees` des JSON. Acceptée à 19/20 par le chef de projet. La v2 régresse : voir
-`docs/avancement.md`, section 3.
-
-## Démo hors ligne
+Les binaires et les GGUF sont annoncés/verrouillés dans `assets.lock` et téléchargés par `scripts/fetch_assets.py` (groupe `n1` : binaire CUDA + 2B ; groupe `n2` : 9B).
 
 ```powershell
-uv run python -m scripts.prepare_demo                      # une fois, avec réseau
-powershell -ExecutionPolicy Bypass -File scripts\demo.ps1  # hors ligne, moins de 2 minutes
+python -m uv run python -m scripts.fetch_assets --dry-run
+python -m uv run python -m scripts.fetch_assets --groupe n1 --yes
+python -m uv run python -m scripts.fetch_assets --groupe n2 --yes
+powershell -ExecutionPolicy Bypass -File scripts\llama-server.ps1 -Model 9b
+# /health doit répondre {"status":"ok"} sur http://127.0.0.1:8080
 ```
 
-Détails, ensembles et reports : `docs/avancement.md`.
+`scripts\llama-server.ps1` accepte `-Ctx 16384` et `-Metrics` (l'interface ajoute `-Metrics -DataDir <données>`). Le pilote NVIDIA doit être ≥ 580 pour le binaire CUDA 13.x. L'onglet Système de l'interface peut démarrer/arrêter le serveur (uniquement le PID qui écoute sur 8080).
 
-## Structure
-
-La racine du dépôt est le dossier `Debugging-System` lui-même.
-
-```
-Debugging-System/
-├── pyproject.toml   .gitattributes   .gitignore   README.md   .env.local.example
-├── scripts/
-│   ├── check_env.ps1          # vérifie la machine (Windows natif)
-│   └── llama-server.ps1       # (T2, plus tard) lance le LLM local
-├── docker/generic-python.Dockerfile   # (T4, plus tard)
-├── src/autodebug/
-│   ├── config.py  llm.py  sandbox.py  graph.py  report.py  cli.py     # (plus tard)
-│   ├── indexer/  repro/  localize/  explain/  repair/                   # (plus tard)
-│   └── baseline_explain.py                                              # (plus tard)
-├── prompts/                   # (T3) un fichier .md par nœud, versionné
-├── eval/
-│   ├── inventory.py           # inventaire SWE-rebench + SWE-bench-Live, ensembles figés  (J2)
-│   ├── localize_bm25.py       # (J3) Acc@1 / Acc@5 / MRR, BM25 seul
-│   ├── run_benchmark.py  metrics.py  stats.py  mine_pairs.py            # (plus tard)
-│   └── sets/                  # tuning.txt, compare.txt, ablation.txt, final.txt, inventory_report.json
-├── training/                  # (T7 / plus tard) build_repro_targets.py, train_retriever.py, train_lora_2b.py
-├── tests/                     # pytest (marqueur `gpu` pour ce qui exige le GPU)
-├── data/                      # ignoré par Git ; remplacé par AUTODEBUG_DATA_DIR si réglé (.env.local)
-└── docs/avancement.md         # (J4) note d'avancement
-```
-
-Marqueur `gpu` : les tests qui exigent le GPU et le serveur LLM sont marqués et ne tournent
-pas sur la machine temporaire (`uv run pytest -m "not gpu"`).
-
-## Inventaire des tâches (J2)
-
-Métadonnées seulement, aucune image Docker. Sources épinglées par révision :
-`nebius/SWE-rebench` (`89cdfbab…`), `SWE-bench-Live/SWE-bench-Live` (`babb27e4…`) et
-`nebius/SWE-rebench-leaderboard` (`34d5a588…`, splits mensuels 2025_01 à 2026_03, ajoutée en J2
-après coup ; le split `test` n'est pas utilisé).
-
-Fenêtres (sur `created_at`), ensembles disjoints, graine `42` :
-
-| Fichier | Taille | Fenêtre | Ordre de tirage |
-|---|---|---|---|
-| `tuning.txt` | 20 | < 2026-03-02 | figé en J2 (hash épinglé, inchangé) |
-| `final.txt` | 80 | >= 2026-03-02 | 1er |
-| `compare.txt` | 20 | reste >= 2026-03-02, complété par janvier–février 2026 | 2e |
-| `ablation.txt` | 60 | 2025-10-01 → 2026-03-01 inclus | 3e |
-
-**Justification de l'ablation (fenêtre 2025-10-01 → 2026-03-01).** L'ablation compare des
-variantes de l'agent avec le même modèle : une contamination éventuelle touche toutes les
-variantes de la même façon. Cet ensemble ne sert donc jamais à publier un chiffre absolu.
+### Podman
 
 ```powershell
-uv sync --extra eval
-uv run python -m eval.inventory      # télécharge data/raw/ (~125 Mo), écrit eval/sets/
-uv run pytest tests/test_inventory.py
+podman machine init
+podman machine set --rootful          # obligatoire : mem_limit échoue en rootless
+podman machine start
+podman run --rm quay.io/podman/hello
 ```
 
-Règles : tâche Python = patch modifiant un `.py` ; URL de PR connue ; `FAIL_TO_PASS` non vide ;
-champ `docker_image` renseigné (présence seulement, l'existence sur le registre n'est pas vérifiée) ;
-dédoublonnage par URL de PR ; tirage à graine `42`.
+En mode rootful, les images pullées auparavant en rootless ne sont plus visibles : les retélécharger. Si le pipe Docker manque (« API forwarding not available »), supprimer `%LOCALAPPDATA%\Temp\podman\podman-machine-default-api.sock`, puis `podman machine stop` / `podman machine start`. Réversible avec `podman machine set --rootless`.
+
+## Interface et deux façons d'entrer un dépôt
+
+Interface historique (bugs jouets, écrans Système / Nouvelle analyse / Analyse en direct / Rapport) :
+
+```powershell
+python -m uv run autodebug ui                 # http://127.0.0.1:8765, 127.0.0.1 seulement
+python -m uv run autodebug ui --dev           # guide de style /guide visible
+```
+
+Interface avec entrée de dépôt (trois modes : « Bug jouet », « Dossier local », « Lien GitHub ») :
+
+```powershell
+python -m uv run autodebug-entree ui
+```
+
+**Option A — dossier local :**
+
+```powershell
+python -m uv run python -m autodebug_entree.cli run --repo-path C:\chemin\vers\depot --issue "description du bug"
+```
+
+Si le dossier a déjà un `.git`, il est utilisé tel quel. Sinon il est **copié** dans `data\inputs\<nom>\` ; le `git init` et le commit initial sont faits sur la copie, jamais sur l'original (contenu et absence de `.git` vérifiés avant/après par test).
+
+**Option B — lien GitHub public :**
+
+```powershell
+python -m uv run python -m autodebug_entree.cli run --repo-url https://github.com/proprietaire/depot --issue "description du bug"
+python -m uv run python -m autodebug_entree.cli run --repo-url https://github.com/proprietaire/depot --ref main --issue "description du bug"
+```
+
+Clone superficiel (`--depth 1 --no-tags`) dans `data\inputs\<propriétaire>-<dépôt>\`, puis historique remplacé par un commit initial sans `remote`. `--ref` accepte branche, tag ou empreinte de commit. HTTPS public uniquement, ≤ 500 Mo ; ni dépôt privé/authentifié, ni jeton dans l'URL, ni sous-modules, ni historique complet. Un clone réussi ne garantit **pas** que l'environnement du dépôt soit pris en charge. Détails : `docs/github_input.md`.
+
+Commandes historiques inchangées : `python -m uv run autodebug index <depot>`, `... search <depot> "<requete>" -k 10`, `autodebug --version`.
+
+## Résultats et documents utiles
+
+- Rapport principal : `docs/rapport/rapport.md` ; sections résultat du final : `docs/rapport/sections_resultats.md` ; diapositives : `docs/rapport/diapos_brouillon.md`.
+- Figures : `docs/rapport/figures/README.md` (mapping des 17 diapositives). Commande unique :
+  `python -m uv run --extra figures python docs/rapport/figures/generer_toutes.py`.
+- Interface et captures : `docs/ui.md`, `docs/ui/*.png`.
+- Scénario de soutenance (5 min) : `docs/demo.md`.
+- Journal et décisions : `docs/REPRISE.md`, `docs/analyse_prevue.md`, `docs/gel_agent.json`.
+
+## Limites connues
+
+- **Final** : A1 résout 0/79 tâches (règle ajustée), A0 3/79 (4 %, Wilson 95 % 1–11 %), McNemar p = 0,25. Reproduction A1 : 22/79 ; Acc@5 fichier 58/79 contre 57/79 pour BM25 seul ; fonction 37/79 contre 34/79. Aucun patch sélectionné (88 candidats, 62 distincts). 41 exécutions de A0 sont coupées par le contexte 32k. `[À COMPLÉTER — diagnostic]` et `[À COMPLÉTER — T3']` dans `docs/rapport/sections_resultats.md`.
+- **Ablation** arrêtée à 0 tâche terminée : aucun chiffre d'ablation publié. `dev_easy` et le final utilisent des installations différentes : taux d'environnements valides non comparables.
+- **Environnements** : 79/80 valides (73 stricts) ; l'invalide télécharge `tiktoken` hors ligne. Un dépôt GitHub arbitraire peut exiger des paquets système ou une version de Python absents de l'image.
+- **Agent** : recherche dense non disponible (`DenseUnavailable`) ; graphe d'appels approximatif (résolution par identifiant, pas d'analyse de types) ; pas de modification des prompts ni de `src/autodebug/` depuis le gel, sauf bug d'infrastructure documenté.
+- **Interface** : U3 (historique/relecture), U4 (résultats) et U5 (tâches de tuning, finitions) restent à faire ; les captures `docs/ui/` datent de U1/U2.
+- **Règle de publication** : ne jamais inventer un chiffre ; écrire « non mesuré ». Aucune conclusion par dépôt isolé ni par sous-groupe de moins de 10 tâches.
 
 ## Licence
 
