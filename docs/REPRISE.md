@@ -18,6 +18,9 @@
   `ollama.exe`, `ollama app.exe` ; distribution WSL `docker-desktop` en marche). GPU : aucun
   processus, 0 Mio utilisés (llama-server pas encore lancé, image en téléchargement). RAM libre
   1 169 Mo ; `data/PAUSE_AUTRE_AGENT` déjà créé par la veille RAM. Non arrêtés par moi (pas à nous).
+- **04:25, sur demande de l'utilisateur** : Docker Desktop et Ollama arrêtés par moi (`taskkill`,
+  `wsl --terminate docker-desktop`). Après : aucun processus restant, `docker-desktop` arrêtée,
+  aucun processus sur le GPU, RAM libre 2 073 Mo.
 - Relance : veille RAM (`scripts.veille_ram`, journal `data/e4/veille_ram.log`) puis
   `T3_DISQUE_MIN_GO=50 python -u -m eval.t3_eval generer >> data/e4/t3_gen.log`.
 
