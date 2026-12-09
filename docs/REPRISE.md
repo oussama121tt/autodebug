@@ -100,6 +100,23 @@
     Conclusion inchangée (préférence A1 / référence / égalité : 4 / 4 / 13 chez chacun).
   - **En attente** : « rapport PRÊT » de DeepSeek (`f-integration`), puis étape 5 : fusion de
     `f-integration`, ruff + tests, gel, démo, puis « PRÊT POUR MAIN ».
+- **Reprise du rôle de DeepSeek (09/12, après-midi ; quota de DeepSeek épuisé jusqu'au 10/12 01:08)** :
+  - `autodebug-donnees` : travail non commité de DeepSeek (rapport, diapos, figures) relu et commité
+    sur `f-integration` (`50b8f59`, « travail DeepSeek non commité, quota atteint »).
+  - Complément NLP exploratoire (pré-traitement, embeddings) sur `loc200` : `10d8543`,
+    `eval/results/nlp_complement/rapport.md`.
+  - Étape 5 : `origin/f-integration` fusionnée dans `f-agent` (`bb71b53`, aucun fichier gelé
+    touché) ; `ruff format` sur 10 fichiers hors gel (`57dead1`) ; ruff propre ; **395 tests OK,
+    1 sauté** (llama-server absent) ; gel vérifié (aucune différence avec `gel-agent`).
+  - Rapport et diapos finalisés (`750a213`) : § 1.1 correspondance avec le cours, § 5.7
+    pré-traitement et embeddings, § 7.8.2 pistes T3', § 8.5 accord humain « non mesuré »,
+    § 10.0 fil rouge ; 20 diapositives ; figures régénérées sur les résultats réels ; plus aucune
+    case « [À COMPLÉTER] ».
+  - Démo plan A jouée une fois (13:10) : pipeline `bug_units_kib` **termine en 17,9 s**, patch
+    vérifié. Les lanceurs `.exe` de uv sont bloqués par la stratégie de contrôle des applications
+    de Windows : passer par `python -m …` (noté dans `docs/demo.md`). `autodebug-entree ui`
+    plantait (`RecursionError`) : corrigé hors gel, test ajouté.
+  - Lancer les tests : `python -m uv run python -m pytest -q` (pas `uv run pytest`, bloqué).
   - **Toute la file est terminée** (T3', explications de référence, juge). Reste ouvert : la
     veille RAM tourne encore dans sa fenêtre `cmd` (à fermer quand l'utilisateur le décide).
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
@@ -544,7 +561,7 @@ l'image. Sans arrêt horaire. Avant le lancement : `docs/analyse_prevue.md` doit
   d'appels ni SBFL (localisation BM25 seule) contre A1 gelé complet, mêmes 30 tâches (interrupteur
   `AUTODEBUG_LOC=bm25`, ajouté AVANT le gel, désactivé par défaut).
 - **Analyses de localisation sur `eval/sets/mined_pairs.jsonl`** (BM25 seul, ventilées par nombre de fichiers
-  modifiés) : **confiées à l'autre agent** (worktree `..utodebug-donnees`, branche `f-analyse`) le 25/11 ;
+  modifiés) : **confiées à l'autre agent** (worktree `..\autodebug-donnees`, branche `f-analyse`) le 25/11 ;
   **retirées de ma file**.
 - **Points d'étape** : fin de chaque passe dev_easy, gel, puis toutes les 20 tâches du final.
 

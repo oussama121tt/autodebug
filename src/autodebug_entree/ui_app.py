@@ -24,6 +24,11 @@ from autodebug.ui import system
 from autodebug.ui.fmt import fr_datetime, fr_number, path_parts, path_short
 from autodebug_entree.ui_runs import EntryRunManager
 
+# Référence à la fabrique gelée, prise à l'import : ``cli.cmd_ui`` remplace ensuite
+# ``app_gel.create_app`` par ``create_app`` ci-dessous ; l'appeler par l'attribut du module
+# reviendrait à s'appeler soi-même (RecursionError constatée le 09/12/2026).
+_CREATE_APP_GEL = app_gel.create_app
+
 ENTREE_DIR = Path(__file__).resolve().parent / "ui"
 TEMPLATES_DIR = ENTREE_DIR / "templates"
 STATIC_DIR = ENTREE_DIR / "static"
@@ -46,7 +51,7 @@ def create_app(
 ) -> FastAPI:
     """``inputs_dir`` injecte la racine des copies de travail (défaut ``data/inputs``)."""
     mgr = manager or EntryRunManager()
-    app = app_gel.create_app(dev=dev, manager=mgr)
+    app = _CREATE_APP_GEL(dev=dev, manager=mgr)
 
     env = Environment(
         loader=ChoiceLoader(

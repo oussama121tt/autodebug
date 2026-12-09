@@ -36,6 +36,32 @@ Commande de la ligne « 1:15 » seule, si l'on veut aller droit au but :
 powershell -ExecutionPolicy Bypass -File scripts\demo_e2e.ps1 -Case bug_units_kib
 ```
 
+## Répétition du plan A (09/12/2026, 13:10)
+
+Plan A joué une fois en entier sur ce poste, 9B sur GPU :
+
+- `scripts\llama-server.ps1 -Model 9b` : `{"status":"ok"}` après **20 s**.
+- `scripts\demo_e2e.ps1 -Case bug_units_kib` : **refusé par Windows** avant tout calcul. La stratégie
+  de contrôle des applications bloque les lanceurs `.exe` recréés par `uv sync` (`autodebug.exe`,
+  `pytest.exe` : « Failed to spawn … os error 4551 »). Commande équivalente, mêmes arguments que le
+  script :
+  `python -m uv run python -m autodebug.cli e2e tests\fixtures\toybugs\bug_units_kib --journal data\logs\e2e_bug_units_kib.jsonl`
+  → statut **termine** en **17,9 s** (24,6 s dans `docs/avancement.md`) ; reproduction au
+  1er essai ; candidat `pkg/sizes.py :: to_bytes` ; cause « KIB vaut 1000 au lieu de 1024 »
+  (`pkg/sizes.py:8`) ; patch **greedy-t0 vérifié par reproduction** ; rapport
+  `data\reports\bug_units_kib.md`. L'ancien journal est gardé sous
+  `e2e_bug_units_kib.jsonl.avant_demo_0912`.
+- `autodebug ui` (via `python -m autodebug.cli ui`) : HTTP 200 sur `http://127.0.0.1:8765/`.
+- `autodebug-entree ui` : **plantait au démarrage** (`RecursionError` : la fabrique d'entrée
+  s'appelait elle-même après le remplacement fait par `cmd_ui`). Corrigé dans
+  `src/autodebug_entree/ui_app.py` (hors gel), test de non-régression ajouté
+  (`tests/test_github_interface.py::test_create_app_apres_remplacement_par_cmd_ui`) ; ensuite
+  HTTP 200, formulaire avec « Dossier local » et « Lien GitHub ».
+
+**Le jour J, si les `.exe` restent bloqués** : remplacer `uv run autodebug …` par
+`python -m uv run python -m autodebug.cli …`, et `autodebug-entree ui` par
+`python -m uv run python -m autodebug_entree.cli ui`.
+
 ## Plan B
 
 **Réseau absent.** Rien à lancer : le modèle, le binaire llama.cpp et le cas jouet sont locaux. Si les pré-requis n'ont pas été téléchargés avant, ne pas tenter `fetch_assets` pendant la soutenance ; passer directement aux captures versionnées ci-dessous.
