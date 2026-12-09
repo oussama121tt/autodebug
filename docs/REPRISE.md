@@ -79,6 +79,12 @@
     (de 19 à 240 s par paire). Sorties dans `eval/results/explain/` (`notes_juge.*`,
     `score/score.{json,md}`). Pendant le juge, la RAM libre est descendue sous 1 Go : la veille a
     créé `data/PAUSE_AUTRE_AGENT` (fonctionnement prévu).
+  - **`mapping.json` reste versionné** (reproductibilité ; décision de l'utilisateur). Vérifié le
+    09/12 : `annoter.html` ne charge aucun fichier (ni `fetch`, ni script externe ; données
+    intégrées, CSV produit en local avec les seules colonnes A/B) ; les paires (`A`, `B`,
+    `candidats`, `ensemble`, `instance_id`, `issue`, `patch`), les 21 pages `taches/*.html`,
+    `index.html` et `notes_juge.csv` ne contiennent ni le mapping ni le nom des sources (seule
+    occurrence du mot « mapping » : le texte de l'issue de datamodel-code-generator-3070).
   - **Toute la file est terminée** (T3', explications de référence, juge). Reste ouvert : la
     veille RAM tourne encore dans sa fenêtre `cmd` (à fermer quand l'utilisateur le décide).
   - Si coupure : vérifier qu'aucun `t3_eval` ni `llama-server` ne tourne, puis relancer la même
