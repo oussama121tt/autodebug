@@ -180,6 +180,23 @@ Interface web locale FastAPI + Jinja2 + HTMX, hors ligne, sur `127.0.0.1:8765` ;
 Analyse en direct et Rapport final. Elle n'entre pas dans les métriques de ce rapport ; ses tests
 sont dans `tests/test_ui.py` ([`docs/ui.md`](../../docs/ui.md) sur la branche `ui`).
 
+**Entrées de dépôt** (`src/autodebug_entree/`, hors du périmètre gelé). L'entrée « dossier local »
+copie un dossier sans `.git` dans `data/inputs/<nom>/` et lance `run_case` sur la copie ; elle est
+montrée en démonstration. L'entrée « lien GitHub » (`--repo-url`, clone superficiel, `.git` neuf)
+est **implémentée et testée unitairement** (`tests/test_github_input.py`,
+`tests/test_github_interface.py`), mais **non validée de bout en bout**. Cause : ce chemin ne
+construit **aucun environnement** pour le dépôt cloné. `run_case` y est appelé sans bac à sable
+Podman, et les tests s'exécutent avec l'interpréteur de l'outil, sans les dépendances du dépôt.
+Essai réel du 09/12/2026 sur `more-itertools` (dépôt sans dépendance), issue rédigée pour l'essai
+(`chunked(iterable, 0)` devrait lever `ValueError`), 9B local :
+- clone, indexation et reproduction réussis (test au 1er essai) ;
+- `chunked` et `ichunked` dans le top 5 de la localisation ;
+- explication vide deux fois, d'où l'abandon après **575 s**, dont **557 s** de localisation ;
+- rapport produit, sans erreur d'infrastructure.
+
+Un dépôt avec dépendances échouerait à l'import. L'entrée est retirée de la démonstration et des
+diapositives.
+
 ---
 
 ## 4. Protocole d'évaluation
