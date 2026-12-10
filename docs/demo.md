@@ -47,7 +47,12 @@ bout ; la liste les présente séparément (écart de plus de 2 min entre deux a
 relit que celle qui est choisie. Ce n'est pas le cas du `--replay` de la commande `e2e`, qui prend
 les premières réponses du fichier, même quand elles viennent d'analyses différentes.
 
-Captures : `docs/ui/pipeline_accueil.png`, `pipeline_debut.png`, `pipeline_milieu.png`,
+Design v3 (10/12, reprise de `docs/ui/maquette_pipeline.html`) : captures
+`docs/ui/pipeline_v3_*.png` (accueil, étape en cours, fin, fenêtre agent ouverte), en direct 9B
+et en rejeu sur `bug_units_kib` et `bug_none_name`. Bandeau du modèle lu sur llama-server
+(`/props`) ; en rejeu, « Rejeu enregistré (sans LLM) ».
+
+Captures précédentes : `docs/ui/pipeline_accueil.png`, `pipeline_debut.png`, `pipeline_milieu.png`,
 `pipeline_fin.png`, `pipeline_agent.png` (direct 9B), `pipeline_rejeu_kib_*.png` et
 `pipeline_rejeu_none_*.png` (rejeux).
 

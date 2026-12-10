@@ -1,23 +1,32 @@
 <!doctype html>
-<html lang="fr" data-theme="dark">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · autodebug</title>
-  <link rel="stylesheet" href="/static/css/app.css">
   <link rel="stylesheet" href="/entree-static/css/pipeline.css">
-  {% block head %}{% endblock %}
 </head>
-<body class="pl">
-  <header class="pl-top">
-    <a class="pl-marque" href="/">autodebug</a>
-    <nav class="pl-nav">
-      <a href="/">Nouvelle analyse</a>
-    </nav>
-  </header>
-  <main class="pl-main">
-    {% block content %}{% endblock %}
-  </main>
-  {% block scripts %}{% endblock %}
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true">⟨/⟩</span><span>auto<span>debug</span></span></a>
+    <div class="top-droite">
+      {% block lien %}{% endblock %}
+      <div class="model" id="bandeau" data-etat="{{ bandeau.etat }}">
+        <i class="dot {{ bandeau.etat }}" aria-hidden="true"></i>
+        {% if bandeau.etat == "ok" %}
+          Modèle&nbsp;<b>{{ bandeau.nom }}</b>{% if bandeau.quantification %}&nbsp;· {{ bandeau.quantification }}{% endif %}&nbsp;· local · llama.cpp
+        {% elif bandeau.etat == "rejeu" %}
+          <b>Rejeu enregistré</b>&nbsp;(sans LLM)
+        {% else %}
+          <b>modèle hors ligne</b>&nbsp;· llama-server injoignable
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% block content %}{% endblock %}
+</div>
+{% block apres %}{% endblock %}
+{% block scripts %}{% endblock %}
 </body>
 </html>

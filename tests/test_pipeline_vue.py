@@ -16,7 +16,18 @@ from autodebug.ui import system
 from autodebug_entree import pipeline_runs
 from autodebug_entree.pipeline_app import create_app
 from autodebug_entree.pipeline_runs import PipelineRunManager, journaux, sessions
-from autodebug_entree.pipeline_vue import etapes, ligne_erreur, phrases, synthese, vue
+from autodebug_entree.pipeline_vue import (
+    bandeau,
+    etapes,
+    largeur_score,
+    ligne_erreur,
+    nom_modele,
+    phrases,
+    reflexions,
+    resume,
+    synthese,
+    vue,
+)
 
 FIX = Path(__file__).parent / "fixtures" / "pipeline_ui"
 KIB = read_events(FIX / "rejeu_bug_units_kib.events.jsonl")
@@ -316,7 +327,7 @@ def test_rejeu_reel_bug_units_kib(tmp_path):
 
 
 def _client(tmp_path, monkeypatch, llm_ok=False, **kw):
-    probe = lambda: system.Probe(llm_ok, "test", {"model": "qwen3.5-9b"})  # noqa: E731
+    probe = lambda: system.Probe(llm_ok, "test", {"model": "Qwen3.5-9B-Q4_K_M.gguf"})  # noqa: E731
     mgr = PipelineRunManager(root=tmp_path / "runs", **kw)
     return TestClient(create_app(manager=mgr, llm_probe=probe), base_url="http://127.0.0.1"), mgr
 
@@ -324,7 +335,7 @@ def _client(tmp_path, monkeypatch, llm_ok=False, **kw):
 def test_accueil_propose_bug_jouet_dossier_local_et_rejeu(tmp_path, monkeypatch):
     client, _ = _client(tmp_path, monkeypatch)
     html = client.get("/").text
-    for mot in ("Bug jouet", "Dossier local", "Rejeu", "bug_units_kib", "ne répond pas"):
+    for mot in ("Bug jouet", "Dossier local", "Rejeu", "bug_units_kib", "modèle hors ligne"):
         assert mot in html
     assert "GitHub" not in html
 
@@ -373,3 +384,131 @@ def test_analyse_inconnue(tmp_path, monkeypatch):
     client, _ = _client(tmp_path, monkeypatch)
     assert client.get("/api/analyse/..%2Fetc").status_code == 404
     assert client.get("/analyse/inconnue").status_code == 404
+
+
+# ---------- v3 : règles de données ----------
+
+
+def test_nom_du_modele_lu_sur_le_fichier_servi():
+    assert nom_modele(r"C:\x\Qwen3.5-9B-Q4_K_M.gguf") == ("Qwen3.5-9B", "Q4_K_M")
+    assert nom_modele("/m/qwen2.5-coder-1.5b.gguf") == ("qwen2.5-coder", "1.5b")
+    assert nom_modele(None) == (None, None)
+
+
+def test_bandeau_rejeu_hors_ligne_en_ligne():
+    assert bandeau({"mode": "rejeu"}, True, "Qwen3.5-9B-Q4_K_M.gguf") == {
+        "etat": "rejeu",
+        "texte": "Rejeu enregistré (sans LLM)",
+    }
+    assert bandeau({}, False, None)["etat"] == "hors_ligne"
+    assert bandeau(None, False, None)["texte"] == "modèle hors ligne"
+    ok = bandeau(None, True, "Qwen3.5-9B-Q4_K_M.gguf")
+    assert (ok["etat"], ok["nom"], ok["quantification"]) == ("ok", "Qwen3.5-9B", "Q4_K_M")
+
+
+def test_reflexion_mesuree_entre_evenements_et_jamais_en_rejeu():
+    evs = [
+        _ev(1, "step_start", step="explain"),
+        _ev(5, "explain_result", cause={"symbol": "f", "file": "a.py", "line": 1}),
+        _ev(6, "step_start", step="generate_patches"),
+        _ev(6, "patches", round=1, patches=[]),  # même horodatage : rien de mesurable
+    ]
+    assert reflexions(evs) == {5: 4.0}
+    assert reflexions(evs, rejeu=True) == {}
+    ph = vue(evs)["phrases"]
+    assert [p.get("reflexion_s") for p in ph if p["seq"] == 5] == [4.0]
+    assert all("reflexion_s" not in p for p in vue(evs, rejeu=True)["phrases"])
+
+
+def test_rejeu_enregistre_sans_bloc_de_reflexion():
+    assert all("reflexion_s" not in p for p in vue(KIB, rejeu=True)["phrases"])
+
+
+def test_barres_de_score_depuis_le_score_rrf():
+    cands = [{"score": 0.032787}, {"score": 0.016129}]
+    assert largeur_score(0.032787, cands) == 100
+    assert largeur_score(0.016129, cands) == 49
+    assert largeur_score(None, cands) is None
+    assert largeur_score(0.03, [{"score": 0.03}, {"score": None}]) is None
+    top = _e(etapes(KIB), "trouver")["resultat"]["candidats"]
+    assert top[0]["largeur"] == 100 and 0 < top[1]["largeur"] < 100
+
+
+def test_phrases_au_passe_avec_les_vrais_noms():
+    liste = vue(KIB, modele="Qwen3.5-9B")["etapes"]
+
+    def texte(cle):
+        return "".join(s for s, _ in _e(liste, cle)["resume"]["phrase"])
+
+    assert texte("lire") == "3 fichiers et 2 fonctions et classes lus."
+    assert texte("reproduire") == "Bug reproduit : le test échoue comme prévu."
+    assert texte("trouver") == "Code suspect n° 1 : to_bytes (pkg/sizes.py, lignes 6\u20138)."
+    assert texte("expliquer") == "Cause trouvée dans to_bytes (pkg/sizes.py, ligne 8)."
+    assert texte("corriger") == "Correctif vérifié : tous les tests passent."
+    assert _e(liste, "expliquer")["resume"]["auteur"] == "Explication écrite par Qwen3.5-9B"
+
+
+def test_chiffres_cles_seulement_ceux_des_evenements():
+    liste = vue(KIB)["etapes"]
+    cor = _e(liste, "corriger")["resume"]["chiffres"]
+    assert cor == [["1", "retenu sur 2"], ["✓", "reproduction"], ["✓", "tests existants"]]
+    assert ["1/3", "essai"] in _e(liste, "reproduire")["resume"]["chiffres"]
+    assert _e(liste, "trouver")["resume"]["chiffres"] == [["n° 1", "sur 2"], ["2/3", "indices"]]
+    tous = [c for e in liste for c in (e["resume"] or {}).get("chiffres", [])]
+    assert not any("/" in v and "tests" in lib for v, lib in tous)  # jamais de « N/N tests »
+
+
+def test_etape_non_finie_sans_resume():
+    coupe = next(i for i, ev in enumerate(KIB) if ev.get("kind") == "localize_result")
+    liste = vue(KIB[:coupe])["etapes"]
+    assert _e(liste, "trouver")["resume"] is None
+    assert _e(liste, "reproduire")["resume"] is not None
+    v = vue(KIB[:coupe])
+    assert v["etape_courante"] == 2 and v["progression"] == 40
+
+
+def test_auteur_en_rejeu_et_sans_modele_connu():
+    rep = _e(vue(KIB, rejeu=True)["etapes"], "reproduire")["resume"]["auteur"]
+    assert (
+        rep
+        == "Test écrit par le modèle · réponse rejouée depuis l'enregistrement · validé par le juge"
+    )
+    assert resume({"cle": "lire", "etat": "attente", "resultat": None}) is None
+
+
+def test_direct_enregistre_le_nom_du_modele_lu_sur_llama_server(tmp_path, monkeypatch):
+    def faux_worker(run, case_dir, model, emitter):
+        for ev in KIB[1:]:
+            emitter(ev["kind"], **{k: v for k, v in ev.items() if k not in {"seq", "ts", "kind"}})
+
+    client, mgr = _client(tmp_path, monkeypatch, llm_ok=True, worker=faux_worker)
+    assert "Qwen3.5-9B" in client.get("/").text
+    r = client.post(
+        "/api/lancer",
+        json={"source": "toy", "mode": "direct", "case": "bug_units_kib", "issue": "x"},
+    ).json()
+    mgr.runs[r["id"]].thread.join(timeout=10)
+    d = mgr.root / r["id"]
+    assert json.loads((d / "vue_meta.json").read_text(encoding="utf-8")) == {"modele": "Qwen3.5-9B"}
+    v = client.get(f"/api/analyse/{r['id']}").json()
+    assert not v["rejeu"] and v["modele"] == "Qwen3.5-9B"
+    assert _e(v["etapes"], "corriger")["resume"]["auteur"] == "Correctifs écrits par Qwen3.5-9B"
+    page = client.get(r["url"]).text
+    assert "Analyse en direct" in page and "Qwen3.5-9B" in page
+
+
+def test_page_de_rejeu_bandeau_gris(tmp_path, monkeypatch):
+    d = tmp_path / "runs" / "20261210-000000-rejeu-bug_units_kib"
+    d.mkdir(parents=True)
+    (d / "meta.json").write_text(
+        json.dumps({"case": "bug_units_kib", "mode": "rejeu", "journal": "j"}), encoding="utf-8"
+    )
+    (d / "events.jsonl").write_text(
+        (FIX / "rejeu_bug_units_kib.events.jsonl").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    client, _ = _client(tmp_path, monkeypatch, llm_ok=True)
+    page = client.get(f"/analyse/{d.name}").text
+    assert 'data-etat="rejeu"' in page and "Rejeu enregistré" in page
+    assert "Qwen3.5-9B" not in page  # en rejeu, pas le modèle servi actuellement
+    v = client.get(f"/api/analyse/{d.name}").json()
+    assert v["rejeu"] and all("reflexion_s" not in p for p in v["phrases"])

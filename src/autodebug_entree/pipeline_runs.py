@@ -58,10 +58,10 @@ def journaux(case: str, runs_root: Path | None = None, logs_dir: Path | None = N
     """
     runs_root = runs_root or runs.RUNS_DIR
     logs_dir = logs_dir or LOGS_DIR
-    found: list[Path] = []
+    found: list[tuple[Path, str | None]] = []  # (journal, modèle qui l'a écrit, s'il est connu)
     e2e = logs_dir / f"e2e_{case}.jsonl"
     if e2e.is_file():
-        found.append(e2e)
+        found.append((e2e, None))
     if runs_root.is_dir():
         for d in runs_root.iterdir():
             llm = d / "llm.jsonl"
@@ -73,9 +73,15 @@ def journaux(case: str, runs_root: Path | None = None, logs_dir: Path | None = N
             except ValueError:
                 continue
             if m.get("case") == case and m.get("mode") != "rejeu":
-                found.append(llm)
+                modele = m.get("model")
+                try:
+                    vm = json.loads((d / "vue_meta.json").read_text(encoding="utf-8"))
+                    modele = vm.get("modele") or modele
+                except (OSError, ValueError):
+                    pass
+                found.append((llm, modele))
     out = []
-    for p in found:
+    for p, modele in found:
         nom = f"{p.parent.name}/{p.name}" if p.name == "llm.jsonl" else p.name
         lignes = p.read_text(encoding="utf-8").splitlines()
         for i, session in enumerate(sessions(lignes)):
@@ -87,6 +93,7 @@ def journaux(case: str, runs_root: Path | None = None, logs_dir: Path | None = N
                     "origine": f"{nom}, analyse du {quand:%d/%m %H:%M}",
                     "quand": quand,
                     "lignes": session,
+                    "modele": modele,
                     "libelle": f"{quand:%d/%m %H:%M} — {nom} ({n} réponse{'s' if n > 1 else ''})",
                 }
             )
@@ -101,7 +108,7 @@ class PipelineRunManager(EntryRunManager):
         self._replay_worker = replay_worker or _replay_worker
 
     def start_replay(
-        self, case: str, lignes: list[str], origine: str
+        self, case: str, lignes: list[str], origine: str, modele: str | None = None
     ) -> tuple[runs.Run | None, str]:
         """Rejoue UNE analyse enregistrée (``lignes`` : ses lignes de journal LLM)."""
         cases = {c["name"]: c for c in runs.toy_cases()}
@@ -126,6 +133,7 @@ class PipelineRunManager(EntryRunManager):
                 "case": case,
                 "mode": "rejeu",
                 "journal": origine,
+                "modele_origine": modele,
                 "model": "rejeu",
                 "id": run_id,
             }

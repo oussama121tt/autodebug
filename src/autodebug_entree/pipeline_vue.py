@@ -348,6 +348,8 @@ def etapes(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "debut": c.get("line"),
                     "fin": c.get("end_line"),
                     "indices": _nb_indices(c),
+                    "score": c.get("score"),
+                    "largeur": largeur_score(c.get("score"), cands[:5]),
                 }
                 for c in cands[:5]
             ],
@@ -466,17 +468,237 @@ def synthese(events: list[dict[str, Any]], liste: list[dict[str, Any]]) -> dict[
     return {"texte": " · ".join(morceaux), "ok": ok, "statut": statut, "secondes": duree}
 
 
-def vue(events: list[dict[str, Any]]) -> dict[str, Any]:
+def largeur_score(score: Any, cands: list[dict[str, Any]]) -> int | None:
+    """Largeur (en %) de la barre d'un suspect : son score RRF rapporté au meilleur score.
+
+    None (pas de barre) si ce candidat ou l'un des candidats affichés n'a pas de score numérique.
+    """
+    scores = [c.get("score") for c in cands]
+    if not isinstance(score, int | float) or not all(isinstance(x, int | float) for x in scores):
+        return None
+    haut = max(scores)
+    return round(100 * score / haut) if haut > 0 else None
+
+
+# ---------------------------------------------------------------------------------------------
+# Modèle : bandeau et étiquettes « écrit par »
+# ---------------------------------------------------------------------------------------------
+
+
+def nom_modele(fichier: str | None) -> tuple[str | None, str | None]:
+    """« Qwen3.5-9B-Q4_K_M.gguf » -> (« Qwen3.5-9B », « Q4_K_M ») : lu, jamais deviné."""
+    if not fichier:
+        return None, None
+    stem = re.sub(r"\.gguf$", "", fichier.replace("\\", "/").rsplit("/", 1)[-1], flags=re.I)
+    parts = stem.split("-")
+    if len(parts) < 2:
+        return stem, None
+    return "-".join(parts[:2]), ("-".join(parts[2:]) or None)
+
+
+def bandeau(meta: dict[str, Any] | None, en_ligne: bool, fichier_modele: str | None) -> dict:
+    """Bandeau du modèle. Rejeu : gris ; injoignable : rouge ; sinon le nom lu sur /props."""
+    if meta and meta.get("mode") == "rejeu":
+        return {"etat": "rejeu", "texte": "Rejeu enregistré (sans LLM)"}
+    if not en_ligne:
+        return {"etat": "hors_ligne", "texte": "modèle hors ligne"}
+    nom, quant = nom_modele(fichier_modele)
+    return {
+        "etat": "ok",
+        "nom": nom or "inconnu",
+        "quantification": quant,
+        "texte": f"Modèle {nom or 'inconnu'}",
+    }
+
+
+def auteur(quoi: str, modele: str | None, rejeu: bool) -> str:
+    """Étiquette « écrit par » : le modèle de l'analyse, ou la mention du rejeu."""
+    qui = modele or "le modèle"
+    if rejeu:
+        return f"{quoi} par {qui} · réponse rejouée depuis l'enregistrement"
+    return f"{quoi} par {qui}"
+
+
+# ---------------------------------------------------------------------------------------------
+# Résumé de chaque étape : phrase au passé, chiffres clés, auteur
+# ---------------------------------------------------------------------------------------------
+
+
+def _pl(n: int, mot: str, pluriel: str | None = None) -> str:
+    return f"{n} {mot if n <= 1 else (pluriel or mot + 's')}"
+
+
+def resume(etape: dict[str, Any], modele: str | None = None, rejeu: bool = False) -> dict | None:
+    """Phrase au passé (segments ``[texte, en_valeur]``), chiffres clés ``[valeur, libellé]`` et
+    auteur, construits uniquement depuis le résultat de l'étape. None tant qu'elle n'est pas finie.
+    """
+    r = etape.get("resultat")
+    if etape.get("etat") not in {"ok", "echec"} or not r:
+        return None
+    cle = etape["cle"]
+    if cle == "lire":
+        return {
+            "phrase": [
+                [_pl(r["fichiers"], "fichier"), True],
+                [f" et {r['symboles']} fonctions et classes lus.", False],
+            ],
+            "chiffres": [
+                [str(r["fichiers"]), "fichiers"],
+                [str(r["symboles"]), "fonctions et classes"],
+            ],
+            "auteur": None,
+        }
+    if cle == "reproduire":
+        chiffres = [[f"{r['essai']}/{r['essais_max']}", "essai"]]
+        if r.get("serie", 1) > 1:
+            chiffres.append([f"{r['serie']}/{r['series_max']}", "série"])
+        if r["ok"]:
+            chiffres.append(["✓", "juge"])
+            phrase = [
+                ["Bug reproduit : le test ", False],
+                ["échoue comme prévu", True],
+                [".", False],
+            ]
+            qui = auteur("Test écrit", modele, rejeu) + " · validé par le juge"
+        else:
+            n = r.get("essais_total") or 0
+            chiffres = [[str(n), "essais"]]
+            phrase = [
+                ["Bug non reproduit : ", False],
+                ["aucun test valide", True],
+                [f" après {_pl(n, 'essai')}.", False],
+            ]
+            qui = auteur("Tests écrits", modele, rejeu)
+        return {"phrase": phrase, "chiffres": chiffres, "auteur": qui}
+    if cle == "trouver":
+        cands = r.get("candidats") or []
+        if not cands:
+            return {
+                "phrase": [["Aucune fonction suspecte trouvée.", False]],
+                "chiffres": [],
+                "auteur": None,
+            }
+        c = cands[0]
+        return {
+            "phrase": [
+                ["Code suspect n° 1 : ", False],
+                [str(c["fonction"]), True],
+                [f" ({c['fichier']}, lignes {c['debut']}\u2013{c['fin']}).", False],
+            ],
+            "chiffres": [["n° 1", f"sur {len(cands)}"], [f"{c['indices']}/3", "indices"]],
+            "auteur": None,
+        }
+    if cle == "expliquer":
+        if r.get("erreur"):
+            return {
+                "phrase": [["Explication ", False], ["impossible", True], [".", False]],
+                "chiffres": [],
+                "auteur": auteur("Demandée", modele, rejeu),
+            }
+        chiffres = [[f"ligne {r['ligne']}", "emplacement"]]
+        if r.get("nb_preuves"):
+            chiffres.append([str(r["nb_preuves"]), "preuve" + ("s" if r["nb_preuves"] > 1 else "")])
+        return {
+            "phrase": [
+                ["Cause trouvée dans ", False],
+                [str(r["fonction"]), True],
+                [f" ({r['fichier']}, ligne {r['ligne']}).", False],
+            ],
+            "chiffres": chiffres,
+            "auteur": auteur("Explication écrite", modele, rejeu),
+        }
+    # corriger
+    n = r.get("nb_correctifs") or 0
+    signe = {True: "✓", False: "✗", None: "—"}
+    chiffres = []
+    if r.get("retenu"):
+        chiffres.append([str(r["numero"]), f"retenu sur {n}"])
+    else:
+        chiffres.append([str(n), "essayé" + ("s" if n > 1 else "")])
+    if r.get("applique") is not False and r.get("repro_passe") is not None:
+        chiffres.append([signe[r["repro_passe"]], "reproduction"])
+        sans_tests = r.get("fichiers_tests") == 0
+        chiffres.append(["—" if sans_tests else signe[r["regression_passe"]], "tests existants"])
+    if r.get("retenu") and r.get("verifie"):
+        fin_phrase = (
+            " : le test de reproduction passe."
+            if r.get("fichiers_tests") == 0
+            else " : tous les tests passent."
+        )
+        phrase = [["Correctif ", False], ["vérifié", True], [fin_phrase, False]]
+    elif r.get("retenu"):
+        phrase = [
+            ["Correctif retenu mais ", False],
+            ["NON vérifié", True],
+            [" : pas de test de reproduction valide.", False],
+        ]
+    else:
+        phrase = [["Aucun correctif retenu", True], [f" sur {_pl(n, 'essayé', 'essayés')}.", False]]
+    return {
+        "phrase": phrase,
+        "chiffres": chiffres,
+        "auteur": auteur("Correctifs écrits", modele, rejeu) if n else None,
+    }
+
+
+def reflexions(events: list[dict[str, Any]], rejeu: bool = False) -> dict[int, float]:
+    """Durée réelle des appels au modèle, mesurée entre deux événements : seq -> secondes.
+
+    Seuls deux intervalles ne contiennent qu'un appel LLM : début de « explain » -> son résultat,
+    début de « generate_patches » -> les correctifs. En rejeu, aucune (les réponses sont relues).
+    """
+    if rejeu:
+        return {}
+    out: dict[int, float] = {}
+    debuts: dict[str, str] = {}
+    fins = {"explain_result": "explain", "patches": "generate_patches"}
+    for ev in events:
+        if ev.get("kind") == "step_start" and ev.get("step") in fins.values():
+            debuts[ev["step"]] = ev.get("ts")
+        elif ev.get("kind") in fins:
+            d = _secondes_entre(debuts.pop(fins[ev["kind"]], None), ev.get("ts"))
+            if d is not None and d >= 0.1:
+                out[ev["seq"]] = d
+    return out
+
+
+def titre_issue(texte: str | None) -> str | None:
+    """Première ligne de l'issue soumise (« Titre : … » sans le préfixe)."""
+    for ligne in (texte or "").splitlines():
+        ligne = ligne.strip()
+        if ligne:
+            return re.sub(r"^titre\s*:\s*", "", ligne, flags=re.I)
+    return None
+
+
+def vue(
+    events: list[dict[str, Any]], *, rejeu: bool = False, modele: str | None = None
+) -> dict[str, Any]:
     """Tout ce que la page affiche, tiré du journal d'événements."""
     liste = etapes(events)
+    for e in liste:
+        e["resume"] = resume(e, modele, rejeu)
     debut = next((e for e in events if e.get("kind") == "run_start"), {})
     fin = next((e for e in events if e.get("kind") == "run_end"), None)
+    ph = phrases(events)
+    refl = reflexions(events, rejeu)
+    for p in ph:
+        if p["seq"] in refl:
+            p["reflexion_s"] = refl[p["seq"]]
+    finies = sum(1 for e in liste if e["etat"] in {"ok", "echec"})
+    courante = next((i for i, e in enumerate(liste) if e["etat"] == "en_cours"), None)
     return {
         "etapes": liste,
-        "phrases": phrases(events),
+        "phrases": ph,
         "synthese": synthese(events, liste),
         "fini": fin is not None,
         "statut": (fin or {}).get("status") or "en_cours",
         "debut": debut.get("ts"),
+        "fin_ts": (fin or {}).get("ts"),
+        "issue_titre": titre_issue(debut.get("issue")),
+        "progression": 100 if fin is not None else round(100 * finies / len(liste)),
+        "etape_courante": courante,
+        "rejeu": rejeu,
+        "modele": modele,
         "nb_evenements": len(events),
     }

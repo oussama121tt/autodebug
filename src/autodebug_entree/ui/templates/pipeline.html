@@ -1,43 +1,55 @@
 {% extends "pipeline_base.html" %}
 {% block title %}Analyse {{ nom }}{% endblock %}
+{% block lien %}<a href="/">Nouvelle analyse</a>{% endblock %}
 {% block content %}
-<h1>Analyse — {{ nom }}</h1>
-<p class="pl-mode">
-  {% if meta.mode == "rejeu" %}
-    <span class="terme" tabindex="0" data-def="Les réponses du modèle sont relues dans un journal enregistré ; les tests sont réellement exécutés.">Rejeu</span>
-    de l'analyse enregistrée {{ meta.journal }} : réponses du modèle relues, tests réellement exécutés
-  {% else %}
-    En direct avec le modèle local ({{ meta.model or "inconnu" }})
-  {% endif %}
-  {% if meta.source == "local" %} · dossier {{ meta.repo }}{% endif %}
-</p>
-<p class="pl-mode"><button type="button" class="pl-lien" id="pl-arreter" hidden>Arrêter l'analyse</button></p>
-
-<ol class="pl-etapes" id="pl-etapes" aria-live="polite">
-  {% for e in etapes %}
-  <li class="pl-etape" data-cle="{{ e.cle }}" data-etat="attente">
-    <div class="pl-ligne">
-      <span class="pl-symbole" aria-hidden="true">○</span>
-      <span class="pl-titre"><span class="pl-num">{{ loop.index }}.</span>{{ e.titre }}</span>
-      <span class="pl-etat-mot">en attente</span>
-      <span class="pl-duree"></span>
+<section class="hero">
+  <div class="hero-row">
+    <div>
+      <div class="kicker">{% if meta.mode == "rejeu" %}Rejeu enregistré{% else %}Analyse en direct{% endif %}</div>
+      <h1>{{ nom }}</h1>
+      <div class="issue" id="issue"></div>
+      {% if meta.mode == "rejeu" %}<div class="issue">Analyse rejouée : {{ meta.journal }} · réponses du modèle relues, tests réellement exécutés.</div>{% endif %}
+      {% if meta.source == "local" %}<div class="issue">Dossier : {{ meta.repo }}</div>{% endif %}
     </div>
-    <div class="pl-resultat"></div>
-  </li>
+    <div class="timer">
+      <div class="big" id="clock">0,0 s</div><div class="lbl">temps écoulé</div>
+      <button type="button" class="arreter" id="pl-arreter" hidden>Arrêter l'analyse</button>
+    </div>
+  </div>
+  <div class="track"><div class="track-inner" id="track">
+    {% for e in etapes %}
+    <button type="button" class="node" id="n{{ loop.index0 }}" data-cible="s{{ loop.index0 }}">
+      <div class="n">ÉTAPE {{ loop.index }}</div><div class="t">{{ e.titre }}</div><div class="st" id="ns{{ loop.index0 }}">○ en attente</div>
+    </button>
+    {% endfor %}
+  </div></div>
+  <div class="progress" role="progressbar" aria-label="Progression de l'analyse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="bar"></i></div>
+  <div class="pmeta"><span id="pstep">En attente du premier événement</span><span id="ppct">0 %</span></div>
+</section>
+
+<div class="steps" id="steps">
+  {% for e in etapes %}
+  <article class="step" id="s{{ loop.index0 }}" data-cle="{{ e.cle }}">
+    <div class="badge" id="b{{ loop.index0 }}">{{ loop.index }}</div>
+    <div>
+      <div class="head"><h2>{{ e.titre }}</h2><span class="pill" id="p{{ loop.index0 }}">en attente</span></div>
+      <div id="c{{ loop.index0 }}"></div>
+    </div>
+  </article>
   {% endfor %}
-</ol>
+</div>
 
-<p class="pl-synthese" id="pl-synthese" hidden></p>
-
-<aside class="pl-agent" id="pl-agent" data-ouvert="0" aria-label="Ce que fait l'agent">
-  <div class="pl-agent-tete">
-    <button type="button" class="pl-agent-titre" id="pl-agent-plier" aria-expanded="true"><span class="pl-pastille" id="pl-pastille" title="L'agent travaille" hidden></span>Ce que fait l'agent</button>
-    <button type="button" class="pl-lien" id="pl-agent-tout" aria-expanded="false">Tout voir</button>
-  </div>
-  <div class="pl-agent-corps" id="pl-agent-corps">
-    <button type="button" class="pl-agent-derniere" id="pl-agent-derniere" title="Voir toutes les phrases">En attente du premier événement…</button>
-    <ol class="pl-agent-liste" id="pl-agent-liste" hidden></ol>
-  </div>
+<div class="final" id="final" aria-live="polite">
+  <svg id="final-svg" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"></svg>
+  <div><h3 id="final-titre"></h3><p id="final-texte"></p></div>
+</div>
+{% endblock %}
+{% block apres %}
+<aside class="agent" id="agent" aria-label="Ce que fait l'agent">
+  <div class="ah"><b><i class="pulse idle" id="pulse" aria-hidden="true"></i>Ce que fait l'agent</b><button type="button" id="hist-btn" aria-expanded="false">Historique ▾</button></div>
+  <div class="now"><div class="ts" id="ats">—</div><div class="msg" aria-live="polite"><span id="amsg">En attente du premier événement</span><i class="caret" aria-hidden="true"></i></div></div>
+  <div class="think" id="think" hidden></div>
+  <ul class="hist" id="hist"></ul>
 </aside>
 {% endblock %}
 {% block scripts %}

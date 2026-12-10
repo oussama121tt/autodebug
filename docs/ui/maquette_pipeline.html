@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>autodebug — maquette de la vue pipeline</title>
+<style>
+:root{
+  --bg:#0a0a0c; --bg2:#111114; --s1:#16161a; --s2:#1c1c21; --line:#2a2a31; --line2:#3a3a44;
+  --tx:#f4f4f5; --tx2:#a1a1aa; --tx3:#71717a;
+  --red:#e11d2e; --red-l:#ff5a66; --red-glow:rgba(225,29,46,.45);
+  --ok:#34d399; --ok-bg:rgba(52,211,153,.12); --run:#fbbf24; --run-bg:rgba(251,191,36,.12);
+  --r:16px; --font:"Inter","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono","Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--tx);background:
+  radial-gradient(1200px 600px at 85% -10%, rgba(225,29,46,.18), transparent 60%),
+  radial-gradient(900px 500px at -10% 110%, rgba(225,29,46,.10), transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg));min-height:100vh;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 140px}
+
+/* ---------- barre du haut ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#ff3b4b,#9b0f1c);box-shadow:0 6px 18px var(--red-glow),inset 0 1px 0 rgba(255,255,255,.25);font-size:16px}
+.brand span{color:var(--red-l)}
+.model{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;
+  background:var(--s1);border:1px solid var(--line);font-size:14px;color:var(--tx2)}
+.model b{color:var(--tx);font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+/* ---------- en-tête de l'analyse ---------- */
+.hero{position:relative;padding:26px 28px;border-radius:22px;background:linear-gradient(160deg,var(--s2),var(--s1));
+  border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;
+  background:linear-gradient(120deg,rgba(225,29,46,.6),transparent 35%,transparent 70%,rgba(225,29,46,.35));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.kicker{font-size:13px;color:var(--red-l);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:34px;letter-spacing:-.03em;font-weight:800;margin-top:4px}
+.issue{color:var(--tx2);margin-top:6px;font-size:15px}
+.timer{text-align:right}
+.timer .big{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer .lbl{font-size:13px;color:var(--tx3)}
+
+/* piste 3D des étapes */
+.track{margin-top:26px;perspective:900px}
+.track-inner{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;transform:rotateX(18deg);transform-origin:center top;position:relative}
+.node{position:relative;padding:14px 14px 12px;border-radius:14px;background:linear-gradient(180deg,#1f1f25,#141418);
+  border:1px solid var(--line);box-shadow:0 14px 0 -6px #0b0b0e,0 22px 30px -12px rgba(0,0,0,.9);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s;cursor:pointer}
+.node .n{font-size:12px;color:var(--tx3);font-weight:700}
+.node .t{font-weight:700;font-size:14.5px;margin-top:2px}
+.node .st{margin-top:8px;font-size:12px;display:flex;align-items:center;gap:6px;color:var(--tx3)}
+.node.run{transform:translateY(-8px) translateZ(20px);border-color:var(--red);
+  box-shadow:0 14px 0 -6px #3a0b10,0 0 0 4px rgba(225,29,46,.15),0 26px 40px -10px var(--red-glow)}
+.node.run .st{color:var(--run)}
+.node.done{border-color:rgba(52,211,153,.35)}
+.node.done .st{color:var(--ok)}
+.node.sel{outline:2px solid var(--red-l);outline-offset:3px}
+.progress{margin-top:22px;height:8px;border-radius:99px;background:#1d1d22;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b0f1c,var(--red),#ff6b76);
+  box-shadow:0 0 16px var(--red-glow);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.pmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--tx3);margin-top:8px}
+
+/* ---------- étapes détaillées ---------- */
+.steps{margin-top:30px;display:flex;flex-direction:column;gap:14px}
+.step{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:22px 24px;border-radius:var(--r);
+  background:var(--s1);border:1px solid var(--line);opacity:.45;transform:translateY(6px);
+  transition:opacity .4s,transform .4s,border-color .4s,box-shadow .4s}
+.step.on{opacity:1;transform:none}
+.step.run{border-color:rgba(225,29,46,.55);box-shadow:0 0 0 4px rgba(225,29,46,.08),0 20px 40px -20px var(--red-glow)}
+.badge{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;
+  background:linear-gradient(145deg,#26262d,#18181c);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 16px -8px #000}
+.step.run .badge{background:linear-gradient(145deg,#ff3b4b,#9b0f1c);border-color:transparent;box-shadow:0 8px 22px var(--red-glow)}
+.step.done .badge{background:var(--ok-bg);color:var(--ok);border-color:rgba(52,211,153,.4)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.head h2{font-size:19px;letter-spacing:-.01em}
+.pill{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--tx3);white-space:nowrap}
+.pill.run{color:var(--run);background:var(--run-bg);border-color:rgba(251,191,36,.35)}
+.pill.done{color:var(--ok);background:var(--ok-bg);border-color:rgba(52,211,153,.35)}
+.say{font-size:20px;font-weight:600;margin-top:10px;letter-spacing:-.01em}
+.say em{font-style:normal;color:var(--red-l)}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.fact{padding:8px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line);font-size:13px;color:var(--tx2)}
+.fact b{display:block;font-size:20px;color:var(--tx);font-variant-numeric:tabular-nums}
+.by{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;color:var(--tx2);padding:4px 10px;border-radius:99px;background:rgba(225,29,46,.08);border:1px solid rgba(225,29,46,.25)}
+.code{margin-top:14px;font-family:var(--mono);font-size:13.5px;background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;white-space:pre}
+.code .del{display:block;background:rgba(225,29,46,.16);color:#ffb3b9;margin:0 -16px;padding:0 16px}
+.code .add{display:block;background:rgba(52,211,153,.12);color:#a7f3d0;margin:0 -16px;padding:0 16px}
+.code .err{color:var(--red-l)}
+.sus{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.sus div{display:grid;grid-template-columns:28px 1fr 140px;align-items:center;gap:12px;font-size:14px}
+.sus .bar{height:8px;border-radius:9px;background:#22222a;overflow:hidden}
+.sus .bar i{display:block;height:100%;background:linear-gradient(90deg,#9b0f1c,var(--red-l));border-radius:9px}
+.sus .first{font-weight:700}
+.cause{margin-top:12px;display:grid;grid-template-columns:130px 1fr;gap:6px 16px;font-size:15px}
+.cause dt{color:var(--tx3)}
+.verified{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border-radius:12px;font-weight:800;letter-spacing:.04em;
+  background:linear-gradient(145deg,#ff3b4b,#b3121f);box-shadow:0 10px 24px -8px var(--red-glow)}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--tx3);font-size:13.5px;list-style:none}
+summary::before{content:"▸ ";color:var(--red-l)}
+details[open] summary::before{content:"▾ "}
+details .code{max-height:180px}
+
+/* ---------- synthèse ---------- */
+.final{margin-top:18px;padding:26px 28px;border-radius:22px;display:none;align-items:center;gap:22px;
+  background:linear-gradient(135deg,rgba(225,29,46,.18),rgba(225,29,46,.04));border:1px solid rgba(225,29,46,.45);box-shadow:0 30px 60px -30px var(--red-glow)}
+.final.show{display:flex;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.final svg{flex:none}
+.final svg path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .7s .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.final h3{font-size:24px;letter-spacing:-.02em}
+.final p{color:var(--tx2);margin-top:4px}
+
+/* ---------- fenêtre « Ce que fait l'agent » ---------- */
+.agent{position:fixed;right:24px;bottom:24px;width:360px;border-radius:18px;
+  background:rgba(22,22,26,.72);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 60px -20px rgba(0,0,0,.9),0 0 0 1px rgba(225,29,46,.18)}
+.agent .ah{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.agent .ah b{display:flex;align-items:center;gap:8px;font-size:14px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 var(--red-glow);animation:pr 1.4s infinite}
+.pulse.idle{animation:none;background:var(--ok)}
+@keyframes pr{0%{box-shadow:0 0 0 0 rgba(225,29,46,.6)}70%{box-shadow:0 0 0 10px rgba(225,29,46,0)}100%{box-shadow:0 0 0 0 rgba(225,29,46,0)}}
+.agent button{background:none;border:0;color:var(--tx3);cursor:pointer;font-size:13px}
+.now{padding:14px 16px 10px}
+.now .ts{font-size:12px;color:var(--tx3)}
+.now .msg{font-size:15.5px;font-weight:600;min-height:46px;margin-top:2px}
+.caret{display:inline-block;width:2px;height:1em;background:var(--red-l);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.think{margin:0 16px 12px;font-size:12.5px;color:var(--tx3)}
+.hist{max-height:0;overflow:auto;transition:max-height .35s;border-top:1px solid transparent}
+.agent.open .hist{max-height:220px;border-top-color:var(--line)}
+.hist li{list-style:none;display:grid;grid-template-columns:58px 1fr;gap:8px;padding:8px 16px;font-size:13px;color:var(--tx2);border-bottom:1px solid rgba(255,255,255,.04)}
+.hist li span{color:var(--tx3);font-variant-numeric:tabular-nums}
+
+.replay{margin-top:24px;background:var(--s2);color:var(--tx);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:600}
+.note{margin-top:10px;font-size:12.5px;color:var(--tx3)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">⟨/⟩</div>auto<span>debug</span></div>
+    <div class="model"><i class="dot"></i>Modèle&nbsp;<b>Qwen3.5-9B</b>&nbsp;· local · llama.cpp</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-row">
+      <div>
+        <div class="kicker">Analyse en direct</div>
+        <h1>bug_units_kib</h1>
+        <div class="issue">« to_bytes(1) renvoie 1000 alors qu'un kibioctet fait 1024 octets. »</div>
+      </div>
+      <div class="timer"><div class="big" id="clock">0,0 s</div><div class="lbl">temps écoulé</div></div>
+    </div>
+    <div class="track"><div class="track-inner" id="track"></div></div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="pmeta"><span id="pstep">Prêt à démarrer</span><span id="ppct">0 %</span></div>
+  </section>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="final" id="final">
+    <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="2"/><path d="M19 33l9 9 17-19" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h3>Bug corrigé et vérifié</h3><p>Reproduit · cause trouvée dans <b>to_bytes</b> · correctif vérifié par les tests · <b id="ftime"></b> · Qwen3.5-9B</p></div>
+  </div>
+
+  <button class="replay" onclick="run()">▶ Rejouer l'animation</button>
+  <div class="note">Maquette : données illustratives inspirées du rejeu de bug_units_kib. Dans l'application, tout vient des vrais événements de l'agent.</div>
+</div>
+
+<aside class="agent" id="agent">
+  <div class="ah"><b><i class="pulse" id="pulse"></i>Ce que fait l'agent</b><button onclick="agent.classList.toggle('open')">Historique ▾</button></div>
+  <div class="now"><div class="ts" id="ats">—</div><div class="msg"><span id="amsg">En attente du lancement</span><i class="caret"></i></div></div>
+  <details class="think" id="think" hidden><summary id="tsum">A réfléchi</summary><div id="ttext" style="margin-top:6px"></div></details>
+  <ul class="hist" id="hist"></ul>
+</aside>
+
+<script>
+const STEPS=[
+ {t:"Lire le code",d:0.6,say:'<em>3 fichiers</em> et 2 fonctions lus.',facts:[["3","fichiers"],["2","fonctions"]],body:'',detail:'pkg/sizes.py · pkg/__init__.py · tests/test_sizes.py'},
+ {t:"Reproduire le bug",d:4.4,say:'Bug reproduit : le test <em>échoue comme prévu</em>.',facts:[["1/3","essai"],["✓","juge"]],by:"Test écrit par Qwen3.5-9B · validé par le juge",
+  body:'<div class="code">from pkg.sizes import to_bytes\n\ndef test_to_bytes_kib():\n    assert to_bytes(1) == 1024\n<span class="err">✗ AssertionError : 1000 != 1024</span></div>',detail:'Sortie pytest complète, prompt envoyé, réponse JSON…'},
+ {t:"Trouver le code fautif",d:1.2,say:'Le bug est dans <em>to_bytes</em> (pkg/sizes.py, lignes 6-8).',facts:[["n° 1","sur 2"],["2/3","indices"]],
+  body:'<div class="sus"><div class="first"><span>1</span><span>pkg/sizes.py · to_bytes</span><span class="bar"><i style="width:92%"></i></span></div><div><span>2</span><span>pkg/sizes.py · human_readable</span><span class="bar"><i style="width:38%"></i></span></div></div>',detail:'Scores BM25, pile d\'appels, couverture…'},
+ {t:"Expliquer la cause",d:3.4,say:'Cause : <em>KIB vaut 1000</em> au lieu de 1024.',facts:[["ligne 8","emplacement"]],by:"Explication écrite par Qwen3.5-9B",
+  body:'<dl class="cause"><dt>Cause</dt><dd>La constante KIB vaut 1000 au lieu de 1024.</dd><dt>Emplacement</dt><dd><code>pkg/sizes.py:8</code> (to_bytes)</dd><dt>Preuve</dt><dd>Le test échoue : 1000 au lieu de 1024.</dd></dl>',detail:'Fiche JSON complète…'},
+ {t:"Corriger et vérifier",d:5.6,say:'Correctif <em>vérifié</em> : tous les tests passent.',facts:[["1","retenu sur 2"],["✓","reproduction"],["✓","tests existants"]],by:"Correctifs écrits par Qwen3.5-9B",
+  body:'<div class="code"><span class="del">− KIB = 1000</span><span class="add">+ KIB = 1024</span></div><div class="verified">✓ VÉRIFIÉ</div>',detail:'Correctif 2 (température 0,7) : passe aussi ; JSON des correctifs…'}
+];
+const MSG=[[0,"Je lis le code du projet"],[1,"J'écris un test qui reproduit le bug (essai 1/3)"],[1,"Le juge confirme : le test échoue pour la bonne raison",1.9],
+ [2,"to_bytes est désignée par 2 indices : je la classe n° 1"],[3,"J'explique la cause du bug",1.4],[4,"J'écris 2 correctifs",2.1],[4,"Correctif 1 : tous les tests passent"],[4,"Je retiens le correctif 1"]];
+const track=document.getElementById('track'),steps=document.getElementById('steps');
+STEPS.forEach((s,i)=>{
+  track.insertAdjacentHTML('beforeend',`<div class="node" id="n${i}" onclick="document.getElementById('s${i}').scrollIntoView({behavior:'smooth',block:'center'})"><div class="n">ÉTAPE ${i+1}</div><div class="t">${s.t}</div><div class="st" id="ns${i}">○ en attente</div></div>`);
+  steps.insertAdjacentHTML('beforeend',`<article class="step" id="s${i}"><div class="badge" id="b${i}">${i+1}</div><div>
+   <div class="head"><h2>${s.t}</h2><span class="pill" id="p${i}">en attente</span></div><div id="c${i}"></div></div></article>`);
+});
+let T0,raf,timers=[];
+const fmt=x=>x.toFixed(1).replace('.',',')+' s';
+function clock(){document.getElementById('clock').textContent=fmt((performance.now()-T0)/1000);raf=requestAnimationFrame(clock)}
+function type(el,text){el.textContent='';let i=0;const iv=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(iv)},18)}
+function say(m,think){const now=new Date();const ts=now.toLocaleTimeString('fr-FR');document.getElementById('ats').textContent=ts;type(document.getElementById('amsg'),m);
+  const th=document.getElementById('think');if(think){th.hidden=false;document.getElementById('tsum').textContent='A réfléchi pendant '+String(think).replace('.',',')+' s';document.getElementById('ttext').textContent='Résumé du raisonnement du modèle (si llama-server le fournit).'}else th.hidden=true;
+  document.getElementById('hist').insertAdjacentHTML('afterbegin',`<li><span>${ts}</span>${m}</li>`)}
+function setState(i,st,dur){const n=document.getElementById('n'+i),s=document.getElementById('s'+i),p=document.getElementById('p'+i),ns=document.getElementById('ns'+i),b=document.getElementById('b'+i);
+  n.className='node '+st;s.className='step on '+st;p.className='pill '+st;
+  if(st==='run'){p.textContent='◌ en cours';ns.textContent='◌ en cours';}
+  if(st==='done'){p.textContent='✓ '+fmt(dur);ns.textContent='✓ terminé · '+fmt(dur);b.textContent='✓';
+    const S=STEPS[i];document.getElementById('c'+i).innerHTML=`<div class="say">${S.say}</div><div class="facts">${S.facts.map(f=>`<div class="fact"><b>${f[0]}</b>${f[1]}</div>`).join('')}</div>${S.by?`<div class="by">✦ ${S.by}</div>`:''}${S.body}<details><summary>Voir le détail</summary><div class="code">${S.detail}</div></details>`;}
+}
+function run(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);
+  document.getElementById('final').classList.remove('show');document.getElementById('hist').innerHTML='';
+  STEPS.forEach((s,i)=>{document.getElementById('n'+i).className='node';document.getElementById('s'+i).className='step';document.getElementById('p'+i).className='pill';document.getElementById('p'+i).textContent='en attente';document.getElementById('ns'+i).textContent='○ en attente';document.getElementById('b'+i).textContent=i+1;document.getElementById('c'+i).innerHTML=''});
+  document.getElementById('pulse').className='pulse';T0=performance.now();clock();
+  const SPEED=500;let t=0;const total=STEPS.reduce((a,s)=>a+s.d,0);let acc=0;
+  STEPS.forEach((s,i)=>{
+    timers.push(setTimeout(()=>{setState(i,'run');document.getElementById('pstep').textContent=`Étape ${i+1} sur 5 · ${s.t}`;
+      MSG.filter(m=>m[0]===i).forEach((m,k)=>timers.push(setTimeout(()=>say(m[1],m[2]),k*s.d*SPEED/ Math.max(1,MSG.filter(x=>x[0]===i).length))))},t));
+    t+=s.d*SPEED;acc+=s.d;const pct=Math.round(acc/total*100);
+    timers.push(setTimeout(()=>{setState(i,'done',s.d);document.getElementById('bar').style.width=pct+'%';document.getElementById('ppct').textContent=pct+' %'},t));
+  });
+  timers.push(setTimeout(()=>{cancelAnimationFrame(raf);document.getElementById('clock').textContent=fmt(total);document.getElementById('ftime').textContent=fmt(total);
+    document.getElementById('pstep').textContent='Analyse terminée';document.getElementById('final').classList.add('show');
+    document.getElementById('pulse').className='pulse idle';say("Analyse terminée : correctif vérifié")},t+200));
+}
+run();
+</script>
+</body>
+</html>

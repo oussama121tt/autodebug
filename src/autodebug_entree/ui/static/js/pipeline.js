@@ -1,252 +1,244 @@
-/* Vue « pipeline » : relit /api/analyse/<id> et affiche les 5 étapes, leur résultat et les phrases.
-   Toutes les données viennent du journal d'événements (pipeline_vue.py) : ce script ne fait que
-   les mettre en forme. Aucune bibliothèque. */
+/* Vue « pipeline » v3 (maquette docs/ui/maquette_pipeline.html) alimentée par /api/analyse/<id>.
+   Toutes les données viennent du journal d'événements, transformé côté serveur (pipeline_vue.py) :
+   phrases au passé, chiffres clés, auteur, barres de score, durées. Ce script ne fait que les
+   mettre en forme. Aucune bibliothèque. */
 (function () {
   "use strict";
   var RUN = window.PL_RUN;
-  var SYMBOLES = { attente: "○", en_cours: "◌", ok: "✓", echec: "✗", non_lancee: "○" };
-  var MOTS = { attente: "en attente", en_cours: "en cours", ok: "terminé", echec: "échec", non_lancee: "non lancée" };
-  // Une phrase d'explication pour chaque mot technique affiché.
+  var CALME = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DEFS = {
     "fonctions et classes": "Les blocs de code que l'agent découpe et range pour pouvoir les retrouver.",
-    "test": "Un petit programme qui appelle le code et vérifie le résultat attendu.",
-    "Juge": "Un second appel au modèle qui vérifie que l'échec du test correspond bien au bug décrit.",
+    "juge": "Un second appel au modèle qui vérifie que l'échec du test correspond bien au bug décrit.",
     "indices": "Signaux qui désignent une fonction : texte de l'issue, pile d'appels de l'erreur, lignes exécutées par le test en échec.",
-    "Preuve": "Ligne de code citée par le modèle pour appuyer son explication.",
-    "Test de reproduction": "Le test écrit à l'étape 2 : il échouait avant le correctif et doit passer après.",
-    "Tests existants": "Les tests déjà présents dans le dépôt : ils vérifient que le correctif ne casse rien.",
+    "reproduction": "Le test écrit à l'étape 2 : il échouait avant le correctif et doit passer après.",
+    "tests existants": "Les tests déjà présents dans le dépôt : ils vérifient que le correctif ne casse rien.",
     "VÉRIFIÉ": "Le correctif fait passer le test de reproduction et tous les tests existants.",
-    "NON VÉRIFIÉ": "Sans test de reproduction valide, le correctif ne peut pas être vérifié.",
-    "Rejeu": "Les réponses du modèle sont relues dans un journal enregistré ; les tests sont réellement exécutés."
+    "NON VÉRIFIÉ": "Sans test de reproduction valide, le correctif ne peut pas être vérifié."
   };
-  var derniere = null; // dernière vue reçue (pour les durées qui avancent)
-  var minuteur = null;
+  var derniere = null, minuteur = null, seqTape = null, tapeIv = null, finAffichee = false;
 
+  function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function terme(mot, affiche) {
-    return '<span class="terme" tabindex="0" data-def="' + esc(DEFS[mot]) + '">' + esc(affiche || mot) + "</span>";
+  function terme(mot) {
+    return DEFS[mot] ? '<span class="terme" tabindex="0" data-def="' + esc(DEFS[mot]) + '">' + esc(mot) + "</span>" : esc(mot);
   }
-  function sec(x) {
-    if (x == null) return "";
-    return (x < 10 ? x.toFixed(1) : Math.round(x).toString()).replace(".", ",") + " s";
+  function fmt(x) { return x == null ? "" : x.toFixed(1).replace(".", ",") + " s"; }
+  function date(ts) { return ts ? new Date(ts) : null; }
+
+  // ---------- les trois niveaux d'une étape ----------
+
+  function say(r) {
+    return '<div class="say">' + r.phrase.map(function (s) {
+      return s[1] ? "<em>" + esc(s[0]) + "</em>" : esc(s[0]);
+    }).join("") + "</div>";
   }
-  function oui(ok, vrai, faux) {
-    return ok ? '<span class="ok">' + esc(vrai) + " ✓</span>" : '<span class="ko">' + esc(faux) + " ✗</span>";
+  function facts(r) {
+    if (!r.chiffres.length) return "";
+    return '<div class="facts">' + r.chiffres.map(function (f) {
+      return '<div class="fact"><b>' + esc(f[0]) + "</b>" + terme(f[1]) + "</div>";
+    }).join("") + "</div>";
   }
-  function detail(obj, html) {
-    var corps = html || '<pre class="pl-brut">' + esc(JSON.stringify(obj, null, 2)) + "</pre>";
-    return '<details class="pl-detail"><summary>Voir le détail</summary>' + corps + "</details>";
-  }
-  function diffHtml(diff) {
-    var lignes = String(diff || "").split("\n").filter(function (l) {
-      return l && !l.startsWith("---") && !l.startsWith("+++") && !l.startsWith("@@");
+  function by(r) { return r.auteur ? '<div class="by">✦ ' + esc(r.auteur) + "</div>" : ""; }
+  function detail(html) { return "<details><summary>Voir le détail</summary>" + html + "</details>"; }
+  function brut(obj) { return '<div class="code">' + esc(JSON.stringify(obj, null, 2)) + "</div>"; }
+  function diff(d) {
+    var l = String(d || "").split("\n").filter(function (x) {
+      return x && !x.startsWith("---") && !x.startsWith("+++") && !x.startsWith("@@");
     });
-    return '<pre class="pl-diff">' + lignes.map(function (l) {
-      var c = l[0] === "-" ? "del" : l[0] === "+" ? "add" : "ctx";
-      var marque = c === "del" ? "−" : c === "add" ? "+" : " ";
-      return '<span class="' + c + '"><b>' + marque + "</b> " + esc(l.slice(1)) + "</span>";
-    }).join("") + "</pre>";
+    return '<div class="code">' + l.map(function (x) {
+      if (x[0] === "-") return '<span class="del">− ' + esc(x.slice(1)) + "</span>";
+      if (x[0] === "+") return '<span class="add">+ ' + esc(x.slice(1)) + "</span>";
+      return '<span class="ctx">  ' + esc(x.slice(1)) + "</span>";
+    }).join("") + "</div>";
   }
 
-  // ---------- résultat de chaque étape (2 à 4 lignes) ----------
-
-  var RENDU = {
+  var VISUEL = {
     lire: function (r) {
-      return "<p>" + r.fichiers + " fichiers, " + r.symboles + " " + terme("fonctions et classes") + " lus.</p>";
+      return detail(brut(r));
     },
     reproduire: function (r, e) {
       var h = "";
       if (r.code) {
-        h += "<p>" + terme("test", "Test") + " écrit" + (r.fichier ? " (" + esc(r.fichier) + ")" : "") + " :</p>";
-        h += '<pre class="pl-code">' + esc(r.code) + "</pre>";
+        h += '<div class="code">' + esc(r.code) + (r.erreur ? '\n<span class="err">✗ ' + esc(r.erreur) + "</span>" : "") + "</div>";
       }
-      if (r.erreur) h += '<p>Erreur obtenue : <code>' + esc(r.erreur) + "</code></p>";
-      var essai = "Essai " + r.essai + " sur " + r.essais_max;
-      if (r.serie > 1) essai += " (série " + r.serie + " sur " + r.series_max + ")";
-      h += "<p>" + essai + "</p>";
-      if (r.ok) h += "<p>" + terme("Juge") + ' : <span class="ok">échoue pour la bonne raison ✓</span></p>';
-      else if (e.etat !== "en_cours") h += '<p><span class="ko">Aucun test valide ✗</span> — ' + esc(r.raison) + "</p>";
-      else h += "<p>Dernier essai rejeté : " + esc(r.raison) + "</p>";
-      var essais = (e.detail && e.detail.essais) || [];
-      var d = essais.map(function (x) {
-        return "<h4>Essai " + x.attempt + " — " + (x.ok ? "accepté" : "rejeté (" + esc(x.rejet) + ")") + "</h4>" +
-          "<p>" + esc(x.raison) + "</p>" + (x.juge ? "<p>Juge : " + esc(x.juge) + "</p>" : "") +
-          (x.output ? '<pre class="pl-brut">' + esc(x.output) + "</pre>" : "");
+      var d = ((e.detail && e.detail.essais) || []).map(function (x) {
+        return "<h4>Essai " + x.attempt + " — " + (x.ok ? "accepté" : "rejeté (" + esc(x.rejet) + ")") + "</h4><p>" + esc(x.raison) + "</p>" +
+          (x.juge ? "<p>Juge : " + esc(x.juge) + "</p>" : "") + (x.output ? '<div class="code">' + esc(x.output) + "</div>" : "");
       }).join("");
-      return h + detail(null, d);
+      return h + detail(d);
     },
     trouver: function (r, e) {
-      if (!r.candidats.length) return "<p>Aucune fonction suspecte.</p>";
-      var h = "<p>Fonctions suspectes, la plus probable en premier" +
-        (r.secours ? " (sans test : classement d'après le texte du bug)" : "") + " :</p><ol class=\"pl-suspects\">";
+      var h = '<div class="sus">';
       r.candidats.forEach(function (c, i) {
-        var t = esc(c.fichier) + " · " + esc(c.fonction) + " · lignes " + c.debut + "–" + c.fin;
-        h += "<li>" + (i === 0 ? "<strong>" + t + "</strong>" : t) + "</li>";
+        var nom = esc(c.fichier) + " · " + esc(c.fonction) + ' <span class="lignes">· lignes ' + c.debut + "–" + c.fin + "</span>";
+        var barre = c.largeur == null ? "<span></span>" :
+          '<span class="bar" title="score ' + esc(c.score) + '"><i style="width:' + c.largeur + '%"></i></span>';
+        h += '<div class="' + (i === 0 ? "first" : "") + '"><span class="num">' + (i + 1) + "</span><span>" + nom + "</span>" + barre + "</div>";
       });
-      h += "</ol>";
-      if (r.candidats[0]) h += "<p>N° 1 désignée par " + r.candidats[0].indices + " " + terme("indices", r.candidats[0].indices > 1 ? "indices" : "indice") + " sur 3.</p>";
+      h += "</div>";
       var d = e.detail || {};
-      var tab = '<table class="pl-table"><thead><tr><th>Fonction</th><th>Texte du bug</th><th>Pile d\'appels</th><th>Couverture</th><th>Score</th></tr></thead><tbody>';
+      var t = '<table class="dtab"><thead><tr><th>Fonction</th><th>Texte du bug</th><th>Pile d\'appels</th><th>Couverture</th><th>Score RRF</th></tr></thead><tbody>';
       (d.candidats || []).forEach(function (c) {
         var s = c.signals || {};
         function rg(k) { return s[k] && s[k].rank ? "n° " + s[k].rank : "—"; }
-        tab += "<tr><td>" + esc(c.file) + " · " + esc(c.symbol) + "</td><td>" + rg("bm25") + "</td><td>" + rg("pile") + "</td><td>" + rg("sbfl") + "</td><td>" + (c.score != null ? c.score.toFixed(4) : "") + "</td></tr>";
+        t += "<tr><td>" + esc(c.symbol) + "</td><td>" + rg("bm25") + "</td><td>" + rg("pile") + "</td><td>" + rg("sbfl") + "</td><td>" + (c.score != null ? c.score.toFixed(4) : "—") + "</td></tr>";
       });
-      tab += "</tbody></table><p>Tests en échec : " + esc((d.tests_en_echec || []).join(", ") || "aucun") + " · tests réussis : " + esc(d.tests_reussis) + "</p>";
-      return h + detail(null, tab);
+      t += "</tbody></table><p>Tests en échec : " + esc((d.tests_en_echec || []).join(", ") || "aucun") + " · tests réussis : " + esc(d.tests_reussis) + "</p>";
+      return h + detail(t);
     },
     expliquer: function (r, e) {
-      if (r.erreur) return '<p><span class="ko">Explication impossible ✗</span> — ' + esc(r.erreur) + "</p>";
-      var h = '<dl class="pl-cause"><dt>Cause</dt><dd>' + esc(r.cause) + "</dd>" +
-        "<dt>Emplacement</dt><dd><code>" + esc(r.fichier) + ":" + esc(r.ligne) + "</code> (" + esc(r.fonction) + ")</dd>";
-      if (r.preuve) {
-        h += "<dt>" + terme("Preuve") + "</dt><dd><code>" + esc(r.preuve.file) + ":" + esc(r.preuve.line) + "</code> — " + esc(r.preuve.note) +
-          (r.nb_preuves > 1 ? " (+ " + (r.nb_preuves - 1) + " autre" + (r.nb_preuves > 2 ? "s" : "") + ")" : "") + "</dd>";
-      } else {
-        h += "<dt>" + terme("Preuve") + "</dt><dd>aucune citée par le modèle</dd>";
-      }
-      return h + "</dl>" + detail(e.detail);
+      if (r.erreur) return detail("<p>" + esc(r.erreur) + "</p>");
+      var h = '<dl class="cause"><dt>Cause</dt><dd>' + esc(r.cause) + "</dd><dt>Emplacement</dt><dd><code>" + esc(r.fichier) + ":" + esc(r.ligne) + "</code> (" + esc(r.fonction) + ")</dd>";
+      h += "<dt>Preuve</dt><dd>" + (r.preuve ? "<code>" + esc(r.preuve.file) + ":" + esc(r.preuve.line) + "</code> — " + esc(r.preuve.note) : "aucune citée par le modèle") + "</dd></dl>";
+      return h + detail(brut(e.detail));
     },
     corriger: function (r, e) {
       var h = "";
-      if (r.retenu) {
-        h += "<p>Correctif " + r.numero + " retenu" + (r.nb_correctifs > 1 ? " (sur " + r.nb_correctifs + " essayés)" : "") + " :</p>";
-        r.diff.forEach(function (d) { h += diffHtml(d); });
-      } else if (r.nb_correctifs === 0) {
-        h += '<p><span class="ko">Aucun correctif écrit ✗</span>' + (r.erreur ? " — " + esc(r.erreur) : "") + "</p>";
-      } else if (r.numero) {
-        h += "<p>" + (e.etat === "en_cours" ? "Correctif " + r.numero + " essayé" : "Aucun correctif retenu ; dernier essayé : n° " + r.numero) + "</p>";
-        r.diff.forEach(function (d) { h += diffHtml(d); });
-      } else {
-        h += "<p>" + r.nb_correctifs + " correctif" + (r.nb_correctifs > 1 ? "s" : "") + " écrit" + (r.nb_correctifs > 1 ? "s" : "") + ", vérification en cours.</p>";
-      }
-      if (r.applique === false) h += '<p><span class="ko">Le correctif ne s\'applique pas au code ✗</span></p>';
-      else if (r.repro_passe != null) {
-        h += "<p>" + terme("Test de reproduction") + " : " + oui(r.repro_passe, "passe", "échoue") + "</p>";
-        var n = r.fichiers_tests;
-        h += "<p>" + terme("Tests existants") + (n ? " (" + n + " fichier" + (n > 1 ? "s" : "") + ")" : "") + " : " +
-          (n === 0 ? "aucun test associé" : oui(r.regression_passe, "passent", "échouent")) + "</p>";
-      }
+      r.diff.forEach(function (d) { h += diff(d); });
       if (e.etat !== "en_cours" && r.statut) {
-        h += '<p class="pl-verdict ' + (r.verifie ? "ok" : "ko") + '">' + terme(r.verifie ? "VÉRIFIÉ" : "NON VÉRIFIÉ") + "</p>";
+        h += '<div class="verified' + (r.verifie ? "" : " non") + '">' + (r.verifie ? "✓ " + terme("VÉRIFIÉ") : "✗ " + terme("NON VÉRIFIÉ")) + "</div>";
       }
-      var lignes = (r.validations || []).map(function (v) {
-        return "<li>Correctif " + v.numero + " (" + esc(v.nom) + ") : " +
-          (v.applique === false ? "ne s'applique pas" : "reproduction " + (v.repro ? "passe" : "échoue") + ", tests existants " + (v.regression ? "passent" : "échouent")) + "</li>";
+      var l = (r.validations || []).map(function (v) {
+        return "<li>Correctif " + v.numero + " (" + esc(v.nom) + ") : " + (v.applique === false ? "ne s'applique pas" :
+          "reproduction " + (v.repro ? "passe" : "échoue") + ", tests existants " + (v.regression ? "passent" : "échouent")) + "</li>";
       }).join("");
-      return h + detail(null, (lignes ? "<ul>" + lignes + "</ul>" : "") + '<pre class="pl-brut">' + esc(JSON.stringify(e.detail, null, 2)) + "</pre>");
+      return h + detail((l ? "<ul>" + l + "</ul>" : "") + brut(e.detail));
     }
   };
 
+  function contenu(e) {
+    var r = e.resume;
+    if (r) return say(r) + facts(r) + by(r) + VISUEL[e.cle](e.resultat, e);
+    if (e.etat === "en_cours" && e.cle === "reproduire" && e.resultat && !e.resultat.ok) {
+      return '<div class="encours">Essai ' + e.resultat.essai + " rejeté : " + esc(e.resultat.raison) + "</div>";
+    }
+    if (e.etat === "en_cours" && e.cle === "corriger" && e.resultat) {
+      return '<div class="encours">' + e.resultat.nb_correctifs + " correctif(s) écrit(s), vérification en cours.</div>";
+    }
+    return "";
+  }
+
   // ---------- affichage ----------
 
-  function dureeCourante(e) {
-    if (e.etat === "en_cours" && e.en_cours_depuis) {
-      var t = (Date.now() - new Date(e.en_cours_depuis).getTime()) / 1000;
-      return (e.secondes || 0) + Math.max(0, t);
+  var CLASSE = { attente: "", en_cours: "run", ok: "done", echec: "fail", non_lancee: "" };
+
+  function etat(e, i) {
+    var c = CLASSE[e.etat];
+    var n = $("n" + i), s = $("s" + i), p = $("p" + i), ns = $("ns" + i), b = $("b" + i);
+    n.className = "node " + c;
+    s.className = "step " + (e.etat === "attente" || e.etat === "non_lancee" ? "" : "on ") + c;
+    p.className = "pill " + c;
+    if (e.etat === "en_cours") { p.textContent = "◌ en cours"; ns.textContent = "◌ en cours"; b.textContent = i + 1; }
+    else if (e.etat === "ok") { p.textContent = "✓ " + fmt(e.secondes); ns.textContent = "✓ terminé · " + fmt(e.secondes); b.textContent = "✓"; }
+    else if (e.etat === "echec") { p.textContent = "✗ échec" + (e.secondes != null ? " · " + fmt(e.secondes) : ""); ns.textContent = "✗ échec"; b.textContent = "✗"; }
+    else if (e.etat === "non_lancee") { p.textContent = "non lancée"; ns.textContent = "— non lancée"; b.textContent = i + 1; }
+    else { p.textContent = "en attente"; ns.textContent = "○ en attente"; b.textContent = i + 1; }
+    var zone = $("c" + i), html = contenu(e);
+    if (zone.getAttribute("data-html") !== html) {
+      var ouverts = Array.prototype.map.call(zone.querySelectorAll("details"), function (d) { return d.open; });
+      zone.innerHTML = html;
+      zone.setAttribute("data-html", html);
+      zone.querySelectorAll("details").forEach(function (d, k) { if (ouverts[k]) d.open = true; });
     }
-    return e.secondes;
   }
 
-  function majDurees() {
-    if (!derniere) return;
-    derniere.etapes.forEach(function (e) {
-      var li = document.querySelector('.pl-etape[data-cle="' + e.cle + '"]');
-      if (li) li.querySelector(".pl-duree").textContent = sec(dureeCourante(e));
-    });
+  function horloge() {
+    if (!derniere || !derniere.debut) return;
+    var fin = derniere.fin_ts ? date(derniere.fin_ts) : (derniere.orpheline ? null : new Date());
+    if (!fin) return;
+    $("clock").textContent = fmt(Math.max(0, (fin - date(derniere.debut)) / 1000));
   }
 
-  function afficherEtapes(v) {
-    v.etapes.forEach(function (e) {
-      var li = document.querySelector('.pl-etape[data-cle="' + e.cle + '"]');
-      if (!li) return;
-      li.setAttribute("data-etat", e.etat);
-      li.querySelector(".pl-symbole").textContent = SYMBOLES[e.etat] || "○";
-      li.querySelector(".pl-etat-mot").textContent = MOTS[e.etat] || "";
-      var zone = li.querySelector(".pl-resultat");
-      var html = e.resultat ? RENDU[e.cle](e.resultat, e) : "";
-      if (zone.getAttribute("data-html") !== html) {
-        var ouverts = Array.prototype.map.call(zone.querySelectorAll("details"), function (d) { return d.open; });
-        zone.innerHTML = html;
-        zone.setAttribute("data-html", html);
-        zone.querySelectorAll("details").forEach(function (d, i) { if (ouverts[i]) d.open = true; });
-      }
-    });
-    var s = document.getElementById("pl-synthese");
-    if (v.synthese) {
-      s.textContent = v.synthese.texte;
-      s.className = "pl-synthese " + (v.synthese.ok ? "ok" : "ko");
-      s.hidden = false;
-    } else if (v.orpheline) {
-      s.textContent = "Analyse interrompue : le journal s'arrête sans événement de fin.";
-      s.className = "pl-synthese ko";
-      s.hidden = false;
-    }
-    document.getElementById("pl-arreter").hidden = !v.vivante;
-    document.getElementById("pl-pastille").hidden = !v.vivante;
+  var CHECK = '<circle cx="32" cy="32" r="30" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="2"/><path d="M19 33l9 9 17-19" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+  var CROIX = '<circle cx="32" cy="32" r="30" fill="rgba(225,29,46,.12)" stroke="#ff5a66" stroke-width="2"/><path d="M22 22l20 20M42 22l-20 20" fill="none" stroke="#ff5a66" stroke-width="5" stroke-linecap="round"/>';
+
+  function finale(v) {
+    if (!v.synthese || finAffichee) return;
+    finAffichee = true;
+    var s = v.synthese;
+    $("final-svg").innerHTML = s.ok ? CHECK : CROIX;
+    $("final-titre").textContent = s.ok ? "Bug corrigé et vérifié" :
+      s.statut === "arrete" ? "Analyse arrêtée" : s.statut === "erreur" ? "Analyse en erreur" : "Analyse terminée sans correctif vérifié";
+    $("final-texte").textContent = s.texte + (v.rejeu ? " · rejeu" : v.modele ? " · " + v.modele : "");
+    $("final").classList.add("show");
   }
 
-  function afficherPhrases(v) {
+  // ---------- fenêtre « Ce que fait l'agent » ----------
+
+  function taper(el, texte) {
+    clearInterval(tapeIv);
+    if (CALME) { el.textContent = texte; return; }
+    el.textContent = "";
+    var i = 0;
+    tapeIv = setInterval(function () { el.textContent = texte.slice(0, ++i); if (i >= texte.length) clearInterval(tapeIv); }, 18);
+  }
+
+  function agent(v) {
     var ph = v.phrases;
-    var der = document.getElementById("pl-agent-derniere");
+    $("pulse").className = "pulse" + (v.vivante ? "" : " idle");
     if (ph.length) {
       var p = ph[ph.length - 1];
-      der.innerHTML = '<span class="pl-heure">' + esc(p.heure) + "</span> " + esc(p.texte);
+      if (p.seq !== seqTape) {
+        seqTape = p.seq;
+        $("ats").textContent = p.heure;
+        taper($("amsg"), p.texte);
+        var th = $("think");
+        if (p.reflexion_s) { th.hidden = false; th.textContent = "A réfléchi pendant " + fmt(p.reflexion_s); }
+        else th.hidden = true;
+      }
     }
-    var liste = document.getElementById("pl-agent-liste");
-    if (liste.childElementCount !== ph.length) {
-      liste.innerHTML = ph.map(function (p) {
-        return '<li><span class="pl-heure">' + esc(p.heure) + "</span> " + esc(p.texte) + "</li>";
+    var hist = $("hist");
+    if (hist.childElementCount !== ph.length) {
+      hist.innerHTML = ph.slice().reverse().map(function (x) {
+        return "<li><span>" + esc(x.heure) + "</span>" + esc(x.texte) +
+          (x.reflexion_s ? '<em class="refl">a réfléchi pendant ' + fmt(x.reflexion_s) + "</em>" : "") + "</li>";
       }).join("");
-      liste.scrollTop = liste.scrollHeight;
     }
+  }
+
+  function afficher(v) {
+    derniere = v;
+    $("issue").textContent = v.issue_titre ? "« " + v.issue_titre + " »" : "";
+    v.etapes.forEach(etat);
+    $("bar").style.width = v.progression + "%";
+    $("progress").setAttribute("aria-valuenow", v.progression);
+    $("ppct").textContent = v.progression + " %";
+    if (v.fini) $("pstep").textContent = "Analyse terminée";
+    else if (v.orpheline) $("pstep").textContent = "Analyse interrompue : le journal s'arrête sans événement de fin";
+    else if (v.etape_courante != null) $("pstep").textContent = "Étape " + (v.etape_courante + 1) + " sur 5 · " + v.etapes[v.etape_courante].titre;
+    $("pl-arreter").hidden = !v.vivante;
+    agent(v);
+    finale(v);
+    horloge();
   }
 
   function charger() {
     fetch("/api/analyse/" + encodeURIComponent(RUN), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (v) {
-        derniere = v;
-        afficherEtapes(v);
-        afficherPhrases(v);
-        majDurees();
-        if (v.fini || v.orpheline) { clearInterval(minuteur); minuteur = null; }
-      })
+      .then(function (v) { afficher(v); if (v.fini || v.orpheline) { clearInterval(minuteur); minuteur = null; } })
       .catch(function () {});
   }
 
-  // ---------- petite fenêtre « Ce que fait l'agent » ----------
-
-  var agent = document.getElementById("pl-agent");
-  function ouvrirListe(ouvert) {
-    agent.setAttribute("data-ouvert", ouvert ? "1" : "0");
-    document.getElementById("pl-agent-liste").hidden = !ouvert;
-    document.getElementById("pl-agent-derniere").hidden = ouvert;
-    document.getElementById("pl-agent-tout").textContent = ouvert ? "Réduire" : "Tout voir";
-    document.getElementById("pl-agent-tout").setAttribute("aria-expanded", ouvert ? "true" : "false");
-    var l = document.getElementById("pl-agent-liste");
-    l.scrollTop = l.scrollHeight;
-  }
-  document.getElementById("pl-agent-tout").addEventListener("click", function () {
-    ouvrirListe(agent.getAttribute("data-ouvert") !== "1");
+  document.querySelectorAll(".node").forEach(function (n) {
+    n.addEventListener("click", function () {
+      $(n.getAttribute("data-cible")).scrollIntoView({ behavior: CALME ? "auto" : "smooth", block: "center" });
+    });
   });
-  document.getElementById("pl-agent-derniere").addEventListener("click", function () { ouvrirListe(true); });
-  document.getElementById("pl-agent-plier").addEventListener("click", function () {
-    var corps = document.getElementById("pl-agent-corps");
-    corps.hidden = !corps.hidden;
-    agent.classList.toggle("plie", corps.hidden);
-    this.setAttribute("aria-expanded", corps.hidden ? "false" : "true");
+  $("hist-btn").addEventListener("click", function () {
+    var a = $("agent"), o = a.classList.toggle("open");
+    this.setAttribute("aria-expanded", o ? "true" : "false");
+    this.textContent = o ? "Historique ▴" : "Historique ▾";
   });
-  document.getElementById("pl-arreter").addEventListener("click", function () {
+  $("pl-arreter").addEventListener("click", function () {
     fetch("/api/analyse/" + encodeURIComponent(RUN) + "/arreter", { method: "POST" });
   });
-  if (window.location.hash === "#agent") ouvrirListe(true);
+  if (window.location.hash === "#agent") $("hist-btn").click();
 
   charger();
   minuteur = setInterval(charger, 700);
-  setInterval(majDurees, 250);
+  setInterval(function () { if (derniere && !derniere.fin_ts) horloge(); }, 100);
 })();

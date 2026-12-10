@@ -1,60 +1,64 @@
 {% extends "pipeline_base.html" %}
 {% block title %}Nouvelle analyse{% endblock %}
 {% block content %}
-<h1>Nouvelle analyse</h1>
-<p class="pl-intro">L'agent lit le code, écrit un test qui reproduit le bug, trouve le code fautif,
-  explique la cause, puis propose un correctif qu'il vérifie avec les tests.</p>
+<section class="hero">
+  <div class="kicker">Nouvelle analyse</div>
+  <h1>Lancer l'agent sur un bug</h1>
+  <div class="issue">L'agent lit le code, écrit un test qui reproduit le bug, trouve le code fautif,
+    explique la cause, puis propose un correctif qu'il vérifie avec les tests.</div>
 
-<form id="pl-form" class="pl-form" autocomplete="off">
-  <fieldset>
-    <legend>Source</legend>
-    <label class="pl-choix"><input type="radio" name="source" value="toy" checked> Bug jouet</label>
-    <label class="pl-choix"><input type="radio" name="source" value="local"> Dossier local</label>
-  </fieldset>
+  <form id="pl-form" class="form" autocomplete="off">
+    <fieldset>
+      <legend>Source</legend>
+      <label class="choix"><input type="radio" name="source" value="toy" checked> Bug jouet</label>
+      <label class="choix"><input type="radio" name="source" value="local"> Dossier local</label>
+    </fieldset>
 
-  <div data-panneau="toy">
-    <label for="case">Bug jouet</label>
-    <select id="case" name="case">
-      {% for c in cases %}<option value="{{ c.name }}" data-issue="{{ c.issue }}"{% if c.name == defaut %} selected{% endif %}>{{ c.name }} — {{ c.title }}</option>{% endfor %}
-    </select>
-  </div>
+    <div data-panneau="toy">
+      <label class="titre" for="case">Bug jouet</label>
+      <select id="case" name="case">
+        {% for c in cases %}<option value="{{ c.name }}" data-issue="{{ c.issue }}"{% if c.name == defaut %} selected{% endif %}>{{ c.name }} — {{ c.title }}</option>{% endfor %}
+      </select>
+    </div>
 
-  <div data-panneau="local" hidden>
-    <label for="path">Dossier du dépôt</label>
-    <input id="path" name="path" placeholder="C:\chemin\vers\depot">
-    <p class="pl-aide">Le dossier est copié dans data\inputs\ ; l'original n'est pas modifié.</p>
-  </div>
+    <div data-panneau="local" hidden>
+      <label class="titre" for="path">Dossier du dépôt</label>
+      <input class="champ" id="path" name="path" placeholder="C:\chemin\vers\depot">
+      <p class="aide">Le dossier est copié dans data\inputs\ ; l'original n'est pas modifié.</p>
+    </div>
 
-  <fieldset data-panneau="toy">
-    <legend>Mode</legend>
-    <label class="pl-choix"><input type="radio" name="mode" value="direct" checked>
-      En direct avec le modèle local{% if modele %} ({{ modele }}){% endif %}</label>
-    <label class="pl-choix"><input type="radio" name="mode" value="rejeu">
-      <span class="terme" tabindex="0" data-def="Les réponses du modèle sont relues dans un journal enregistré ; les tests sont réellement exécutés.">Rejeu</span>
-      d'une analyse enregistrée (sans modèle)</label>
-  </fieldset>
+    <div data-panneau="toy">
+      <span class="titre" style="display:block;font-weight:700;font-size:14px;margin-bottom:8px">Mode</span>
+      <div class="tuiles" role="radiogroup" aria-label="Mode">
+        <label class="tuile">
+          <input type="radio" name="mode" value="direct" checked>
+          <span class="tt">En direct <span class="coche" aria-hidden="true"></span></span>
+          <span class="td">{% if bandeau.etat == "ok" %}Le modèle local {{ bandeau.nom }} écrit le test, l'explication et les correctifs.{% else %}Modèle hors ligne : démarrez llama-server, ou choisissez le rejeu.{% endif %}</span>
+        </label>
+        <label class="tuile">
+          <input type="radio" name="mode" value="rejeu">
+          <span class="tt"><span class="terme" tabindex="0" data-def="Les réponses du modèle sont relues dans un journal enregistré ; les tests sont réellement exécutés.">Rejeu</span> <span class="coche" aria-hidden="true"></span></span>
+          <span class="td">Réponses du modèle relues depuis une analyse enregistrée, sans LLM ; tests réellement exécutés.</span>
+        </label>
+      </div>
+    </div>
 
-  <div data-panneau="rejeu" hidden>
-    <label for="journal">Analyse enregistrée à rejouer</label>
-    <select id="journal" name="journal"></select>
-    <p class="pl-aide" id="journal-vide" hidden>Aucune analyse enregistrée pour ce bug.</p>
-  </div>
+    <div data-panneau="rejeu" hidden>
+      <label class="titre" for="journal">Analyse enregistrée à rejouer</label>
+      <select id="journal" name="journal"></select>
+      <p class="aide" id="journal-vide" hidden>Aucune analyse enregistrée pour ce bug.</p>
+    </div>
 
-  <div data-panneau="issue">
-    <label for="issue">Description du bug</label>
-    <textarea id="issue" name="issue" rows="9" spellcheck="false">{% for c in cases if c.name == defaut %}{{ c.issue }}{% endfor %}</textarea>
-  </div>
+    <div data-panneau="issue">
+      <label class="titre" for="issue">Description du bug</label>
+      <textarea id="issue" name="issue" rows="8" spellcheck="false">{% for c in cases if c.name == defaut %}{{ c.issue }}{% endfor %}</textarea>
+    </div>
 
-  <p class="pl-etat-llm">Modèle local :
-    {% if llm_ok %}<span class="ok">✓ prêt</span>{% else %}<span class="ko">✗ ne répond pas</span> (le rejeu reste possible){% endif %}
-  </p>
-
-  {% if active %}
-    <p><a href="/analyse/{{ active }}">Une analyse est en cours : la suivre</a></p>
-  {% endif %}
-  <button type="submit" class="pl-bouton">Lancer l'analyse</button>
-  <p id="pl-erreur" class="pl-erreur" role="alert" hidden></p>
-</form>
+    {% if active %}<p><a class="encours-lien" href="/analyse/{{ active }}">Une analyse est en cours : la suivre</a></p>{% endif %}
+    <button type="submit" class="go">Lancer l'analyse</button>
+    <p id="pl-erreur" class="erreur" role="alert" hidden></p>
+  </form>
+</section>
 {% endblock %}
 {% block scripts %}
 <script>window.PL_JOURNAUX = {{ journaux | tojson }};</script>

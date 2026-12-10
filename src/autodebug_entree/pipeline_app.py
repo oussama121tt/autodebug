@@ -25,7 +25,7 @@ from autodebug.events import read_events
 from autodebug.ui import app as app_gel
 from autodebug.ui import runs, system
 from autodebug_entree.pipeline_runs import PipelineRunManager, journaux
-from autodebug_entree.pipeline_vue import ETAPES, vue
+from autodebug_entree.pipeline_vue import ETAPES, bandeau, nom_modele, vue
 
 ENTREE_DIR = Path(__file__).resolve().parent / "ui"
 DEFAUT = "bug_units_kib"  # cas de la démo, présélectionné
@@ -36,6 +36,21 @@ def _meta(run_dir: Path) -> dict:
         return json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def modele_analyse(run_dir: Path, meta: dict | None = None) -> str | None:
+    """Modèle qui a écrit les réponses de l'analyse : nom lu sur llama-server au lancement
+    (``vue_meta.json``), sinon le modèle d'origine d'un rejeu, sinon le nom du ``meta.json``."""
+    meta = meta if meta is not None else _meta(run_dir)
+    try:
+        nom = json.loads((run_dir / "vue_meta.json").read_text(encoding="utf-8")).get("modele")
+    except (OSError, ValueError):
+        nom = None
+    if nom:
+        return nom
+    if meta.get("mode") == "rejeu":
+        return meta.get("modele_origine")
+    return meta.get("model")
 
 
 def create_app(
@@ -69,7 +84,7 @@ def create_app(
                 for c in cases
             },
             llm_ok=llm.ok,
-            modele=app_gel.model_name(llm.data.get("model")) if llm.ok else None,
+            bandeau=bandeau(None, llm.ok, llm.data.get("model")),
             active=active.id if active else None,
             defaut=DEFAUT
             if any(c["name"] == DEFAUT for c in cases)
@@ -90,7 +105,9 @@ def create_app(
             journal = choix.get(str(form.get("journal", "")))
             if journal is None:
                 return JSONResponse({"erreur": "choisissez une analyse enregistrée pour ce bug"})
-            run, err = mgr.start_replay(case, journal["lignes"], journal["origine"])
+            run, err = mgr.start_replay(
+                case, journal["lignes"], journal["origine"], modele=journal.get("modele")
+            )
         else:
             llm = await run_in_threadpool(probe)
             if not llm.ok:
@@ -115,6 +132,12 @@ def create_app(
                 run, err = mgr.start_repo(repo, str(form.get("issue", "")), model, source="local")
             else:
                 run, err = None, f"source inconnue : {source}"
+            if run is not None:  # nom affiché du modèle, lu sur llama-server (/props)
+                (run.dir / "vue_meta.json").write_text(
+                    json.dumps({"modele": nom_modele(llm.data.get("model"))[0]}),
+                    encoding="utf-8",
+                    newline="\n",
+                )
         if run is None:
             return JSONResponse({"erreur": err})
         return JSONResponse({"id": run.id, "url": f"/analyse/{run.id}"})
@@ -129,11 +152,17 @@ def create_app(
     def analyse(request: Request, run_id: str) -> HTMLResponse:
         d = _dossier(run_id)
         meta = _meta(d)
+        if meta.get("mode") == "rejeu":
+            band = bandeau(meta, False, None)
+        else:
+            llm = probe()
+            band = bandeau(meta, llm.ok, llm.data.get("model"))
         return page(
             request,
             "pipeline.html",
             run_id=run_id,
             meta=meta,
+            bandeau=band,
             nom=meta.get("case") or Path(meta.get("repo") or run_id).name,
             etapes=[{"cle": c, "titre": t} for c, t, _ in ETAPES],
         )
@@ -141,7 +170,12 @@ def create_app(
     @app.get("/api/analyse/{run_id}")
     def analyse_json(run_id: str) -> JSONResponse:
         d = _dossier(run_id)
-        v = vue(read_events(d / "events.jsonl"))
+        meta = _meta(d)
+        v = vue(
+            read_events(d / "events.jsonl"),
+            rejeu=meta.get("mode") == "rejeu",
+            modele=modele_analyse(d, meta),
+        )
         run = mgr.runs.get(run_id)
         v["vivante"] = bool(run and run.alive())
         if not v["fini"] and not v["vivante"] and run is None:
