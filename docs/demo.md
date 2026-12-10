@@ -26,7 +26,32 @@ python -m uv run python -m autodebug_entree.cli ui
 python -m uv run python -m autodebug.cli e2e tests\fixtures\toybugs\bug_units_kib --replay data\logs\e2e_bug_units_kib.jsonl
 ```
 
-Les deux interfaces écoutent sur `127.0.0.1:8765` : en lancer une seule à la fois. Tests :
+### Vue « pipeline » (vérifiée le 10/12/2026) : l'écran à montrer pendant la démo
+
+```powershell
+# Vue simple : les 5 étapes de haut en bas, leur résultat, « Ce que fait l'agent » en bas à droite
+python -m uv run python -m autodebug_entree.cli pipeline
+# puis ouvrir http://127.0.0.1:8765/ (même port que 3 et 4 : arrêter celles-ci avant)
+```
+
+Sur la page : Source « Bug jouet », `bug_units_kib` (présélectionné), puis l'un des deux modes.
+
+- **En direct (plan A)** : nécessite l'étape 1 (llama-server). Essais du 10/12 avec le 9B :
+  18 s et 16 s, 5 étapes ✓, correctif VÉRIFIÉ.
+- **Rejeu (plan B, sans modèle)** : choisir une analyse enregistrée dans la liste (la plus récente
+  en tête). Les réponses du modèle sont relues, les tests sont réellement exécutés. Essais du
+  10/12 : `bug_units_kib` en 7 à 11 s, `bug_none_name` en 6 à 8 s, 5 étapes ✓.
+
+Un journal `data\logs\e2e_<cas>.jsonl` contient toutes les analyses `e2e --journal` mises bout à
+bout ; la liste les présente séparément (écart de plus de 2 min entre deux appels) et le rejeu ne
+relit que celle qui est choisie. Ce n'est pas le cas du `--replay` de la commande `e2e`, qui prend
+les premières réponses du fichier, même quand elles viennent d'analyses différentes.
+
+Captures : `docs/ui/pipeline_accueil.png`, `pipeline_debut.png`, `pipeline_milieu.png`,
+`pipeline_fin.png`, `pipeline_agent.png` (direct 9B), `pipeline_rejeu_kib_*.png` et
+`pipeline_rejeu_none_*.png` (rejeux).
+
+Les interfaces écoutent toutes sur `127.0.0.1:8765` : en lancer une seule à la fois. Tests :
 `python -m uv run python -m pytest -q`. Dans le déroulé ci-dessous, remplacer chaque
 `uv run autodebug …`, `uv run autodebug-entree …` et `scripts\demo_e2e.ps1` par la ligne
 correspondante ci-dessus.

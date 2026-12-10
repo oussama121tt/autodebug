@@ -2,7 +2,8 @@
 
 Les commandes historiques (``index``, ``search``, ``e2e``, ``--version``) sont déléguées telles
 quelles à ``autodebug.cli``. Seule la nouvelle commande ``run`` est définie ici, dans la couche
-d'entrée non gelée. ``ui`` lance l'interface enrichie de cette couche.
+d'entrée non gelée. ``ui`` lance l'interface enrichie de cette couche ; ``pipeline`` lance la vue
+simple du pipeline (5 étapes, rejeu possible).
 """
 
 from __future__ import annotations
@@ -43,6 +44,13 @@ def build_run_parser() -> argparse.ArgumentParser:
     p_ui.add_argument("--host", default="127.0.0.1")
     p_ui.add_argument("--dev", action="store_true")
     p_ui.set_defaults(func=cmd_ui)
+
+    p_pl = sub.add_parser(
+        "pipeline", help="vue simple du pipeline (5 étapes), en direct ou en rejeu"
+    )
+    p_pl.add_argument("--port", type=int, default=8765)
+    p_pl.add_argument("--host", default="127.0.0.1")
+    p_pl.set_defaults(func=cmd_pipeline)
     return parser
 
 
@@ -110,9 +118,18 @@ def cmd_ui(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pipeline(args: argparse.Namespace) -> int:
+    """Vue « pipeline » : une page, les 5 étapes de l'agent et leur résultat (hors du gel)."""
+    from autodebug_entree.pipeline_app import run
+
+    print(f"vue pipeline : http://{args.host}:{args.port}/")
+    run(args.host, args.port)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args_list = sys.argv[1:] if argv is None else list(argv)
-    if args_list and args_list[0] in {"run", "ui"}:
+    if args_list and args_list[0] in {"run", "ui", "pipeline"}:
         args = build_run_parser().parse_args(args_list)
         if not hasattr(args, "func"):
             build_run_parser().print_help()

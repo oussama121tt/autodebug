@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · autodebug</title>
+  <script>
+    try { if (localStorage.getItem("autodebug.theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/entree-static/css/pipeline.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="pl">
+  <header class="pl-top">
+    <a class="pl-marque" href="/">autodebug</a>
+    <nav class="pl-nav">
+      <a href="/">Nouvelle analyse</a>
+      <button type="button" class="pl-lien" id="pl-theme">Thème clair / sombre</button>
+    </nav>
+  </header>
+  <main class="pl-main">
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    document.getElementById("pl-theme").addEventListener("click", function () {
+      var root = document.documentElement;
+      var light = root.getAttribute("data-theme") !== "light";
+      root.setAttribute("data-theme", light ? "light" : "dark");
+      try { localStorage.setItem("autodebug.theme", light ? "light" : "dark"); } catch (e) {}
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

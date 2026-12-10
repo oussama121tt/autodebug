@@ -1,0 +1,62 @@
+{% extends "pipeline_base.html" %}
+{% block title %}Nouvelle analyse{% endblock %}
+{% block content %}
+<h1>Nouvelle analyse</h1>
+<p class="pl-intro">L'agent lit le code, écrit un test qui reproduit le bug, trouve le code fautif,
+  explique la cause, puis propose un correctif qu'il vérifie avec les tests.</p>
+
+<form id="pl-form" class="pl-form" autocomplete="off">
+  <fieldset>
+    <legend>Source</legend>
+    <label class="pl-choix"><input type="radio" name="source" value="toy" checked> Bug jouet</label>
+    <label class="pl-choix"><input type="radio" name="source" value="local"> Dossier local</label>
+  </fieldset>
+
+  <div data-panneau="toy">
+    <label for="case">Bug jouet</label>
+    <select id="case" name="case">
+      {% for c in cases %}<option value="{{ c.name }}" data-issue="{{ c.issue }}"{% if c.name == defaut %} selected{% endif %}>{{ c.name }} — {{ c.title }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <div data-panneau="local" hidden>
+    <label for="path">Dossier du dépôt</label>
+    <input id="path" name="path" placeholder="C:\chemin\vers\depot">
+    <p class="pl-aide">Le dossier est copié dans data\inputs\ ; l'original n'est pas modifié.</p>
+  </div>
+
+  <fieldset data-panneau="toy">
+    <legend>Mode</legend>
+    <label class="pl-choix"><input type="radio" name="mode" value="direct" checked>
+      En direct avec le modèle local{% if modele %} ({{ modele }}){% endif %}</label>
+    <label class="pl-choix"><input type="radio" name="mode" value="rejeu">
+      <span class="terme" tabindex="0" data-def="Les réponses du modèle sont relues dans un journal enregistré ; les tests sont réellement exécutés.">Rejeu</span>
+      d'une analyse enregistrée (sans modèle)</label>
+  </fieldset>
+
+  <div data-panneau="rejeu" hidden>
+    <label for="journal">Analyse enregistrée à rejouer</label>
+    <select id="journal" name="journal"></select>
+    <p class="pl-aide" id="journal-vide" hidden>Aucune analyse enregistrée pour ce bug.</p>
+  </div>
+
+  <div data-panneau="issue">
+    <label for="issue">Description du bug</label>
+    <textarea id="issue" name="issue" rows="9" spellcheck="false">{% for c in cases if c.name == defaut %}{{ c.issue }}{% endfor %}</textarea>
+  </div>
+
+  <p class="pl-etat-llm">Modèle local :
+    {% if llm_ok %}<span class="ok">✓ prêt</span>{% else %}<span class="ko">✗ ne répond pas</span> (le rejeu reste possible){% endif %}
+  </p>
+
+  {% if active %}
+    <p><a href="/analyse/{{ active }}">Une analyse est en cours : la suivre</a></p>
+  {% endif %}
+  <button type="submit" class="pl-bouton">Lancer l'analyse</button>
+  <p id="pl-erreur" class="pl-erreur" role="alert" hidden></p>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>window.PL_JOURNAUX = {{ journaux | tojson }};</script>
+<script src="/entree-static/js/pipeline_accueil.js"></script>
+{% endblock %}
