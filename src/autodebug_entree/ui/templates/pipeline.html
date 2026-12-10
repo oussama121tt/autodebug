@@ -18,7 +18,7 @@
   <li class="pl-etape" data-cle="{{ e.cle }}" data-etat="attente">
     <div class="pl-ligne">
       <span class="pl-symbole" aria-hidden="true">○</span>
-      <span class="pl-titre">{{ loop.index }}. {{ e.titre }}</span>
+      <span class="pl-titre"><span class="pl-num">{{ loop.index }}.</span>{{ e.titre }}</span>
       <span class="pl-etat-mot">en attente</span>
       <span class="pl-duree"></span>
     </div>
@@ -31,7 +31,7 @@
 
 <aside class="pl-agent" id="pl-agent" data-ouvert="0" aria-label="Ce que fait l'agent">
   <div class="pl-agent-tete">
-    <button type="button" class="pl-agent-titre" id="pl-agent-plier" aria-expanded="true">Ce que fait l'agent</button>
+    <button type="button" class="pl-agent-titre" id="pl-agent-plier" aria-expanded="true"><span class="pl-pastille" id="pl-pastille" title="L'agent travaille" hidden></span>Ce que fait l'agent</button>
     <button type="button" class="pl-lien" id="pl-agent-tout" aria-expanded="false">Tout voir</button>
   </div>
   <div class="pl-agent-corps" id="pl-agent-corps">

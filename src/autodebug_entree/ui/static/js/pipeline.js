@@ -187,6 +187,7 @@
       s.hidden = false;
     }
     document.getElementById("pl-arreter").hidden = !v.vivante;
+    document.getElementById("pl-pastille").hidden = !v.vivante;
   }
 
   function afficherPhrases(v) {
